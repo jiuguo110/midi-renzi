@@ -336,6 +336,60 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .rw b em{font-style:normal;color:var(--sun);text-shadow:0 0 12px rgba(255,213,74,.6)}
 .rw i{font-style:normal;font-weight:700;color:#9FF0D8;font-size:17px}
 
+/* ===== 2.0 首页：今日航线 ===== */
+.h2{max-width:760px;margin:0 auto;min-height:100vh;box-sizing:border-box;padding:max(18px,env(safe-area-inset-top,0px)) 22px 24px;display:flex;flex-direction:column;gap:10px}
+.h2top{display:flex;align-items:center;justify-content:space-between}
+.h2top .me{display:flex;align-items:center;gap:12px}
+.ava{width:60px;height:60px;border-radius:50%;background:#FFD23F;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#151A4F}
+.spill{display:flex;align-items:center;gap:8px;background:#232A6E;border:3px solid #3B44A0;border-radius:999px;padding:6px 18px 6px 10px;font-size:30px;font-weight:900}
+.spill svg{width:32px;height:32px}
+.pbtn{display:flex;align-items:center;gap:6px;background:transparent;border:2px solid #3B44A0;border-radius:14px;color:#9AA3E0;padding:8px 14px;font-size:16px;font-weight:700;min-height:44px}
+.pbtn svg{width:18px;height:18px}
+.h2hero{display:flex;align-items:flex-end;gap:14px;margin-top:6px}
+.mascot-btn{background:transparent;border:0;padding:0;flex:0 0 auto}
+.mascot-btn .midi{width:min(30vw,200px);height:auto}
+.h2bub{position:relative;flex:1;background:#fff;color:#151A4F;border-radius:26px;padding:18px 22px;margin-bottom:max(40px,8vw);box-shadow:0 8px 0 #C9CFF5}
+.h2bub::before{content:"";position:absolute;left:-18px;bottom:30px;border-top:13px solid transparent;border-bottom:13px solid transparent;border-right:20px solid #fff}
+.h2bub p{margin:0;font-size:clamp(22px,4.2vw,32px);font-weight:900;line-height:1.35}
+.h2bub small{display:flex;align-items:center;gap:6px;margin-top:8px;color:#5A63B8;font-size:16px;font-weight:700}
+.h2bub small svg{width:20px;height:20px}
+.route{position:relative;width:100%;aspect-ratio:720/300}
+.rpath{position:absolute;inset:0;width:100%;height:100%}
+.stn{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translate(-50%,-50%)}
+.stn.s0{left:11%;top:72%}.stn.s1{left:40%;top:46%}.stn.s2{left:66%;top:74%}.stn.s3{left:89%;top:32%}
+.stn .ball{width:clamp(66px,12vw,96px);height:clamp(66px,12vw,96px);border-radius:50%;background:#2C3488;border:5px solid #5A63B8;display:flex;align-items:center;justify-content:center}
+.stn .ball svg{width:52%;height:52%}
+.stn.s3 .ball{border-radius:24px}
+.stn b{font-size:clamp(16px,2.8vw,22px);color:#C9CFF5}
+.stn.now .ball{background:#FFD23F;border-color:#fff;box-shadow:0 0 0 10px rgba(255,210,63,.3),0 0 40px rgba(255,210,63,.7);animation:stnpulse 1.6s ease-in-out infinite}
+.stn.now b{color:#fff}
+.stn.done .ball{background:#3DDC97;border-color:#fff}
+@keyframes stnpulse{50%{transform:scale(1.07)}}
+.rk{position:absolute;width:clamp(44px,8vw,64px);transform:translate(-10%,-120%) rotate(30deg)}
+.rk svg{width:100%;height:auto}
+.rk.s0{left:11%;top:72%}.rk.s1{left:40%;top:46%}.rk.s2{left:66%;top:74%}.rk.s3{left:89%;top:32%}
+.h2go{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px}
+.gobtn{display:flex;align-items:center;justify-content:center;gap:14px;min-width:260px;height:120px;padding:0 44px;border-radius:60px;border:6px solid #fff;background:#FF6B6B;color:#fff;box-shadow:0 10px 0 #B83E4E,0 0 50px rgba(255,107,107,.45);font-size:52px;font-weight:900}
+.gobtn svg{width:48px;height:48px}
+.gobtn:active{transform:translateY(6px);box-shadow:0 4px 0 #B83E4E}
+.h2go small{color:#9AA3E0;font-size:18px;font-weight:700}
+.h2more{display:flex;justify-content:center}
+.dock{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:14px}
+.tile{position:relative;height:140px;border-radius:30px;background:#232A6E;border:4px solid #3B44A0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tile>svg{width:60px;height:60px}
+.tile b{font-size:clamp(18px,3.4vw,26px)}
+.tile .fuel{position:absolute;left:18px;right:18px;bottom:-10px;height:12px;border-radius:6px;background:#151A4F;border:2px solid #3B44A0;overflow:hidden}
+.tile .fuel i{display:block;height:100%;background:#FFD23F}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.fr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:18px;background:rgba(255,255,255,.06)}
+.fr svg{width:72px;height:72px}
+.fr.no svg{filter:grayscale(1) brightness(.4)}
+.fr small{color:#9AA3E0}
+@media (orientation:landscape) and (min-width:900px){
+  .h2{max-width:1180px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:30px}
+  .h2top{grid-column:1/-1}.h2hero{grid-column:1}.route{grid-column:2;grid-row:2/4;align-self:center}.h2go{grid-column:1}.h2more{grid-column:1}.dock{grid-column:1/-1}
+}
+
 </style>
 </head>
 <body>
@@ -3641,7 +3695,7 @@ function showAliens(on) {
 }
 function engineScene(name) {
   if (!FX.ok) return;
-  rocketMode(name === 'home' ? 'home' : name === 'session' ? 'session' : name === 'done' ? 'done' : 'hide');
+  rocketMode(name === 'home' ? 'hide' : name === 'session' ? 'session' : name === 'done' ? 'done' : 'hide');
   showAliens(name === 'home' || name === 'done' || name === 'map' || name === 'badges');
 }
 
@@ -3803,38 +3857,73 @@ function welcomeDone() {
 }
 
 /* ---------- 太空基地（首页） ---------- */
+/* ---------- 首页：今日航线（2.0） ---------- */
+const ICO = {
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.8.7-5.1 4.6 1.5 6.7L12 16.9 5.9 20.3l1.5-6.7L2.3 9l6.8-.7z" fill="#FFD23F" stroke="#E0A800" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  starW: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.8.7-5.1 4.6 1.5 6.7L12 16.9 5.9 20.3l1.5-6.7L2.3 9l6.8-.7z" fill="#fff" stroke="#151A4F" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  rock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="7" fill="#8E7CC3" stroke="#C9BFF0" stroke-width="1.5"/><circle cx="9" cy="11" r="1.6" fill="#6A58A8"/><circle cx="13" cy="15" r="1.2" fill="#6A58A8"/><path d="M16 6l4-3M17 9l4-1" stroke="#FFD23F" stroke-width="2" stroke-linecap="round"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#3DDC97"/><path d="M5 11a7 7 0 0014 0M12 18v3.5" stroke="#3DDC97" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  chest: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="10" rx="2" fill="#C47A2C" stroke="#FFD23F" stroke-width="1.5"/><path d="M3 10q9-8 18 0" fill="#E09A45" stroke="#FFD23F" stroke-width="1.5"/><rect x="10.5" y="11" width="3" height="4" rx="1" fill="#FFD23F"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#0D3B2A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  sky: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2" fill="#FFD23F"/><circle cx="17" cy="5" r="1.6" fill="#FFD23F"/><circle cx="12" cy="13" r="2.4" fill="#FFD23F"/><circle cx="19" cy="17" r="1.8" fill="#FFD23F"/><circle cx="5" cy="18" r="1.4" fill="#FFD23F"/><path d="M6 7l6 6 5-8M12 13l7 4M12 13l-7 5" stroke="#FFE9A8" stroke-width="1" opacity=".7"/></svg>',
+  medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z" fill="#4CC9F0"/><circle cx="12" cy="15" r="6.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z" fill="#fff"/></svg>'
+};
+function stationsHTML(state) {
+  // state: 0..4 已完成的站数；当前站 = state
+  const st = [['认新字', ICO.starW], ['打陨石', ICO.rock], ['读一读', ICO.mic], ['开宝箱', ICO.chest]];
+  return '<div class="route" aria-label="今日航线">' +
+    '<svg class="rpath" viewBox="0 0 720 300" preserveAspectRatio="none" aria-hidden="true"><path d="M70 220 C 170 100, 250 100, 290 170 S 430 270, 490 150 S 610 50, 650 90" fill="none" stroke="#3B44A0" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/></svg>' +
+    st.map(function (x, i) {
+      const cls = i < state ? 'done' : i === state ? 'now' : '';
+      return '<div class="stn s' + i + ' ' + cls + '"><span class="ball">' + (i < state ? ICO.check : x[1]) + '</span><b>' + x[0] + '</b></div>';
+    }).join('') +
+    (state < 4 ? '<span class="rk s' + state + '" aria-hidden="true">' + ROCKET_IC + '</span>' : '') + '</div>';
+}
+function homeSay() { const b = $('#hsay'); if (b) speak(b.getAttribute('data-say')); }
 function showHome() {
   clearTimers(); session = null;
   if (!S.onboarded) return showWelcome();
   screen = 'home'; engineScene('home');
   const p = plan(), t = today(), done = S.lastDone === t, nq = newQueue().length;
-  const recent = learnedList().sort(function (a, b) { const x = S.cards[a], y = S.cards[b]; return (y.s || '') < (x.s || '') ? -1 : (y.s || '') > (x.s || '') ? 1 : y.l - x.l; }).slice(0, 14);
   const steps = p.nw.length * 3 + p.due.length;
-  let mood = 'happy', say, mission;
+  const nm = S.name ? esc(S.name) : '';
+  let mood = 'happy', say, act, label, sub = '', state = 0;
   if (!done && (p.due.length || p.nw.length)) {
-    say = (S.name ? esc(S.name) + '，' : '') + '今天有 ' + (p.due.length + p.nw.length) + ' 颗星星等你点亮，准备好了吗？';
-    mission = '<div class="plan">' + (p.nw.length ? '<span>新星星 ' + p.nw.length + ' 颗</span>' : '') + (p.due.length ? '<span>复习 ' + p.due.length + ' 颗</span>' : '') + '<span>约 ' + Math.max(2, Math.ceil(steps * 22 / 60)) + ' 分钟</span></div><button class="btn go big" data-a="start">发射！</button>';
+    say = (nm ? nm + '，' : '') + (p.nw.length ? '今天有 ' + p.nw.length + ' 颗新星星等你点亮！' : '今天有 ' + p.due.length + ' 颗星星要去救一救！');
+    act = 'start'; label = '出发'; sub = '大约 ' + Math.max(2, Math.ceil(steps * 22 / 60)) + ' 分钟 · 4 站';
   } else if (!done) {
-    mood = 'wow'; say = '已经学过的字都点亮啦！请爸爸妈妈在家长区把课本进度往后调一调。';
-    mission = learnedList().length ? '<button class="btn go big" data-a="free">陨石挑战</button>' : '';
+    mood = 'wow'; say = '学过的字都点亮啦！请爸爸妈妈在家长区把课本进度往后调一调。';
+    act = learnedList().length ? 'free' : ''; label = '打陨石';
   } else {
-    mood = 'joy'; say = '今天的任务完成啦！' + (S.name ? esc(S.name) + '，' : '') + '你真棒！明天见！';
-    mission = '<div class="row center">' + (learnedList().length ? '<button class="btn go big" data-a="free">陨石挑战</button>' : '') + (nq ? '<button class="btn mint" data-a="start">再学几颗新星星</button>' : '') + '</div>';
+    mood = 'joy'; state = 4; say = '今天的航线完成啦！' + (nm ? nm + '，' : '') + '你真棒！明天见！';
+    act = learnedList().length ? 'free' : ''; label = '再玩一会'; sub = nq ? '' : '';
   }
-  const nv = nextVisitor(), got = visitorsFor(S.stars);
-  const prev = got.length ? got[got.length - 1].thr : 0;
-  const friend = nv ? '<div class="panel friend"><div class="al">' + alienSVG(ALIENS.indexOf(nv)) + '</div><div class="t">再得 <b>' + (nv.thr - S.stars) + '</b> 颗星星，外星朋友<b>「' + nv.name + '」</b>就会来基地做客' + (got.length ? '<br><small class="muted">已经来了：' + got.map(function (a) { return a.name; }).join('、') + '</small>' : '') + '<div class="bar"><i style="width:' + Math.round((S.stars - prev) / (nv.thr - prev) * 100) + '%"></i></div></div></div>'
-    : '<div class="panel friend"><div class="al">' + alienSVG(ALIENS.length - 1) + '</div><div class="t">所有外星朋友都来基地做客啦！</div></div>';
-  const L = LESSONS[S.progress];
+  const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
+  const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
-  app.innerHTML = topBar('米迪认字', (S.name ? esc(S.name) + '，' : '') + '欢迎回到太空基地', '<button class="btn sm ghost" data-a="parent">家长</button>') +
-    '<div class="chips"><span class="chip">★<b>' + S.stars + '</b>颗星星</span><span class="chip">连续<b>' + streakNow() + '</b>天</span><span class="chip">认识<b>' + knownCount() + '</b>个字</span><span class="chip">星球<b>' + planetCount() + '</b>颗</span></div>' +
-    '<main class="wrap"><div class="home"><section class="panel hero">' + mascotSVG(mood) + '<p class="bubble">' + say + '</p>' + mission + '</section>' +
-    '<section class="side"><div class="panel sky"><h3>我的星空<small class="muted">最近点亮的字</small></h3><div class="stars">' +
-    (recent.length ? recent.map(function (c, i) { return starBtn(c, false, i); }).join('') : '<p class="empty">还没有点亮的星星，按“发射”出发吧！</p>') + '</div></div>' + friend +
-    '<div class="navs"><button class="btn" data-a="map">我的星图</button><button class="btn" data-a="badges">勋章 ' + nb + '/' + BADGES.length + '</button></div></section></div>' +
-    '<p class="course">课本进度：<b>' + esc(L ? L.bookName + ' · ' + L.name : '') + '</b> · 还有 ' + nq + ' 个新字等着点亮</p>' +
+  app.innerHTML = '<main class="h2">' +
+    '<header class="h2top"><div class="me"><span class="ava">' + (nm ? esc(Array.from(S.name)[0]) : '米') + '</span><span class="spill">' + ICO.star + '<b>' + S.stars + '</b></span></div>' +
+    '<button class="pbtn" data-a="parent" aria-label="家长区">' + ICO.lock + '家长</button></header>' +
+    '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + mascotSVG(mood) + '</button>' +
+    '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
+    stationsHTML(state) +
+    (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
+    (done && nq ? '<div class="h2more"><button class="btn mint" data-a="start">再学几颗新星星</button></div>' : '') +
+    '<nav class="dock">' +
+    '<button class="tile" data-a="map">' + ICO.sky + '<b>我的星空</b></button>' +
+    '<button class="tile" data-a="friends">' + alienSVG(Math.max(0, got.length - 1)) + '<b>外星朋友</b><span class="fuel"><i style="width:' + fpct + '%"></i></span></button>' +
+    '<button class="tile" data-a="badges">' + ICO.medal + '<b>奖章 ' + nb + '</b></button></nav>' +
     (storageOK ? '' : '<p class="warn">这个浏览器不能自动保存进度，关掉就没了。请家长在“家长 → 设置”里复制备份码。</p>') + '</main>';
+  later(homeSay, 600);
+}
+function showFriends() {
+  const got = visitorsFor(S.stars), nv = nextVisitor();
+  modal('<h3>外星朋友</h3><div class="fgrid">' + ALIENS.map(function (a, i) {
+    const ok = S.stars >= a.thr;
+    return '<div class="fr' + (ok ? '' : ' no') + '">' + alienSVG(i) + '<b>' + (ok ? esc(a.name) : '？') + '</b>' + (ok ? '' : '<small>' + a.thr + ' 颗星星</small>') + '</div>';
+  }).join('') + '</div>' + (nv ? '<p class="muted">再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客啦！</p>' : '') + '<div class="row"><button class="btn go" data-a="mclose">好的</button></div>', true);
 }
 
 /* ---------- 任务 ---------- */
@@ -4340,7 +4429,7 @@ function copyText(text, ta) {
 /* ========== 按钮动作 ========== */
 const ACT = {
   start: startDaily, free: startFree, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
-  map: function () { showMap(); }, badges: showBadges, parent: askGate, wgo: welcomeDone,
+  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },

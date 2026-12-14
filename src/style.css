@@ -327,3 +327,57 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .rw b{font:400 46px/1.15 var(--kai);letter-spacing:4px}
 .rw b em{font-style:normal;color:var(--sun);text-shadow:0 0 12px rgba(255,213,74,.6)}
 .rw i{font-style:normal;font-weight:700;color:#9FF0D8;font-size:17px}
+
+/* ===== 2.0 首页：今日航线 ===== */
+.h2{max-width:760px;margin:0 auto;min-height:100vh;box-sizing:border-box;padding:max(18px,env(safe-area-inset-top,0px)) 22px 24px;display:flex;flex-direction:column;gap:10px}
+.h2top{display:flex;align-items:center;justify-content:space-between}
+.h2top .me{display:flex;align-items:center;gap:12px}
+.ava{width:60px;height:60px;border-radius:50%;background:#FFD23F;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#151A4F}
+.spill{display:flex;align-items:center;gap:8px;background:#232A6E;border:3px solid #3B44A0;border-radius:999px;padding:6px 18px 6px 10px;font-size:30px;font-weight:900}
+.spill svg{width:32px;height:32px}
+.pbtn{display:flex;align-items:center;gap:6px;background:transparent;border:2px solid #3B44A0;border-radius:14px;color:#9AA3E0;padding:8px 14px;font-size:16px;font-weight:700;min-height:44px}
+.pbtn svg{width:18px;height:18px}
+.h2hero{display:flex;align-items:flex-end;gap:14px;margin-top:6px}
+.mascot-btn{background:transparent;border:0;padding:0;flex:0 0 auto}
+.mascot-btn .midi{width:min(30vw,200px);height:auto}
+.h2bub{position:relative;flex:1;background:#fff;color:#151A4F;border-radius:26px;padding:18px 22px;margin-bottom:max(40px,8vw);box-shadow:0 8px 0 #C9CFF5}
+.h2bub::before{content:"";position:absolute;left:-18px;bottom:30px;border-top:13px solid transparent;border-bottom:13px solid transparent;border-right:20px solid #fff}
+.h2bub p{margin:0;font-size:clamp(22px,4.2vw,32px);font-weight:900;line-height:1.35}
+.h2bub small{display:flex;align-items:center;gap:6px;margin-top:8px;color:#5A63B8;font-size:16px;font-weight:700}
+.h2bub small svg{width:20px;height:20px}
+.route{position:relative;width:100%;aspect-ratio:720/300}
+.rpath{position:absolute;inset:0;width:100%;height:100%}
+.stn{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translate(-50%,-50%)}
+.stn.s0{left:11%;top:72%}.stn.s1{left:40%;top:46%}.stn.s2{left:66%;top:74%}.stn.s3{left:89%;top:32%}
+.stn .ball{width:clamp(66px,12vw,96px);height:clamp(66px,12vw,96px);border-radius:50%;background:#2C3488;border:5px solid #5A63B8;display:flex;align-items:center;justify-content:center}
+.stn .ball svg{width:52%;height:52%}
+.stn.s3 .ball{border-radius:24px}
+.stn b{font-size:clamp(16px,2.8vw,22px);color:#C9CFF5}
+.stn.now .ball{background:#FFD23F;border-color:#fff;box-shadow:0 0 0 10px rgba(255,210,63,.3),0 0 40px rgba(255,210,63,.7);animation:stnpulse 1.6s ease-in-out infinite}
+.stn.now b{color:#fff}
+.stn.done .ball{background:#3DDC97;border-color:#fff}
+@keyframes stnpulse{50%{transform:scale(1.07)}}
+.rk{position:absolute;width:clamp(44px,8vw,64px);transform:translate(-10%,-120%) rotate(30deg)}
+.rk svg{width:100%;height:auto}
+.rk.s0{left:11%;top:72%}.rk.s1{left:40%;top:46%}.rk.s2{left:66%;top:74%}.rk.s3{left:89%;top:32%}
+.h2go{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px}
+.gobtn{display:flex;align-items:center;justify-content:center;gap:14px;min-width:260px;height:120px;padding:0 44px;border-radius:60px;border:6px solid #fff;background:#FF6B6B;color:#fff;box-shadow:0 10px 0 #B83E4E,0 0 50px rgba(255,107,107,.45);font-size:52px;font-weight:900}
+.gobtn svg{width:48px;height:48px}
+.gobtn:active{transform:translateY(6px);box-shadow:0 4px 0 #B83E4E}
+.h2go small{color:#9AA3E0;font-size:18px;font-weight:700}
+.h2more{display:flex;justify-content:center}
+.dock{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:14px}
+.tile{position:relative;height:140px;border-radius:30px;background:#232A6E;border:4px solid #3B44A0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tile>svg{width:60px;height:60px}
+.tile b{font-size:clamp(18px,3.4vw,26px)}
+.tile .fuel{position:absolute;left:18px;right:18px;bottom:-10px;height:12px;border-radius:6px;background:#151A4F;border:2px solid #3B44A0;overflow:hidden}
+.tile .fuel i{display:block;height:100%;background:#FFD23F}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.fr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:18px;background:rgba(255,255,255,.06)}
+.fr svg{width:72px;height:72px}
+.fr.no svg{filter:grayscale(1) brightness(.4)}
+.fr small{color:#9AA3E0}
+@media (orientation:landscape) and (min-width:900px){
+  .h2{max-width:1180px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:30px}
+  .h2top{grid-column:1/-1}.h2hero{grid-column:1}.route{grid-column:2;grid-row:2/4;align-self:center}.h2go{grid-column:1}.h2more{grid-column:1}.dock{grid-column:1/-1}
+}

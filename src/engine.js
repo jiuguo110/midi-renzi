@@ -159,7 +159,7 @@ function showAliens(on) {
 }
 function engineScene(name) {
   if (!FX.ok) return;
-  rocketMode(name === 'home' ? 'home' : name === 'session' ? 'session' : name === 'done' ? 'done' : 'hide');
+  rocketMode(name === 'home' ? 'hide' : name === 'session' ? 'session' : name === 'done' ? 'done' : 'hide');
   showAliens(name === 'home' || name === 'done' || name === 'map' || name === 'badges');
 }
 
