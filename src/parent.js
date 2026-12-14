@@ -1,0 +1,287 @@
+/* ========== 家长区 ========== */
+let gateAns = 0, pTab = 'stats', charBook = null, charQ = '';
+const RAMP = ['#1757ac', '#2370cd', '#338ced', '#6aabf1', '#b6d5f8'];   // 星尘 → 星球（同一色相，由暗到亮）
+const STAGE_NAMES = ['星尘（还没点亮）', '小星星', '亮星星', '大星星', '星球'];
+function stageIdx(l) { return l <= 0 ? 0 : l <= 2 ? 1 : l <= 4 ? 2 : l === 5 ? 3 : 4; }
+
+function askGate() {
+  const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4); gateAns = a * b;
+  modal('<h3>家长区</h3><p>请大人回答：' + a + ' × ' + b + ' = ?</p><input id="gate" inputmode="numeric" autocomplete="off" aria-label="答案"><div class="row"><button class="btn go" data-a="gateok">进入</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
+  later(function () { const i = $('#gate'); if (i) i.focus(); }, 60);
+}
+function showParent(tab) {
+  clearTimers(); screen = 'parent'; engineScene('parent');
+  pTab = tab || pTab;
+  const tabs = [['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['set', '设置'], ['help', '使用建议']];
+  let body = '';
+  if (pTab === 'stats') body = statsHTML();
+  else if (pTab === 'progress') body = progressHTML();
+  else if (pTab === 'chars') body = charsHTML();
+  else if (pTab === 'set') body = settingsHTML();
+  else body = helpHTML();
+  app.innerHTML = topBar('家长区', (S.name ? esc(S.name) + ' · ' : '') + '认识 ' + knownCount() + ' 个字', '<button class="btn sm ghost" data-a="home">返回基地</button>') +
+    '<main class="wrap parent"><nav class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (t[0] === pTab ? ' on' : '') + '" data-a="ptab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>' + body + '</main>';
+}
+
+/* ---------- 统计 ---------- */
+function niceMax(v) { if (v <= 5) return 5; if (v <= 10) return 10; if (v <= 20) return 20; if (v <= 50) return Math.ceil(v / 10) * 10; return Math.ceil(v / 50) * 50; }
+function statsHTML() {
+  const t = today(), lg = function (d) { return S.log[d] || { a: 0, ok: 0, n: 0, s: 0, x: 0 }; };
+  const L0 = lg(t);
+  let wDays = 0, wSec = 0, wA = 0, wOk = 0;
+  for (let i = 0; i < 7; i++) { const L = lg(addDays(t, -i)); if (L.x) wDays++; wSec += L.s || 0; wA += L.a; wOk += L.ok; }
+  const unlocked = unlockedChars();
+  const tiles = '<div class="tiles">' +
+    '<div class="tile"><small>今天答题</small><b>' + L0.a + '</b><span>' + (L0.a ? '正确率 ' + Math.round(L0.ok / L0.a * 100) + '%' : '今天还没练') + '</span></div>' +
+    '<div class="tile"><small>最近 7 天</small><b>' + wDays + ' 天</b><span>共 ' + Math.round(wSec / 60) + ' 分钟' + (wA ? ' · 正确率 ' + Math.round(wOk / wA * 100) + '%' : '') + '</span></div>' +
+    '<div class="tile"><small>认识的字</small><b>' + knownCount() + '</b><span>已学课文里共 ' + unlocked.length + ' 个字</span></div>' +
+    '<div class="tile"><small>完全记住（星球）</small><b>' + planetCount() + '</b><span>连续打卡 ' + streakNow() + ' 天</span></div></div>';
+  // 近 14 天答题
+  const days = []; for (let i = 13; i >= 0; i--) days.push(addDays(t, -i));
+  const mx = niceMax(Math.max.apply(null, days.map(function (d) { return lg(d).a; }).concat([1])));
+  const cols = days.map(function (d, i) {
+    const L = lg(d), ok = L.ok, no = Math.max(0, L.a - L.ok);
+    return '<div class="cl" data-a="ctip" data-i="' + i + '" data-tip="' + esc(d.slice(5).replace('-', '月') + '日：答对 ' + ok + '，答错 ' + no + '，学了 ' + Math.round((L.s || 0) / 60) + ' 分钟，新点亮 ' + (L.n || 0) + ' 字') + '">' +
+      (ok ? '<i class="sg ok" style="height:' + (ok / mx * 100).toFixed(1) + '%"></i>' : '') + (no ? '<i class="sg no" style="height:' + (no / mx * 100).toFixed(1) + '%"></i>' : '') + '</div>';
+  }).join('');
+  const daily = '<div class="panel chart" id="ch-daily"><h4>近 14 天答题</h4><p class="sub">点柱子看当天详情</p><div class="lg"><span><i style="background:var(--s1)"></i>答对</span><span><i style="background:var(--s2)"></i>答错</span></div>' +
+    '<div class="cols"><div class="yax"><span style="bottom:100%">' + mx + '</span><span style="bottom:50%">' + (mx / 2) + '</span><span style="bottom:0">0</span></div><div class="plot"><i class="gl" style="top:0"></i><i class="gl" style="top:50%"></i>' + cols + '</div></div>' +
+    '<div class="xax">' + days.map(function (d, i) { return '<span>' + (i % 3 === 1 || i === 13 ? (i === 13 ? '今天' : +d.slice(8)) : '') + '</span>'; }).join('') + '</div>' +
+    '<details class="data"><summary>查看数据表</summary><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>答对</th><th>答错</th><th>分钟</th><th>新点亮</th></tr></thead><tbody>' +
+    days.slice().reverse().map(function (d) { const L = lg(d); return '<tr><td>' + d + '</td><td>' + L.ok + '</td><td>' + Math.max(0, L.a - L.ok) + '</td><td>' + Math.round((L.s || 0) / 60) + '</td><td>' + (L.n || 0) + '</td></tr>'; }).join('') + '</tbody></table></div></details></div>';
+  // 星星等级分布
+  const cnt = [0, 0, 0, 0, 0]; unlocked.forEach(function (c) { cnt[stageIdx(lv(c))]++; });
+  const tot = Math.max(1, unlocked.length);
+  const dist = '<div class="panel chart"><h4>已学课文的字，点亮到哪一步了</h4><p class="sub">共 ' + unlocked.length + ' 个字，越往右越熟</p>' +
+    '<div class="stack1">' + cnt.map(function (n, i) { return n ? '<i style="width:' + (n / tot * 100).toFixed(2) + '%;background:' + RAMP[i] + '" title="' + STAGE_NAMES[i] + ' ' + n + '"></i>' : ''; }).join('') + '</div>' +
+    '<div class="lg" style="margin-top:10px">' + cnt.map(function (n, i) { return '<span><i style="background:' + RAMP[i] + '"></i>' + STAGE_NAMES[i] + ' ' + n + '</span>'; }).join('') + '</div></div>';
+  // 各册进度
+  const books = '<div class="panel chart"><h4>各册认识了多少</h4><p class="sub">统编版 2024 修订版识字表</p>' + BOOKS.map(function (b) {
+    const all = Object.keys(CH).filter(function (c) { return CH[c].book === b.id; }), k = all.filter(function (c) { return lv(c) > 0; }).length;
+    return '<div class="bk"><span>' + b.name + '</span><span class="tr"><i style="width:' + (k / all.length * 100).toFixed(1) + '%"></i></span><em>' + k + ' / ' + all.length + '</em></div>';
+  }).join('') + '</div>';
+  // 学习日历
+  const now = new Date(), dow = (now.getDay() + 6) % 7, start = addDays(t, -(7 * 11 + dow));
+  let cells = '';
+  for (let i = 0; i < 84; i++) {
+    const d = addDays(start, i), fut = d > t, a = lg(d).a;
+    const h = fut ? 'fut' : a >= 40 ? 'h4' : a >= 20 ? 'h3' : a >= 10 ? 'h2' : a > 0 ? 'h1' : '';
+    cells += '<i class="' + h + '"' + (fut ? '' : ' data-a="htip" data-tip="' + d + '：答了 ' + a + ' 题"') + '></i>';
+  }
+  const heat = '<div class="panel chart" id="ch-heat"><h4>学习日历</h4><p class="sub">最近 12 周，每格一天，颜色越亮答题越多</p><div class="heat">' + cells + '</div>' +
+    '<div class="hl">少<i style="background:#232A5C"></i><i style="background:#1757ac"></i><i style="background:#2370cd"></i><i style="background:#338ced"></i><i style="background:#6aabf1"></i>多</div></div>';
+  // 最难记的字
+  const hard = Object.keys(S.cards).filter(function (c) { return S.cards[c].w > 0; }).sort(function (a, b) { const x = S.cards[a], y = S.cards[b]; return (y.w - y.r * .3) - (x.w - x.r * .3); }).slice(0, 10);
+  const hardH = '<div class="panel"><h3>最难记的字</h3>' + (hard.length ? '<div class="scroll"><table class="tbl"><thead><tr><th>字</th><th>拼音</th><th>对 / 错</th><th>现在</th><th>下次复习</th></tr></thead><tbody>' +
+    hard.map(function (c) { const k = S.cards[c]; return '<tr><td><button class="kc l' + k.l + '" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button></td><td>' + esc(info(c).py) + '</td><td>' + k.r + ' / ' + k.w + '</td><td>' + STAGE[k.l] + '</td><td>' + nextLabel(c) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="small muted" style="margin-top:8px">这些字可以在生活里多找一找，或者写在卡片上贴在家里。</p>'
+    : '<p class="muted">还没有答错过的字。</p>') + '</div>';
+  return tiles + '<div class="home" style="margin-top:16px"><div>' + daily + dist + '</div><div>' + books + heat + '</div></div>' + hardH;
+}
+function showTip(el) {
+  $$('.tipbox').forEach(function (n) { n.parentNode.removeChild(n); });
+  $$('.cl.on').forEach(function (n) { n.classList.remove('on'); });
+  const box = el.closest('.chart'); if (!box) return;
+  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const tip = document.createElement('div'); tip.className = 'tipbox'; tip.textContent = el.getAttribute('data-tip');
+  box.appendChild(tip);
+  const w = tip.offsetWidth, x = clamp(r.left - b.left + r.width / 2, w / 2 + 6, b.width - w / 2 - 6);
+  tip.style.left = x + 'px'; tip.style.top = (r.top - b.top - 6) + 'px';
+  el.classList.add('on');
+}
+
+/* ---------- 课本进度 ---------- */
+function progressHTML() {
+  const L = LESSONS[S.progress], pq = placeQueue().length;
+  return '<div class="panel sec"><h3>学校里学到哪一课了？</h3><p class="small muted">新字只会从这一课和它之前的课里出。每学完一课，就往后调一课。</p>' +
+    '<div class="fld"><span>册</span>' + bookSelect('p-book', L.book) + '</div><div class="fld"><span>课</span><span id="p-lw">' + lessonSelect('p-lesson', L.book, L.idx) + '</span></div>' +
+    '<div class="setrow"><label>预习下一课</label><div class="seg"><button class="' + (S.settings.preview ? 'on' : '') + '" data-a="prev" data-v="1">开</button><button class="' + (!S.settings.preview ? 'on' : '') + '" data-a="prev" data-v="0">关</button></div></div>' +
+    '<p class="msg">现在：<b>' + esc(L.bookName + ' · ' + L.unit + ' · ' + L.name) + '</b>。已学课文里共 ' + unlockedChars().length + ' 个字，还有 ' + newQueue().length + ' 个等着点亮。</p></div>' +
+    '<div class="panel sec"><h3>快速摸底</h3><p class="small muted">把学校已经教过、但还没点亮的字快速过一遍：孩子读，大人按“认识/不认识”。认识的直接变成亮星星，不认识的留在学习队列里。每次 20 个。</p>' +
+    '<div class="row"><button class="btn mint" data-a="place"' + (pq ? '' : ' disabled') + '>开始摸底（还有 ' + pq + ' 个）</button></div></div>' +
+    '<div class="panel sec"><h3>自定义字组</h3><p class="small muted">课外书、三年级以后的生字、或者孩子总是认错的字，都可以建一个字组。字组里的字会和课本的字一起学。</p>' +
+    (S.custom.length ? S.custom.map(function (g, i) { return '<div class="setrow"><label>' + esc(g.name) + '<small class="muted">（' + hanOnly(g.chars).length + ' 字）</small></label><button class="btn sm danger" data-a="cdel" data-i="' + i + '">删除</button></div>'; }).join('') : '') +
+    '<label class="fld" for="c-name"><span>字组名字</span><input id="c-name" maxlength="20" placeholder="例如：三年级上册 第1课" autocomplete="off"></label>' +
+    '<label class="fld" for="c-chars"><span>字（可以连着打，标点和空格会自动去掉）</span><textarea id="c-chars" placeholder="例如：秋季苹果"></textarea></label>' +
+    '<div class="row"><button class="btn" data-a="cadd">添加字组</button></div><p class="small muted">内置字库里没有的字，拼音和组词是空的，可以到“字表”里补上。</p></div>';
+}
+
+/* ---------- 字表 ---------- */
+function charsHTML() {
+  const books = allBooks();
+  if (!charBook || !books.some(function (b) { return b.id === charBook; })) charBook = (LESSONS[S.progress] || LESSONS[0]).book;
+  return '<div class="panel sec"><div class="row" style="justify-content:space-between"><h3>字表</h3><input id="q-search" style="max-width:220px" placeholder="搜一个字" value="' + esc(charQ) + '" autocomplete="off"></div>' +
+    '<nav class="tabs" style="margin:0">' + books.map(function (b) { return '<button class="tab' + (b.id === charBook ? ' on' : '') + '" data-a="cbook" data-b="' + b.id + '">' + b.name + '</button>'; }).join('') + '</nav>' +
+    '<div class="lg">' + STAGE_NAMES.map(function (n, i) { return '<span><i style="background:' + (i ? RAMP[i] : 'rgba(255,255,255,.12)') + '"></i>' + n + '</span>'; }).join('') + '</div>' +
+    '<p class="small muted">点一个字可以修改拼音、组词、记忆小故事，或者直接标记认识。</p><div id="clist">' + charList() + '</div></div>';
+}
+function charList() {
+  const q = hanOnly(charQ);
+  if (q.length) {
+    return q.map(function (c) {
+      if (!CH[c]) return '<p class="muted">“' + esc(c) + '”不在字库里，可以在“课本进度 → 自定义字组”里添加。</p>';
+      const L = LESSONS[CH[c].lesson];
+      return '<div class="setrow"><button class="kc l' + lv(c) + '" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button><span style="flex:1">' + esc(info(c).py) + ' · ' + esc(L ? L.bookName + ' ' + L.name : '') + ' · ' + STAGE[lv(c)] + '</span></div>';
+    }).join('');
+  }
+  return lessonsOf(charBook).map(function (L) {
+    const open = lessonOpen(L);
+    return '<div class="setrow" style="align-items:flex-start"><label style="width:9em;flex:none">' + esc(L.name) + (open ? '' : '<br><small class="muted">还没学到</small>') + '</label><div class="kchips" style="flex:1">' +
+      L.chars.map(function (c) { return '<button class="kc l' + lv(c) + (open ? '' : ' lk') + '" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div></div>';
+  }).join('');
+}
+function editModal(c) {
+  const x = info(c), k = S.cards[c];
+  modal('<h3 style="text-align:center;font:400 54px/1 var(--kai)">' + esc(c) + '</h3>' +
+    '<label class="fld" for="ed-py"><span>拼音（带声调）</span><input id="ed-py" value="' + esc(x.py) + '" autocomplete="off"></label>' +
+    '<label class="fld" for="ed-w"><span>组词（用逗号或空格隔开，第一个用来读音提示）</span><input id="ed-w" value="' + esc(x.words.join('，')) + '" autocomplete="off"></label>' +
+    '<label class="fld" for="ed-s"><span>记一记（小故事，可以不填）</span><textarea id="ed-s">' + esc(x.story) + '</textarea></label>' +
+    '<label class="fld" for="ed-e"><span>图片（一个表情符号，可以不填）</span><input id="ed-e" value="' + esc(x.emoji) + '" autocomplete="off"></label>' +
+    '<p class="small muted">' + STAGE[lv(c)] + (k ? ' · 对 ' + k.r + ' 次，错 ' + k.w + ' 次' : '') + ' · 下次复习：' + nextLabel(c) + '</p>' +
+    '<div class="row"><button class="btn go" data-a="edsave" data-c="' + esc(c) + '">保存</button><button class="btn ghost" data-a="mclose">取消</button></div>' +
+    '<div class="row"><button class="btn sm ghost" data-a="edknow" data-c="' + esc(c) + '">标记为认识</button><button class="btn sm danger" data-a="edreset" data-c="' + esc(c) + '">重新学这个字</button></div>');
+}
+
+/* ---------- 设置 ---------- */
+function segBtns(act, vals, cur, labels) { return '<div class="seg">' + vals.map(function (v, i) { return '<button class="' + (v === cur ? 'on' : '') + '" data-a="' + act + '" data-v="' + v + '">' + (labels ? labels[i] : v) + '</button>'; }).join('') + '</div>'; }
+function settingsHTML() {
+  const st = S.settings;
+  let eng = ''; if (NTTS) { try { eng = NTTS.engine() || ''; } catch (e) { } }
+  const voice = NTTS ? ({ ok: '使用平板自带的中文语音' + (eng ? '（' + esc(eng) + '）' : '') + '。', init: '语音正在准备，过几秒再按“试听”。', nolang: '平板的语音引擎不支持中文。请在平板“设置”里搜索“文字转语音”，选择或下载中文语音；或者关闭声音。', fail: '平板没有可用的语音引擎。请关闭声音，听音题会换成读字题。' }[nStatus()] || '')
+    : !WTTS ? '这个浏览器不能朗读。请关闭声音，听音题会换成读字题。' : voicesSeen ? (zhVoice ? '找到中文语音：' + esc(zhVoice.name) : '这台设备没有中文语音，听音题会换成读字题。') : '如果按“试听”没有声音，请关闭声音。';
+  return '<div class="panel sec">' +
+    '<div class="setrow"><label for="s-name">孩子的名字</label><input id="s-name" maxlength="12" style="max-width:220px" value="' + esc(S.name) + '" autocomplete="off"></div>' +
+    '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
+    '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
+    '<p class="small muted">建议每天 5 个新字、最多复习 20 个，大约 10 分钟。复习的字多的时候，会自动少安排新字。</p>' +
+    '<div class="setrow"><label>读音</label>' + segBtns('aud', [1, 0], st.audio ? 1 : 0, ['开', '关']) + '</div>' +
+    '<div class="setrow"><label>读音速度</label>' + segBtns('rate', [.65, .8, 1], st.rate < .75 ? .65 : st.rate < .9 ? .8 : 1, ['慢', '适中', '正常']) + '</div>' +
+    '<div class="setrow"><label>游戏音效</label>' + segBtns('sfxo', [1, 0], st.sfx ? 1 : 0, ['开', '关']) + '</div>' +
+    '<div class="setrow"><label>拼音</label>' + segBtns('pym', ['learn', 'all', 'off'], st.pinyin, ['学习时显示', '全部显示', '不显示']) + '</div>' +
+    '<p class="small muted">“学习时显示”：新字、星空、星图、组词都标拼音；做题时不显示，等答完再显示，这样孩子是在认字，不是在读拼音。刚开始学、拼音还不熟时可以选“全部显示”。</p>' +
+    '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
+    '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
+    '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
+    '<div class="panel sec"><h3>备份进度</h3><p class="small muted">进度只存在这台设备上。卸载应用、换设备之前，先复制备份码，用微信发给自己保存好。</p>' +
+    '<div class="row"><button class="btn" data-a="exp">复制备份码</button></div><textarea id="bk-out" readonly class="hide" aria-label="备份码"></textarea>' +
+    '<label class="fld" for="bk-in"><span>恢复进度：把备份码粘贴到这里</span><textarea id="bk-in"></textarea></label>' +
+    '<div class="row"><button class="btn" data-a="imp">恢复</button><button class="btn danger" data-a="wipe">清空全部数据</button></div></div>';
+}
+function helpHTML() {
+  const tips = [
+    ['每天固定时间，十分钟就停', '比如放学后或睡前。时间短、天天有，比一次练很久记得牢。'],
+    ['跟着课本进度走', '每学完一课，就到“课本进度”里往后调一课。新字只从学过的课里出，不会超前；想预习可以打开“预习下一课”。'],
+    ['第一次用先做快速摸底', '学校已经教过的字，认识的直接点亮，不用从头学，省下的时间留给真正不会的字。'],
+    ['读字题要大人陪着', '“读给爸爸妈妈听”和“快速摸底”需要大人听孩子读再按按钮。拿不准就按“还不会”，这个字会更早再出现。'],
+    ['不用担心忘记', '学过的字会在 1、2、4、7、15、30 天后再出现；答错就缩短间隔，第二天再见。'],
+    ['多表扬，别批评', '答错时孩子要点一下正确的字才能继续，这本身就是一次记忆。大人别说“怎么又忘了”，说“这颗星星还不够亮，明天再点亮它”。'],
+    ['看“最难记的字”', '统计里列出了错得最多的字，可以写成卡片贴在家里，或者在路牌、包装盒上找一找。'],
+    ['读音不对就换语音或关掉', '读音来自平板自带的“文字转语音”。读得不准可以在平板设置里换一个中文语音，或者在这里关掉读音，听音题会换成读字题。']
+  ];
+  return '<div class="sec">' + tips.map(function (t) { return '<div class="tip"><b>' + t[0] + '</b>' + t[1] + '</div>'; }).join('') +
+    '<p class="small muted">字表来源：统编版小学语文（人教社）2024 修订版书后识字表，一年级上册 280 字、下册 410 字、二年级上册 460 字、下册 450 字。拼音和组词按常用读音整理，个别多音字以课本为准，可在“字表”里修改。</p></div>';
+}
+function copyText(text, ta) {
+  function fallback() { try { ta.classList.remove('hide'); ta.value = text; ta.select(); document.execCommand('copy'); toast('已复制，也可以手动全选复制'); } catch (e) { toast('请手动全选复制下面的文字'); } }
+  ta.value = text; ta.classList.remove('hide');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('已复制备份码'); }, fallback); else fallback();
+}
+
+/* ========== 按钮动作 ========== */
+const ACT = {
+  start: startDaily, free: startFree, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
+  map: function () { showMap(); }, badges: showBadges, parent: askGate, wgo: welcomeDone,
+  mapbook: function (el) { showMap(el.getAttribute('data-b')); },
+  look: function (el) { lookModal(el.getAttribute('data-c')); },
+  say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },
+  word: function (el) { primeSpeech(); speak(el.getAttribute('data-w')); },
+  mic: micTap,
+  asrtest: function () {
+    if (!asrSupported()) { toast('这台设备没有语音识别服务'); return; }
+    const m = $('#mic');
+    if (m && m.classList.contains('on')) { asrStop(); setMic('idle'); $('#micl').textContent = '试一试'; return; }
+    setMic('listening');
+    asrStart(function (ev) {
+      if (ev.state === 'listening' || ev.state === 'processing' || ev.state === 'loading') { setMic(ev.state); if (ev.state === 'listening') toast('请说一个词，比如“天空”'); return; }
+      setMic('idle'); const l = $('#micl'); if (l) l.textContent = '试一试';
+      if (ev.state === 'result') toast('听到了：' + (ev.texts[0] || '（没听清）')); else if (ev.state === 'error') toast(asrErrText(ev.err));
+    });
+  },
+  pym: function (el) { S.settings.pinyin = el.getAttribute('data-v'); save(); showParent('set'); },
+  asro: function (el) { S.settings.asr = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
+  opt: chooseOpt, rok: function () { readAnswer(true); }, rno: function () { readAnswer(false); },
+  jok: function () { judgeAnswer(true); }, jno: function () { judgeAnswer(false); },
+  quit: function () { confirmBox('现在返回基地吗？做完的部分已经保存了。', '返回基地', quitSession); },
+  nosound: function () { modal('<h3>听不到声音？</h3><p>先看看平板是不是静音了、音量有没有开。还是没有声音，可能是平板读不了中文。</p><p>请家长在“家长 → 设置”里按“试听”检查，或者关掉读音，听音题会换成“读给爸爸妈妈听”。</p><div class="row"><button class="btn go" data-a="mclose">知道了</button></div>', true); },
+  mok: function () { const f = pendingOk; pendingOk = null; closeModal(); if (f) f(); },
+  mclose: function () { pendingOk = null; closeModal(); },
+  gateok: function () { const i = $('#gate'); if (i && parseInt(i.value, 10) === gateAns) { closeModal(); showParent(); } else toast('答案不对哦'); },
+  ptab: function (el) { showParent(el.getAttribute('data-t')); },
+  ctip: showTip, htip: showTip,
+  prev: function (el) { S.settings.preview = el.getAttribute('data-v') === '1'; save(); showParent('progress'); },
+  cadd: function () {
+    const chars = hanOnly($('#c-chars').value), name = $('#c-name').value.trim() || ('字组' + (S.custom.length + 1));
+    if (!chars.length) { toast('请先输入字'); return; }
+    S.custom.push({ name: name.slice(0, 20), chars: chars.join('') }); rebuildCustom(); save(); toast('已添加 ' + chars.length + ' 个字'); showParent('progress');
+  },
+  cdel: function (el) { const i = +el.getAttribute('data-i'); confirmBox('删除字组“' + S.custom[i].name + '”？已经学过的进度会保留。', '删除', function () { S.custom.splice(i, 1); rebuildCustom(); save(); showParent('progress'); }); },
+  cbook: function (el) { charBook = el.getAttribute('data-b'); charQ = ''; showParent('chars'); },
+  edit: function (el) { editModal(el.getAttribute('data-c')); },
+  edsave: function (el) {
+    const c = el.getAttribute('data-c'), b = CH[c] || {}, e = {};
+    const py = $('#ed-py').value.trim().slice(0, 20), w = $('#ed-w').value.split(/[,，、;；\s]+/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 4);
+    const s = $('#ed-s').value.trim().slice(0, 140), em = Array.from($('#ed-e').value.trim()).slice(0, 4).join('');
+    if (py !== b.py) e.py = py; if (w.join(',') !== (b.words || []).join(',')) e.words = w; if (s !== b.story) e.story = s; if (em !== b.emoji) e.emoji = em;
+    if (Object.keys(e).length) S.edits[c] = e; else delete S.edits[c];
+    save(); closeModal(); toast('已保存'); if (screen === 'parent') showParent();
+  },
+  edknow: function (el) { const c = el.getAttribute('data-c'), k = cardOf(c); if (k.l < 3) { k.l = 3; k.d = addDays(today(), 4); k.s = k.s || today(); } save(); closeModal(); toast('已标记为认识'); showParent(); },
+  edreset: function (el) { const c = el.getAttribute('data-c'); confirmBox('把“' + c + '”变回星尘，重新学？', '重新学', function () { delete S.cards[c]; save(); showParent(); }); },
+  npd: function (el) { S.settings.newPerDay = +el.getAttribute('data-v'); save(); showParent('set'); },
+  mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
+  aud: function (el) { S.settings.audio = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
+  sfxo: function (el) { S.settings.sfx = el.getAttribute('data-v') === '1'; save(); showParent('set'); sfx('ok'); },
+  rate: function (el) { S.settings.rate = +el.getAttribute('data-v'); save(); showParent('set'); speak('天，天空的天'); },
+  test: function () { if (!audioOn()) { toast(S.settings.audio ? '这台设备读不了中文' : '读音已关闭'); return; } primeSpeech(); speak('天，天空的天'); },
+  exp: function () { copyText(JSON.stringify(S), $('#bk-out')); },
+  imp: function () {
+    const raw = $('#bk-in').value.trim(); if (!raw) { toast('请先粘贴备份码'); return; }
+    let o; try { o = JSON.parse(raw); } catch (e) { toast('备份码不对，请完整复制'); return; }
+    if (!o || typeof o.cards !== 'object') { toast('备份码不对，请完整复制'); return; }
+    confirmBox('用备份码替换现在的进度？', '恢复', function () { S = merge(o); rebuildCustom(); save(); toast('已恢复'); showParent('stats'); });
+  },
+  wipe: function () { confirmBox('清空所有进度、星星和勋章？这一步不能撤回。', '清空', function () { S = fresh(); rebuildCustom(); save(); showWelcome(); }); }
+};
+document.addEventListener('click', function (e) {
+  const el = e.target.closest ? e.target.closest('[data-a]') : null;
+  if (!el) { if (e.target === maskEl) { pendingOk = null; closeModal(); } if (!e.target.closest || !e.target.closest('.cl')) $$('.tipbox').forEach(function (n) { n.parentNode.removeChild(n); }); return; }
+  if (el.disabled) return;
+  const f = ACT[el.getAttribute('data-a')]; if (f) f(el, e);
+});
+document.addEventListener('mouseover', function (e) { const el = e.target.closest ? e.target.closest('[data-a=ctip],[data-a=htip]') : null; if (el) showTip(el); });
+document.addEventListener('change', function (e) {
+  const id = e.target.id;
+  if (id === 'w-book') $('#w-lw').innerHTML = lessonSelect('w-lesson', e.target.value, -1);
+  if (id === 'p-book') { $('#p-lw').innerHTML = lessonSelect('p-lesson', e.target.value, -1); S.progress = +$('#p-lesson').value; save(); showParent('progress'); }
+  if (id === 'p-lesson') { S.progress = +e.target.value; save(); showParent('progress'); toast('已更新课本进度'); }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.id === 's-name') { S.name = e.target.value.trim().slice(0, 12); save(); }
+  if (e.target.id === 'q-search') { charQ = e.target.value; $('#clist').innerHTML = charList(); }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && e.target.id === 'gate') ACT.gateok();
+  if (e.key === 'Escape' && !maskEl.hidden) ACT.mclose();
+});
+document.addEventListener('pointerdown', function () { ac(); }, { once: true });
+/* 安卓返回键：先关弹窗，再退出任务，再回基地，最后才退出应用 */
+window.appBack = function () {
+  if (!maskEl.hidden) { ACT.mclose(); return 'handled'; }
+  if (session) { ACT.quit(); return 'handled'; }
+  if (screen !== 'home' && screen !== 'welcome') { showHome(); return 'handled'; }
+  return 'exit';
+};
+
+/* ========== 启动 ========== */
+load();
+engineInit();
+showHome();

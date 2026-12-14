@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'cn.midi.renzi'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "cn.midi.renzi"
+        minSdk 21          // 安卓 5.0 及以上
+        targetSdk 34
+        versionCode 5      // 以后每次更新 APK，把这个数字加 1
+        versionName "1.4"
+        ndk { abiFilters 'arm64-v8a' }   // 离线语音识别库只放了 64 位 ARM 版本
+    }
+
+    // 语音模型不压缩，读取更快
+    androidResources {
+        noCompress 'onnx'
+    }
+
+    packagingOptions {
+        jniLibs { useLegacyPackaging true }
+    }
+
+    // 和 build.sh 用同一把签名钥匙 midi.jks，这样新版本可以直接覆盖安装，孩子的进度不会丢
+    signingConfigs {
+        midi {
+            storeFile file('../midi.jks')
+            storePassword 'midi2026'
+            keyAlias 'midi'
+            keyPassword 'midi2026'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.midi
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.midi
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

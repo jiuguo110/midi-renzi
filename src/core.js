@@ -1,0 +1,321 @@
+/* ========== 工具 ========== */
+function $(s) { return document.querySelector(s); }
+function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function today() { return ymd(new Date()); }
+function addDays(s, n) { const a = s.split('-').map(Number); return ymd(new Date(a[0], a[1] - 1, a[2] + n)); }
+function diffDays(a, b) { const x = a.split('-').map(Number), y = b.split('-').map(Number); return Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 864e5); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function hanOnly(t) { const out = []; Array.from(t || '').forEach(function (c) { if (/[㐀-鿿]/.test(c) && out.indexOf(c) < 0) out.push(c); }); return out; }
+let timers = [];
+function later(f, ms) { timers.push(setTimeout(f, ms)); }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; if (typeof asrStop === 'function') asrStop(); }
+
+/* ========== 字库和课本 ========== */
+const CH = {};          // 字 -> 拼音、组词、图片、记一记、多音字、第一次出现的课
+const LESSONS = [];     // 所有课，按课本顺序
+CHAR_RAW.split('\n').forEach(function (line) {
+  if (!line) return;
+  const p = line.split('|');
+  CH[p[0]] = { c: p[0], py: p[1] || '', words: p[2] ? p[2].split(',') : [], emoji: p[3] || '', story: p[4] || '', alt: p[5] ? p[5].split(';') : [], wpy: p[6] ? p[6].split(',') : [] };
+});
+BOOKS.forEach(function (b) {
+  b.units.forEach(function (u) {
+    u.lessons.forEach(function (l) {
+      const L = { id: b.id + '-' + LESSONS.length, book: b.id, bookName: b.name, unit: u.name, name: l[0], chars: Array.from(l[1]), idx: LESSONS.length };
+      LESSONS.push(L);
+      L.chars.forEach(function (c) { if (CH[c] && CH[c].lesson === undefined) { CH[c].lesson = L.idx; CH[c].book = b.id; } });
+    });
+  });
+});
+const BASE_LESSONS = LESSONS.length;
+const TEXT_CHARS = Object.keys(CH).length;
+function rebuildCustom() {
+  LESSONS.length = BASE_LESSONS;
+  (S.custom || []).forEach(function (g, i) {
+    const chars = hanOnly(g.chars);
+    chars.forEach(function (c) { if (!CH[c]) CH[c] = { c: c, py: '', words: [], emoji: '', story: '', alt: [] }; });
+    LESSONS.push({ id: 'c-' + i, book: 'custom', bookName: '自定义字组', unit: '自定义字组', name: g.name || ('字组' + (i + 1)), chars: chars, idx: LESSONS.length, custom: true, ci: i });
+  });
+}
+function allBooks() { const l = BOOKS.map(function (b) { return { id: b.id, name: b.name }; }); if (S.custom.length) l.push({ id: 'custom', name: '自定义字组' }); return l; }
+function lessonsOf(bid) { return LESSONS.filter(function (L) { return L.book === bid; }); }
+function info(c) { const b = CH[c] || { c: c, py: '', words: [], emoji: '', story: '', alt: [] }; const e = S.edits[c]; return e ? Object.assign({}, b, e) : b; }
+/* 组词的拼音：内置词用整理好的拼音（多音字按词读），家长改过的词按单字拼音拼起来 */
+function wordPy(c, w) {
+  const b = CH[c], i = b ? b.words.indexOf(w) : -1;
+  if (i >= 0 && b.wpy && b.wpy[i]) return b.wpy[i];
+  return Array.from(w).map(function (ch) { return /[\u3400-\u9fff]/.test(ch) ? info(ch).py : ''; }).filter(Boolean).join(' ');
+}
+/* 拼音显示：learn 学习和看字时显示（题目里不显示）；all 全部显示；off 不显示 */
+function pyShow(where) { const m = S.settings.pinyin; return m === 'all' || (m === 'learn' && where === 'learn'); }
+function lessonLabel(i) { const L = LESSONS[i]; return L ? L.bookName + ' · ' + L.name : ''; }
+
+/* ========== 保存 ========== */
+const KEY = 'midi-renzi-v1', OLDKEY = 'shizi-garden-v1';
+const NSTORE = window.AndroidStore || null;
+let S = null, storageOK = true;
+function fresh() {
+  return {
+    v: 1, name: '', progress: 0, onboarded: false,
+    settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true },
+    cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {},
+    stat: { sessions: 0, bestStreak: 0, bestCombo: 0, perfect: 0, place: 0, early: 0 },
+    custom: [], edits: {}
+  };
+}
+function merge(o) {
+  const b = fresh();
+  for (const k in o) b[k] = o[k];
+  b.settings = Object.assign(fresh().settings, o.settings || {});
+  b.stat = Object.assign(fresh().stat, o.stat || {});
+  ['cards', 'log', 'badges', 'edits'].forEach(function (k) { if (!b[k] || typeof b[k] !== 'object' || Array.isArray(b[k])) b[k] = {}; });
+  if (!Array.isArray(b.custom)) b.custom = [];
+  b.progress = clamp(+b.progress || 0, 0, BASE_LESSONS - 1);
+  return b;
+}
+function load() {
+  let raw = null;
+  if (NSTORE) { try { raw = NSTORE.get() || null; } catch (e) { } }
+  try { if (!raw) raw = localStorage.getItem(KEY); localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { storageOK = false; }
+  if (NSTORE) storageOK = true;
+  S = fresh();
+  if (raw) { try { S = merge(JSON.parse(raw)); } catch (e) { } } else migrateOld();
+  rebuildCustom();
+}
+function save() {
+  const j = JSON.stringify(S);
+  if (NSTORE) { try { NSTORE.set(j); } catch (e) { } }
+  try { localStorage.setItem(KEY, j); } catch (e) { if (!NSTORE) storageOK = false; }
+}
+/* 从上一版“识字小花园”搬进度 */
+function migrateOld() {
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(OLDKEY) || 'null'); } catch (e) { }
+  if (!o || !o.chars) return;
+  S.name = o.name || '';
+  if (o.settings) { S.settings.audio = o.settings.audio !== false; S.settings.rate = o.settings.rate || 0.8; }
+  S.stars = o.stars || 0; S.streak = o.streak || 0; S.lastDone = o.lastDone || '';
+  const extra = []; let maxL = 0;
+  Object.keys(o.chars).forEach(function (c) {
+    const x = o.chars[c];
+    if (x.level > 0) S.cards[c] = { l: x.level, d: x.due || today(), r: x.right || 0, w: x.wrong || 0, s: x.since || '' };
+    if (CH[c] && CH[c].lesson !== undefined) { if (x.level > 0) maxL = Math.max(maxL, CH[c].lesson); } else extra.push(c);
+  });
+  if (extra.length) S.custom.push({ name: '以前添加的字', chars: extra.join('') });
+  S.progress = maxL; S.onboarded = true;
+  save();
+}
+
+/* ========== 星星等级和复习 ========== */
+const INTERVALS = [0, 1, 2, 4, 7, 15, 30], MAX_LEVEL = 6;
+const STAGE = ['星尘', '小星星', '小星星', '亮星星', '亮星星', '大星星', '星球'];
+const STAGE_LV = [0, 1, 3, 5, 6];
+function lv(c) { const k = S.cards[c]; return k ? k.l : 0; }
+function cardOf(c) { return S.cards[c] || (S.cards[c] = { l: 0, d: '', r: 0, w: 0, s: '' }); }
+function grade(c, ok) {
+  const k = cardOf(c), t = today();
+  if (ok) { k.l = Math.min(MAX_LEVEL, k.l + 1); k.d = addDays(t, INTERVALS[k.l]); }
+  else { k.l = Math.max(1, k.l - 2); k.d = addDays(t, 1); }
+}
+function learnNew(c) { const k = cardOf(c); if (k.l === 0) { k.l = 1; k.d = addDays(today(), 1); k.s = today(); return true; } return false; }
+function maxUnlocked() { return Math.min(BASE_LESSONS - 1, S.progress + (S.settings.preview ? 1 : 0)); }
+function lessonOpen(L) { return L.custom || L.idx <= maxUnlocked(); }
+function unlockedChars() {
+  const seen = {}, out = [];
+  LESSONS.forEach(function (L) { if (lessonOpen(L)) L.chars.forEach(function (c) { if (!seen[c]) { seen[c] = 1; out.push(c); } }); });
+  return out;
+}
+function newQueue() { return unlockedChars().filter(function (c) { return lv(c) === 0; }); }
+function learnedList() { return Object.keys(S.cards).filter(function (c) { return S.cards[c].l > 0; }); }
+function dueList() {
+  const t = today();
+  return learnedList().filter(function (c) { return S.cards[c].d && S.cards[c].d <= t; })
+    .sort(function (a, b) { const x = S.cards[a], y = S.cards[b]; return x.d < y.d ? -1 : x.d > y.d ? 1 : x.l - y.l; });
+}
+function plan() {
+  const due = dueList().slice(0, S.settings.maxReview);
+  let n = S.settings.newPerDay;
+  if (due.length >= 15) n = Math.min(n, 2); else if (due.length >= 10) n = Math.min(n, 3);
+  return { due: due, nw: newQueue().slice(0, n) };
+}
+/* 快速摸底：学校已经教过的课里，还没点亮、也没摸底过的字 */
+function placeQueue() {
+  const seen = {}, out = [];
+  LESSONS.forEach(function (L) {
+    if (!L.custom && L.idx < S.progress) L.chars.forEach(function (c) {
+      if (seen[c]) return; seen[c] = 1;
+      const k = S.cards[c];
+      if (!k || (k.l === 0 && !k.p)) out.push(c);
+    });
+  });
+  return out;
+}
+function knownCount() { return learnedList().length; }
+function planetCount() { return learnedList().filter(function (c) { return S.cards[c].l >= MAX_LEVEL; }).length; }
+function streakNow() { if (!S.lastDone) return 0; return diffDays(S.lastDone, today()) <= 1 ? S.streak : 0; }
+function nextLabel(c) {
+  const k = S.cards[c];
+  if (!k || k.l === 0) return '还没点亮';
+  const d = diffDays(today(), k.d);
+  return d <= 0 ? '今天' : d === 1 ? '明天' : d + ' 天后';
+}
+
+/* ========== 学习记录 ========== */
+function logAdd(f) {
+  const t = today(), L = S.log[t] || (S.log[t] = { a: 0, ok: 0, n: 0, s: 0, x: 0 });
+  for (const k in f) L[k] = (L[k] || 0) + f[k];
+}
+
+/* ========== 勋章 ========== */
+function bookDone(bid) {
+  const b = BOOKS.filter(function (x) { return x.id === bid; })[0]; if (!b) return false;
+  return LESSONS.filter(function (L) { return L.book === bid; }).every(function (L) { return L.chars.every(function (c) { return lv(c) > 0; }); });
+}
+function lessonsLit() { return LESSONS.filter(function (L) { return !L.custom && L.chars.every(function (c) { return lv(c) > 0; }); }).length; }
+const BADGES = [
+  { id: 'first', name: '第一次发射', desc: '完成第一次识字任务', tier: 'bronze', glyph: '1', test: function (x) { return x.sessions >= 1; } },
+  { id: 's3', name: '连续 3 天', desc: '连续 3 天完成任务', tier: 'bronze', glyph: '3天', test: function (x) { return x.best >= 3; } },
+  { id: 's7', name: '坚持一周', desc: '连续 7 天完成任务', tier: 'silver', glyph: '7天', test: function (x) { return x.best >= 7; } },
+  { id: 's30', name: '月度宇航员', desc: '连续 30 天完成任务', tier: 'gold', glyph: '30天', test: function (x) { return x.best >= 30; } },
+  { id: 'k50', name: '认识 50 字', desc: '点亮 50 颗星星', tier: 'bronze', glyph: '50', test: function (x) { return x.known >= 50; } },
+  { id: 'k100', name: '认识 100 字', desc: '点亮 100 颗星星', tier: 'silver', glyph: '100', test: function (x) { return x.known >= 100; } },
+  { id: 'k300', name: '认识 300 字', desc: '点亮 300 颗星星', tier: 'silver', glyph: '300', test: function (x) { return x.known >= 300; } },
+  { id: 'k500', name: '认识 500 字', desc: '点亮 500 颗星星', tier: 'gold', glyph: '500', test: function (x) { return x.known >= 500; } },
+  { id: 'k1000', name: '认识 1000 字', desc: '点亮 1000 颗星星', tier: 'gold', glyph: '1000', test: function (x) { return x.known >= 1000; } },
+  { id: 'p1', name: '第一颗星球', desc: '有一个字长成星球（完全记住）', tier: 'star', glyph: '球', test: function (x) { return x.planets >= 1; } },
+  { id: 'p50', name: '星球收藏家', desc: '50 个字长成星球', tier: 'star', glyph: '50', test: function (x) { return x.planets >= 50; } },
+  { id: 'c10', name: '十连击', desc: '一次任务里连续答对 10 个', tier: 'silver', glyph: '×10', test: function (x) { return x.combo >= 10; } },
+  { id: 'perfect', name: '满分任务', desc: '一次任务全部答对（至少 10 题）', tier: 'gold', glyph: '满', test: function (x) { return x.perfect >= 1; } },
+  { id: 'lesson', name: '点亮一课', desc: '一课的字全部点亮', tier: 'bronze', glyph: '课', test: function (x) { return x.lessons >= 1; } },
+  { id: 'place', name: '摸底完成', desc: '完成一次快速摸底', tier: 'bronze', glyph: '探', test: function (x) { return x.place >= 1; } },
+  { id: 'early', name: '早起的鸟儿', desc: '早上 8 点前完成任务', tier: 'silver', glyph: '早', test: function (x) { return x.early >= 1; } },
+  { id: 'b1a', name: '一年级上册通关', desc: '一年级上册的字全部点亮', tier: 'gold', glyph: '一上', test: function () { return bookDone('1a'); } },
+  { id: 'b1b', name: '一年级下册通关', desc: '一年级下册的字全部点亮', tier: 'gold', glyph: '一下', test: function () { return bookDone('1b'); } },
+  { id: 'b2a', name: '二年级上册通关', desc: '二年级上册的字全部点亮', tier: 'gold', glyph: '二上', test: function () { return bookDone('2a'); } },
+  { id: 'b2b', name: '二年级下册通关', desc: '二年级下册的字全部点亮', tier: 'gold', glyph: '二下', test: function () { return bookDone('2b'); } }
+];
+function checkBadges() {
+  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early };
+  const got = [];
+  BADGES.forEach(function (b) { if (!S.badges[b.id] && b.test(x)) { S.badges[b.id] = today(); got.push(b); } });
+  return got;
+}
+function visitorsFor(stars) { return ALIENS.filter(function (a) { return stars >= a.thr; }); }
+function nextVisitor() { return ALIENS.filter(function (a) { return S.stars < a.thr; })[0]; }
+
+/* ========== 读音 ========== */
+const NTTS = window.AndroidTTS || null;
+const WTTS = ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance !== 'undefined';
+let zhVoice = null, voicesSeen = false;
+function pickVoice() {
+  if (!WTTS) return;
+  let vs = []; try { vs = speechSynthesis.getVoices() || []; } catch (e) { }
+  if (!vs.length) return;
+  voicesSeen = true;
+  zhVoice = vs.filter(function (v) { return /zh[-_]?CN|cmn/i.test(v.lang); })[0] || vs.filter(function (v) { return /^zh/i.test(v.lang) && !/HK|TW|yue/i.test(v.lang); })[0] || vs.filter(function (v) { return /^zh/i.test(v.lang); })[0] || null;
+}
+if (WTTS) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { } }
+function nStatus() { try { return NTTS.status(); } catch (e) { return 'fail'; } }
+function ttsReady() { if (NTTS) { const s = nStatus(); return s === 'ok' || s === 'init'; } return WTTS && !(voicesSeen && !zhVoice); }
+function audioOn() { return S.settings.audio && ttsReady(); }
+function speak(text) {
+  if (!audioOn() || !text) return;
+  if (NTTS) { try { NTTS.speak(String(text), Number(S.settings.rate) || 0.8); } catch (e) { } return; }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = S.settings.rate; if (zhVoice) u.voice = zhVoice; speechSynthesis.speak(u); } catch (e) { }
+}
+function promptOf(c) { const w = info(c).words[0]; return w ? (w.length <= 3 ? c + '，' + w + '的' + c : c + '，' + w) : c; }
+function sayChar(c) { speak(promptOf(c)); }
+function primeSpeech() { try { if (!NTTS && WTTS && audioOn()) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { } }
+
+/* ========== 语音识别：米迪听孩子读 ==========
+   安卓应用里用平板自带的语音识别服务（AndroidASR），网页里用浏览器的语音识别。
+   识别结果转成拼音再比较：读对了就自动算对；没对上不算错，请大人判断。 */
+const NASR = window.AndroidASR || null;
+const WASR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let asrCb = null, wrec = null;
+function asrSupported() { if (NASR) { try { return !!NASR.available(); } catch (e) { return false; } } return !!WASR; }
+function asrOn() { return S.settings.asr && asrSupported(); }
+function asrKind() { if (NASR) { try { return NASR.kind ? NASR.kind() : 'system'; } catch (e) { return 'system'; } } return WASR ? 'web' : 'none'; }
+/* 读字题让孩子读组词：两个字的词比单个字好认得多 */
+function readWord(c) { const w = info(c).words.filter(function (x) { return x.length >= 2 && x.length <= 4 && x.indexOf('，') < 0; })[0]; return w || ''; }
+function asrStart(cb) {
+  asrCb = cb;
+  try { if (NTTS) NTTS.stop(); else if (WTTS) speechSynthesis.cancel(); } catch (e) { }
+  if (NASR) { try { NASR.start(); } catch (e) { window.asrError('start'); } return; }
+  if (!WASR) { window.asrError('none'); return; }
+  try {
+    wrec = new WASR(); wrec.lang = 'zh-CN'; wrec.maxAlternatives = 5; wrec.interimResults = false; wrec.continuous = false;
+    let got = false;
+    wrec.onstart = function () { window.asrState('listening'); };
+    wrec.onspeechend = function () { window.asrState('processing'); };
+    wrec.onresult = function (e) { got = true; const t = [], r = e.results[0]; for (let i = 0; i < r.length; i++) t.push(r[i].transcript); window.asrResult(JSON.stringify(t)); };
+    wrec.onerror = function (e) { got = true; window.asrError(String(e.error || 'error')); };
+    wrec.onend = function () { if (!got) window.asrError('nomatch'); };
+    wrec.start();
+  } catch (e) { window.asrError('start'); }
+}
+function asrStop() {
+  if (!asrCb) return;
+  asrCb = null;
+  try { if (NASR) NASR.stop(); else if (wrec) wrec.abort(); } catch (e) { }
+}
+window.asrState = function (s) { if (asrCb) asrCb({ state: s }); };
+window.asrResult = function (j) { let t = []; try { t = JSON.parse(j) || []; } catch (e) { } const cb = asrCb; asrCb = null; if (cb) cb({ state: 'result', texts: t }); };
+window.asrError = function (code) { const cb = asrCb; asrCb = null; if (cb) cb({ state: 'error', err: String(code) }); };
+const DIGIT = { '0': '零', '1': '一', '2': '二', '3': '三', '4': '四', '5': '五', '6': '六', '7': '七', '8': '八', '9': '九' };
+function toneless(p) { return String(p || '').toLowerCase().replace(/[ǖǘǚǜü]/g, 'v').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); }
+function readingsOf(c) { const x = info(c), r = [toneless(x.py)]; (x.alt || []).forEach(function (a) { r.push(toneless(a.split(' ')[0])); }); return r.filter(Boolean); }
+/* 识别出的字里有目标字，或者读音（不管声调）和目标字一样，就算读对 */
+function asrMatch(target, texts) {
+  const want = readingsOf(target);
+  for (let k = 0; k < texts.length; k++) {
+    const t = String(texts[k] || '').replace(/10/g, '十').replace(/[0-9]/g, function (d) { return DIGIT[d]; });
+    const hs = hanOnly(t);
+    const clean = t.replace(/[，。！？、,.!?\s]/g, '');
+    if (hs.indexOf(target) >= 0) return { ok: true, heard: clean };
+    for (let i = 0; i < hs.length; i++) if (CH[hs[i]] && readingsOf(hs[i]).some(function (r) { return want.indexOf(r) >= 0; })) return { ok: true, heard: clean };
+  }
+  return { ok: false, heard: String(texts[0] || '').replace(/[，。！？,.!?]/g, '') };
+}
+function asrErrText(e) {
+  if (e === 'perm' || e === '9' || e === 'not-allowed' || e === 'service-not-allowed') return '要先允许使用麦克风：请在平板“设置 → 应用 → 米迪认字 → 权限”里打开麦克风。现在请大人判断。';
+  if (e === 'none') return '这台设备没有语音识别服务，请大人判断。';
+  if (e === '1' || e === '2' || e === '4' || e === 'network') return '语音识别要联网，请检查网络，或者请大人判断。';
+  if (e === '8') return '米迪正忙，等一下再按。';
+  if (e === 'audio') return '麦克风被别的应用占用了，请关掉别的应用再试，或者请大人判断。';
+  if (e === 'nospeech') return '米迪没听到声音，按一下麦克风，大声读出来吧。';
+  return '米迪没听清，再大声读一次吧。';
+}
+
+/* ========== 干扰项 ========== */
+const SIMILAR = ['人入八大', '日目白田', '大太天夫', '土士王工', '木本禾米', '鸟乌马', '己已', '口日田中', '子了', '几九儿', '今会令', '小少水', '问间门们', '左右石在', '来米', '手毛', '目自白', '见贝只', '他她地也', '云去会', '爸把巴吧', '青清晴睛请情', '马妈吗', '早草', '红江工', '刀力方', '出山', '二三', '四西回', '五王', '十千干', '白百', '羊美', '禾和秋', '开井', '午牛年', '东车', '头买', '看着', '鸭鸡', '笑哭', '拍打', '跑跳', '冬条', '雨两', '林森木', '明朋月', '休体', '从众', '男田力', '尖尘小', '未末', '万方', '住往注', '睛晴', '拔拨', '哪那', '很跟根', '读续', '他地池驰', '己已巳', '洋样', '饭饮', '处外', '历厉', '辨辩', '狼浪', '情晴请清', '包抱跑泡饱', '方放房访', '皮被披波破', '工功攻', '冷今令', '底低', '游泳', '快块', '哥歌', '晚挽', '湖胡', '蜂峰锋', '慕墓幕', '园圆', '鸟岛', '坐座', '直真', '凉晾', '燕热', '季李'];
+function simOf(c) { const out = []; SIMILAR.forEach(function (g) { if (g.indexOf(c) >= 0) Array.from(g).forEach(function (x) { if (x !== c && out.indexOf(x) < 0) out.push(x); }); }); return out; }
+function distract(c, n) {
+  const used = [c], out = [], maxSim = lv(c) >= 3 ? n : 1;
+  function add(x, lim) { if (out.length < lim && used.indexOf(x) < 0) { out.push(x); used.push(x); } }
+  shuffle(simOf(c)).forEach(function (x) { add(x, maxSim); });
+  shuffle(learnedList()).slice(0, 60).forEach(function (x) { add(x, n); });
+  shuffle(unlockedChars()).slice(0, 60).forEach(function (x) { add(x, n); });
+  shuffle(Object.keys(CH)).slice(0, 80).forEach(function (x) { add(x, n); });
+  return out;
+}
+const PIC_CONFLICT = ['鸟鸭鸡', '云雨', '水海', '木禾草竹', '米禾', '蛋鸡', '奶牛', '书画笔'];
+function conflict(a, b) { return PIC_CONFLICT.some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
+function picDistract(c, n) {
+  const e = info(c).emoji;
+  const pool = Object.keys(CH).filter(function (x) { const ex = info(x).emoji; return x !== c && ex && ex !== e && !conflict(c, x); });
+  const mine = shuffle(pool.filter(function (x) { return lv(x) > 0; })), rest = shuffle(pool.filter(function (x) { return lv(x) === 0; }));
+  return mine.concat(rest).slice(0, n);
+}
+function pickType(c) {
+  const t = [];
+  if (audioOn()) t.push('listen', 'listen');
+  t.push('read');
+  if (info(c).emoji) t.push('pic');
+  return pick(t);
+}

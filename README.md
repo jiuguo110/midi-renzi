@@ -1,0 +1,97 @@
+# 米迪认字
+
+给小学一、二年级孩子的太空主题认字游戏。产品说明见 `产品设计.md`。
+
+## 装到平板上
+
+1. 把 `米迪认字.apk` 发到平板，用 QQ、网盘、数据线都可以。用微信发时文件名可能变成 `米迪认字.apk.1`，改回 `.apk` 就行。
+2. 点开安装。提示“未知来源应用”时按提示允许。
+   **华为平板**：如果开着“纯净模式”，要先在“设置”里搜索“纯净模式”并退出，才能安装应用商店以外的应用。纯血鸿蒙（HarmonyOS NEXT / 5.0 以后）装不了 APK，可以在“设置 → 关于平板”里看系统版本。
+3. 第一次打开，家长填孩子名字，选“学校学到哪一课”，然后建议做一次快速摸底。
+
+## 读音
+
+读音来自平板自带的“文字转语音”。到 **家长 → 设置** 按“试听”检查：
+
+- 能读出“天，天空的天”就正常。
+- 提示语音引擎不支持中文：在平板“设置”里搜索“文字转语音”，选择或下载中文语音。
+- 实在没有中文语音：关掉读音，听音题会换成“读给爸爸妈妈听”。
+
+## 语音识别（米迪听你读）
+
+读字题里有麦克风按钮，孩子按一下读出来，米迪听出读对了就自动算对；没听对不算错，大人还可以按“读对了/还不会”。
+
+- 第一次按麦克风，平板会问能不能使用麦克风，请选“允许”。
+- 开了语音识别时，读字题会在大字下面显示一个组词（比如“人”显示“大**人**”），请孩子读这个词。两个字的词比单个字好认得多，所以判断更准。
+- 从 1.2 版起，APK 里自带离线语音识别（不用联网，也不依赖平板系统的识别服务），所以安装包大约 93MB。
+- 每次打开应用后第一次用，米迪要花几秒“准备耳朵”（加载模型），按钮上会显示“米迪在准备耳朵…”。
+- 到 **家长 → 设置** 按“米迪听你读”旁边的“试一试”，说一个词，看米迪听到了什么。
+- 按下麦克风后，按钮变成跟着声音跳动的声波，周围有光圈随音量变大变小；读完后变成跳动的小点，表示“米迪在想”。
+- 只支持 64 位平板（华为 MatePad 11 是 64 位的，没问题）。
+- 离线识别加载失败时，会改用平板系统自带的识别服务；也没有的话，麦克风按钮自动隐藏，读字题照旧由大人判断。
+- 不想用可以在设置里关掉。
+
+## 屏幕常亮
+
+应用打开时屏幕一直亮着，不会自动休眠锁屏（从 1.4 版起）。切到别的应用、回到桌面或按电源键后，平板照常休眠。
+
+## 拼音
+
+默认“学习时显示”：新字、星空、星图、组词都标拼音，做题时不显示、答完再显示。可以在 **家长 → 设置 → 拼音** 改成“全部显示”或“不显示”。
+
+## 进度和备份
+
+- 进度存在应用里。**卸载会删除进度**，卸载或换平板前，先在 **家长 → 设置** 复制备份码，用微信发给自己存好。
+- 用同一把签名钥匙打包的新版本可以直接覆盖安装，进度不会丢。
+
+## 文件
+
+| 文件 | 用途 |
+| --- | --- |
+| `米迪认字.apk` | 安装包 |
+| `dist/米迪认字.html` | 网页版，电脑或平板浏览器直接打开就能用 |
+| `midi.jks` | 签名钥匙（密码 `midi2026`），**一定要保存好** |
+| `src/` | 源代码：`style.css` 样式，`art.js` 米迪和外星朋友，`core.js` 字库和复习算法，`engine.js` 游戏引擎和音效，`ui.js` 孩子的画面，`parent.js` 家长区，`data.js` 字表（自动生成） |
+| `tools/books_raw.py` | 一、二年级四册识字表，按单元和课 |
+| `tools/build_data.py` | 生成 `src/data.js`：拼音、组词、多音字（需要 `pip install pypinyin jieba`） |
+| `tools/fix_words.txt`、`curated.txt` | 人工校对的组词、拼音、记忆小故事、图片 |
+| `tools/build_html.py` | 把源文件和 PixiJS 合成一个离线网页 |
+| `tools/make_icons.py` | 用米迪的矢量图生成应用图标（需要 playwright） |
+| `vendor/pixi.min.js` | PixiJS 7.4.2（MIT 许可） |
+| `app/` | 安卓项目：`MainActivity.java` 是 WebView 套壳、读音接口、存储接口和返回键 |
+
+## 重新打包
+
+```bash
+# 改了字表时
+python3 tools/build_data.py
+# 合成网页并打包 APK（发新版本时把版本号加 1）
+BT=~/Library/Android/sdk/build-tools/35.0.0 \
+ANDROID_JAR=~/Library/Android/sdk/platforms/android-35/android.jar \
+VERSION_CODE=5 VERSION_NAME=1.4 ./build.sh
+```
+
+也可以用 Android Studio 打开这个文件夹，选 Build → Build APK(s)。打包前先运行 `python3 tools/build_html.py`，把网页更新进 `app/src/main/assets/index.html`。工程已设置成用 `midi.jks` 签名，并使用 Android Gradle Plugin 8.5.2；没有附带 Gradle Wrapper，Android Studio 会提示使用本机 Gradle。Gradle 工程文件没有在打包环境里实际运行过，`米迪认字.apk` 是用 `build.sh` 打包并校验过的。
+
+## 加三年级以后的字
+
+在 `tools/books_raw.py` 的 `BOOKS` 里按同样格式加一册（册编号、册名、单元、课名、字），然后运行 `tools/build_data.py` 和 `build.sh`。家长也可以直接在应用的“课本进度 → 自定义字组”里添加。
+
+## 离线语音识别用到的开源项目
+
+- 识别引擎：[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) v2.0.4（Apache 2.0 许可，见 `LICENSE-sherpa-onnx`）。Java 接口代码在 `app/src/main/java/com/k2fsa/sherpa/onnx/`，安卓原生库在 `app/src/main/jniLibs/arm64-v8a/`。
+- 识别模型：Paraformer 中文小模型 int8 版（来自 FunASR / ModelScope，sherpa-onnx 转换版本），在 `app/src/main/assets/asr/`。
+- 自己写的部分：`AsrCore.java`（调用识别器）、`Endpointer.java`（按音量判断孩子开始说话、说完了）、`MainActivity.java` 里的录音和桥接。
+
+## 在平板上自动测试语音识别（不用人开口）
+
+平板用 USB 连好 Mac，能用 `adb devices` 看到，装好 1.3 及以上版本后运行：
+
+```bash
+python3 tools/asr_device_test.py          # 默认测 24 个字，第一次生成音频要几分钟
+python3 tools/asr_device_test.py --n 20   # 少测一些
+```
+
+脚本用 Mac 自带的中文语音把组词读成音频（还会调高音调模拟孩子的声音），推到平板上，让应用用和孩子读时一样的断句和识别逐个识别，再按应用里的规则算出“读对的词判对了多少”“故意读错的被误判成对的有多少”，以及平板上识别一个词要多久。
+
+还有一个单次测试的办法：把一段 16kHz 单声道的 wav 推到 `/sdcard/Android/data/cn.midi.renzi/files/asrtest/mic.wav`，再按麦克风，应用会用这段音频代替麦克风（用一次就删掉），可以测整个界面流程。日志标签是 `MidiASR`：`adb logcat -s MidiASR`。
