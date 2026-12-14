@@ -783,7 +783,8 @@ function showMap(bid) {
 /* ---------- 勋章 ---------- */
 function showBadges() {
   clearTimers(); screen = 'badges'; engineScene('badges');
-  app.innerHTML = topBar('我的勋章', '完成任务、坚持打卡、点亮更多星星，就能拿到勋章', '<button class="btn sm ghost" data-a="home">返回基地</button>') +
+  const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
+  app.innerHTML = '<div class="m2" style="padding-bottom:0;min-height:0"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">我的奖章</h2><span class="s2stars">' + ICO.medal + '<b>' + nb + ' / ' + BADGES.length + '</b></span></header></div>' +
     '<main class="wrap"><div class="medals">' + BADGES.map(function (b) {
       const on = !!S.badges[b.id];
       return '<div class="panel medal' + (on ? '' : ' off') + '">' + medalSVG(b, on) + '<b>' + esc(b.name) + '</b><small>' + esc(b.desc) + (on ? '<br>' + esc(S.badges[b.id]) : '') + '</small></div>';
