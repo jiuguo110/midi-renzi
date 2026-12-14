@@ -323,7 +323,7 @@ function picDistract(c, n) {
 }
 function pickType(c) {
   const t = [];
-  if (audioOn()) t.push('listen', 'listen');
+  if (audioOn()) t.push('listen', 'listen'); else t.push('py');   // 没有声音时：看拼音找字
   t.push('read');
   if (info(c).emoji) t.push('pic');
   return pick(t);

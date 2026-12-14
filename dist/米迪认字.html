@@ -616,6 +616,8 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @keyframes mo2{0%,36%{opacity:0;transform:scale(1.1)}48%,66%{opacity:1;transform:none}80%,100%{opacity:0;transform:scale(.85)}}
 @keyframes mo3{0%,70%{opacity:0;transform:scale(.7)}86%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.bigchar.hasmorph .m1,.bigchar.hasmorph .m2,.bigchar.hasmorph .mcap{animation:none;opacity:0}.bigchar.hasmorph .bc,.bigchar.hasmorph .bpy{animation:none}}
+.pyq{font-size:clamp(64px,14vw,120px);font-weight:900;color:#FFD23F;letter-spacing:4px;line-height:1.1;text-shadow:0 0 30px rgba(255,210,63,.5)}
+@media (orientation:landscape) and (max-height:820px){.pyq{font-size:min(14vh,96px)}}
 
 </style>
 </head>
@@ -3764,7 +3766,7 @@ function picDistract(c, n) {
 }
 function pickType(c) {
   const t = [];
-  if (audioOn()) t.push('listen', 'listen');
+  if (audioOn()) t.push('listen', 'listen'); else t.push('py');   // 没有声音时：看拼音找字
   t.push('read');
   if (info(c).emoji) t.push('pic');
   return pick(t);
@@ -4190,7 +4192,7 @@ function startDaily() {
   if (!p.due.length && !p.nw.length) { toast('现在没有要点亮的星星'); return showHome(); }
   const steps = [];
   p.nw.forEach(function (c) { steps.push({ k: 'learn', c: c }); });
-  p.nw.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: audioOn() ? 'listen' : (info(c).emoji ? 'pic' : 'read'), g: false }); });
+  p.nw.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: audioOn() ? 'listen' : (info(c).emoji ? 'pic' : 'py'), g: false }); });
   let teach = 0;
   shuffle(p.due).forEach(function (c) {
     // 米迪认错了，你来教：每天最多 2 次，只用在有形近字的复习字上
@@ -4337,7 +4339,7 @@ function showStep() {
     bud = buddy('这个字认识吗？', '这个字认识吗？');
   } else {
     if (st.t === 'pic' && (!x.emoji || picDistract(c, 3).length < 1)) st.t = audioOn() ? 'listen' : 'read';
-    if (st.t === 'listen' && !audioOn()) st.t = x.emoji ? 'pic' : 'read';
+    if (st.t === 'listen' && !audioOn()) st.t = x.emoji ? 'pic' : 'py';
     if (st.t === 'read') {
       rocketMode('hide');
       const w = readWord(c);
@@ -4373,14 +4375,15 @@ function showStep() {
       const rock = st.v === 'rock';
       const head = st.t === 'listen'
         ? '<div class="earw"><button class="earb" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button><span>再听一遍</span></div>'
+        : st.t === 'py' ? '<div class="pyq">' + esc(x.py) + '</div>'
         : '<div class="radar" aria-hidden="true"><span>' + esc(x.emoji) + '</span></div>';
       body = head + '<div class="field2' + (st.opts.length > 4 ? ' six' : '') + '">' + st.opts.map(function (o, i) {
-        const op = pyShow('quiz') ? '<small class="opy">' + esc(info(o).py) + '</small>' : '';
+        const op = pyShow('quiz') && st.t !== 'py' ? '<small class="opy">' + esc(info(o).py) + '</small>' : '';
         return rock ? '<button class="opt rock r' + (i % 4) + '" style="--d:' + (i * .41).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '">' + op + '<b>' + esc(o) + '</b></button>'
           : '<button class="opt ufo" style="--d:' + (i * .37).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '"><span class="dome">' + op + '<b>' + esc(o) + '</b></span><span class="saucer"><i></i><i></i><i></i></span></button>';
       }).join('') + '</div>' + (st.t === 'listen' ? '<button class="link" data-a="nosound">听不到声音？</button>' : '');
-      const q = st.t === 'listen' ? (rock ? '哪块陨石是它？' : '它在哪个飞碟上？') : '雷达发现了它，<br>是哪个字？';
-      bud = buddy(q, st.t === 'listen' ? (rock ? '找一找，' : '找一找，') + promptOf(c) : '雷达发现了它，是哪个字？');
+      const q = st.t === 'listen' ? (rock ? '哪块陨石是它？' : '它在哪个飞碟上？') : st.t === 'py' ? '看拼音，<br>找出这个字！' : '雷达发现了它，<br>是哪个字？';
+      bud = buddy(q, st.t === 'listen' ? '找一找，' + promptOf(c) : st.t === 'py' ? '看拼音，找出这个字！' : '雷达发现了它，是哪个字？');
       later(function () { speak(session.say); }, 450);
     }
   }
@@ -4402,7 +4405,7 @@ function result(st, ok) {
   if (st.fin && learnNew(st.c)) { session.newDone.push(st.c); session.stars++; S.stars++; }
   if (!ok && !st.r) {
     const pos = Math.min(session.steps.length, session.i + 3);
-    session.steps.splice(pos, 0, { k: 'quiz', c: st.c, t: audioOn() ? 'listen' : (info(st.c).emoji ? 'pic' : 'read'), g: false, r: true });
+    session.steps.splice(pos, 0, { k: 'quiz', c: st.c, t: audioOn() ? 'listen' : (info(st.c).emoji ? 'pic' : 'py'), g: false, r: true });
   }
   save(); updHud();
 }
