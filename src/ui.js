@@ -668,7 +668,7 @@ function hatSVG(id) {
 function treasureSVG(t) {
   if (t.k === 'hat') return hatSVG(t.id);
   if (t.k === 'paint') return '<svg viewBox="0 0 24 30"><path d="M12 1c3.5 2.5 5.5 7 5.5 11.5L15 18H9l-2.5-5.5C6.5 8 8.5 3.5 12 1z" fill="' + t.c + '" stroke="#fff" stroke-width="1"/><circle cx="12" cy="9" r="2.4" fill="#4CC9F0" stroke="#fff" stroke-width=".8"/><path d="M9 18l-4 4 1.5-7M15 18l4 4-1.5-7" fill="#FF6B6B"/><path d="M10 18l2 7 2-7z" fill="#FFD23F"/></svg>';
-  const sh = { 'stk-heart': '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>', 'stk-moon': '<path d="M15 3a9 9 0 100 18 7 7 0 010-18z"/>', 'stk-comet': '<circle cx="15" cy="9" r="5"/><path d="M11 12L3 20M12 14l-5 7M9 10l-6 5" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
+  const sh = { 'stk-heart': '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>', 'stk-moon': '<path d="M15 3A9 9 0 1 0 21 15A7 7 0 0 1 15 3z"/>', 'stk-comet': '<circle cx="15" cy="9" r="5"/><path d="M11 12L3 20M12 14l-5 7M9 10l-6 5" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
     'stk-planet': '<circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="13" rx="11" ry="3" fill="none" stroke="#fff" stroke-width="1.5"/>', 'stk-sun': '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
     'stk-rainbow': '<path d="M3 17a9 9 0 0118 0" fill="none" stroke="#FF6B6B" stroke-width="2.5"/><path d="M6 17a6 6 0 0112 0" fill="none" stroke="#FFD23F" stroke-width="2.5"/><path d="M9 17a3 3 0 016 0" fill="none" stroke="#3DDC97" stroke-width="2.5"/>' };
   return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#fff" opacity=".95"/><g fill="' + t.c + '">' + (sh[t.id] || '') + '</g></svg>';
@@ -692,6 +692,16 @@ function openChest() {
   if (r) r.innerHTML = '<div class="prize">' + treasureSVG(t) + '<b>' + esc(t.name) + '</b>' + (t.k === 'hat' ? '<small>米迪戴上啦！</small>' : '<small>收进宝箱收藏</small>') + '</div>';
   buddyMood('joy', '哇！是' + esc(t.name) + '！<br><small>明天还有新惊喜</small>');
   speak('哇！是' + t.name + '！');
+}
+/* 考考爸爸妈妈：结束时孩子拿一个今天的字去考大人 */
+function quizParentHTML(c) {
+  return '<div class="qpar"><span class="qc">' + esc(c) + '</span><div><b>去考考爸爸妈妈！</b><small>问他们：这个字念什么？组个词？</small>' +
+    '<button class="btn mint" data-a="qreveal" data-c="' + esc(c) + '">' + SPK + '揭晓答案</button></div></div>';
+}
+function qReveal(el) {
+  const c = el.getAttribute('data-c'), x = info(c);
+  el.outerHTML = '<p class="qans"><b>' + esc(x.py) + '</b>' + (x.words.length ? ' · ' + esc(x.words.slice(0, 2).join('、')) : '') + '</p>';
+  speak(promptOf(c));
 }
 function finish() {
   clearTimers(); screen = 'done';
@@ -728,6 +738,7 @@ function finish() {
     '<h2 class="fint">' + title + '</h2><p class="got">' + ICO.star + '+' + session.stars + '</p>' +
     (daily ? '<button class="chestb" data-a="chest" aria-label="打开宝箱">' + CHEST_C + '</button><div id="prize"></div>' : '') +
     (lit.length ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
+    (daily && lit.length ? quizParentHTML(pick(lit)) : '') +
     fuel +
     badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新奖章：' + esc(b.name) + '<br><small class="muted">' + esc(b.desc) + '</small></div></div>'; }).join('') +
     (more ? '<div class="row center">' + more + '</div>' : '') +

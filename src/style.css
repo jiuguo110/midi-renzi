@@ -610,3 +610,11 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @media (prefers-reduced-motion:reduce){.bigchar.hasmorph .m1,.bigchar.hasmorph .m2,.bigchar.hasmorph .mcap{animation:none;opacity:0}.bigchar.hasmorph .bc,.bigchar.hasmorph .bpy{animation:none}}
 .pyq{font-size:clamp(64px,14vw,120px);font-weight:900;color:#FFD23F;letter-spacing:4px;line-height:1.1;text-shadow:0 0 30px rgba(255,210,63,.5)}
 @media (orientation:landscape) and (max-height:820px){.pyq{font-size:min(14vh,96px)}}
+.qpar{display:flex;align-items:center;gap:16px;background:#FFF8E7;color:#151A4F;border-radius:26px;padding:14px 20px;max-width:600px;width:calc(100% - 40px);box-sizing:border-box;text-align:left}
+.qpar .qc{width:96px;height:96px;flex:0 0 auto;border-radius:22px;background:#fff;border:4px solid #FFD23F;display:flex;align-items:center;justify-content:center;font:400 72px/1 var(--kai)}
+.qpar b{display:block;font-size:22px}.qpar small{display:block;font-size:16px;color:#5A63B8;margin:2px 0 8px}
+.qpar .btn{min-height:48px;font-size:18px}
+.qans{margin:4px 0 0;font-size:20px;color:#151A4F}.qans b{color:#E0A800;font-size:26px}
+@media (orientation:landscape) and (max-height:820px){.qpar .qc{width:72px;height:72px;font-size:54px}}
+.chestb{margin-top:26px}
+@media (max-width:520px){.chestb .chest{width:44vw}.fin .s2main{gap:10px}}

@@ -191,7 +191,7 @@ function copyText(text, ta) {
 /* ========== 按钮动作 ========== */
 const ACT = {
   start: startDaily, free: startFree, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
-  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, remorph: remorph, wear: wearIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
+  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },

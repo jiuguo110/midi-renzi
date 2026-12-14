@@ -1,4 +1,4 @@
-# 网页自动走查（Playwright）
+# 网页自动走查（Playwright）：一天的完整航线
 import sys
 from playwright.sync_api import sync_playwright
 import os, pathlib
@@ -41,6 +41,6 @@ with sync_playwright() as p:
             else:
                 pg.click('#mic',force=True); pg.wait_for_timeout(2300)
         pg.wait_for_timeout(150)
-    pg.wait_for_timeout(1500); pg.screenshot(path=f'S_{N}_finish.png'); pg.click('[data-a=chest]',force=True); pg.wait_for_timeout(1200); pg.screenshot(path=f'S_{N}_chest.png'); pg.click('[data-a=home]',force=True); pg.wait_for_timeout(800); pg.screenshot(path=f'S_{N}_home2.png')
+    pg.wait_for_timeout(1500); pg.screenshot(path=f'S_{N}_finish.png'); pg.click('[data-a=chest]',force=True); pg.wait_for_timeout(1200); pg.click('[data-a=qreveal]',force=True) if pg.query_selector('[data-a=qreveal]') else None; pg.wait_for_timeout(300); pg.screenshot(path=f'S_{N}_chest.png'); pg.click('[data-a=home]',force=True); pg.wait_for_timeout(800); pg.screenshot(path=f'S_{N}_home2.png')
     said=pg.evaluate("window.__said.slice(0,12)")
     print('steps done',i,'shots',list(shots)); print('said',said[:8]); print('errors',errs[:5])
