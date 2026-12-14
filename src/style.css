@@ -596,3 +596,15 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .tr.on{border-color:#FFD23F}
 .tr.no{color:#5A63B8;font-size:34px;font-weight:900}
 .modal{max-height:88vh;overflow:auto}
+/* ===== 字从图画里变出来 ===== */
+.morph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.morph svg{position:absolute;width:62%;height:62%;opacity:0}
+.morph .mcap{position:absolute;bottom:8%;font-size:24px;font-weight:900;color:#C9CFF5;opacity:0}
+.bigchar.hasmorph .m1{animation:mo1 4.2s ease forwards}
+.bigchar.hasmorph .m2{animation:mo2 4.2s ease forwards}
+.bigchar.hasmorph .mcap{animation:mo1 4.2s ease forwards}
+.bigchar.hasmorph .bc,.bigchar.hasmorph .bpy{animation:mo3 4.2s ease forwards}
+@keyframes mo1{0%{opacity:0;transform:scale(.6)}10%,34%{opacity:1;transform:none}46%,100%{opacity:0;transform:scale(.9)}}
+@keyframes mo2{0%,36%{opacity:0;transform:scale(1.1)}48%,66%{opacity:1;transform:none}80%,100%{opacity:0;transform:scale(.85)}}
+@keyframes mo3{0%,70%{opacity:0;transform:scale(.7)}86%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.bigchar.hasmorph .m1,.bigchar.hasmorph .m2,.bigchar.hasmorph .mcap{animation:none;opacity:0}.bigchar.hasmorph .bc,.bigchar.hasmorph .bpy{animation:none}}

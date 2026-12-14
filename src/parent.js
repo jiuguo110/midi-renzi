@@ -157,6 +157,7 @@ function settingsHTML() {
     '<div class="setrow"><label>读音</label>' + segBtns('aud', [1, 0], st.audio ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><label>读音速度</label>' + segBtns('rate', [.65, .8, 1], st.rate < .75 ? .65 : st.rate < .9 ? .8 : 1, ['慢', '适中', '正常']) + '</div>' +
     '<div class="setrow"><label>游戏音效</label>' + segBtns('sfxo', [1, 0], st.sfx ? 1 : 0, ['开', '关']) + '</div>' +
+    '<div class="setrow"><label>手指描一描<small class="muted">（认新字后描一遍）</small></label><div class="seg"><button class="' + (S.settings.trace !== false ? 'on' : '') + '" data-a="trc" data-v="1">开</button><button class="' + (S.settings.trace === false ? 'on' : '') + '" data-a="trc" data-v="0">关</button></div></div>' +
     '<div class="setrow"><label>拼音</label>' + segBtns('pym', ['learn', 'all', 'off'], st.pinyin, ['学习时显示', '全部显示', '不显示']) + '</div>' +
     '<p class="small muted">“学习时显示”：新字、星空、星图、组词都标拼音；做题时不显示，等答完再显示，这样孩子是在认字，不是在读拼音。刚开始学、拼音还不熟时可以选“全部显示”。</p>' +
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
@@ -190,7 +191,7 @@ function copyText(text, ta) {
 /* ========== 按钮动作 ========== */
 const ACT = {
   start: startDaily, free: startFree, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
-  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, wear: wearIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
+  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, remorph: remorph, wear: wearIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },
@@ -218,6 +219,7 @@ const ACT = {
   gateok: function () { const i = $('#gate'); if (i && parseInt(i.value, 10) === gateAns) { closeModal(); showParent(); } else toast('答案不对哦'); },
   ptab: function (el) { showParent(el.getAttribute('data-t')); },
   ctip: showTip, htip: showTip,
+  trc: function (el) { S.settings.trace = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
   autoadv: function (el) { S.settings.auto = el.getAttribute('data-v') === '1'; save(); showParent('progress'); },
   prev: function (el) { S.settings.preview = el.getAttribute('data-v') === '1'; save(); showParent('progress'); },
   cadd: function () {

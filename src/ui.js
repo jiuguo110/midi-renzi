@@ -218,6 +218,22 @@ function extraHTML(c) {
     (x.story ? '<p class="story"><b>记一记：</b>' + esc(x.story) + '</p>' : '');
 }
 function sayBtn(c, label, huge) { return audioOn() ? '<button class="say' + (huge ? ' huge' : '') + '" data-a="say" data-c="' + esc(c) + '">' + SPK + label + '</button>' : '<p class="hint">请大人读：' + esc(promptOf(c)) + '</p>'; }
+/* 字从图画里变出来：图画 → 古人画的样子 → 现在的字 */
+const MORPH = {
+  '日': ['<circle cx="50" cy="50" r="24" fill="#FFD23F"/><g stroke="#FFD23F" stroke-width="6" stroke-linecap="round"><path d="M50 8v12M50 80v12M8 50h12M80 50h12M20 20l8 8M72 72l8 8M80 20l-8 8M28 72l-8 8"/></g><circle cx="42" cy="46" r="3" fill="#151A4F"/><circle cx="58" cy="46" r="3" fill="#151A4F"/><path d="M42 58q8 6 16 0" stroke="#151A4F" stroke-width="3" fill="none" stroke-linecap="round"/>', '<circle cx="50" cy="50" r="32" fill="none"/><circle cx="50" cy="50" r="5" fill="#FFD23F" stroke="none"/>', '太阳'],
+  '月': ['<path d="M62 12a38 38 0 100 76 30 30 0 010-76z" fill="#FFE48A"/><circle cx="44" cy="42" r="3" fill="#C9A43A"/><circle cx="38" cy="60" r="4" fill="#C9A43A"/>', '<path d="M60 14a36 36 0 100 72 28 28 0 010-72z" fill="none"/><path d="M38 50h14"/>', '月亮'],
+  '山': ['<path d="M4 88L30 36l14 22 12-40 18 32 22 38z" fill="#5EC98B"/><path d="M56 18l7 13-7 4-6-5z" fill="#fff"/>', '<path d="M14 86V46M50 86V16M86 86V46M14 86h72"/>', '大山'],
+  '人': ['<circle cx="50" cy="20" r="10" fill="#FFC9A8"/><path d="M50 32v28M50 60L32 90M50 60l18 30M50 40L30 52M50 40l20 12" stroke="#FF8FB1" stroke-width="7" stroke-linecap="round" fill="none"/>', '<path d="M54 12C50 40 40 66 18 88M50 42c8 18 18 34 32 46"/>', '一个人'],
+  '木': ['<rect x="44" y="50" width="12" height="40" rx="3" fill="#B5793A"/><circle cx="50" cy="36" r="26" fill="#5EC98B"/><circle cx="36" cy="44" r="14" fill="#4BB57A"/><circle cx="64" cy="44" r="14" fill="#4BB57A"/>', '<path d="M50 10v80M50 30L24 16M50 30l26-14M50 70L26 90M50 70l24 20"/>', '一棵树'],
+  '水': ['<path d="M50 8C40 30 28 44 28 60a22 22 0 0044 0C72 44 60 30 50 8z" fill="#4CC9F0"/><path d="M40 60a10 10 0 0010 10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>', '<path d="M50 10c-10 16 10 30 0 46s10 24 0 34M24 30l10 10M18 60l12 6M76 30l-10 10M82 60l-12 6"/>', '流水'],
+  '火': ['<path d="M50 8c10 20 30 30 30 54a30 30 0 01-60 0c0-14 8-22 14-30 2 10 6 14 10 16-2-16 0-28 6-40z" fill="#FF6B4A"/><path d="M50 50c6 8 12 14 12 24a12 12 0 01-24 0c0-8 6-14 12-24z" fill="#FFD23F"/>', '<path d="M50 14v42M50 56L26 88M50 56l24 32M26 40l8 14M74 40l-8 14"/>', '火苗'],
+  '口': ['<ellipse cx="50" cy="52" rx="34" ry="24" fill="#FF8FB1"/><ellipse cx="50" cy="56" rx="24" ry="14" fill="#7A1F3D"/><ellipse cx="50" cy="64" rx="12" ry="6" fill="#FF5F8F"/>', '<path d="M22 30q28-8 56 0v40q-28 8-56 0z"/>', '张开嘴'],
+  '目': ['<path d="M6 50q44-40 88 0-44 40-88 0z" fill="#fff" stroke="#151A4F" stroke-width="3"/><circle cx="50" cy="50" r="16" fill="#4CC9F0"/><circle cx="50" cy="50" r="8" fill="#151A4F"/><circle cx="55" cy="45" r="3" fill="#fff"/>', '<path d="M30 10q20-4 40 0v80q-20 4-40 0zM30 38h40M30 62h40"/>', '眼睛']
+};
+function morphHTML(c) {
+  const m = MORPH[c]; if (!m) return '';
+  return '<span class="morph" aria-hidden="true"><svg class="m1" viewBox="0 0 100 100">' + m[0] + '</svg><svg class="m2" viewBox="0 0 100 100"><g fill="none" stroke="#FFD23F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">' + m[1] + '</g></svg><span class="mcap">' + m[2] + '</span></span>';
+}
 function wordCards(c) {
   const x = info(c), ws = x.words.slice(0, 3);
   if (!ws.length) return '';
@@ -249,13 +265,15 @@ function showStep() {
   let body = '', foot = '', bud = '';
   if (st.k === 'learn') {
     rocketMode('hide');
-    body = '<div class="lcard"><button class="bigchar" data-a="say" data-c="' + esc(c) + '" aria-label="' + esc(c) + '，点一下听读音">' +
+    const mo = morphHTML(c);
+    body = '<div class="lcard"><button class="bigchar' + (mo ? ' hasmorph' : '') + '" data-a="' + (mo ? 'remorph' : 'say') + '" data-c="' + esc(c) + '" aria-label="' + esc(c) + '，点一下听读音">' + mo +
       (pyShow('learn') ? '<span class="bpy">' + esc(x.py) + '</span>' : '') + '<span class="bc">' + esc(c) + '</span><span class="spk">' + SPK + '</span></button>' +
-      (x.emoji ? '<div class="emo" aria-hidden="true">' + esc(x.emoji) + '</div>' : '') + '</div>' + wordCards(c) +
+      (x.emoji && !mo ? '<div class="emo" aria-hidden="true">' + esc(x.emoji) + '</div>' : '') + '</div>' + wordCards(c) +
       (x.alt && x.alt.length ? '<p class="alt">多音字：' + x.alt.map(esc).join('，') + '</p>' : '') +
       (x.story ? '<button class="storyb" data-a="story" data-t="' + esc(x.story) + '">' + SPK + '听米迪讲这个字</button>' : '');
     const w0 = x.words[0];
-    bud = buddy('“' + esc(c) + '”' + (w0 ? '，' + esc(w0) + '的' + esc(c) : '') + '！<br><small>点一点字和词，听一听</small>', promptOf(c) + '。点一点字和词，听一听。');
+    bud = MORPH[c] && st.phase !== 'trace' ? buddy('看！' + MORPH[c][2] + '<br>变成了“' + esc(c) + '”！', '看，' + MORPH[c][2] + '，变呀变，变成了' + promptOf(c) + '。')
+      : buddy('“' + esc(c) + '”' + (w0 ? '，' + esc(w0) + '的' + esc(c) : '') + '！<br><small>点一点字和词，听一听</small>', promptOf(c) + '。点一点字和词，听一听。');
     foot = '<button class="nextb" data-a="lnext" aria-label="下一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
     if (st.phase === 'trace') {
       body = '<div class="tracew"><div class="trace" id="trace"><canvas id="tguide"></canvas><canvas id="tink"></canvas></div>' +
@@ -451,6 +469,7 @@ function traceCheck() {
   }
 }
 function traceClear() { if (TR.kx) { TR.kx.clearRect(0, 0, TR.k.width, TR.k.height); TR.done = false; const m = $('#tmeter'); if (m) m.style.width = '0'; const t = $('#trace'); if (t) t.classList.remove('win'); } }
+function remorph(el) { el.classList.remove('hasmorph'); void el.offsetWidth; el.classList.add('hasmorph'); if (MORPH[el.getAttribute('data-c')]) speak(MORPH[el.getAttribute('data-c')][2] + '，变成了' + promptOf(el.getAttribute('data-c'))); }
 function learnNext() {
   const st = cur(); if (!st) return;
   if (st.k === 'learn' && st.phase !== 'trace' && S.settings.trace !== false) { st.phase = 'trace'; showStep(); return; }
