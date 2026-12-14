@@ -84,7 +84,7 @@ function drawFlame(f, p) {
 function rocketTarget(m) {
   const W = innerWidth, H = innerHeight, s = clamp(Math.min(W, H) / 720, .55, 1.15);
   if (m === 'home') return { x: W - 66 * s, y: H - 96 * s, s: s * .85 };
-  if (m === 'session' || m === 'done') return { x: 58 * s, y: H - 86 * s, s: s * .72 };
+  if (m === 'session' || m === 'done') return { x: W - 64 * s, y: H - 86 * s, s: s * .72 };
   if (m === 'launch') return { x: W / 2, y: -260, s: s * 1.1 };
   if (m === 'center') return { x: W / 2, y: H * .62, s: s * 1.2 };
   return { x: W / 2, y: H + 260, s: s };

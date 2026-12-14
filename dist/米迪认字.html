@@ -356,10 +356,10 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .route{position:relative;width:100%;aspect-ratio:720/300}
 .rpath{position:absolute;inset:0;width:100%;height:100%}
 .stn{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translate(-50%,-50%)}
-.stn.s0{left:11%;top:72%}.stn.s1{left:40%;top:46%}.stn.s2{left:66%;top:74%}.stn.s3{left:89%;top:32%}
+.stn.p0{left:11%;top:72%}.stn.p1{left:40%;top:46%}.stn.p2{left:66%;top:74%}.stn.p3{left:89%;top:32%}
 .stn .ball{width:clamp(66px,12vw,96px);height:clamp(66px,12vw,96px);border-radius:50%;background:#2C3488;border:5px solid #5A63B8;display:flex;align-items:center;justify-content:center}
 .stn .ball svg{width:52%;height:52%}
-.stn.s3 .ball{border-radius:24px}
+.stn.p3 .ball{border-radius:24px}
 .stn b{font-size:clamp(16px,2.8vw,22px);color:#C9CFF5}
 .stn.now .ball{background:#FFD23F;border-color:#fff;box-shadow:0 0 0 10px rgba(255,210,63,.3),0 0 40px rgba(255,210,63,.7);animation:stnpulse 1.6s ease-in-out infinite}
 .stn.now b{color:#fff}
@@ -367,7 +367,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @keyframes stnpulse{50%{transform:scale(1.07)}}
 .rk{position:absolute;width:clamp(44px,8vw,64px);transform:translate(-10%,-120%) rotate(30deg)}
 .rk svg{width:100%;height:auto}
-.rk.s0{left:11%;top:72%}.rk.s1{left:40%;top:46%}.rk.s2{left:66%;top:74%}.rk.s3{left:89%;top:32%}
+.rk.p0{left:11%;top:72%}.rk.p1{left:40%;top:46%}.rk.p2{left:66%;top:74%}.rk.p3{left:89%;top:32%}
 .h2go{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px}
 .gobtn{display:flex;align-items:center;justify-content:center;gap:14px;min-width:260px;height:120px;padding:0 44px;border-radius:60px;border:6px solid #fff;background:#FF6B6B;color:#fff;box-shadow:0 10px 0 #B83E4E,0 0 50px rgba(255,107,107,.45);font-size:52px;font-weight:900}
 .gobtn svg{width:48px;height:48px}
@@ -388,6 +388,144 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @media (orientation:landscape) and (min-width:900px){
   .h2{max-width:1180px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:30px}
   .h2top{grid-column:1/-1}.h2hero{grid-column:1}.route{grid-column:2;grid-row:2/4;align-self:center}.h2go{grid-column:1}.h2more{grid-column:1}.dock{grid-column:1/-1}
+}
+
+/* ===== 2.0 做题页 ===== */
+.s2{min-height:100vh;display:flex;flex-direction:column;box-sizing:border-box;padding:max(14px,env(safe-area-inset-top,0px)) 18px 0}
+.s2top{display:flex;align-items:center;gap:14px}
+.homeb{width:60px;height:60px;flex:0 0 auto;border-radius:50%;background:#232A6E;border:3px solid #3B44A0;color:#9AA3E0;display:flex;align-items:center;justify-content:center}
+.homeb svg{width:28px;height:28px}
+.s2route{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+.s2route .sb{width:42px;height:42px;flex:0 0 auto;border-radius:50%;background:#2C3488;border:3px solid #5A63B8;display:flex;align-items:center;justify-content:center}
+.s2route .sb.sq{border-radius:12px}
+.s2route .sb svg{width:60%;height:60%}
+.s2route .sb.now{width:54px;height:54px;background:#FFD23F;border:4px solid #fff;box-shadow:0 0 18px rgba(255,210,63,.7)}
+.s2route .sb.done{background:#3DDC97;border-color:#fff}
+.s2route .dash{flex:1;min-width:8px;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,#3B44A0 0 8px,transparent 8px 14px)}
+.s2route .dots{display:flex;gap:5px;flex-wrap:wrap;max-width:40%}
+.s2route .dots i{width:14px;height:14px;border-radius:50%;background:#3B44A0}
+.s2route .dots i.on{background:#FFD23F}
+.s2route .dots i.cur{background:#FFD23F;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
+.s2bar{flex:1;height:14px;border-radius:7px;background:#232A6E;overflow:hidden}
+.s2bar i{display:block;height:100%;background:#FFD23F;transition:width .4s}
+.s2stars{display:flex;align-items:center;gap:6px;font-size:30px;font-weight:900;flex:0 0 auto}
+.s2stars svg{width:32px;height:32px}
+.s2stars b.bump{animation:bump .5s}
+.s2main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:18px 0 10px;text-align:center}
+.s2foot{position:sticky;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:8px 0 max(16px,env(safe-area-inset-bottom,0px));pointer-events:none}
+.s2foot>*{pointer-events:auto}
+.buddy{display:flex;align-items:flex-end;gap:10px;min-width:0}
+.bmidi{background:transparent;border:0;padding:0;flex:0 0 auto}
+.bmidi .midi{width:clamp(84px,14vw,124px);height:auto}
+.bbub{margin:0 0 clamp(40px,7vw,60px);background:#fff;color:#151A4F;border-radius:20px;padding:12px 16px;font-size:clamp(18px,3.2vw,26px);font-weight:900;line-height:1.35;max-width:min(52vw,360px);text-align:left;box-shadow:0 6px 0 #C9CFF5}
+.bbub small{font-size:.68em;color:#5A63B8;font-weight:700}
+.nextb{width:clamp(110px,17vw,150px);height:clamp(110px,17vw,150px);flex:0 0 auto;border-radius:50%;border:6px solid #fff;background:#FF6B6B;box-shadow:0 10px 0 #B83E4E;display:flex;align-items:center;justify-content:center}
+.nextb svg{width:48%;height:48%}
+.nextb:active{transform:translateY(6px);box-shadow:0 4px 0 #B83E4E}
+/* 认新字 */
+.lcard{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+.bigchar{position:relative;width:min(66vw,400px);aspect-ratio:1;border-radius:44px;background:#1E2566;border:6px solid #4CC9F0;box-shadow:0 0 0 10px rgba(76,201,240,.15),0 0 60px rgba(76,201,240,.35);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;background-image:linear-gradient(rgba(76,201,240,.22),rgba(76,201,240,.22)),linear-gradient(rgba(76,201,240,.22),rgba(76,201,240,.22));background-size:2px 86%,86% 2px;background-position:center;background-repeat:no-repeat}
+.bigchar .bpy{font-size:clamp(28px,5vw,40px);font-weight:900;color:#FFD23F;letter-spacing:2px}
+.bigchar .bc{font-family:var(--kai);font-size:min(40vw,240px);line-height:1}
+.bigchar .spk{position:absolute;right:-18px;bottom:-18px;width:78px;height:78px;border-radius:50%;background:#FFD23F;border:5px solid #fff;display:flex;align-items:center;justify-content:center;color:#151A4F}
+.bigchar .spk svg{width:40px;height:40px}
+.lcard .emo{font-size:min(22vw,130px);line-height:1}
+.wcards{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.wcard{min-width:150px;min-height:96px;border-radius:26px;background:#fff;border:0;color:#151A4F;padding:10px 20px;box-shadow:0 7px 0 #C9CFF5;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wcard small{font-size:16px;font-weight:700;color:#5A63B8}
+.wcard b{font-family:var(--kai);font-size:44px;font-weight:400;line-height:1.1}
+.wcard em,.rcard em{font-style:normal;color:#E0A800}
+.storyb{display:flex;align-items:center;gap:8px;background:#232A6E;border:3px solid #3B44A0;color:#C9CFF5;border-radius:999px;padding:10px 20px;font-size:18px;font-weight:700;min-height:52px}
+.storyb svg{width:22px;height:22px}
+/* 打陨石 */
+.earw{display:flex;flex-direction:column;align-items:center;gap:8px}
+.earb{width:128px;height:128px;border-radius:50%;background:#FFD23F;border:6px solid #fff;box-shadow:0 8px 0 #C99A00,0 0 0 16px rgba(255,210,63,.2),0 0 0 32px rgba(255,210,63,.1);display:flex;align-items:center;justify-content:center}
+.earb svg{width:66px;height:66px}
+.earw span{font-size:22px;font-weight:900;color:#C9CFF5}
+.field2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,4vw,40px) clamp(22px,6vw,56px);width:min(92vw,600px)}
+.field2.six{grid-template-columns:repeat(3,minmax(0,1fr));width:min(94vw,720px)}
+.field2 .opt{width:100%;height:auto;aspect-ratio:1;margin:0}
+.field2 .opt.rock b{font-size:clamp(70px,15vw,140px)}
+.field2.six .opt.rock b{font-size:clamp(56px,11vw,104px)}
+.field2 .opt.ufo .dome b{font-size:clamp(56px,11vw,100px)}
+.opt.wob{animation:wob .5s}
+@keyframes wob{20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+.opt.glow{box-shadow:0 0 0 8px rgba(255,210,63,.6),0 0 50px rgba(255,210,63,.9)!important;animation:stnpulse 1s ease-in-out infinite}
+/* 读一读 */
+.rcard{background:#fff;color:#151A4F;border-radius:40px;padding:18px 48px 22px;box-shadow:0 10px 0 #C9CFF5;display:flex;flex-direction:column;align-items:center;transition:transform .3s}
+.rcard small{font-size:clamp(22px,4vw,30px);font-weight:900;color:#5A63B8;letter-spacing:4px}
+.rcard b{font-family:var(--kai);font-weight:400;font-size:clamp(90px,20vw,170px);line-height:1.05;letter-spacing:8px}
+.rcard.win{transform:scale(1.08);box-shadow:0 10px 0 #C9CFF5,0 0 60px rgba(255,210,63,.9)}
+.rmic .mic{min-width:200px;min-height:200px;border-radius:50%;flex-direction:column;font-size:22px;padding:18px}
+.rmic .mic .mico svg{width:72px;height:72px}
+.rmic .mic .wave{height:70px}
+.rmic .mic .wave i{width:8px}
+.rmic .micwrap.live .halo{transform:scale(calc(1.1 + var(--lv) * .5))}
+.rmic .micwrap.live::before,.rmic .micwrap.live::after{animation-name:ripple2}
+@keyframes ripple2{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.5);opacity:0}}
+.helpw{display:flex;flex-direction:column;align-items:center;gap:10px}
+.helpb{background:transparent;border:2px solid #3B44A0;color:#9AA3E0;border-radius:14px;padding:8px 16px;font-size:16px;font-weight:700;min-height:44px}
+.judge2{display:flex;gap:14px;justify-content:center}
+.relearn{display:flex;flex-direction:column;align-items:center;gap:12px}
+@media (orientation:landscape) and (max-height:820px){
+  .s2main{gap:14px}.bigchar{width:min(42vh,340px)}.bigchar .bc{font-size:min(28vh,200px)}
+  .field2{width:min(110vh,620px)}.field2.six{width:min(120vh,720px)}
+  .rcard b{font-size:min(18vh,140px)}.earb{width:100px;height:100px}
+}
+.judge2[hidden],.helpw[hidden]{display:none}
+.opt.glow{box-shadow:none!important;filter:drop-shadow(0 0 18px rgba(255,210,63,.95)) drop-shadow(0 0 6px rgba(255,210,63,.9))}
+/* ===== 2.0 完成页：开宝箱 ===== */
+.fin .s2main{gap:16px}
+.fint{margin:0;font-size:clamp(34px,7vw,60px);color:#FFD23F;font-weight:900}
+.fin .got{display:flex;align-items:center;gap:6px;margin:0;font-size:36px;font-weight:900}
+.fin .got svg{width:38px;height:38px}
+.chestb{background:transparent;border:0;padding:0;position:relative}
+.chestb .chest{width:min(60vw,300px);height:auto;overflow:visible;filter:drop-shadow(0 0 40px rgba(255,210,63,.45))}
+.chestb:not(.open) .chest{animation:chestwig 1.8s ease-in-out infinite}
+@keyframes chestwig{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-4deg)}85%{transform:rotate(4deg)}}
+.chestb .lid{transform-origin:20px 46px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.chestb.open .lid{transform:rotate(-24deg) translate(-6px,-14px)}
+.prize{display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.prize svg{width:110px;height:110px}
+.prize b{font-size:26px}.prize small{color:#C9CFF5;font-size:17px}
+@keyframes pop{0%{transform:scale(.2) translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+.litrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:640px}
+.litc{width:84px;height:84px;border-radius:50%;background:#FFD23F;border:4px solid #fff;color:#151A4F;display:flex;align-items:center;justify-content:center;font:400 52px/1 var(--kai);box-shadow:0 0 24px rgba(255,210,63,.6)}
+.fuelc{display:flex;align-items:center;gap:16px;background:#232A6E;border:3px solid #3B44A0;border-radius:28px;padding:14px 20px;max-width:600px;width:calc(100% - 40px);box-sizing:border-box;text-align:left}
+.fuelc>svg{width:84px;height:84px;flex:0 0 auto}
+.fuelc b{font-size:clamp(18px,3.2vw,24px)}
+.tank{display:block;margin-top:10px;height:22px;border-radius:11px;background:#151A4F;border:3px solid #3B44A0;overflow:hidden}
+.tank i{display:block;height:100%;background:repeating-linear-gradient(135deg,#FFD23F 0 12px,#FFE48A 12px 24px)}
+.homego{background:#4CC9F0;box-shadow:0 10px 0 #2A8CB0}
+/* 帽子 */
+.hatw{position:relative;display:inline-block;line-height:0}
+.hatw .hat{position:absolute;left:28%;width:44%;top:-6%;line-height:0;pointer-events:none}
+.hatw .hat svg{width:100%;height:auto}
+/* 横屏、窄屏适配 */
+.gobtn{white-space:nowrap;font-size:clamp(34px,9vw,52px);min-width:0}
+@media (orientation:landscape) and (max-height:820px){
+  .field2{grid-template-columns:repeat(4,minmax(0,1fr));width:min(94vw,136vh)}
+  .field2.six{grid-template-columns:repeat(3,minmax(0,1fr));width:min(80vw,88vh)}
+  .field2 .opt.rock b{font-size:min(12vw,15vh)}.field2 .opt.ufo .dome b{font-size:min(10vw,12vh)}
+  .field2.six .opt.rock b{font-size:min(9vw,11vh)}
+  .earb{width:84px;height:84px}.earb svg{width:46px;height:46px}.earw span{font-size:18px}
+  .s2main{padding-bottom:150px}
+  .fin .s2main{flex-direction:row;flex-wrap:wrap;align-content:center;gap:12px 28px}
+  .fin .fint{width:100%}.fin .got{width:100%;justify-content:center}
+  .chestb .chest{width:min(34vh,240px)}
+  .litc{width:64px;height:64px;font-size:40px}
+  .rmic .mic{min-width:160px;min-height:160px}
+}
+@media (max-width:520px){
+  .homeb{width:48px;height:48px}.homeb svg{width:22px;height:22px}
+  .s2top{gap:8px}
+  .s2route{gap:3px}
+  .s2route .sb{width:30px;height:30px;border-width:2px}
+  .s2route .sb.now{width:40px;height:40px;border-width:3px}
+  .s2route .dots{display:none}
+  .s2stars{font-size:22px}.s2stars svg{width:24px;height:24px}
+  .fin .s2main{padding-bottom:40px}
+  .litc{width:60px;height:60px;font-size:38px}
 }
 
 </style>
@@ -3620,7 +3758,7 @@ function drawFlame(f, p) {
 function rocketTarget(m) {
   const W = innerWidth, H = innerHeight, s = clamp(Math.min(W, H) / 720, .55, 1.15);
   if (m === 'home') return { x: W - 66 * s, y: H - 96 * s, s: s * .85 };
-  if (m === 'session' || m === 'done') return { x: 58 * s, y: H - 86 * s, s: s * .72 };
+  if (m === 'session' || m === 'done') return { x: W - 64 * s, y: H - 86 * s, s: s * .72 };
   if (m === 'launch') return { x: W / 2, y: -260, s: s * 1.1 };
   if (m === 'center') return { x: W / 2, y: H * .62, s: s * 1.2 };
   return { x: W / 2, y: H + 260, s: s };
@@ -3877,9 +4015,9 @@ function stationsHTML(state) {
     '<svg class="rpath" viewBox="0 0 720 300" preserveAspectRatio="none" aria-hidden="true"><path d="M70 220 C 170 100, 250 100, 290 170 S 430 270, 490 150 S 610 50, 650 90" fill="none" stroke="#3B44A0" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/></svg>' +
     st.map(function (x, i) {
       const cls = i < state ? 'done' : i === state ? 'now' : '';
-      return '<div class="stn s' + i + ' ' + cls + '"><span class="ball">' + (i < state ? ICO.check : x[1]) + '</span><b>' + x[0] + '</b></div>';
+      return '<div class="stn p' + i + ' ' + cls + '"><span class="ball">' + (i < state ? ICO.check : x[1]) + '</span><b>' + x[0] + '</b></div>';
     }).join('') +
-    (state < 4 ? '<span class="rk s' + state + '" aria-hidden="true">' + ROCKET_IC + '</span>' : '') + '</div>';
+    (state < 4 ? '<span class="rk p' + state + '" aria-hidden="true">' + ROCKET_IC + '</span>' : '') + '</div>';
 }
 function homeSay() { const b = $('#hsay'); if (b) speak(b.getAttribute('data-say')); }
 function showHome() {
@@ -3892,6 +4030,7 @@ function showHome() {
   let mood = 'happy', say, act, label, sub = '', state = 0;
   if (!done && (p.due.length || p.nw.length)) {
     say = (nm ? nm + '，' : '') + (p.nw.length ? '今天有 ' + p.nw.length + ' 颗新星星等你点亮！' : '今天有 ' + p.due.length + ' 颗星星要去救一救！');
+    state = p.nw.length ? 0 : 1;   // 没有新字就从“打陨石”开始
     act = 'start'; label = '出发'; sub = '大约 ' + Math.max(2, Math.ceil(steps * 22 / 60)) + ' 分钟 · 4 站';
   } else if (!done) {
     mood = 'wow'; say = '学过的字都点亮啦！请爸爸妈妈在家长区把课本进度往后调一调。';
@@ -3906,7 +4045,7 @@ function showHome() {
   app.innerHTML = '<main class="h2">' +
     '<header class="h2top"><div class="me"><span class="ava">' + (nm ? esc(Array.from(S.name)[0]) : '米') + '</span><span class="spill">' + ICO.star + '<b>' + S.stars + '</b></span></div>' +
     '<button class="pbtn" data-a="parent" aria-label="家长区">' + ICO.lock + '家长</button></header>' +
-    '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + mascotSVG(mood) + '</button>' +
+    '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + wearHat(mascotSVG(mood)) + '</button>' +
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
     stationsHTML(state) +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
@@ -3966,17 +4105,45 @@ function startPlace() {
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); showStep();
 }
 function cur() { return session && session.steps[session.i]; }
+function stationOf(st) { return st.k === 'learn' ? 0 : (st.k === 'quiz' && st.t === 'read' && st.fin) ? 2 : 1; }
+function curStation() {
+  if (!session || session.mode !== 'daily') return -1;
+  const st = cur(); if (!st) return 3;
+  session.maxSt = Math.max(session.maxSt || 0, stationOf(st));
+  return session.maxSt;
+}
+function markDay(stn) { S.dayProg = { d: today(), st: stn }; save(); }
 function hud() {
-  const pct = Math.round(session.i / Math.max(1, session.steps.length) * 100);
-  return '<div class="hud"><button class="btn sm ghost" data-a="quit">退出</button><div class="track" aria-hidden="true"><i id="tfill" style="width:' + pct + '%"></i><span class="mk" id="tmk" style="left:' + pct + '%">' + ROCKET_IC + '</span><span class="goal">' + PLANET_IC + '</span></div>' +
-    '<span class="combo" id="combo">' + (session.combo >= 2 ? '连击 ×' + session.combo : '') + '</span><span class="starc" id="scount">★ ' + session.stars + '</span></div>';
+  const sn = curStation();
+  let mid;
+  if (sn >= 0) {
+    const names = ['认新字', '打陨石', '读一读', '开宝箱'], icons = [ICO.starW, ICO.rock, ICO.mic, ICO.chest];
+    const same = session.steps.filter(function (x) { return stationOf(x) === sn; });
+    const idx = Math.max(0, same.indexOf(cur()));
+    mid = '<div class="s2route" aria-label="第 ' + (sn + 1) + ' 站：' + names[sn] + '">' + names.map(function (nm, i) {
+      return '<span class="sb' + (i < sn ? ' done' : i === sn ? ' now' : '') + (i === 3 ? ' sq' : '') + '">' + (i < sn ? ICO.check : icons[i]) + '</span>' +
+        (i === sn ? '<span class="dots">' + same.map(function (_, j) { return '<i class="' + (j < idx ? 'on' : j === idx ? 'cur' : '') + '"></i>'; }).join('') + '</span>' : '');
+    }).join('<span class="dash"></span>') + '</div>';
+  } else {
+    const pct = Math.round(session.i / Math.max(1, session.steps.length) * 100);
+    mid = '<div class="s2bar" aria-hidden="true"><i id="tfill" style="width:' + pct + '%"></i></div>';
+  }
+  return '<header class="s2top"><button class="homeb" data-a="quit" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button>' + mid +
+    '<span class="s2stars">' + ICO.star + '<b id="scount">' + S.stars + '</b></span></header>';
 }
 function updHud() {
-  const pct = Math.round((session.i + 1) / Math.max(1, session.steps.length) * 100);
-  const f = $('#tfill'), m = $('#tmk'), s = $('#scount'), c = $('#combo');
-  if (f) f.style.width = pct + '%'; if (m) m.style.left = pct + '%';
-  if (s) s.textContent = '★ ' + session.stars;
-  if (c) c.textContent = session.combo >= 2 ? '连击 ×' + session.combo : '';
+  const s = $('#scount'); if (s) s.textContent = S.stars;
+  const f = $('#tfill'); if (f) f.style.width = Math.round((session.i + 1) / Math.max(1, session.steps.length) * 100) + '%';
+}
+/* 米迪陪伴：左下角，气泡说提示；点米迪再说一遍 */
+function buddy(text, voice, mood) {
+  session.say = voice || text;
+  return '<div class="buddy"><button class="bmidi" data-a="bsay" aria-label="点米迪，再听一遍">' + wearHat(mascotSVG(mood || 'happy')) + '</button><p class="bbub" id="bbub">' + text + '</p></div>';
+}
+function buddySay() { if (session && session.say) speak(session.say); }
+function buddyMood(m, text) {
+  const b = $('.bmidi'); if (b) b.innerHTML = wearHat(mascotSVG(m));
+  if (text != null) { const t = $('#bbub'); if (t) t.innerHTML = text; }
 }
 function bumpStars() { const s = $('#scount'); if (!s) return; s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
 function wordsHTML(c) { const w = info(c).words; return w.length ? '<div class="words">' + w.map(function (x) { return '<button class="word" data-a="word" data-w="' + esc(x) + '">' + (S.settings.pinyin !== 'off' ? '<small>' + esc(wordPy(c, x)) + '</small>' : '') + esc(x) + '</button>'; }).join('') + '</div>' : ''; }
@@ -3987,40 +4154,67 @@ function extraHTML(c) {
     (x.story ? '<p class="story"><b>记一记：</b>' + esc(x.story) + '</p>' : '');
 }
 function sayBtn(c, label, huge) { return audioOn() ? '<button class="say' + (huge ? ' huge' : '') + '" data-a="say" data-c="' + esc(c) + '">' + SPK + label + '</button>' : '<p class="hint">请大人读：' + esc(promptOf(c)) + '</p>'; }
+function wordCards(c) {
+  const x = info(c), ws = x.words.slice(0, 3);
+  if (!ws.length) return '';
+  return '<div class="wcards">' + ws.map(function (w) {
+    const hl = Array.from(w).map(function (ch) { return ch === c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('');
+    return '<button class="wcard" data-a="word" data-w="' + esc(w) + '">' + (S.settings.pinyin !== 'off' ? '<small>' + esc(wordPy(c, w)) + '</small>' : '') + '<b>' + hl + '</b></button>';
+  }).join('') + '</div>';
+}
 function showStep() {
   clearTimers();
   const st = cur(); if (!st) return finish();
-  const c = st.c, x = info(c);
-  let body = '';
+  const c = st.c, x = info(c), sn = curStation();
+  if (sn >= 0) markDay(sn);
+  let body = '', foot = '', bud = '';
   if (st.k === 'learn') {
-    body = '<p class="kick">发现新星星</p><div class="lcols"><div class="col"><div class="py">' + esc(x.py) + '</div><div class="holo"><span>' + esc(c) + '</span></div></div>' +
-      '<div class="col">' + sayBtn(c, '听读音', true) + extraHTML(c) + '</div></div><button class="btn go big" data-a="next">收进星图</button>';
-    later(function () { sayChar(c); }, 400);
+    rocketMode('hide');
+    body = '<div class="lcard"><button class="bigchar" data-a="say" data-c="' + esc(c) + '" aria-label="' + esc(c) + '，点一下听读音">' +
+      (pyShow('learn') ? '<span class="bpy">' + esc(x.py) + '</span>' : '') + '<span class="bc">' + esc(c) + '</span><span class="spk">' + SPK + '</span></button>' +
+      (x.emoji ? '<div class="emo" aria-hidden="true">' + esc(x.emoji) + '</div>' : '') + '</div>' + wordCards(c) +
+      (x.alt && x.alt.length ? '<p class="alt">多音字：' + x.alt.map(esc).join('，') + '</p>' : '') +
+      (x.story ? '<button class="storyb" data-a="story" data-t="' + esc(x.story) + '">' + SPK + '听米迪讲这个字</button>' : '');
+    const w0 = x.words[0];
+    bud = buddy('“' + esc(c) + '”' + (w0 ? '，' + esc(w0) + '的' + esc(c) : '') + '！<br><small>点一点字和词，听一听</small>', promptOf(c) + '。点一点字和词，听一听。');
+    foot = '<button class="nextb" data-a="next" aria-label="下一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    later(function () { speak(session.say); }, 400);
   } else if (st.k === 'judge') {
-    body = '<p class="kick">快速摸底 · 第 ' + (session.i + 1) + ' / ' + session.steps.length + ' 个</p><p class="ask">这个字认识吗？</p>' + quizPy(c) + '<div class="holo"><span>' + esc(c) + '</span></div>' + wordToRead(c) +
+    rocketMode('hide');
+    body = '<p class="kick">快速摸底 · 第 ' + (session.i + 1) + ' / ' + session.steps.length + ' 个</p>' + quizPy(c) + '<div class="holo"><span>' + esc(c) + '</span></div>' + wordToRead(c) +
       '<div class="judge" id="after">' + micHTML() + '<p class="hint">' + (asrOn() ? '也可以请孩子读，大人按：' : '请孩子读出来，大人按：') + '</p><div class="row center"><button class="btn mint big" data-a="jok">认识</button><button class="btn ghost big" data-a="jno">不认识</button></div></div>';
+    bud = buddy('这个字认识吗？', '这个字认识吗？');
   } else {
     if (st.t === 'pic' && (!x.emoji || picDistract(c, 3).length < 1)) st.t = audioOn() ? 'listen' : 'read';
     if (st.t === 'listen' && !audioOn()) st.t = x.emoji ? 'pic' : 'read';
     if (st.t === 'read') {
-      body = '<p class="kick">星际通话</p><p class="ask">' + (asrOn() ? '读给米迪听' : '读给爸爸妈妈听') + '</p>' + quizPy(c) + '<div class="holo"><span>' + esc(c) + '</span></div>' + wordToRead(c) +
-        '<div id="after" class="stage" style="padding:0">' + micHTML() + '<p class="hint">' + (asrOn() ? '也可以请大人听，再按：' : '孩子读完，请大人按：') + '</p><div class="row center"><button class="btn mint big" data-a="rok">读对了</button><button class="btn ghost big" data-a="rno">还不会</button></div></div>';
+      rocketMode('hide');
+      const w = readWord(c);
+      const hl = w ? Array.from(w).map(function (ch) { return ch === c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') : '<em>' + esc(c) + '</em>';
+      body = '<div class="rcard">' + (pyShow('quiz') ? '<small>' + esc(w ? wordPy(c, w) : x.py) + '</small>' : '') + '<b>' + hl + '</b></div>' +
+        (asrOn() ? '<div class="rmic" id="after">' + micHTML() + '</div><div class="helpw"><button class="helpb" data-a="help">大人帮忙</button><div class="judge2" id="judge2" hidden><button class="btn mint" data-a="rok">读对了</button><button class="btn ghost" data-a="rno">还不会</button></div></div>'
+          : '<div class="judge2"><button class="btn mint big" data-a="rok">读对了</button><button class="btn ghost big" data-a="rno">还不会</button></div>');
+      bud = asrOn() ? buddy('按麦克风，<br>读给米迪听！', '按麦克风，读给米迪听：' + (w || c)) : buddy('读给爸爸妈妈听！', '读给爸爸妈妈听');
+      later(function () { speak(session.say); }, 400);
     } else {
+      rocketMode('session');
       if (!st.v) st.v = Math.random() < .5 ? 'rock' : 'ufo';
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : distract(c, st.six ? 5 : 3)));
       const rock = st.v === 'rock';
       const head = st.t === 'listen'
-        ? '<p class="kick">' + (rock ? '陨石挑战' : '飞碟救援') + '</p><p class="ask">' + (rock ? '听一听，打中这个字的陨石！' : '听一听，这个字在哪个飞碟上？') + '</p>' + sayBtn(c, '再听一遍', false)
-        : '<p class="kick">雷达识图</p><p class="ask">雷达发现了它，它是哪个字？</p><div class="radar" aria-hidden="true"><span>' + esc(x.emoji) + '</span></div>';
-      body = head + '<div class="field' + (st.opts.length > 4 ? ' six' : '') + '">' + st.opts.map(function (o, i) {
+        ? '<div class="earw"><button class="earb" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button><span>再听一遍</span></div>'
+        : '<div class="radar" aria-hidden="true"><span>' + esc(x.emoji) + '</span></div>';
+      body = head + '<div class="field2' + (st.opts.length > 4 ? ' six' : '') + '">' + st.opts.map(function (o, i) {
         const op = pyShow('quiz') ? '<small class="opy">' + esc(info(o).py) + '</small>' : '';
         return rock ? '<button class="opt rock r' + (i % 4) + '" style="--d:' + (i * .41).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '">' + op + '<b>' + esc(o) + '</b></button>'
           : '<button class="opt ufo" style="--d:' + (i * .37).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '"><span class="dome">' + op + '<b>' + esc(o) + '</b></span><span class="saucer"><i></i><i></i><i></i></span></button>';
-      }).join('') + '</div><p class="fb" id="fb" aria-live="polite"></p>' + (st.t === 'listen' ? '<button class="link" data-a="nosound">听不到声音？</button>' : '');
-      if (st.t === 'listen') later(function () { sayChar(c); }, 450);
+      }).join('') + '</div>' + (st.t === 'listen' ? '<button class="link" data-a="nosound">听不到声音？</button>' : '');
+      const q = st.t === 'listen' ? (rock ? '哪块陨石是它？' : '它在哪个飞碟上？') : '雷达发现了它，<br>是哪个字？';
+      bud = buddy(q, st.t === 'listen' ? (rock ? '找一找，' : '找一找，') + promptOf(c) : '雷达发现了它，是哪个字？');
+      later(function () { speak(session.say); }, 450);
     }
   }
-  app.innerHTML = hud() + '<main class="stage">' + body + '</main>';
+  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-' + st.k + (st.t ? ' t-' + st.t : '') + '">' + body + '</main><footer class="s2foot">' + bud + foot + '</footer></div>';
 }
 function result(st, ok) {
   if (st.done) return; st.done = true;
@@ -4053,19 +4247,19 @@ function hitOpt(el, withStars, done) {
 }
 function chooseOpt(el) {
   const st = cur(); if (!st || el.classList.contains('hit')) return;
-  const ok = el.getAttribute('data-o') === st.c, fb = $('#fb');
-  if (st.done) { if (ok) { hitOpt(el, false); later(next, 650); } return; }
+  const ok = el.getAttribute('data-o') === st.c;
+  if (st.done) { if (ok) { hitOpt(el, false); later(next, 650); } else { el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); } return; }
   if (ok) {
     el.classList.add('ok'); result(st, true); hitOpt(el, true); sfx('ok');
-    fb.className = 'fb good'; fb.innerHTML = esc(pick(PRAISE)) + (session.comboMsg ? '<span class="cb">' + esc(session.comboMsg) + '</span>' : '');
+    buddyMood('joy', esc(pick(PRAISE)) + (session.comboMsg ? '<br><small>' + esc(session.comboMsg) + '</small>' : ''));
     later(function () { speak(pick(VOICE_PRAISE)); }, 300);
     later(next, 1450);
   } else {
-    el.classList.add('no'); result(st, false); sfx('no'); rocketSad();
-    $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === st.c) b.classList.add('ok', 'show'); });
-    const x = info(st.c);
-    fb.className = 'fb soft'; fb.textContent = '差一点！是“' + st.c + '”' + (x.py ? '（' + x.py + '）' : '') + '，点它发射激光';
-    later(function () { sayChar(st.c); }, 500);
+    // 不出现红叉、不扣星：被点的陨石晃一晃，正确的那块发光，米迪再读一遍
+    el.classList.add('wob'); result(st, false); sfx('no');
+    $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === st.c) b.classList.add('glow'); });
+    buddyMood('wow', '我们再听一次～<br><small>点发光的那个</small>');
+    later(function () { speak('我们再听一次。' + promptOf(st.c)); }, 400);
   }
 }
 /* 麦克风按钮 */
@@ -4123,23 +4317,33 @@ function micTap() {
     setMic('idle');
     if (ev.state === 'result') {
       const r = asrMatch(st.c, ev.texts);
-      if (r.ok) { if (st.k === 'judge') { asrMsg('米迪听到了：' + r.heard, true); judgeAnswer(true); } else readAnswer(true, r.heard); }
-      else { sfx('no'); asrMsg(r.heard ? '米迪听到的是“' + r.heard + '”，好像不太对。再读一次，或者请大人判断。' : '米迪没听清，再大声读一次吧。'); }
+      if (r.ok) { if (st.k === 'judge') { asrMsg('米迪听到了：' + r.heard, true); judgeAnswer(true); } else readAnswer(true, r.heard); return; }
+      // 没听对：不说“错”，米迪先示范，再请孩子跟着读；第 3 次就先过去，稍后再复习
+      st.tries = (st.tries || 0) + 1;
+      if (st.k !== 'judge' && st.tries >= 3) { readAnswer(false); return; }
+      const w = readWord(st.c) || st.c;
+      if (st.k !== 'judge') buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>听米迪读，再跟着读一次</small>');
+      else asrMsg(r.heard ? '米迪听到的是“' + r.heard + '”，再读一次，或者请大人判断。' : '米迪没听清，再大声读一次吧。');
+      later(function () { speak('听我读：' + w + '。你也读一次！'); }, 300);
     } else asrMsg(asrErrText(ev.err));
   });
 }
 function readAnswer(ok, heard) {
   const st = cur(); if (!st || st.done) return;
   result(st, ok);
-  const box = $('#after'), x = info(st.c), h = $('.holo');
+  const box = $('#after') || $('.judge2'), x = info(st.c), h = $('.rcard') || $('.holo');
+  const help = $('.helpw'); if (help) help.hidden = true;
   if (ok) {
     sfx('ok'); const p = fxPoint(h); fxBoom(p.x, p.y, true); sfx('boom'); fxStarsTo(p.x, p.y, $('#scount'), 3, bumpStars); rocketHappy();
-    box.innerHTML = (heard ? '<p class="asr good">米迪听到你读了：' + esc(heard) + '</p>' : '') + '<p class="fb good">' + esc(pick(PRAISE)) + (session.comboMsg ? '<span class="cb">' + esc(session.comboMsg) + '</span>' : '') + '</p><div class="py">' + esc(x.py) + '</div>';
-    later(function () { sayChar(st.c); }, 300); later(next, 1900);
+    if (h) h.classList.add('win');
+    buddyMood('joy', esc(pick(PRAISE)) + (heard ? '<br><small>米迪听到：' + esc(heard) + '</small>' : '') + (session.comboMsg ? '<br><small>' + esc(session.comboMsg) + '</small>' : ''));
+    if (box) box.innerHTML = '';
+    later(function () { speak(pick(VOICE_PRAISE)); }, 300); later(next, 1900);
   } else {
-    rocketSad();
-    box.innerHTML = '<p class="fb soft">没关系，我们一起记一记</p><div class="py">' + esc(x.py) + '</div>' + sayBtn(st.c, '听读音', false) + extraHTML(st.c) + '<button class="btn go big" data-a="next">下一个</button>';
-    later(function () { sayChar(st.c); }, 300);
+    buddyMood('happy', '没关系，我们一起记一记');
+    if (box) box.innerHTML = '<div class="relearn">' + (pyShow('learn') ? '<div class="py">' + esc(x.py) + '</div>' : '') + sayBtn(st.c, '听读音', false) + '</div>';
+    const f = $('.s2foot'); if (f && !$('.nextb')) f.insertAdjacentHTML('beforeend', '<button class="nextb" data-a="next" aria-label="下一个"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+    later(function () { speak('没关系。' + promptOf(st.c)); }, 300);
   }
 }
 function judgeAnswer(ok) {
@@ -4148,7 +4352,7 @@ function judgeAnswer(ok) {
   if (ok) {
     k.l = 3; k.d = addDays(today(), 1 + Math.floor(Math.random() * 6)); k.s = today(); k.r++;
     session.placeKnown++; session.stars++; S.stars++; session.newDone.push(st.c);
-    const p = fxPoint($('.holo')); fxBoom(p.x, p.y); sfx('ok'); fxStarsTo(p.x, p.y, $('#scount'), 1, bumpStars);
+    const p = fxPoint($('.holo')); fxBoom(p.x, p.y); sfx('ok'); buddyMood('joy', '认识！'); fxStarsTo(p.x, p.y, $('#scount'), 1, bumpStars);
   } else { k.p = 1; sfx('click'); }
   save(); updHud(); later(next, ok ? 500 : 250);
 }
@@ -4161,15 +4365,68 @@ function quitSession() {
   if (session) { endLog(); checkBadges(); save(); }
   session = null; showHome();
 }
+/* ---------- 宝箱惊喜 ---------- */
+const TREASURE = [
+  { id: 'hat-crown', k: 'hat', name: '金色王冠', c: '#FFD23F' }, { id: 'hat-party', k: 'hat', name: '派对小帽', c: '#FF6B8B' },
+  { id: 'hat-cap', k: 'hat', name: '蓝色鸭舌帽', c: '#4CC9F0' }, { id: 'hat-flower', k: 'hat', name: '头顶小花', c: '#FF8FB1' },
+  { id: 'hat-wizard', k: 'hat', name: '魔法师帽', c: '#8E7CC3' }, { id: 'hat-chef', k: 'hat', name: '厨师帽', c: '#FFFFFF' },
+  { id: 'stk-heart', k: 'sticker', name: '爱心贴纸', c: '#FF6B8B' }, { id: 'stk-moon', k: 'sticker', name: '月亮贴纸', c: '#FFE48A' },
+  { id: 'stk-comet', k: 'sticker', name: '彗星贴纸', c: '#4CC9F0' }, { id: 'stk-planet', k: 'sticker', name: '星球贴纸', c: '#B28DFF' },
+  { id: 'stk-sun', k: 'sticker', name: '太阳贴纸', c: '#FFB000' }, { id: 'stk-rainbow', k: 'sticker', name: '彩虹贴纸', c: '#3DDC97' },
+  { id: 'paint-mint', k: 'paint', name: '薄荷绿火箭', c: '#3DDC97' }, { id: 'paint-gold', k: 'paint', name: '金色火箭', c: '#FFD23F' },
+  { id: 'paint-purple', k: 'paint', name: '紫色火箭', c: '#B28DFF' }, { id: 'paint-pink', k: 'paint', name: '粉色火箭', c: '#FF8FB1' }
+];
+function hatSVG(id) {
+  const t = TREASURE.filter(function (x) { return x.id === id; })[0]; if (!t) return '';
+  const c = t.c;
+  if (id === 'hat-crown') return '<svg viewBox="0 0 60 40"><path d="M6 34L4 10l14 10L30 4l12 16 14-10-2 24z" fill="' + c + '" stroke="#C99A00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="22" r="4" fill="#FF6B8B"/></svg>';
+  if (id === 'hat-party') return '<svg viewBox="0 0 60 40"><path d="M16 38L30 2l14 36z" fill="' + c + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M21 26h18M24 17h12" stroke="#FFD23F" stroke-width="3"/><circle cx="30" cy="3" r="4" fill="#FFD23F"/></svg>';
+  if (id === 'hat-cap') return '<svg viewBox="0 0 60 40"><path d="M10 32a20 20 0 0140 0z" fill="' + c + '" stroke="#fff" stroke-width="2.5"/><path d="M44 32h14" stroke="' + c + '" stroke-width="6" stroke-linecap="round"/></svg>';
+  if (id === 'hat-flower') return '<svg viewBox="0 0 60 40"><g fill="' + c + '" stroke="#fff" stroke-width="2"><circle cx="30" cy="12" r="7"/><circle cx="20" cy="20" r="7"/><circle cx="40" cy="20" r="7"/><circle cx="24" cy="31" r="7"/><circle cx="36" cy="31" r="7"/></g><circle cx="30" cy="23" r="6" fill="#FFD23F"/></svg>';
+  if (id === 'hat-wizard') return '<svg viewBox="0 0 60 40"><path d="M8 38h44L34 2z" fill="' + c + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 20l1.5 3 3.3.4-2.4 2.2.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.2 3.3-.4z" fill="#FFD23F"/></svg>';
+  if (id === 'hat-chef') return '<svg viewBox="0 0 60 40"><path d="M16 38V24a10 10 0 018-16 10 10 0 0112 0 10 10 0 018 16v14z" fill="#fff" stroke="#C9CFF5" stroke-width="2.5"/></svg>';
+  return '';
+}
+function treasureSVG(t) {
+  if (t.k === 'hat') return hatSVG(t.id);
+  if (t.k === 'paint') return '<svg viewBox="0 0 24 30"><path d="M12 1c3.5 2.5 5.5 7 5.5 11.5L15 18H9l-2.5-5.5C6.5 8 8.5 3.5 12 1z" fill="' + t.c + '" stroke="#fff" stroke-width="1"/><circle cx="12" cy="9" r="2.4" fill="#4CC9F0" stroke="#fff" stroke-width=".8"/><path d="M9 18l-4 4 1.5-7M15 18l4 4-1.5-7" fill="#FF6B6B"/><path d="M10 18l2 7 2-7z" fill="#FFD23F"/></svg>';
+  const sh = { 'stk-heart': '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>', 'stk-moon': '<path d="M15 3a9 9 0 100 18 7 7 0 010-18z"/>', 'stk-comet': '<circle cx="15" cy="9" r="5"/><path d="M11 12L3 20M12 14l-5 7M9 10l-6 5" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
+    'stk-planet': '<circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="13" rx="11" ry="3" fill="none" stroke="#fff" stroke-width="1.5"/>', 'stk-sun': '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
+    'stk-rainbow': '<path d="M3 17a9 9 0 0118 0" fill="none" stroke="#FF6B6B" stroke-width="2.5"/><path d="M6 17a6 6 0 0112 0" fill="none" stroke="#FFD23F" stroke-width="2.5"/><path d="M9 17a3 3 0 016 0" fill="none" stroke="#3DDC97" stroke-width="2.5"/>' };
+  return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#fff" opacity=".95"/><g fill="' + t.c + '">' + (sh[t.id] || '') + '</g></svg>';
+}
+function drawTreasure() {
+  S.treasure = S.treasure || [];
+  const left = TREASURE.filter(function (t) { return S.treasure.indexOf(t.id) < 0; });
+  const t = left.length ? pick(left) : pick(TREASURE);
+  if (S.treasure.indexOf(t.id) < 0) S.treasure.push(t.id);
+  return t;
+}
+function wearHat(svg) { return S.hat ? '<span class="hatw">' + svg + '<span class="hat">' + hatSVG(S.hat) + '</span></span>' : svg; }
+const CHEST_C = '<svg class="chest" viewBox="0 0 150 120" aria-hidden="true"><g class="lid"><path d="M18 46 L30 8 Q75 -6 120 8 L132 46 Z" fill="#E09A45" stroke="#7A4310" stroke-width="3" stroke-linejoin="round"/><path d="M28 14 Q75 2 122 14" fill="none" stroke="#FFD23F" stroke-width="5"/></g><rect x="12" y="50" width="126" height="64" rx="10" fill="#C47A2C" stroke="#7A4310" stroke-width="3"/><rect x="12" y="50" width="126" height="16" fill="#FFD23F" stroke="#7A4310" stroke-width="3"/><rect x="64" y="58" width="22" height="28" rx="5" fill="#FFD23F" stroke="#7A4310" stroke-width="3"/><circle cx="75" cy="72" r="4" fill="#7A4310"/></svg>';
+function openChest() {
+  const b = $('.chestb'); if (!b || b.classList.contains('open')) return;
+  b.classList.add('open'); sfx('win'); fxConfetti();
+  const p = fxPoint(b); fxBoom(p.x, p.y, true);
+  const t = session && session.prize; if (!t) return;
+  if (t.k === 'hat') { S.hat = t.id; save(); const m = $('.bmidi'); if (m) m.innerHTML = wearHat(mascotSVG('joy')); }
+  const r = $('#prize');
+  if (r) r.innerHTML = '<div class="prize">' + treasureSVG(t) + '<b>' + esc(t.name) + '</b>' + (t.k === 'hat' ? '<small>米迪戴上啦！</small>' : '<small>收进宝箱收藏</small>') + '</div>';
+  buddyMood('joy', '哇！是' + esc(t.name) + '！<br><small>明天还有新惊喜</small>');
+  speak('哇！是' + t.name + '！');
+}
 function finish() {
   clearTimers(); screen = 'done';
   const t = today(), h = new Date().getHours();
   endLog();
-  if (session.mode === 'daily') {
+  const daily = session.mode === 'daily';
+  if (daily) {
     session.stars += 3; S.stars += 3;
     if (S.lastDone !== t) { S.streak = (S.lastDone && diffDays(S.lastDone, t) === 1) ? S.streak + 1 : 1; S.lastDone = t; }
     S.stat.bestStreak = Math.max(S.stat.bestStreak, S.streak);
     if (h < 8) S.stat.early++;
+    markDay(4);
+    session.prize = drawTreasure();
   }
   if (session.mode === 'place') S.stat.place++;
   S.stat.sessions++;
@@ -4178,20 +4435,27 @@ function finish() {
   const badges = checkBadges();
   save();
   const newVis = visitorsFor(S.stars).slice(visitorsFor(session.startStars).length);
-  const grew = session.grew.filter(function (c) { return session.newDone.indexOf(c) < 0; });
-  function minis(list) { return '<div class="minis">' + list.map(function (c) { return '<span class="mini">' + (pyShow('learn') ? '<small>' + esc(info(c).py) + '</small>' : '') + esc(c) + '</span>'; }).join('') + '</div>'; }
-  engineScene('done'); fxConfetti(); sfx('win');
-  const title = session.mode === 'place' ? '摸底完成！' : session.mode === 'daily' ? '任务完成！' : '挑战完成！';
+  const lit = session.newDone.concat(session.grew.filter(function (c) { return session.newDone.indexOf(c) < 0; })).slice(0, 10);
+  const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
+  const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
+  engineScene('done'); if (!daily) { fxConfetti(); sfx('win'); }
+  const title = session.mode === 'place' ? '摸底完成！' : daily ? '今天的航线完成啦！' : '挑战完成！';
   const more = session.mode === 'place' && placeQueue().length ? '<button class="btn mint" data-a="place">再摸底 20 个</button>' : '';
-  app.innerHTML = '<main class="stage done">' + planetSVG('planet') + '<h2>' + title + '</h2><p class="got">★ +' + session.stars + '</p>' +
-    (session.mode === 'daily' ? '<p class="muted">已经连续 ' + streakNow() + ' 天完成任务</p>' : '') +
-    badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新勋章：' + esc(b.name) + '<br><small class="muted">' + esc(b.desc) + '</small></div></div>'; }).join('') +
-    newVis.map(function (a) { return '<div class="newthing">' + alienSVG(ALIENS.indexOf(a)) + '<div>外星朋友「' + a.name + '」来基地做客啦！</div></div>'; }).join('') +
-    (session.newDone.length ? '<div class="grp"><h3>' + (session.mode === 'place' ? '直接点亮的字' : '新点亮的星星') + '</h3>' + minis(session.newDone) + '</div>' : '') +
-    (grew.length ? '<div class="grp"><h3>变亮了的星星</h3>' + minis(grew) + '</div>' : '') +
-    (session.wrong.length ? '<div class="grp"><h3>还要多看看（明天还会见到它们）</h3>' + minis(session.wrong) + '</div>' : '') +
-    '<div class="row center">' + more + '<button class="btn go big" data-a="home">返回基地</button></div></main>';
-  session = null;
+  const fuel = newVis.length
+    ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(newVis[newVis.length - 1])) + '<div><b>新朋友「' + esc(newVis[newVis.length - 1].name) + '」来做客啦！</b><span class="tank full"><i style="width:100%"></i></span></div></div>'
+    : nv ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(nv)) + '<div><b>再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客</b><span class="tank"><i style="width:' + fpct + '%"></i></span></div></div>' : '';
+  const bud = '<div class="buddy"><button class="bmidi" data-a="bsay" aria-label="米迪">' + wearHat(mascotSVG('joy')) + '</button><p class="bbub" id="bbub">' + (daily ? '点一点宝箱！' : (S.name ? esc(S.name) : '你') + '真棒！') + '</p></div>';
+  session.say = daily ? '今天的航线完成啦！点一点宝箱！' : '真棒！';
+  app.innerHTML = '<div class="s2 fin"><main class="s2main">' +
+    '<h2 class="fint">' + title + '</h2><p class="got">' + ICO.star + '+' + session.stars + '</p>' +
+    (daily ? '<button class="chestb" data-a="chest" aria-label="打开宝箱">' + CHEST_C + '</button><div id="prize"></div>' : '') +
+    (lit.length ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
+    fuel +
+    badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新奖章：' + esc(b.name) + '<br><small class="muted">' + esc(b.desc) + '</small></div></div>'; }).join('') +
+    (more ? '<div class="row center">' + more + '</div>' : '') +
+    '</main><footer class="s2foot">' + bud + '<button class="nextb homego" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
+  later(function () { speak(session ? session.say : '真棒'); }, 500);
+  if (daily) later(openChest, 6000);
 }
 
 /* ---------- 星图 ---------- */
@@ -4237,6 +4501,8 @@ function modal(html, center) { maskEl.innerHTML = '<div class="modal' + (center 
 function closeModal() { maskEl.hidden = true; maskEl.innerHTML = ''; }
 function confirmBox(msg, okText, fn) { pendingOk = fn; modal('<p style="font-size:19px">' + esc(msg) + '</p><div class="row"><button class="btn go" data-a="mok">' + esc(okText) + '</button><button class="btn ghost" data-a="mclose">取消</button></div>', true); }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2400); }
+/* 自动测试用（只读状态） */
+window.__midi = { cur: function () { return cur(); }, readWord: readWord, S: function () { return S; }, session: function () { return session; } };
 
 /* ========== 家长区 ========== */
 let gateAns = 0, pTab = 'stats', charBook = null, charQ = '';
@@ -4429,7 +4695,7 @@ function copyText(text, ta) {
 /* ========== 按钮动作 ========== */
 const ACT = {
   start: startDaily, free: startFree, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
-  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, parent: askGate, wgo: welcomeDone,
+  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },
@@ -4516,7 +4782,7 @@ document.addEventListener('pointerdown', function () { ac(); }, { once: true });
 /* 安卓返回键：先关弹窗，再退出任务，再回基地，最后才退出应用 */
 window.appBack = function () {
   if (!maskEl.hidden) { ACT.mclose(); return 'handled'; }
-  if (session) { ACT.quit(); return 'handled'; }
+  if (session && screen === 'session') { ACT.quit(); return 'handled'; }
   if (screen !== 'home' && screen !== 'welcome') { showHome(); return 'handled'; }
   return 'exit';
 };

@@ -189,7 +189,7 @@ function copyText(text, ta) {
 /* ========== 按钮动作 ========== */
 const ACT = {
   start: startDaily, free: startFree, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
-  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, parent: askGate, wgo: welcomeDone,
+  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },
@@ -276,7 +276,7 @@ document.addEventListener('pointerdown', function () { ac(); }, { once: true });
 /* 安卓返回键：先关弹窗，再退出任务，再回基地，最后才退出应用 */
 window.appBack = function () {
   if (!maskEl.hidden) { ACT.mclose(); return 'handled'; }
-  if (session) { ACT.quit(); return 'handled'; }
+  if (session && screen === 'session') { ACT.quit(); return 'handled'; }
   if (screen !== 'home' && screen !== 'welcome') { showHome(); return 'handled'; }
   return 'exit';
 };
