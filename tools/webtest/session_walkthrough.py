@@ -1,4 +1,4 @@
-# 网页自动走查（Playwright）。用法见 README。
+# 网页自动走查（Playwright）
 import sys
 from playwright.sync_api import sync_playwright
 import os, pathlib
@@ -23,7 +23,7 @@ with sync_playwright() as p:
         key=st['k']+'-'+st['t']
         if key not in shots: pg.wait_for_timeout(500); pg.screenshot(path=f'S_{N}_{key}.png'); shots[key]=1
         if st['k']=='learn':
-            pg.click('[data-a=next]',force=True)
+            pg.click('[data-a=lnext]' if pg.query_selector('[data-a=lnext]') else '[data-a=next]',force=True)
         elif st['t'] in ('listen','pic'):
             if not wrongDone:
                 o=pg.query_selector(f'.opt:not([data-o="{st["c"]}"])'); o.click(force=True); pg.wait_for_timeout(700)

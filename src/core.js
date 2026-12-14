@@ -137,7 +137,16 @@ function dueList() {
   return learnedList().filter(function (c) { return S.cards[c].d && S.cards[c].d <= t; })
     .sort(function (a, b) { const x = S.cards[a], y = S.cards[b]; return x.d < y.d ? -1 : x.d > y.d ? 1 : x.l - y.l; });
 }
+/* 当前课的字都学过了，就自动进入下一课（家长可以在“学习进度”里关掉） */
+function autoAdvance() {
+  if (S.settings.auto === false) return false;
+  let moved = false, guard = 0;
+  while (!newQueue().length && S.progress < BASE_LESSONS - 1 && guard++ < 6) { S.progress++; moved = true; }
+  if (moved) save();
+  return moved;
+}
 function plan() {
+  autoAdvance();
   const due = dueList().slice(0, S.settings.maxReview);
   let n = S.settings.newPerDay;
   if (due.length >= 15) n = Math.min(n, 2); else if (due.length >= 10) n = Math.min(n, 3);

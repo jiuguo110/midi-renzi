@@ -23,7 +23,7 @@ with sync_playwright() as p:
         st=pg.evaluate("(()=>{const s=__midi.cur();return s?{k:s.k,t:s.t||'',c:s.c,v:s.v||''}:null})()")
         if not st: break
         pg.wait_for_timeout(300)
-        if st['k']=='learn': pg.click('[data-a=next]',force=True)
+        if st['k']=='learn': pg.click('[data-a=lnext]' if pg.query_selector('[data-a=lnext]') else '[data-a=next]',force=True)
         elif st['t']=='teach':
             pg.screenshot(path=f'G_{N}_teach{teachN}.png')
             if teachN%2==0:

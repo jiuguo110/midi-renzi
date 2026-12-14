@@ -110,12 +110,18 @@ function showHome() {
     (storageOK ? '' : '<p class="warn">这个浏览器不能自动保存进度，关掉就没了。请家长在“家长 → 设置”里复制备份码。</p>') + '</main>';
   later(homeSay, 600);
 }
+function wearIt(el) { const h = el.getAttribute('data-h'); S.hat = S.hat === h ? '' : h; save(); showFriends(); if (screen === 'home') { const m = $('.mascot-btn'); if (m) m.innerHTML = wearHat(mascotSVG('happy')); } }
 function showFriends() {
   const got = visitorsFor(S.stars), nv = nextVisitor();
   modal('<h3>外星朋友</h3><div class="fgrid">' + ALIENS.map(function (a, i) {
     const ok = S.stars >= a.thr;
     return '<div class="fr' + (ok ? '' : ' no') + '">' + alienSVG(i) + '<b>' + (ok ? esc(a.name) : '？') + '</b>' + (ok ? '' : '<small>' + a.thr + ' 颗星星</small>') + '</div>';
-  }).join('') + '</div>' + (nv ? '<p class="muted">再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客啦！</p>' : '') + '<div class="row"><button class="btn go" data-a="mclose">好的</button></div>', true);
+  }).join('') + '</div>' + (nv ? '<p class="muted">再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客啦！</p>' : '') +
+    '<h3>宝箱收藏 <small class="muted">' + (S.treasure || []).length + ' / ' + TREASURE.length + '</small></h3><div class="tgrid">' + TREASURE.map(function (t) {
+      const has = (S.treasure || []).indexOf(t.id) >= 0;
+      return has ? '<button class="tr' + (S.hat === t.id ? ' on' : '') + '"' + (t.k === 'hat' ? ' data-a="wear" data-h="' + t.id + '"' : '') + ' aria-label="' + esc(t.name) + '">' + treasureSVG(t) + '<small>' + esc(t.name) + (t.k === 'hat' ? (S.hat === t.id ? '（戴着）' : '（点我戴上）') : '') + '</small></button>'
+        : '<span class="tr no" aria-label="还没开到">？</span>';
+    }).join('') + '</div><div class="row"><button class="btn go" data-a="mclose">好的</button></div>', true);
 }
 
 /* ---------- 任务 ---------- */
@@ -250,8 +256,16 @@ function showStep() {
       (x.story ? '<button class="storyb" data-a="story" data-t="' + esc(x.story) + '">' + SPK + '听米迪讲这个字</button>' : '');
     const w0 = x.words[0];
     bud = buddy('“' + esc(c) + '”' + (w0 ? '，' + esc(w0) + '的' + esc(c) : '') + '！<br><small>点一点字和词，听一听</small>', promptOf(c) + '。点一点字和词，听一听。');
-    foot = '<button class="nextb" data-a="next" aria-label="下一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-    later(function () { speak(session.say); }, 400);
+    foot = '<button class="nextb" data-a="lnext" aria-label="下一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    if (st.phase === 'trace') {
+      body = '<div class="tracew"><div class="trace" id="trace"><canvas id="tguide"></canvas><canvas id="tink"></canvas></div>' +
+        '<div class="tbar"><button class="tbtn" data-a="say" data-c="' + esc(c) + '">' + SPK + '听一听</button><button class="tbtn" data-a="tclear">擦掉重来</button></div>' +
+        '<div class="tmeter"><i id="tmeter"></i></div></div>';
+      bud = buddy('用手指描一描<br>“' + esc(c) + '”', '用手指，把' + c + '描一描。');
+      foot = '<button class="nextb skip" data-a="next" aria-label="跳过"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      later(function () { speak(session.say); }, 300);
+      later(function () { traceInit(c); }, 30);
+    } else later(function () { speak(session.say); }, 400);
   } else if (st.k === 'judge') {
     rocketMode('hide');
     body = '<p class="kick">快速摸底 · 第 ' + (session.i + 1) + ' / ' + session.steps.length + ' 个</p>' + quizPy(c) + '<div class="holo"><span>' + esc(c) + '</span></div>' + wordToRead(c) +
@@ -383,6 +397,64 @@ function chooseOpt(el) {
     buddyMood('wow', '我们再听一次～<br><small>点发光的那个</small>');
     later(function () { speak('我们再听一次。' + promptOf(st.c)); }, 400);
   }
+}
+/* 手指描一描：整字描红，描到字的大部分就算完成 */
+const TR = {};
+function traceInit(c) {
+  const box = $('#trace'); if (!box) return;
+  const S0 = Math.round(box.getBoundingClientRect().width), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const g = $('#tguide'), k = $('#tink');
+  [g, k].forEach(function (cv) { cv.width = S0 * dpr; cv.height = S0 * dpr; cv.style.width = cv.style.height = S0 + 'px'; });
+  const font = '400 ' + Math.round(S0 * .82 * dpr) + 'px KaiTi, STKaiti, "Kaiti SC", "楷体", "AR PL UKai CN", serif';
+  const gx = g.getContext('2d');
+  gx.fillStyle = '#FFF8E7'; gx.fillRect(0, 0, g.width, g.height);
+  gx.strokeStyle = '#E7C98A'; gx.lineWidth = 2 * dpr; gx.setLineDash([8 * dpr, 8 * dpr]);
+  gx.beginPath(); gx.moveTo(g.width / 2, 0); gx.lineTo(g.width / 2, g.height); gx.moveTo(0, g.height / 2); gx.lineTo(g.width, g.height / 2);
+  gx.moveTo(0, 0); gx.lineTo(g.width, g.height); gx.moveTo(g.width, 0); gx.lineTo(0, g.height); gx.stroke(); gx.setLineDash([]);
+  gx.font = font; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillStyle = '#D8D2C2'; gx.fillText(c, g.width / 2, g.height * .54);
+  // 字形遮罩，用来算描了多少
+  const m = document.createElement('canvas'); m.width = g.width; m.height = g.height;
+  const mx = m.getContext('2d'); mx.font = font; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#000'; mx.fillText(c, m.width / 2, m.height * .54);
+  const md = mx.getImageData(0, 0, m.width, m.height).data, pts = [], step = Math.max(3, Math.round(4 * dpr));
+  for (let y = 0; y < m.height; y += step) for (let x = 0; x < m.width; x += step) if (md[(y * m.width + x) * 4 + 3] > 128) pts.push(x, y);
+  TR.c = c; TR.k = k; TR.kx = k.getContext('2d'); TR.pts = pts; TR.dpr = dpr; TR.done = false; TR.last = null;
+  TR.kx.lineCap = TR.kx.lineJoin = 'round'; TR.kx.strokeStyle = '#FFB000'; TR.kx.lineWidth = S0 * .085 * dpr;
+  k.onpointerdown = function (e) { if (TR.done) return; k.setPointerCapture(e.pointerId); TR.last = tp(e); dot(TR.last); };
+  k.onpointermove = function (e) { if (!TR.last || TR.done) return; const p = tp(e); TR.kx.beginPath(); TR.kx.moveTo(TR.last[0], TR.last[1]); TR.kx.lineTo(p[0], p[1]); TR.kx.stroke(); TR.last = p; };
+  k.onpointerup = k.onpointercancel = function () { if (!TR.last) return; TR.last = null; traceCheck(); };
+  function tp(e) { const r = k.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; }
+  function dot(p) { TR.kx.beginPath(); TR.kx.arc(p[0], p[1], TR.kx.lineWidth / 2, 0, 7); TR.kx.fillStyle = '#FFB000'; TR.kx.fill(); }
+}
+function traceCov() {
+  if (!TR.kx || !TR.pts.length) return 0;
+  const d = TR.kx.getImageData(0, 0, TR.k.width, TR.k.height).data, w = TR.k.width;
+  let hit = 0, ink = 0;
+  for (let i = 0; i < TR.pts.length; i += 2) if (d[(TR.pts[i + 1] * w + TR.pts[i]) * 4 + 3] > 0) hit++;
+  const st = Math.max(3, Math.round(4 * TR.dpr));
+  for (let y = 0; y < TR.k.height; y += st) for (let x = 0; x < w; x += st) if (d[(y * w + x) * 4 + 3] > 0) ink++;
+  TR.messy = (ink - hit) > (TR.pts.length / 2) * 1.8;   // 字外面的墨太多 = 乱涂，不算
+  return hit / (TR.pts.length / 2);
+}
+function traceCheck() {
+  const cov = traceCov(), m = $('#tmeter'); if (m) m.style.width = Math.min(100, Math.round(cov / .6 * 100)) + '%';
+  if (TR.messy && !TR.done) { buddyMood('wow', '描在字上哦～<br><small>擦掉再来一次</small>'); speak('要描在字上哦，擦掉再来一次。'); return; }
+  if (cov >= .6 && !TR.done) {
+    TR.done = true;
+    const t = $('#trace'); if (t) t.classList.add('win');
+    TR.kx.globalCompositeOperation = 'source-over';
+    const p = fxPoint(t); fxBoom(p.x, p.y, true); sfx('ok'); fxStarsTo(p.x, p.y, $('#scount'), 1, bumpStars);
+    S.stars++; if (session) session.stars++; save(); updHud();
+    buddyMood('joy', '描得真好！<br>“' + esc(TR.c) + '”亮起来啦！');
+    speak('描得真好！');
+    const n = $('.nextb.skip'); if (n) n.classList.remove('skip');
+    later(next, 2200);
+  }
+}
+function traceClear() { if (TR.kx) { TR.kx.clearRect(0, 0, TR.k.width, TR.k.height); TR.done = false; const m = $('#tmeter'); if (m) m.style.width = '0'; const t = $('#trace'); if (t) t.classList.remove('win'); } }
+function learnNext() {
+  const st = cur(); if (!st) return;
+  if (st.k === 'learn' && st.phase !== 'trace' && S.settings.trace !== false) { st.phase = 'trace'; showStep(); return; }
+  next();
 }
 /* 米迪认错了，你来教 */
 function teachYes() {
@@ -556,7 +628,7 @@ const TREASURE = [
   { id: 'hat-crown', k: 'hat', name: '金色王冠', c: '#FFD23F' }, { id: 'hat-party', k: 'hat', name: '派对小帽', c: '#FF6B8B' },
   { id: 'hat-cap', k: 'hat', name: '蓝色鸭舌帽', c: '#4CC9F0' }, { id: 'hat-flower', k: 'hat', name: '头顶小花', c: '#FF8FB1' },
   { id: 'hat-wizard', k: 'hat', name: '魔法师帽', c: '#8E7CC3' }, { id: 'hat-chef', k: 'hat', name: '厨师帽', c: '#FFFFFF' },
-  { id: 'stk-heart', k: 'sticker', name: '爱心贴纸', c: '#FF6B8B' }, { id: 'stk-moon', k: 'sticker', name: '月亮贴纸', c: '#FFE48A' },
+  { id: 'stk-heart', k: 'sticker', name: '爱心贴纸', c: '#FF6B8B' }, { id: 'stk-moon', k: 'sticker', name: '月亮贴纸', c: '#F5A623' },
   { id: 'stk-comet', k: 'sticker', name: '彗星贴纸', c: '#4CC9F0' }, { id: 'stk-planet', k: 'sticker', name: '星球贴纸', c: '#B28DFF' },
   { id: 'stk-sun', k: 'sticker', name: '太阳贴纸', c: '#FFB000' }, { id: 'stk-rainbow', k: 'sticker', name: '彩虹贴纸', c: '#3DDC97' },
   { id: 'paint-mint', k: 'paint', name: '薄荷绿火箭', c: '#3DDC97' }, { id: 'paint-gold', k: 'paint', name: '金色火箭', c: '#FFD23F' },
@@ -703,4 +775,4 @@ function closeModal() { maskEl.hidden = true; maskEl.innerHTML = ''; }
 function confirmBox(msg, okText, fn) { pendingOk = fn; modal('<p style="font-size:19px">' + esc(msg) + '</p><div class="row"><button class="btn go" data-a="mok">' + esc(okText) + '</button><button class="btn ghost" data-a="mclose">取消</button></div>', true); }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2400); }
 /* 自动测试用（只读状态） */
-window.__midi = { cur: function () { return cur(); }, readWord: readWord, S: function () { return S; }, session: function () { return session; } };
+window.__midi = { tr: TR, cur: function () { return cur(); }, readWord: readWord, S: function () { return S; }, session: function () { return session; } };

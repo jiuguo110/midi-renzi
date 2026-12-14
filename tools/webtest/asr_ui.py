@@ -1,4 +1,4 @@
-# 网页自动走查（Playwright）。用法见 README。
+# 网页自动走查（Playwright）
 import re
 from playwright.sync_api import sync_playwright
 import os, pathlib
@@ -21,6 +21,7 @@ with sync_playwright() as p:
     # 跳过前面步骤，直到读字题
     for i in range(30):
         if pg.query_selector('#mic'): break
+        if pg.query_selector('.nextb[data-a=lnext]'): pg.click('.nextb[data-a=lnext]', force=True); pg.wait_for_timeout(150); continue
         if pg.query_selector('.nextb[data-a=next]'): pg.click('.nextb[data-a=next]', force=True); pg.wait_for_timeout(150); continue
         if pg.query_selector('.opt'):
             c=pg.evaluate("document.querySelector('.earb')?document.querySelector('.earb').dataset.c:null")

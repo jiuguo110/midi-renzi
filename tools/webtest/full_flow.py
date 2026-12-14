@@ -1,4 +1,4 @@
-# 网页自动走查（Playwright）。用法见 README。
+# 网页自动走查（Playwright）
 import sys, re
 from playwright.sync_api import sync_playwright
 import os, pathlib
@@ -6,7 +6,7 @@ path=pathlib.Path(os.path.dirname(os.path.abspath(__file__)),'..','..','dist','�
 W,H,tag=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
 mock="""window.__spoken=[];window.__store='';window.AndroidTTS={status:()=>'ok',engine:()=>'华为语音',speak:(t,r)=>window.__spoken.push(t),stop:()=>{}};window.AndroidStore={get:()=>window.__store,set:j=>{window.__store=j}};"""
 errs=[]
-def shot(pg,n): pg.screenshot(path=f'/home/claude/t2/{tag}_{n}.png')
+def shot(pg,n): pg.screenshot(path=f'{tag}_{n}.png')
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg=b.new_page(viewport={'width':W,'height':H})
@@ -37,6 +37,7 @@ with sync_playwright() as p:
                 pg.click('[data-a=rno]'); pg.wait_for_timeout(300); shot(pg,'09_readno'); pg.click('[data-a=next]')
             else: pg.click('[data-a=rok]'); pg.wait_for_timeout(2100)
             continue
+        if pg.query_selector('.nextb[data-a=lnext]'): pg.click('.nextb[data-a=lnext]', force=True); pg.wait_for_timeout(200); continue
         if pg.query_selector('.nextb[data-a=next]'): pg.click('.nextb[data-a=next]', force=True); pg.wait_for_timeout(200); continue
         if pg.query_selector('.opt'):
             kind = 'ufo' if pg.query_selector('.ufo') else 'rock'
