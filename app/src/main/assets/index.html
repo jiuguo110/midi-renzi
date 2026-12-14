@@ -90,7 +90,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}
 .st.l6{--z:64px;color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.35);background:radial-gradient(circle at 35% 30%,#9FE7FF,#4F7CFF 55%,#2A2E9A);box-shadow:0 0 16px rgba(90,160,255,.6);animation:none}
 .st.l6::after{content:"";position:absolute;left:-12%;right:-12%;top:42%;height:18%;border-radius:50%;border:3px solid rgba(255,213,74,.85);transform:rotate(-16deg);pointer-events:none}
 .st.locked{opacity:.35}
-@keyframes tw{50%{filter:brightness(1.25);transform:scale(1.05)}}
+@keyframes tw{50%{opacity:.8;transform:scale(1.05)}}
 .stw{display:flex;flex-direction:column;align-items:center;gap:3px}
 .stw small{font-size:12px;color:var(--muted)}
 
@@ -278,10 +278,8 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 #toast.on{opacity:1}
 
 /* 米迪 */
-.midi .head{animation:bob 3.2s ease-in-out infinite;transform-box:view-box;transform-origin:100px 190px}
-.midi .arm-r{animation:wave 1.8s ease-in-out infinite;transform-box:view-box;transform-origin:150px 186px}
-.midi .eyes{animation:eye 4.5s infinite;transform-box:view-box;transform-origin:100px 102px}
-.midi .ant{animation:glow 1.6s ease-in-out infinite}
+.midi{animation:bob 3.2s ease-in-out infinite;will-change:transform}
+.midi .eyes{animation:eye 4.5s steps(1) infinite;transform-box:view-box;transform-origin:100px 102px}
 @keyframes bob{50%{transform:translateY(-5px) rotate(-2deg)}}
 @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
 @keyframes eye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
@@ -485,10 +483,10 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @keyframes chestwig{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-4deg)}85%{transform:rotate(4deg)}}
 .chestb .lid{transform-origin:20px 46px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .chestb.open .lid{transform:rotate(-24deg) translate(-6px,-14px)}
-.prize{display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.prize{display:flex;flex-direction:column;align-items:center;gap:6px;animation:prizepop .6s cubic-bezier(.3,1.6,.5,1)}
 .prize svg{width:110px;height:110px}
 .prize b{font-size:26px}.prize small{color:#C9CFF5;font-size:17px}
-@keyframes pop{0%{transform:scale(.2) translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes prizepop{0%{transform:scale(.2) translateY(40px);opacity:0}100%{transform:none;opacity:1}}
 .litrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:640px}
 .litc{width:84px;height:84px;border-radius:50%;background:#FFD23F;border:4px solid #fff;color:#151A4F;display:flex;align-items:center;justify-content:center;font:400 52px/1 var(--kai);box-shadow:0 0 24px rgba(255,210,63,.6)}
 .fuelc{display:flex;align-items:center;gap:16px;background:#232A6E;border:3px solid #3B44A0;border-radius:28px;padding:14px 20px;max-width:600px;width:calc(100% - 40px);box-sizing:border-box;text-align:left}
@@ -626,6 +624,9 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @media (orientation:landscape) and (max-height:820px){.qpar .qc{width:72px;height:72px;font-size:54px}}
 .chestb{margin-top:26px}
 @media (max-width:520px){.chestb .chest{width:44vw}.fin .s2main{gap:10px}}
+
+/* 性能：常驻的发光动画只用 transform/opacity，交给 GPU 合成 */
+.stn.now .ball,.opt,.earb,.chestb .chest{will-change:transform}
 
 </style>
 </head>
@@ -3795,14 +3796,16 @@ function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.w
 function engineInit() {
   if (!window.PIXI) return;
   try {
-    const opt = { resizeTo: window, backgroundAlpha: 0, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true, powerPreference: 'high-performance' };
+    // 性能：平板是 2 倍屏，按 1 倍分辨率画背景和特效（像素少 4 倍），不开抗锯齿
+    const opt = { resizeTo: window, backgroundAlpha: 0, antialias: false, resolution: 1, autoDensity: true, powerPreference: 'high-performance' };
     WAPP = new PIXI.Application(opt);
     FAPP = new PIXI.Application(opt);
   } catch (e) { WAPP = FAPP = null; return; }
   WAPP.view.id = 'world'; FAPP.view.id = 'fx';
   document.body.insertBefore(WAPP.view, document.body.firstChild);
   document.body.appendChild(FAPP.view);
-  WAPP.ticker.maxFPS = 60; FAPP.ticker.maxFPS = 60;
+  WAPP.ticker.maxFPS = 30; FAPP.ticker.maxFPS = 60;   // 背景星空慢慢飘，30 帧就够
+  document.addEventListener('visibilitychange', function () { if (document.hidden) WAPP.ticker.stop(); else WAPP.ticker.start(); });
   texDot = canvasTex(32, 32, function (g) { const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); });
   texSpark = canvasTex(48, 48, function (g) {
     const r = g.createRadialGradient(24, 24, 0, 24, 24, 24); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(.25, 'rgba(255,255,255,.25)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 48, 48);
@@ -3822,7 +3825,7 @@ function engineInit() {
 function buildStars() {
   if (!starLayer) return;
   starLayer.removeChildren(); stars = [];
-  const W = innerWidth, H = innerHeight, n = clamp(Math.round(W * H / 4200), 70, RM ? 90 : 260);
+  const W = innerWidth, H = innerHeight, n = clamp(Math.round(W * H / 9000), 50, RM ? 60 : 110);
   const tints = [0xFFFFFF, 0xCFE3FF, 0xFFE9B0, 0xFFD0E8];
   for (let i = 0; i < n; i++) {
     const layer = i % 3, s = new PIXI.Sprite(texDot);

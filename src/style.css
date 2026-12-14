@@ -82,7 +82,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}
 .st.l6{--z:64px;color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.35);background:radial-gradient(circle at 35% 30%,#9FE7FF,#4F7CFF 55%,#2A2E9A);box-shadow:0 0 16px rgba(90,160,255,.6);animation:none}
 .st.l6::after{content:"";position:absolute;left:-12%;right:-12%;top:42%;height:18%;border-radius:50%;border:3px solid rgba(255,213,74,.85);transform:rotate(-16deg);pointer-events:none}
 .st.locked{opacity:.35}
-@keyframes tw{50%{filter:brightness(1.25);transform:scale(1.05)}}
+@keyframes tw{50%{opacity:.8;transform:scale(1.05)}}
 .stw{display:flex;flex-direction:column;align-items:center;gap:3px}
 .stw small{font-size:12px;color:var(--muted)}
 
@@ -270,10 +270,8 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 #toast.on{opacity:1}
 
 /* 米迪 */
-.midi .head{animation:bob 3.2s ease-in-out infinite;transform-box:view-box;transform-origin:100px 190px}
-.midi .arm-r{animation:wave 1.8s ease-in-out infinite;transform-box:view-box;transform-origin:150px 186px}
-.midi .eyes{animation:eye 4.5s infinite;transform-box:view-box;transform-origin:100px 102px}
-.midi .ant{animation:glow 1.6s ease-in-out infinite}
+.midi{animation:bob 3.2s ease-in-out infinite;will-change:transform}
+.midi .eyes{animation:eye 4.5s steps(1) infinite;transform-box:view-box;transform-origin:100px 102px}
 @keyframes bob{50%{transform:translateY(-5px) rotate(-2deg)}}
 @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
 @keyframes eye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
@@ -477,10 +475,10 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @keyframes chestwig{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-4deg)}85%{transform:rotate(4deg)}}
 .chestb .lid{transform-origin:20px 46px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .chestb.open .lid{transform:rotate(-24deg) translate(-6px,-14px)}
-.prize{display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.prize{display:flex;flex-direction:column;align-items:center;gap:6px;animation:prizepop .6s cubic-bezier(.3,1.6,.5,1)}
 .prize svg{width:110px;height:110px}
 .prize b{font-size:26px}.prize small{color:#C9CFF5;font-size:17px}
-@keyframes pop{0%{transform:scale(.2) translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes prizepop{0%{transform:scale(.2) translateY(40px);opacity:0}100%{transform:none;opacity:1}}
 .litrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:640px}
 .litc{width:84px;height:84px;border-radius:50%;background:#FFD23F;border:4px solid #fff;color:#151A4F;display:flex;align-items:center;justify-content:center;font:400 52px/1 var(--kai);box-shadow:0 0 24px rgba(255,210,63,.6)}
 .fuelc{display:flex;align-items:center;gap:16px;background:#232A6E;border:3px solid #3B44A0;border-radius:28px;padding:14px 20px;max-width:600px;width:calc(100% - 40px);box-sizing:border-box;text-align:left}
@@ -618,3 +616,6 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @media (orientation:landscape) and (max-height:820px){.qpar .qc{width:72px;height:72px;font-size:54px}}
 .chestb{margin-top:26px}
 @media (max-width:520px){.chestb .chest{width:44vw}.fin .s2main{gap:10px}}
+
+/* 性能：常驻的发光动画只用 transform/opacity，交给 GPU 合成 */
+.stn.now .ball,.opt,.earb,.chestb .chest{will-change:transform}
