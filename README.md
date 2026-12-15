@@ -2,7 +2,7 @@
 
 给小学一、二年级孩子的太空主题认字游戏：跟着小外星人米迪坐火箭，每天认几个新字、复习快忘的字，读给米迪听。覆盖小学语文一、二年级四册课本的识字表，共 1599 个字，完全离线运行。产品说明见 `产品设计.md`。
 
-- **当前版本**：2.0-beta9（`feature/new-ui` 分支，已在华为 MatePad 11 上实测）；稳定版 1.4 在 `main` 分支。
+- **当前版本**：2.0-beta9（`main` 分支，已在华为 MatePad 11 上实测）；旧界面 1.4 留在标签 `v1.4`。
 - **做法**：界面是一个离线网页（PixiJS 画太空背景），装在安卓 WebView 壳里；读音用平板自带的文字转语音，语音识别用 APK 自带的离线模型。
 - **适用**：Android 5.0 及以上、64 位的平板或手机。纯血鸿蒙（HarmonyOS NEXT）装不了。
 
@@ -11,20 +11,22 @@
 ```bash
 git clone https://github.com/jiuguo110/midi-renzi.git   # 仓库约 100MB，含 78MB 的语音识别模型
 cd midi-renzi
-git switch feature/new-ui        # 2.0 新版；main 是 1.4
 open dist/米迪认字.html           # 先在电脑浏览器里玩一下（没有语音识别）
 ```
 
 改代码只改 `src/` 和 `tools/`，然后运行 `python3 tools/build_html.py` 重新生成 `dist/米迪认字.html` 和 `app/src/main/assets/index.html`，再按下面的“重新打包”生成 APK。
 
-## 分支
+## 分支和标签
 
-| 分支 | 内容 |
+| 名字 | 内容 |
 | --- | --- |
-| `main` | 1.4 稳定版：离线语音识别、读组词、语音动效、屏幕常亮 |
-| `feature/new-ui` | 2.0 新界面（下面一节），测试稳定后再合并进 `main` |
+| `main` 分支 | 最新版，平时都在这里改 |
+| `v2.0-beta9` 标签 | 2.0 新界面，beta9 |
+| `v1.4` 标签 | 1.4 旧界面：离线语音识别、读组词、语音动效、屏幕常亮 |
 
-## 2.0 新版（feature/new-ui 分支）
+以后做大改动可以先拉一个新分支，测好了再合并回 `main`。
+
+## 2.0 新版
 
 按设计稿 https://claude.ai/artifact/WBkef5xoGyq6dbnLCY4tzp 改的新界面，核心是“一年级孩子不识字也能玩”：
 
@@ -39,7 +41,7 @@ open dist/米迪认字.html           # 先在电脑浏览器里玩一下（没�
 - **我的星空**：每课是一个星座，亮度表示记得多牢；该复习的字会变暗闪烁（快熄灭了），可以一键“去救它们”。
 - **学完一课自动进入下一课**（家长区 → 学习进度，可关）。
 
-切回 1.4 旧版：`git switch main`，再 `./build.sh` 重新打包安装。
+想装回 1.4 旧版：`git switch --detach v1.4`，再 `./build.sh` 重新打包安装；用完 `git switch main` 回来。
 
 ### 2.0 各测试版
 
@@ -71,7 +73,7 @@ python3 games.py 1280 800 L                 # 米迪认错了你来教、喂外�
 python3 trace.py 390 844 M                  # 手指描一描（手机尺寸）
 python3 edge_cases.py                       # 没有声音、自由练习、摸底、返回键、按钮大小
 python3 starmap.py; python3 morph.py; python3 asr_ui.py; python3 full_flow.py 800 1280 P
-git show main:dist/米迪认字.html > old14.html && python3 three_days.py   # 1.4 存档升级 + 连续 3 天
+git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # 1.4 存档升级 + 连续 3 天
 ```
 
 ## 装到平板上
