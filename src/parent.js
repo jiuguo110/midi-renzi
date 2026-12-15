@@ -92,8 +92,9 @@ function showTip(el) {
 /* ---------- 课本进度 ---------- */
 function progressHTML() {
   const L = LESSONS[S.progress], pq = placeQueue().length;
-  return '<div class="panel sec"><h3>学校里学到哪一课了？</h3><p class="small muted">新字只会从这一课和它之前的课里出。每学完一课，就往后调一课。</p>' +
+  return '<div class="panel sec"><h3>学校里学到哪一课了？</h3><p class="small muted">新字只会从这一课和它之前的课里出。开着“自动进入下一课”时，学完一课会自动往后走；如果想和学校进度保持一致，可以关掉，手动调。</p>' +
     '<div class="fld"><span>册</span>' + bookSelect('p-book', L.book) + '</div><div class="fld"><span>课</span><span id="p-lw">' + lessonSelect('p-lesson', L.book, L.idx) + '</span></div>' +
+    '<div class="setrow"><label>学完一课自动进入下一课</label><div class="seg"><button class="' + (S.settings.auto !== false ? 'on' : '') + '" data-a="autoadv" data-v="1">开</button><button class="' + (S.settings.auto === false ? 'on' : '') + '" data-a="autoadv" data-v="0">关</button></div></div>' +
     '<div class="setrow"><label>预习下一课</label><div class="seg"><button class="' + (S.settings.preview ? 'on' : '') + '" data-a="prev" data-v="1">开</button><button class="' + (!S.settings.preview ? 'on' : '') + '" data-a="prev" data-v="0">关</button></div></div>' +
     '<p class="msg">现在：<b>' + esc(L.bookName + ' · ' + L.unit + ' · ' + L.name) + '</b>。已学课文里共 ' + unlockedChars().length + ' 个字，还有 ' + newQueue().length + ' 个等着点亮。</p></div>' +
     '<div class="panel sec"><h3>快速摸底</h3><p class="small muted">把学校已经教过、但还没点亮的字快速过一遍：孩子读，大人按“认识/不认识”。认识的直接变成亮星星，不认识的留在学习队列里。每次 20 个。</p>' +
@@ -156,6 +157,7 @@ function settingsHTML() {
     '<div class="setrow"><label>读音</label>' + segBtns('aud', [1, 0], st.audio ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><label>读音速度</label>' + segBtns('rate', [.65, .8, 1], st.rate < .75 ? .65 : st.rate < .9 ? .8 : 1, ['慢', '适中', '正常']) + '</div>' +
     '<div class="setrow"><label>游戏音效</label>' + segBtns('sfxo', [1, 0], st.sfx ? 1 : 0, ['开', '关']) + '</div>' +
+    '<div class="setrow"><label>手指描一描<small class="muted">（认新字后描一遍）</small></label><div class="seg"><button class="' + (S.settings.trace !== false ? 'on' : '') + '" data-a="trc" data-v="1">开</button><button class="' + (S.settings.trace === false ? 'on' : '') + '" data-a="trc" data-v="0">关</button></div></div>' +
     '<div class="setrow"><label>拼音</label>' + segBtns('pym', ['learn', 'all', 'off'], st.pinyin, ['学习时显示', '全部显示', '不显示']) + '</div>' +
     '<p class="small muted">“学习时显示”：新字、星空、星图、组词都标拼音；做题时不显示，等答完再显示，这样孩子是在认字，不是在读拼音。刚开始学、拼音还不熟时可以选“全部显示”。</p>' +
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
@@ -189,7 +191,7 @@ function copyText(text, ta) {
 /* ========== 按钮动作 ========== */
 const ACT = {
   start: startDaily, free: startFree, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
-  map: function () { showMap(); }, badges: showBadges, parent: askGate, wgo: welcomeDone,
+  map: function () { showMap(); }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },
@@ -217,6 +219,8 @@ const ACT = {
   gateok: function () { const i = $('#gate'); if (i && parseInt(i.value, 10) === gateAns) { closeModal(); showParent(); } else toast('答案不对哦'); },
   ptab: function (el) { showParent(el.getAttribute('data-t')); },
   ctip: showTip, htip: showTip,
+  trc: function (el) { S.settings.trace = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
+  autoadv: function (el) { S.settings.auto = el.getAttribute('data-v') === '1'; save(); showParent('progress'); },
   prev: function (el) { S.settings.preview = el.getAttribute('data-v') === '1'; save(); showParent('progress'); },
   cadd: function () {
     const chars = hanOnly($('#c-chars').value), name = $('#c-name').value.trim() || ('字组' + (S.custom.length + 1));
@@ -276,7 +280,7 @@ document.addEventListener('pointerdown', function () { ac(); }, { once: true });
 /* 安卓返回键：先关弹窗，再退出任务，再回基地，最后才退出应用 */
 window.appBack = function () {
   if (!maskEl.hidden) { ACT.mclose(); return 'handled'; }
-  if (session) { ACT.quit(); return 'handled'; }
+  if (session && screen === 'session') { ACT.quit(); return 'handled'; }
   if (screen !== 'home' && screen !== 'welcome') { showHome(); return 'handled'; }
   return 'exit';
 };

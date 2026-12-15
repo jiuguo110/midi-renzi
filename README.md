@@ -1,8 +1,84 @@
 # 米迪认字
 
-给小学一、二年级孩子的太空主题认字游戏。产品说明见 `产品设计.md`。
+给小学一、二年级孩子的太空主题认字游戏：跟着小外星人米迪坐火箭，每天认几个新字、复习快忘的字，读给米迪听。覆盖小学语文一、二年级四册课本的识字表，共 1599 个字，完全离线运行。产品说明见 `产品设计.md`。
+
+- **当前版本**：2.0-beta9（`feature/new-ui` 分支，已在华为 MatePad 11 上实测）；稳定版 1.4 在 `main` 分支。
+- **做法**：界面是一个离线网页（PixiJS 画太空背景），装在安卓 WebView 壳里；读音用平板自带的文字转语音，语音识别用 APK 自带的离线模型。
+- **适用**：Android 5.0 及以上、64 位的平板或手机。纯血鸿蒙（HarmonyOS NEXT）装不了。
+
+## 快速开始
+
+```bash
+git clone https://github.com/jiuguo110/midi-renzi.git   # 仓库约 100MB，含 78MB 的语音识别模型
+cd midi-renzi
+git switch feature/new-ui        # 2.0 新版；main 是 1.4
+open dist/米迪认字.html           # 先在电脑浏览器里玩一下（没有语音识别）
+```
+
+改代码只改 `src/` 和 `tools/`，然后运行 `python3 tools/build_html.py` 重新生成 `dist/米迪认字.html` 和 `app/src/main/assets/index.html`，再按下面的“重新打包”生成 APK。
+
+## 分支
+
+| 分支 | 内容 |
+| --- | --- |
+| `main` | 1.4 稳定版：离线语音识别、读组词、语音动效、屏幕常亮 |
+| `feature/new-ui` | 2.0 新界面（下面一节），测试稳定后再合并进 `main` |
+
+## 2.0 新版（feature/new-ui 分支）
+
+按设计稿 https://claude.ai/artifact/WBkef5xoGyq6dbnLCY4tzp 改的新界面，核心是“一年级孩子不识字也能玩”：
+
+- **首页“今日航线”**：米迪说出今天要做什么（点米迪再听），4 站航线：认新字 → 打陨石 → 读一读 → 开宝箱，一个大“出发”按钮。
+- **做题页**：顶上是回基地、航线进度和星星；米迪在左下角陪着，每一屏都会说提示；主按钮在右下角。
+- **认新字**：大字卡点一下读字，组词卡点一下读词；日 月 山 人 木 水 火 口 目会从图画变成字；然后用手指描一描（家长区可关）。
+- **打陨石 / 飞碟 / 喂外星朋友**：没有文字提示，大耳朵按钮再听一遍；喂外星朋友是把字糖果拖进嘴里。按天轮换。没有声音时变成“看拼音找字”。
+- **米迪认错了，你来教**：复习时每天最多 2 次，米迪把字故意读成形近字，孩子纠正他。
+- **读一读**：组词大卡 + 大圆麦克风；“大人帮忙”点开才有“读对了/还不会”。
+- **答错不扣星、不出现红叉**：被点的晃一晃，正确的发光，米迪再读一遍。
+- **开宝箱**：每天随机开出帽子、贴纸或火箭涂装；帽子会戴在米迪头上。外星朋友页里有宝箱收藏。
+- **我的星空**：每课是一个星座，亮度表示记得多牢；该复习的字会变暗闪烁（快熄灭了），可以一键“去救它们”。
+- **学完一课自动进入下一课**（家长区 → 学习进度，可关）。
+
+切回 1.4 旧版：`git switch main`，再 `./build.sh` 重新打包安装。
+
+### 2.0 各测试版
+
+| 版本 | 改了什么 |
+| --- | --- |
+| beta | 首页改成“今日航线” |
+| beta2 | 做题页、读一读、开宝箱换成新设计 |
+| beta3 | 星座星图、快熄灭的星星、米迪认错了你来教、喂外星朋友 |
+| beta4 | 手指描一描、学完自动进下一课、宝箱收藏 |
+| beta5 | 字从图画里变出来；家长区可关手指描一描 |
+| beta6 | 没有声音时也有小游戏（看拼音找字） |
+| beta7 | 考考爸爸妈妈；修月亮贴纸、宝箱盖挡住星星数 |
+| beta8 | 奖章页换成新样式的顶栏 |
+| beta9 | 解决平板上卡顿（见下） |
+
+### 流畅度（beta9）
+
+在 MatePad 11 上用 `adb shell dumpsys gfxinfo cn.midi.renzi` 量掉帧比例：首页 64% → 0.6%，认新字 43% → 2.8%，星空滑动、喂外星朋友都在 1% 以下。做法：太空背景用 1 倍分辨率、关抗锯齿、限制 30 帧，星星数量减少，CSS 动画只动 `transform`/`opacity`，切到后台时暂停绘制。以后加动画也照这个规矩，不要用 `box-shadow`、`filter` 做循环动画。
+
+## 网页自动走查
+
+`tools/webtest/` 里是 Playwright 脚本，直接打开 `dist/米迪认字.html`，用假的朗读/语音识别把整个流程点一遍，截图放在当前目录：
+
+```bash
+pip install playwright && playwright install chromium
+cd tools/webtest
+python3 session_walkthrough.py 800 1280 P   # 一天的完整航线（竖屏）
+python3 games.py 1280 800 L                 # 米迪认错了你来教、喂外星朋友（横屏）
+python3 trace.py 390 844 M                  # 手指描一描（手机尺寸）
+python3 edge_cases.py                       # 没有声音、自由练习、摸底、返回键、按钮大小
+python3 starmap.py; python3 morph.py; python3 asr_ui.py; python3 full_flow.py 800 1280 P
+git show main:dist/米迪认字.html > old14.html && python3 three_days.py   # 1.4 存档升级 + 连续 3 天
+```
 
 ## 装到平板上
+
+APK 不放进 git（见 `.gitignore`），要先按“重新打包”生成 `米迪认字.apk`。平板用 USB 连着电脑时，最省事的是 `adb install -r 米迪认字.apk`；华为平板会在屏幕上弹出安装确认，要有人点一下。
+
+不用数据线时：
 
 1. 把 `米迪认字.apk` 发到平板，用 QQ、网盘、数据线都可以。用微信发时文件名可能变成 `米迪认字.apk.1`，改回 `.apk` 就行。
 2. 点开安装。提示“未知来源应用”时按提示允许。
@@ -48,9 +124,11 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `米迪认字.apk` | 安装包 |
+| `米迪认字.apk` | 安装包（打包生成，不在 git 里） |
 | `dist/米迪认字.html` | 网页版，电脑或平板浏览器直接打开就能用 |
-| `midi.jks` | 签名钥匙（密码 `midi2026`），**一定要保存好** |
+| `midi.jks` | 签名钥匙（密码 `midi2026`），已提交到这个私有仓库。**仓库千万不要改成公开**；丢了钥匙以后新版本就不能覆盖安装，只能卸载重装，孩子的进度会清空 |
+| `tools/webtest/` | 网页自动走查脚本（Playwright） |
+| `tools/asr_device_test.py` | 在平板上自动测语音识别 |
 | `src/` | 源代码：`style.css` 样式，`art.js` 米迪和外星朋友，`core.js` 字库和复习算法，`engine.js` 游戏引擎和音效，`ui.js` 孩子的画面，`parent.js` 家长区，`data.js` 字表（自动生成） |
 | `tools/books_raw.py` | 一、二年级四册识字表，按单元和课 |
 | `tools/build_data.py` | 生成 `src/data.js`：拼音、组词、多音字（需要 `pip install pypinyin jieba`） |
@@ -68,8 +146,12 @@ python3 tools/build_data.py
 # 合成网页并打包 APK（发新版本时把版本号加 1）
 BT=~/Library/Android/sdk/build-tools/35.0.0 \
 ANDROID_JAR=~/Library/Android/sdk/platforms/android-35/android.jar \
-VERSION_CODE=5 VERSION_NAME=1.4 ./build.sh
+VERSION_CODE=15 VERSION_NAME=2.0-beta10 ./build.sh
 ```
+
+需要：Android SDK 的 build-tools（用到 `aapt2`、`d8`、`apksigner`、`zipalign`）和 platform 35 的 `android.jar`，JDK 11 及以上，Python 3；`midi.jks` 放在仓库根目录。
+
+**注意**：`build.sh` 找不到 `midi.jks` 时会自动生成一把新钥匙（密码 `midi2026`）。用新钥匙打的包装不上已经装了旧版的平板，钥匙已经在仓库里，clone 下来就有；如果不小心删了，用 `git checkout midi.jks` 找回，不要让脚本生成新的。版本号也要同步改 `build.sh` 和 `app/build.gradle` 里的默认值。
 
 也可以用 Android Studio 打开这个文件夹，选 Build → Build APK(s)。打包前先运行 `python3 tools/build_html.py`，把网页更新进 `app/src/main/assets/index.html`。工程已设置成用 `midi.jks` 签名，并使用 Android Gradle Plugin 8.5.2；没有附带 Gradle Wrapper，Android Studio 会提示使用本机 Gradle。Gradle 工程文件没有在打包环境里实际运行过，`米迪认字.apk` 是用 `build.sh` 打包并校验过的。
 

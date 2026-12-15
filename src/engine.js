@@ -13,14 +13,16 @@ function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.w
 function engineInit() {
   if (!window.PIXI) return;
   try {
-    const opt = { resizeTo: window, backgroundAlpha: 0, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true, powerPreference: 'high-performance' };
+    // 性能：平板是 2 倍屏，按 1 倍分辨率画背景和特效（像素少 4 倍），不开抗锯齿
+    const opt = { resizeTo: window, backgroundAlpha: 0, antialias: false, resolution: 1, autoDensity: true, powerPreference: 'high-performance' };
     WAPP = new PIXI.Application(opt);
     FAPP = new PIXI.Application(opt);
   } catch (e) { WAPP = FAPP = null; return; }
   WAPP.view.id = 'world'; FAPP.view.id = 'fx';
   document.body.insertBefore(WAPP.view, document.body.firstChild);
   document.body.appendChild(FAPP.view);
-  WAPP.ticker.maxFPS = 60; FAPP.ticker.maxFPS = 60;
+  WAPP.ticker.maxFPS = 30; FAPP.ticker.maxFPS = 60;   // 背景星空慢慢飘，30 帧就够
+  document.addEventListener('visibilitychange', function () { if (document.hidden) WAPP.ticker.stop(); else WAPP.ticker.start(); });
   texDot = canvasTex(32, 32, function (g) { const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); });
   texSpark = canvasTex(48, 48, function (g) {
     const r = g.createRadialGradient(24, 24, 0, 24, 24, 24); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(.25, 'rgba(255,255,255,.25)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 48, 48);
@@ -40,7 +42,7 @@ function engineInit() {
 function buildStars() {
   if (!starLayer) return;
   starLayer.removeChildren(); stars = [];
-  const W = innerWidth, H = innerHeight, n = clamp(Math.round(W * H / 4200), 70, RM ? 90 : 260);
+  const W = innerWidth, H = innerHeight, n = clamp(Math.round(W * H / 9000), 50, RM ? 60 : 110);
   const tints = [0xFFFFFF, 0xCFE3FF, 0xFFE9B0, 0xFFD0E8];
   for (let i = 0; i < n; i++) {
     const layer = i % 3, s = new PIXI.Sprite(texDot);
@@ -84,7 +86,7 @@ function drawFlame(f, p) {
 function rocketTarget(m) {
   const W = innerWidth, H = innerHeight, s = clamp(Math.min(W, H) / 720, .55, 1.15);
   if (m === 'home') return { x: W - 66 * s, y: H - 96 * s, s: s * .85 };
-  if (m === 'session' || m === 'done') return { x: 58 * s, y: H - 86 * s, s: s * .72 };
+  if (m === 'session' || m === 'done') return { x: W - 64 * s, y: H - 86 * s, s: s * .72 };
   if (m === 'launch') return { x: W / 2, y: -260, s: s * 1.1 };
   if (m === 'center') return { x: W / 2, y: H * .62, s: s * 1.2 };
   return { x: W / 2, y: H + 260, s: s };
@@ -159,7 +161,7 @@ function showAliens(on) {
 }
 function engineScene(name) {
   if (!FX.ok) return;
-  rocketMode(name === 'home' ? 'home' : name === 'session' ? 'session' : name === 'done' ? 'done' : 'hide');
+  rocketMode(name === 'home' ? 'hide' : name === 'session' ? 'session' : name === 'done' ? 'done' : 'hide');
   showAliens(name === 'home' || name === 'done' || name === 'map' || name === 'badges');
 }
 
