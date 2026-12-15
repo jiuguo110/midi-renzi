@@ -1,0 +1,94 @@
+# CLAUDE.md
+
+米迪认字：给小学一、二年级孩子的太空主题认字 App（安卓 WebView 套壳 + 离线网页）。目标用户是一年级孩子，主要设备是华为 MatePad 11（2560×1600，竖屏为主）。面向用户的说明见 `README.md`，产品设计见 `产品设计.md`。
+
+## 语言和风格
+
+- 界面文字、代码注释、提交信息、文档都用中文。
+- 界面文字面向不识字的一年级孩子：短句、口语，重要提示要配读音（`speak()`）。
+- git 作者：`jiuguo110`（邮箱 `jiuguo110@users.noreply.github.com`）。
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `src/core.js` | 工具函数、字库和课本、存档（多个孩子）、复习算法、多学、小测验、勋章、读音、语音识别 |
+| `src/ui.js` | 孩子的画面：首页“今日航线”、做题、学字、描红、宝箱、星空、奖章、谁在学习 |
+| `src/parent.js` | 家长区（统计、课本进度、字表、测验记录、孩子账号、设置、使用建议）、按钮动作表 `ACT`、启动 |
+| `src/engine.js` | PixiJS 太空背景、火箭、特效、音效 |
+| `src/art.js` | 米迪和外星朋友的 SVG |
+| `src/style.css` | 全部样式 |
+| `src/data.js` | 字表数据，**自动生成，不要手改**（用 `tools/build_data.py`） |
+| `tools/` | 字表源数据、生成脚本、打包脚本、自动测试 |
+| `tools/webtest/` | Playwright 网页走查脚本 |
+| `app/` | 安卓工程：`MainActivity.java`（WebView、`AndroidTTS`/`AndroidStore`/`AndroidASR` 桥、返回键、屏幕常亮），离线语音识别模型在 `app/src/main/assets/asr/` |
+| `dist/米迪认字.html` | 合成后的离线网页（生成物，但要提交） |
+
+## 常用命令
+
+```bash
+# 改了 src/ 之后：合成 dist/米迪认字.html 和 app/src/main/assets/index.html（两个都要提交）
+python3 tools/build_html.py
+
+# 改了字表（tools/books_raw.py、fix_words.txt、curated.txt）之后
+python3 tools/build_data.py        # 需要 pip install pypinyin jieba
+
+# 打包 APK（发新版本时同步改 build.sh 和 app/build.gradle 里的默认版本号）
+BT=<build-tools 目录> ANDROID_JAR=<platforms/android-35/android.jar> bash build.sh
+```
+
+这台 Mac 上没有装 Android SDK，打包一般在云端环境里做，再把 APK 拷回来。
+
+## 测试
+
+改完代码，至少跑相关的网页走查，三种尺寸都要看：竖屏 `800 1280 P`、横屏 `1280 800 L`、手机 `390 844 M`。
+
+```bash
+cd tools/webtest
+python3 session_walkthrough.py 800 1280 P   # 一天的完整航线
+python3 accounts.py 800 1280 P              # 多个孩子
+python3 features.py 800 1280 P              # 再学几颗、提前探险、小测验
+python3 edge_cases.py                       # 没声音、自由练习、摸底、返回键、按钮大小
+python3 games.py 1280 800 L; python3 trace.py 390 844 M; python3 starmap.py; python3 morph.py; python3 asr_ui.py; python3 home_sizes.py
+git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # 老存档升级 + 连续 3 天
+```
+
+- 测试入口：`window.__midi`，例如 `__midi.cur()`、`__midi.S()`，以及 `__midi.run('任意表达式')`，它在应用内部作用域里执行。打包后的脚本在闭包里，`S`、`W` 这些变量不是全局的。
+- 测试里用假的 `AndroidStore`、`AndroidTTS`、`AndroidASR`，写法照着已有脚本抄。
+- 截图后要自己看一遍布局，脚本只能检查逻辑。
+
+### 平板实测
+
+- 平板用 USB 连 Mac，`adb devices` 能看到 `2PN6R24425006344`。
+- `adb install -r 米迪认字.apk` 时，华为平板会弹出安装确认，**必须有人在平板上点**。macOS 没有 `timeout`，用 `perl -e 'alarm 170; exec @ARGV' adb install -r ...` 限时。
+- WebView 没开远程调试，只能截图加点击。`../_pad/` 里有辅助脚本：`shot.sh`（截图）、`tap.sh`（按截图坐标点击，截图宽 625）、`answer.py`（自动答测验）。
+- 流畅度：`adb shell dumpsys gfxinfo cn.midi.renzi reset`，操作一会儿后再看 `Janky frames`。首页应低于 5%。
+- 实测新功能时，**新建一个测试孩子账号**，测完在家长区删掉，不要动真实孩子的进度。
+
+## 设计规则（改界面时必须遵守）
+
+- 一年级孩子不识字也能玩：每一屏米迪都会说话（`buddy()` 加 `speak()`），主按钮大，放在右下角。
+- 答错不扣星、不出现红叉：被点的晃一晃，正确的发光，孩子点对了才继续。
+- 孩子能点的按钮至少 88px（`edge_cases.py` 会检查）。
+- `.tr`、`.s2`、`.tpick` 这类短类名、`data-a` 动作名，曾经撞过名（`.tr` 宝箱和进度条、`tpick` 测验和“米迪认错了”）。新增前先 `grep` 一下。
+- 流畅度：太空背景限 30 帧、分辨率 1、关抗锯齿；CSS 循环动画只动 `transform` 和 `opacity`，不要用 `box-shadow` 或 `filter` 做循环动画。
+
+## 数据和存档
+
+- 存档是一个 JSON 字符串，安卓里存在 `AndroidStore`（SharedPreferences），网页里存在 `localStorage` 的 `midi-renzi-v1`。
+- 格式（2.1 起）：`{v:2, cur, kids:[孩子1, 孩子2…]}`。`S` 是当前孩子，`W` 是整个存档，`save()` 会把 `S` 写回 `W.kids[W.cur]`。
+- 老格式（只有一个孩子）在 `load()` 里自动升级成第一个孩子，**改存档结构时必须保证老存档能升级**，并用 `accounts.py`、`three_days.py` 验证。
+- 2.1 的存档装回 2.0 或更早的版本会读不出进度。
+- 复习等级 0–6，间隔 `[0,1,2,4,7,15,30]` 天。新字只从已经学到的课里出；“多学”和“提前探险”不改课本进度。
+
+## 签名钥匙
+
+- `midi.jks` 在仓库里（私有仓库），密码 `midi2026`。**仓库不能改成公开。**
+- `build.sh` 找不到 `midi.jks` 时会生成一把新钥匙。用新钥匙打的包装不上已经装了旧版的平板，只能卸载重装，进度会丢。所以绝不能让它生成新钥匙。
+
+## Git 和发布
+
+- 远程：`https://github.com/jiuguo110/midi-renzi.git`（私有）。主分支 `main`；旧版留在标签 `v1.4`、`v2.0-beta9`。
+- 大改动先拉分支，测好再合并回 `main`。推送前先问用户。
+- `米迪认字.apk`、`build-out/`、测试截图都不提交（见 `.gitignore`）。
+- 这台 Mac 没有 GitHub 凭据，推送要通过别的途径，比如云端环境转交。
