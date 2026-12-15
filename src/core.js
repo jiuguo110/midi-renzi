@@ -58,10 +58,13 @@ function lessonLabel(i) { const L = LESSONS[i]; return L ? L.bookName + ' · ' +
 /* ========== 保存 ========== */
 const KEY = 'midi-renzi-v1', OLDKEY = 'shizi-garden-v1';
 const NSTORE = window.AndroidStore || null;
-let S = null, storageOK = true;
+/* 多个孩子：W.kids 里每个孩子一份完整进度，S 是正在学习的那个孩子 */
+let S = null, W = null, storageOK = true;
+const KID_COLORS = ['#FF8FB1', '#4CC9F0', '#3DDC97', '#FFB347', '#B79CFF', '#FF6B6B'];
+function kidId() { return 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
 function fresh() {
   return {
-    v: 1, name: '', progress: 0, onboarded: false,
+    v: 1, name: '', progress: 0, onboarded: false, id: kidId(), color: 0,
     settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true },
     cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {},
     stat: { sessions: 0, bestStreak: 0, bestCombo: 0, perfect: 0, place: 0, early: 0 },
@@ -76,6 +79,8 @@ function merge(o) {
   ['cards', 'log', 'badges', 'edits'].forEach(function (k) { if (!b[k] || typeof b[k] !== 'object' || Array.isArray(b[k])) b[k] = {}; });
   if (!Array.isArray(b.custom)) b.custom = [];
   b.progress = clamp(+b.progress || 0, 0, BASE_LESSONS - 1);
+  if (!b.id) b.id = kidId();
+  if (!(b.color >= 0)) b.color = 0;
   return b;
 }
 function load() {
@@ -83,12 +88,49 @@ function load() {
   if (NSTORE) { try { raw = NSTORE.get() || null; } catch (e) { } }
   try { if (!raw) raw = localStorage.getItem(KEY); localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { storageOK = false; }
   if (NSTORE) storageOK = true;
-  S = fresh();
-  if (raw) { try { S = merge(JSON.parse(raw)); } catch (e) { } } else migrateOld();
+  let o = null;
+  if (raw) { try { o = JSON.parse(raw); } catch (e) { } }
+  if (o && Array.isArray(o.kids) && o.kids.length) {
+    W = { v: 2, cur: 0, kids: o.kids.map(merge) };
+    W.cur = clamp(+o.cur || 0, 0, W.kids.length - 1);
+    S = W.kids[W.cur];
+  } else {
+    // 1.x / 2.0 的存档只有一个孩子：原样变成第一个账号
+    S = o && typeof o === 'object' ? merge(o) : fresh();
+    W = { v: 2, cur: 0, kids: [S] };
+    if (!o) migrateOld();
+    else save();
+  }
+  if (!S.id) S.id = kidId();
   rebuildCustom();
 }
+/* 切换、添加、删除孩子 */
+function switchKid(i) {
+  if (!W.kids[i]) return;
+  save(); W.cur = i; S = W.kids[i]; rebuildCustom(); save();
+}
+function addKid() {
+  const keep = ['audio', 'rate', 'sfx', 'asr', 'pinyin'], k = fresh();
+  keep.forEach(function (x) { k.settings[x] = S.settings[x]; });
+  k.id = kidId();
+  const used = W.kids.map(function (x) { return x.color; });
+  k.color = KID_COLORS.findIndex(function (c, i) { return used.indexOf(i) < 0; }); if (k.color < 0) k.color = W.kids.length % KID_COLORS.length;
+  save(); W.prevCur = W.cur; W.kids.push(k); W.cur = W.kids.length - 1; S = k; rebuildCustom(); save();
+  return k;
+}
+function removeKid(i) {
+  if (W.kids.length <= 1 || !W.kids[i]) return false;
+  const curId = S.id;
+  W.kids.splice(i, 1);
+  let j = W.kids.findIndex(function (x) { return x.id === curId; }); if (j < 0) j = 0;
+  W.cur = j; S = W.kids[j]; rebuildCustom(); save();
+  return true;
+}
+function kidName(k) { return k.name || '小朋友'; }
+function kidAva(k, cls) { return '<span class="ava' + (cls ? ' ' + cls : '') + '" style="--kc:' + KID_COLORS[(k.color || 0) % KID_COLORS.length] + '">' + esc(Array.from(k.name || '米')[0]) + '</span>'; }
 function save() {
-  const j = JSON.stringify(S);
+  if (W) W.kids[W.cur] = S;
+  const j = JSON.stringify(W || S);
   if (NSTORE) { try { NSTORE.set(j); } catch (e) { } }
   try { localStorage.setItem(KEY, j); } catch (e) { if (!NSTORE) storageOK = false; }
 }
@@ -152,6 +194,58 @@ function plan() {
   if (due.length >= 15) n = Math.min(n, 2); else if (due.length >= 10) n = Math.min(n, 3);
   return { due: due, nw: newQueue().slice(0, n) };
 }
+/* 孩子自己选择多学：每天最多 EXTRA_MAX 次，每次 EXTRA_N 个字；
+   这一课的新字学完了，就从后面最近的一课里取（提前探险），课本进度不变 */
+const EXTRA_MAX = 2, EXTRA_N = 3;
+function aheadLesson() {
+  for (let i = maxUnlocked() + 1; i < BASE_LESSONS; i++) { const L = LESSONS[i]; if (L.chars.some(function (c) { return lv(c) === 0; })) return L; }
+  return null;
+}
+function extraLeft() { const e = S.extra || {}; return e.d === today() ? Math.max(0, EXTRA_MAX - (e.n || 0)) : EXTRA_MAX; }
+function extraPlan() {
+  if (S.settings.more === false || extraLeft() <= 0) return null;
+  let nw = newQueue().slice(0, EXTRA_N), L = null;
+  if (!nw.length) { L = aheadLesson(); if (L) nw = L.chars.filter(function (c) { return lv(c) === 0; }).slice(0, EXTRA_N); }
+  return nw.length ? { nw: nw, ahead: L } : null;
+}
+function extraUsed() { const t = today(); if (!S.extra || S.extra.d !== t) S.extra = { d: t, n: 0 }; S.extra.n++; }
+/* ========== 小测验 ==========
+   learned：学过的字，优先抽错过的、等级低的、快忘的；gN：N 年级课本里的字（包括还没在应用里学的） */
+const GRADE_NAMES = ['', '一', '二', '三', '四', '五', '六'];
+function gradeOf(bid) { return +String(bid).charAt(0) || 0; }
+function curGrade() { const L = LESSONS[S.progress] || LESSONS[0]; return gradeOf(L.book) || 1; }
+function gradesAvail() { const g = []; BOOKS.forEach(function (b) { const n = gradeOf(b.id); if (n && g.indexOf(n) < 0) g.push(n); }); return g; }
+function testPool(kind) {
+  if (kind === 'learned') {
+    const L = learnedList(), t = today();
+    const score = function (c) { const k = S.cards[c]; return (k.w - k.r * .3) * 2 + (6 - k.l) + (k.d && k.d <= t ? 3 : 0) + Math.random() * 2; };
+    return L.sort(function (a, b) { return score(b) - score(a); }).slice(0, 15);
+  }
+  const g = +String(kind).slice(1), groups = [];
+  LESSONS.forEach(function (L) { if (!L.custom && gradeOf(L.book) === g) groups.push(shuffle(L.chars.filter(function (c) { return CH[c] && CH[c].lesson === L.idx; }))); });
+  const out = [], G = groups.length;
+  if (G >= 20) { for (let i = 0; i < 20; i++) { const q = groups[Math.floor(i * G / 20 + Math.random() * G / 20)] || groups[i]; if (q[0] && out.indexOf(q[0]) < 0) out.push(q[0]); } }
+  else { let r = 0; while (out.length < 20 && r < 40) { groups.forEach(function (q) { if (out.length < 20 && q[r] && out.indexOf(q[r]) < 0) out.push(q[r]); }); r++; } }
+  return shuffle(out);
+}
+function testKindName(kind) { return kind === 'learned' ? '学过的字' : GRADE_NAMES[+String(kind).slice(1)] + '年级的字'; }
+/* 测验结束：学过但答错的提前复习；没学过但认识的直接点亮；该复习又答对的算复习过 */
+function applyTest(res, kind) {
+  const t = today(), out = { known: [], weak: [] };
+  Object.keys(res).forEach(function (c) {
+    const ok = res[c], k = S.cards[c], learned = k && k.l > 0;
+    if (learned && !ok) { k.l = Math.max(1, k.l - 1); k.d = addDays(t, 1); out.weak.push(c); }
+    else if (learned && ok && k.d && k.d <= t) grade(c, true);
+    else if (!learned && ok) { const kk = cardOf(c); kk.l = 3; kk.d = addDays(t, 4); kk.s = kk.s || t; kk.p = 1; out.known.push(c); }
+    else if (!learned && !ok) out.weak.push(c);
+  });
+  const right = Object.keys(res).filter(function (c) { return res[c]; });
+  if (!Array.isArray(S.tests)) S.tests = [];
+  S.tests.unshift({ d: t, k: kind, n: Object.keys(res).length, ok: right.length, wrong: Object.keys(res).filter(function (c) { return !res[c]; }).join(''), known: out.known.length });
+  S.tests = S.tests.slice(0, 40);
+  S.stat.tests = (S.stat.tests || 0) + 1;
+  return out;
+}
 /* 快速摸底：学校已经教过的课里，还没点亮、也没摸底过的字 */
 function placeQueue() {
   const seen = {}, out = [];
@@ -202,6 +296,8 @@ const BADGES = [
   { id: 'perfect', name: '满分任务', desc: '一次任务全部答对（至少 10 题）', tier: 'gold', glyph: '满', test: function (x) { return x.perfect >= 1; } },
   { id: 'lesson', name: '点亮一课', desc: '一课的字全部点亮', tier: 'bronze', glyph: '课', test: function (x) { return x.lessons >= 1; } },
   { id: 'place', name: '摸底完成', desc: '完成一次快速摸底', tier: 'bronze', glyph: '探', test: function (x) { return x.place >= 1; } },
+  { id: 'test1', name: '测验小勇士', desc: '完成一次小测验', tier: 'bronze', glyph: '测', test: function (x) { return x.tests >= 1; } },
+  { id: 'test10', name: '闯关高手', desc: '完成 10 次小测验', tier: 'silver', glyph: '闯', test: function (x) { return x.tests >= 10; } },
   { id: 'early', name: '早起的鸟儿', desc: '早上 8 点前完成任务', tier: 'silver', glyph: '早', test: function (x) { return x.early >= 1; } },
   { id: 'b1a', name: '一年级上册通关', desc: '一年级上册的字全部点亮', tier: 'gold', glyph: '一上', test: function () { return bookDone('1a'); } },
   { id: 'b1b', name: '一年级下册通关', desc: '一年级下册的字全部点亮', tier: 'gold', glyph: '一下', test: function () { return bookDone('1b'); } },
@@ -209,7 +305,7 @@ const BADGES = [
   { id: 'b2b', name: '二年级下册通关', desc: '二年级下册的字全部点亮', tier: 'gold', glyph: '二下', test: function () { return bookDone('2b'); } }
 ];
 function checkBadges() {
-  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early };
+  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0 };
   const got = [];
   BADGES.forEach(function (b) { if (!S.badges[b.id] && b.test(x)) { S.badges[b.id] = today(); got.push(b); } });
   return got;

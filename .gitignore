@@ -16,3 +16,4 @@ tools/webtest/*.png
 _test/
 _tmp/
 _perf/
+build-out/

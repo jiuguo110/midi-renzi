@@ -589,10 +589,10 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .nextb.skip{transform:scale(.72);opacity:.75;background:#5A63B8;box-shadow:0 8px 0 #3B44A0}
 @media (orientation:landscape) and (max-height:820px){.trace{width:min(52vh,380px)}}
 .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px}
-.tr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid transparent;color:#fff;min-height:96px;justify-content:center}
-.tr svg{width:56px;height:56px}.tr small{font-size:13px;color:#C9CFF5;text-align:center}
-.tr.on{border-color:#FFD23F}
-.tr.no{color:#5A63B8;font-size:34px;font-weight:900}
+.tgrid .tr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid transparent;color:#fff;min-height:96px;justify-content:center}
+.tgrid .tr svg{width:56px;height:56px}.tgrid .tr small{font-size:13px;color:#C9CFF5;text-align:center}
+.tgrid .tr.on{border-color:#FFD23F}
+.tgrid .tr.no{color:#5A63B8;font-size:34px;font-weight:900}
 .modal{max-height:88vh;overflow:auto}
 /* ===== 字从图画里变出来 ===== */
 .morph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -619,3 +619,33 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 
 /* 性能：常驻的发光动画只用 transform/opacity，交给 GPU 合成 */
 .stn.now .ball,.opt,.earb,.chestb .chest{will-change:transform}
+/* ---------- 多个孩子 ---------- */
+.ava{background:var(--kc,#FFD23F)}
+.whob{position:relative;background:none;border:0;padding:0;cursor:pointer;border-radius:50%}
+.whob .swap{position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#151A4F;border:2px solid #fff;color:#fff;font:900 15px/22px system-ui;font-style:normal;text-align:center}
+.whogrid{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:8px 0 6px}
+.whok{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:22px;background:#232A6E;border:3px solid #3B44A0;color:#fff;cursor:pointer;min-height:150px}
+.whok.on{border-color:#FFD23F;background:#2D3585}
+.whok b{font-size:22px}
+.whok small{display:flex;align-items:center;gap:4px;font-size:16px;color:#FFE9A8}
+.whok small svg{width:18px;height:18px}
+.ava.big{width:80px;height:80px;font-size:38px}
+.ava.plus{background:transparent;border-style:dashed;color:#fff}
+.whok.add small{color:#9AA3E0}
+.kidrow .ava{width:48px;height:48px;font-size:22px;border-width:3px;flex:none}
+.kidrow{gap:12px;flex-wrap:wrap}
+.kidrow .kidl{flex:1 1 200px;min-width:0}
+/* ---------- 小测验 ---------- */
+.dock{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tkinds{width:100%;display:grid;gap:12px}
+.tkind{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 20px;border-radius:20px;background:#232A6E;border:3px solid #3B44A0;color:#fff;text-align:left;cursor:pointer;min-height:76px}
+.tkind b{font-size:22px}.tkind small{font-size:15px;color:#C9CFF5}
+.tkind.cur{border-color:#FFD23F}
+.tkind:disabled{opacity:.45;cursor:default}
+.tsum{font-size:20px;font-weight:800;text-align:center;margin:4px 0}
+.tsum.small{font-size:16px;font-weight:600;color:#C9CFF5}
+.tpct{display:inline-block;width:60px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin-right:8px;vertical-align:middle;overflow:hidden}
+.tpct i{display:block;height:100%;background:var(--s1,#3DDC97)}
+@media (max-width:520px){.dock{gap:8px}.dock .tile b{font-size:15px}}
+.tblock{display:flex;flex-direction:column;align-items:center;gap:8px}
+@media (max-width:520px){.dock .tile b{font-size:13px;white-space:nowrap}}
