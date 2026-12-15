@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+# 打包产物（用 build.sh 重新生成）
+*.apk
+build/
+.gradle/
+local.properties
+__pycache__/
+# 签名钥匙（含私钥，不要提交）
+*.jks
+*.keystore
+# 自动测试的临时文件
+tools/webtest/old14.html
+tools/webtest/*.png
+_test/
+_tmp/
+_perf/
