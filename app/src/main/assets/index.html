@@ -4653,8 +4653,8 @@ function chooseOpt(el) {
     // 不出现红叉、不扣星：被点的陨石晃一晃，正确的那块发光，米迪再读一遍
     el.classList.add('wob'); result(st, false); sfx('no');
     $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === st.c) b.classList.add('glow'); });
-    buddyMood('wow', '我们再听一次～<br><small>点发光的那个</small>');
-    later(function () { speak('我们再听一次。' + promptOf(st.c)); }, 400);
+    buddyMood('wow', (st.t === 'listen' ? '我们再听一次～' : '是发光的这个～') + '<br><small>点发光的那个</small>');
+    later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + promptOf(st.c)); }, 400);
   }
 }
 /* 手指描一描：整字描红，描到字的大部分就算完成 */
