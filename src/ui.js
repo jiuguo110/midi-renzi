@@ -35,10 +35,15 @@ function bookPickerHTML(curId, act, extraCls) {
   }).join('') + '</div>';
   return '<div class="bpick' + (extraCls ? ' ' + extraCls : '') + '"><nav class="tabs">' + gTabs + '</nav>' + sTabs + '</div>';
 }
-function priorMasterHTML(bid) {
-  const n = priorUnlitChars(bid).length;
-  if (!n) return '';
-  return '<label class="mcheck"><input type="checkbox" id="w-master" checked><span>把前面册次（' + esc(priorRangeLabel(bid)) + '，共 ' + n + ' 字）直接设为满级星球<small class="muted">算已掌握，不安排每天复习；以后想抽查可以用“小测验”</small></span></label>';
+function priorMasterHTML(bid, idx) {
+  const L0 = lessonsOf(bid)[0];
+  const target = idx >= 0 ? idx : (L0 ? L0.idx : 0);
+  const pu = priorLessonsUnlit(target);
+  if (!pu.chars.length) return '';
+  const defOn = bid !== '1a';
+  const sameOnly = bid === '1a';
+  const rng = sameOnly ? ('前面 ' + pu.lessons.length + ' 课') : (target === (L0 ? L0.idx : 0) ? ('前面册次（' + priorRangeLabel(bid) + '）') : ('这一课之前的 ' + pu.lessons.length + ' 课'));
+  return '<label class="mcheck"><input type="checkbox" id="w-master"' + (defOn ? ' checked' : '') + '><span>把' + esc(rng) + '（共 ' + pu.chars.length + ' 字）直接设为满级星球<small class="muted">算已掌握，不安排每天复习；以后想抽查可以用“小测验”</small></span></label>';
 }
 function showWelcome() {
   clearTimers(); screen = 'welcome'; engineScene('home');
@@ -49,8 +54,8 @@ function showWelcome() {
     '<section class="panel sec"><h3>请家长先设置一下</h3>' +
     '<label class="fld" for="w-name"><span>孩子的名字</span><input id="w-name" maxlength="12" placeholder="例如：小宝" autocomplete="off" value="' + esc(S.name) + '"></label>' +
     '<div class="fld"><span>学校里已经学到哪一课？</span>' + bookSelect('w-book', cur.book) + '<span id="w-lw">' + lessonSelect('w-lesson', cur.book, cur.idx) + '</span>' +
-    '<div id="w-mw">' + priorMasterHTML(cur.book) + '</div>' +
-    '<small class="muted">内置统编版小学语文一至五年级共十册识字表（' + TEXT_CHARS + ' 字）。新字只会从已经学过的课里出。</small></div>' +
+    '<div id="w-mw">' + priorMasterHTML(cur.book, cur.idx) + '</div>' +
+    '<small class="muted">内置统编版小学语文一至五年级共十册识字表（' + TEXT_CHARS + ' 字）。新字会从你选的这一课开始出。</small></div>' +
     '<div class="row"><button class="btn go big" data-a="wgo">出发</button>' + (W.kids.length > 1 ? '<button class="btn ghost" data-a="wcancel">不添加了</button>' : '') + '</div></section></div>' +
     (storageOK ? '' : '<p class="warn">这个浏览器不能自动保存进度。建议换用平板自带浏览器、Chrome 或 QQ 浏览器打开。</p>') + '</main>';
 }
@@ -59,7 +64,7 @@ function welcomeDone() {
   if (!S.name && W.kids.length > 1) { toast('请填孩子的名字，方便切换'); return; }
   S.progress = +$('#w-lesson').value || 0; S.onboarded = true;
   const mp = $('#w-master');
-  if (mp && mp.checked) masterPrior($('#w-book').value);
+  if (mp && mp.checked) masterBefore(S.progress);
   else save();
   const q = placeQueue();
   if (q.length >= 8) {

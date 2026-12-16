@@ -641,6 +641,8 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .mcheck{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(61,220,151,.1);border:1.5px solid rgba(61,220,151,.35);cursor:pointer;margin-top:4px;font-size:15px;line-height:1.45}
 .mcheck input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:#3DDC97}
 .mcheck span{display:flex;flex-direction:column;gap:2px}
+.jnote{padding:12px 14px;border-radius:14px;background:rgba(255,210,63,.09);border:1.5px solid rgba(255,210,63,.32);display:flex;flex-direction:column;gap:10px}
+.jnote p{margin:0;font-size:15px;line-height:1.45}
 /* ---------- 小测验 ---------- */
 .dock{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tkinds{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

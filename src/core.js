@@ -172,18 +172,30 @@ function unlockedChars() {
   LESSONS.forEach(function (L) { if (lessonOpen(L)) L.chars.forEach(function (c) { if (!seen[c]) { seen[c] = 1; out.push(c); } }); });
   return out;
 }
-function newQueue() { return unlockedChars().filter(function (c) { return lv(c) === 0; }); }
+/* 新字队列：优先当前课（含预习下一课），再补前面摸底标过“不认识”的漏字，再接自定义字组；
+   跳过的整课不挡路，由家长在“课本进度”里按需补学、摸底或设为满级星球 */
+function newQueue() {
+  const seen = {}, out = [], hi = maxUnlocked();
+  function push(c) { if (!seen[c] && lv(c) === 0) { seen[c] = 1; out.push(c); } }
+  for (let i = S.progress; i <= hi; i++) LESSONS[i].chars.forEach(push);
+  for (let i = 0; i < S.progress; i++) LESSONS[i].chars.forEach(function (c) {
+    const k = S.cards[c];
+    if (k && k.l === 0 && k.p) push(c);
+  });
+  for (let i = BASE_LESSONS; i < LESSONS.length; i++) LESSONS[i].chars.forEach(push);
+  return out;
+}
 function learnedList() { return Object.keys(S.cards).filter(function (c) { return S.cards[c].l > 0; }); }
 function dueList() {
   const t = today();
   return learnedList().filter(function (c) { return S.cards[c].d && S.cards[c].d <= t; })
     .sort(function (a, b) { const x = S.cards[a], y = S.cards[b]; return x.d < y.d ? -1 : x.d > y.d ? 1 : x.l - y.l; });
 }
-/* 当前课的字都学过了，就自动进入下一课（家长可以在“学习进度”里关掉） */
+/* 当前课的字都学过了，就自动进入下一节还有未点亮字的课（跳过已学完的课；家长可在“课本进度”里关掉） */
 function autoAdvance() {
   if (S.settings.auto === false) return false;
   let moved = false, guard = 0;
-  while (!newQueue().length && S.progress < BASE_LESSONS - 1 && guard++ < 6) { S.progress++; moved = true; }
+  while (!newQueue().length && S.progress < BASE_LESSONS - 1 && guard++ < BASE_LESSONS) { S.progress++; moved = true; }
   if (moved) save();
   return moved;
 }
@@ -273,7 +285,7 @@ function placeQueue() {
   });
   return out;
 }
-/* 某一册之前的所有内置册次（帮高年级孩子一键把低年级的字设为满级星球） */
+/* 某一册/某一课之前的未点亮字（帮高年级孩子或跳课家长一键设为满级星球） */
 function priorBooks(bid) {
   const out = [];
   for (let i = 0; i < BOOKS.length; i++) { if (BOOKS[i].id === bid) break; out.push(BOOKS[i]); }
@@ -283,22 +295,30 @@ function priorRangeLabel(bid) {
   const bs = priorBooks(bid);
   return bs.length === 1 ? bs[0].name : bs.length > 1 ? bs[0].name + '～' + bs[bs.length - 1].name : '';
 }
-function priorUnlitChars(bid) {
-  const bs = priorBooks(bid); if (!bs.length) return [];
-  const bset = {}; bs.forEach(function (b) { bset[b.id] = 1; });
-  const seen = {}, out = [];
-  LESSONS.forEach(function (L) {
-    if (!L.custom && bset[L.book]) L.chars.forEach(function (c) {
-      if (!seen[c]) { seen[c] = 1; if (lv(c) === 0) out.push(c); }
+function priorLessonsUnlit(idx) {
+  const seen = {}, chars = [], lessons = [];
+  for (let i = 0; i < idx && i < BASE_LESSONS; i++) {
+    const L = LESSONS[i]; let has = false;
+    L.chars.forEach(function (c) {
+      if (lv(c) === 0) { has = true; if (!seen[c]) { seen[c] = 1; chars.push(c); } }
     });
-  });
-  return out;
+    if (has) lessons.push(L);
+  }
+  return { chars: chars, lessons: lessons };
 }
-function masterPrior(bid) {
-  const cs = priorUnlitChars(bid), t = today();
+function priorUnlitChars(bid) {
+  const first = lessonsOf(bid)[0];
+  return first ? priorLessonsUnlit(first.idx).chars : [];
+}
+function masterBefore(idx) {
+  const cs = priorLessonsUnlit(idx).chars, t = today();
   cs.forEach(function (c) { const k = cardOf(c); k.l = MAX_LEVEL; k.d = ''; k.s = k.s || t; k.p = 1; });
   if (cs.length) { checkBadges(); save(); }
   return cs.length;
+}
+function masterPrior(bid) {
+  const first = lessonsOf(bid)[0];
+  return first ? masterBefore(first.idx) : 0;
 }
 function knownCount() { return learnedList().length; }
 function planetCount() { return learnedList().filter(function (c) { return S.cards[c].l >= MAX_LEVEL; }).length; }
