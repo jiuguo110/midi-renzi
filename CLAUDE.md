@@ -72,7 +72,7 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 
 - 平板用 USB 连 Mac，`adb devices` 能看到 `2PN6R24425006344`。
 - `adb install -r 米迪认字.apk` 时，华为平板会弹出安装确认，**必须有人在平板上点**。macOS 没有 `timeout`，用 `perl -e 'alarm 170; exec @ARGV' adb install -r ...` 限时。
-- WebView 没开远程调试，只能截图加点击。`../_pad/` 里有辅助脚本：`shot.sh`（截图）、`tap.sh`（按截图坐标点击，截图宽 625）、`answer.py`（自动答测验）。
+- WebView 没开远程调试，只能截图加点击。`../_pad/` 里有辅助脚本：`shot.sh`（截图）、`tap.sh`（按截图坐标点击，截图宽 625）、`answer.py`（自动答测验）、`draw.py`（按笔画中线在格子里写字，测听写）。
 - 流畅度：`adb shell dumpsys gfxinfo cn.midi.renzi reset`，操作一会儿后再看 `Janky frames`。首页应低于 5%。
 - 实测新功能时，**新建一个测试孩子账号**，测完在家长区删掉，不要动真实孩子的进度。
 
