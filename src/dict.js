@@ -178,8 +178,9 @@ function hwCheck() {
   const g = $('.dgrid'); if (g) { const p = fxPoint(g); fxBoom(p.x, p.y, true); fxStarsTo(p.x, p.y, $('#scount'), allOk ? 2 : 1, bumpStars); }
   sfx('ok');
   const a = $('.dact'); if (a) a.innerHTML = '';
-  buddyMood('joy', allOk ? esc(pick(PRAISE)) : '写出来啦！<br><small>有几笔要再练练</small>');
-  speak(allOk ? pick(VOICE_PRAISE) : '写出来啦！有几笔要再练练，过两天再写一次。');
+  const onlyPeek = st.peeked && st.cr.every(function (r) { return r.mist <= 1 && !r.hint; });
+  buddyMood('joy', allOk ? esc(pick(PRAISE)) : onlyPeek ? '写对啦！<br><small>下次不偷看试试</small>' : '写出来啦！<br><small>有几笔要再练练</small>');
+  speak(allOk ? pick(VOICE_PRAISE) : onlyPeek ? '写对啦！下次不偷看试试。' : '写出来啦！有几笔要再练练，过两天再写一次。');
   later(next, allOk ? 1500 : 2300);
 }
 function dictRedo() {
@@ -196,6 +197,7 @@ function dictGiveUp() {
 }
 function dictPeekAuto(st) {
   st.peeked = true; session.dpeek++;
+  const pb = $('.dpeekb'); if (pb) pb.remove();
   (DW.hw || []).forEach(function (w) { w.showOutline(); });
   buddyMood('happy', '看清楚了吗？<br><small>马上藏起来</small>');
   later(function () { (DW.hw || []).forEach(function (w) { w.hideOutline(); }); }, 1600);

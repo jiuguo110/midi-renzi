@@ -14,6 +14,8 @@
 | --- | --- |
 | `src/core.js` | 工具函数、字库和课本、存档（多个孩子）、复习算法、多学、小测验、勋章、读音、语音识别 |
 | `src/ui.js` | 孩子的画面：首页“今日航线”、做题、学字、描红、宝箱、星空、奖章、谁在学习 |
+| `src/dict.js` | 听写：拼音（四线三格、拼一拼）、田字格按笔画自动判断（Hanzi Writer），会写进度 `S.wr`、听写记录 `S.dicts` |
+| `src/write.js` | 每课要会写的字（写字表），自动生成：`python3 tools/build_write.py` |
 | `src/parent.js` | 家长区（统计、课本进度、字表、测验记录、孩子账号、设置、使用建议）、按钮动作表 `ACT`、启动 |
 | `src/engine.js` | PixiJS 太空背景、火箭、特效、音效 |
 | `src/art.js` | 米迪和外星朋友的 SVG |
@@ -33,6 +35,11 @@
 ```bash
 # 改了 src/ 之后：合成 dist/米迪认字.html 和 app/src/main/assets/index.html（两个都要提交）
 python3 tools/build_html.py
+
+# 改了写字表（tools/write_raw.py）之后
+python3 tools/build_write.py
+# 笔画数据（听写用，app/src/main/assets/strokes.js）：npm pack hanzi-writer-data 解包后
+python3 tools/build_strokes.py package
 
 # 改了字表（tools/books_raw.py、fix_words.txt、curated.txt）之后
 python3 tools/build_data.py        # 需要 pip install pypinyin jieba
@@ -84,6 +91,7 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - 格式（2.1 起）：`{v:2, cur, kids:[孩子1, 孩子2…]}`。`S` 是当前孩子，`W` 是整个存档，`save()` 会把 `S` 写回 `W.kids[W.cur]`。`S.paint` 存当前装备的火箭涂装 ID（空字符串为默认红白火箭），换涂装时同时重绘首页小火箭和 PixiJS 飞船。
 - 老格式（只有一个孩子）在 `load()` 里自动升级成第一个孩子，**改存档结构时必须保证老存档能升级**，并用 `accounts.py`、`three_days.py` 验证。
 - 2.1 的存档装回 2.0 或更早的版本会读不出进度。
+- 难度 `level()`：0 轻松 / 1 标准 / 2 进阶 / 3 挑战，没设（`S.settings.level` 为空）时按 `curGrade()` 自动选。听写的会写进度在 `S.wr`（和认字的 `S.cards` 分开），记录在 `S.dicts`。
 - 复习等级 0–6，间隔 `[0,1,2,4,7,15,30]` 天。新字优先从当前选定的课 `S.progress`（含预习下一课）+ 摸底标“不认识”的字（`k.l===0 && k.p`）+ 自定义字组出；往后跳课时弹窗三选一（设满级星球 / 先跳过 / 快速摸底），往回调到已全部点亮的课会自动暂停 `autoAdvance`；“多学”和“提前探险”不改课本进度。
 - **高年级一键设满级星球**：选定较高册次时，可把前面册次未点亮的字设为 `{ l: 6, d: '' }`（`d` 为空，不进每日 `dueList()`，`nextLabel()` 显示“已掌握”；小测验答错会自动降 1 级并排进明天复习）。后续修改复习或统计逻辑时必须保留对 `!k.d` 的兼容。
 - **字表顺序不可前插**：`S.progress` 存的是 `LESSONS` 下标，`tools/books_raw.py` 里 `1a`～`5b` 的顺序和课数不要往前插改，新增册次只能追加在末尾，否则老存档课本进度会错位。

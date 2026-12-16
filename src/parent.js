@@ -162,8 +162,8 @@ function dictsHTML() {
   const tiles = '<div class="tiles"><div class="tile"><small>听写次数</small><b>' + T.length + '</b><span>' + (last ? '最近一次 ' + last.d.slice(5).replace('-', '月') + '日' : '还没听写过') + '</span></div>' +
     '<div class="tile"><small>最近一次写对</small><b>' + (last ? Math.round(last.ok / Math.max(1, last.n) * 100) + '%' : '—') + '</b><span>' + (last ? last.ok + ' / ' + last.n + (last.peek ? ' · 偷看 ' + last.peek + ' 次' : '') : '') + '</span></div>' +
     '<div class="tile"><small>会写的字</small><b>' + good + '</b><span>学到的课里要会写 ' + ws.length + ' 个，写过 ' + tried + ' 个</span></div></div>';
-  const start = '<div class="panel sec"><h3>开始听写</h3><p class="small muted">米迪报字或词，孩子用手指写在田字格里，写完后正确的字会叠在上面，孩子或大人对一对，按“写对了 / 写错了”。写错的字过一两天会再听写，连续写对几次就算会写了。' +
-    '一年级上册还有拼音听写：在四线三格里写，或者用“拼一拼”选声母、韵母、声调（这种会自动判断）。<br>难度“轻松”“标准”时一二年级可以“偷看一下”；二年级以上（或进阶以上）报词语。<br>' +
+  const start = '<div class="panel sec"><h3>开始听写</h3><p class="small muted">米迪报字或词，孩子用手指写在田字格里。每写一笔都会和这个字这一笔的样子、顺序比对，写错了马上提示，写完自动判断：写对、写出来但不熟（错笔多、看了提示或偷看）、不会写（点“不会写”，米迪示范后照着写一遍）。不熟和不会写的字过一两天会再听写，连续写对几次就算会写了。' +
+    '一年级上册还有拼音听写：“拼一拼”选声母、韵母、声调（自动判断）；在四线三格里手写的拼音，写完和答案对一对，孩子或大人判断。<br>难度“轻松”“标准”时一二年级可以“偷看一下”；二年级以上（或进阶以上）报词语。<br>' +
     '写字表来自统编版课本（每册“写字表”）；一年级按课分好，二年级以上按课文顺序自动分到每一课，个别字可能差一两课。</p><div class="row">' +
     dictScopes().map(function (o) { return '<button class="btn' + (o[0] === 'wrong' ? ' mint' : '') + '" data-a="dstart" data-k="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
   const book = wr.length ? '<div class="panel sec"><h3>错字本（' + wr.length + '）</h3><div class="kchips">' + wr.map(function (c) { return '<button class="kc" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div><div class="row"><button class="btn mint" data-a="dstart" data-k="wrong">再听写这些字</button></div></div>' : '';
