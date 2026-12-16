@@ -1,0 +1,312 @@
+/* ========== 听写（会写的字） ==========
+   一年级上册：拼音听写（手写在四线三格 / 拼一拼）+ 单字听写；
+   一年级下册起：单字 → 词语（按难度）。写在 pad 的田字格上，写完叠上正确答案对一对，孩子或大人判断对错。
+   会写的进度单独存在 S.wr：{ 字: { l: 0-5, d: 下次听写日期, r: 写对次数, w: 写错次数 } }，和认字的 S.cards 分开。 */
+const WGAP = [0, 1, 2, 4, 7, 15];
+function wrOf(c) { if (!S.wr) S.wr = {}; return S.wr[c] || (S.wr[c] = { l: 0, d: '', r: 0, w: 0 }); }
+function wrLv(c) { return S.wr && S.wr[c] ? S.wr[c].l : 0; }
+function writeGrade(c, res) {          // res: ok 写对 · peek 偷看后写对 · no 写错
+  const k = wrOf(c), t = today();
+  if (res === 'ok') { k.r++; k.l = Math.min(5, k.l + 1); k.d = addDays(t, WGAP[k.l]); }
+  else if (res === 'peek') { k.r++; k.d = addDays(t, 2); }
+  else { k.w++; k.l = Math.max(0, k.l - 1); k.d = addDays(t, 1); }
+}
+function lessonWrite(L) { return L && !L.custom && typeof WRITE_LESSONS !== 'undefined' ? (WRITE_LESSONS[L.idx] || '') : ''; }
+/* 学校学到的课（含这一课）为止，所有要会写的字 */
+function writableSet() { const s = {}; for (let i = 0; i <= S.progress && i < BASE_LESSONS; i++) Array.from(lessonWrite(LESSONS[i])).forEach(function (c) { s[c] = 1; }); return s; }
+function dictLesson() { for (let i = Math.min(S.progress, BASE_LESSONS - 1); i >= 0; i--) if (lessonWrite(LESSONS[i])) return LESSONS[i]; return null; }
+function dictPool(scope) {
+  const t = today();
+  if (scope === 'lesson') { const L = dictLesson(); return L ? Array.from(lessonWrite(L)) : []; }
+  if (scope === 'wrong') return Object.keys(S.wr || {}).filter(function (c) { const k = S.wr[c]; return k.w > 0 && (k.l < 3 || (k.d && k.d <= t)); });
+  // 这个单元：当前课所在单元学到的课；字太少就往前补
+  const L0 = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)], a = [];
+  LESSONS.forEach(function (L) { if (!L.custom && L.book === L0.book && L.unit === L0.unit && L.idx <= S.progress) Array.from(lessonWrite(L)).forEach(function (c) { if (a.indexOf(c) < 0) a.push(c); }); });
+  for (let i = S.progress; i >= 0 && a.length < 8; i--) Array.from(lessonWrite(LESSONS[i])).forEach(function (c) { if (a.indexOf(c) < 0) a.push(c); });
+  // 该复习的写字也带上
+  Object.keys(S.wr || {}).forEach(function (c) { const k = S.wr[c]; if (k.d && k.d <= t && a.indexOf(c) < 0) a.push(c); });
+  return a;
+}
+function dictWrongList() { return dictPool('wrong'); }
+/* 拼音听写用的字：一年级上册学到的课里、读音是一个音节的字 */
+function pinyinPool() {
+  const out = [];
+  for (let i = 0; i <= S.progress && i < BASE_LESSONS; i++) LESSONS[i].chars.forEach(function (c) { const p = info(c).py; if (p && /^[a-zāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü]+$/.test(p) && out.indexOf(c) < 0) out.push(c); });
+  return out;
+}
+function dictPeekOK() { return level() <= 1 && curGrade() <= 2; }
+function dictPlan(scope) {
+  const L = level(), g = curGrade(), book = (LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0]).book;
+  const n = g <= 1 ? (L >= 2 ? 8 : 5) : (L >= 2 ? 10 : 8), steps = [];
+  if (book === '1a' && scope !== 'wrong') {
+    const pp = shuffle(pinyinPool()), np = L === 0 ? 3 : 2;
+    pp.slice(0, np).forEach(function (c, i) { steps.push({ k: 'dict', t: L === 0 || i % 2 ? 'pin' : 'py', c: c, ans: info(c).py }); });
+  }
+  const ws = writableSet(), useWord = (g >= 2 && L >= 1) || L >= 2;
+  shuffle(dictPool(scope)).forEach(function (c) {
+    if (steps.length >= n) return;
+    let w = null;
+    if (useWord) {
+      const cand = info(c).words.filter(function (x) { const a = Array.from(x); return a.length >= 2 && a.length <= 3 && a.indexOf(c) >= 0 && a.every(function (ch) { return ws[ch] || ch === c; }); });
+      if (cand.length) w = pick(cand);
+    }
+    steps.push(w ? { k: 'dict', t: 'wd', c: c, word: w } : { k: 'dict', t: 'ch', c: c });
+  });
+  return steps;
+}
+function dictScopes() {
+  const L = dictLesson(), wr = dictWrongList().length, book = (LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0]).book;
+  const o = [];
+  if (L) o.push(['lesson', '这一课', esc(L.name) + '：' + esc(lessonWrite(L))]);
+  o.push(['unit', '这个单元', book === '1a' ? '拼音和学过的字' : '这个单元要会写的字']);
+  if (wr) o.push(['wrong', '写错过的字', wr + ' 个字再写一写']);
+  return o;
+}
+function showDictPick() {
+  const o = dictScopes();
+  if (!Object.keys(writableSet()).length && (LESSONS[S.progress] || {}).book !== '1a') { toast('还没有要会写的字'); return; }
+  modal('<h3>听写</h3><p class="muted">米迪读，你来写！写在格子里，写完和正确的字对一对。</p><div class="tkinds">' +
+    o.map(function (x, i) { return '<button class="tkind' + (i === 0 ? ' cur' : '') + '" data-a="dstart" data-k="' + x[0] + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') +
+    '</div><div class="row"><button class="btn ghost" data-a="mclose">下次再写</button></div>', true);
+  later(function () { speak('听写！米迪读，你来写。'); }, 200);
+}
+function startDict(scope) {
+  const steps = dictPlan(scope);
+  if (!steps.length) { toast('这里还没有要写的字'); return; }
+  session = newSession('dict', steps); session.dscope = scope; session.dres = {}; session.dpeek = 0;
+  primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
+}
+/* ---------- 每一题 ---------- */
+const DW = {};   // 当前题的画板
+function dictSay(st) {
+  if (st.t === 'wd') return st.word + '。' + st.word + '。';
+  if (st.t === 'py' || st.t === 'pin') return '写拼音：' + promptOf(st.c) + '。';
+  return '写一写：' + promptOf(st.c) + '。';
+}
+const EAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg>';
+function showDictStep(st) {
+  rocketMode('hide');
+  const head = '<div class="dhead"><button class="earb small" data-a="dsay" aria-label="再听一遍">' + EAR_SVG + '</button><span>再听一遍</span>' +
+    (dictPeekOK() && st.t !== 'pin' && !st.phase ? '<button class="btn ghost sm dpeekb" data-a="dpeek">偷看一下</button>' : '') + '</div>';
+  let area = '', acts = '', bud;
+  const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
+  if (st.t === 'pin') {
+    if (!st.pin) st.pin = pinOptions(st.ans);
+    const P = st.pin;
+    area = '<div class="dpin"><div class="dpshow" id="dpshow">' + esc(pinCompose(st)) + '</div>' +
+      '<p class="dplab">声母</p><div class="dprow">' + P.ini.map(function (x) { return '<button class="dpb' + (st.pi === x ? ' on' : '') + '" data-a="dpi" data-v="' + esc(x) + '">' + (x || '没有') + '</button>'; }).join('') + '</div>' +
+      '<p class="dplab">韵母</p><div class="dprow">' + P.fin.map(function (x) { return '<button class="dpb' + (st.pf === x ? ' on' : '') + '" data-a="dpf" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<p class="dplab">声调</p><div class="dprow">' + [0, 1, 2, 3, 4].map(function (t) { return '<button class="dpb tone' + (st.pt === t ? ' on' : '') + '" data-a="dpt" data-v="' + t + '">' + ['ˉ', 'ˊ', 'ˇ', 'ˋ', '轻声'][t] + '</button>'; }).join('') + '</div></div>';
+    acts = st.phase === 'judged' ? '<button class="btn go big nextb" data-a="next">下一个</button>' : '<button class="btn go big nextb" data-a="dpok">拼好了</button>';
+    bud = buddy('听一听，<br>拼出来！', dictSay(st));
+  } else if (st.t === 'py') {
+    area = '<div class="dfour" id="dfour"><canvas class="dguide"></canvas><canvas class="dink"></canvas></div>' + (st.phase ? '<p class="dans">' + esc(st.ans) + '</p>' : '');
+    bud = buddy(st.phase === 'check' ? '对一对，<br>写对了吗？' : '听一听，<br>把拼音写下来！', st.phase === 'check' ? '对一对，写对了吗？' : dictSay(st));
+  } else {
+    area = '<div class="dgrid n' + word.length + '">' + word.map(function (ch, i) { return '<div class="dcell" data-i="' + i + '"><canvas class="dguide"></canvas><canvas class="dink"></canvas></div>'; }).join('') + '</div>' +
+      (st.phase ? '<p class="dans">' + esc(st.t === 'wd' ? st.word : st.c) + ' <small>' + esc(st.t === 'wd' ? wordPy(st.c, st.word) : info(st.c).py) + '</small></p>' : '');
+    bud = buddy(st.phase === 'check' ? '对一对，<br>写对了吗？' : st.phase === 'copy' ? '照着写一遍，<br>记住它！' : st.phase === 'mark' ? '点一下<br>写错的字' : '听一听，<br>写下来！',
+      st.phase === 'check' ? '对一对，写对了吗？' : st.phase === 'copy' ? '照着写一遍，记住它。' : st.phase === 'mark' ? '点一下写错的字。' : dictSay(st));
+  }
+  if (st.t !== 'pin') {
+    if (!st.phase) acts = '<button class="btn ghost big" data-a="dclear">擦掉</button><button class="btn go big nextb" data-a="ddone">写好了</button>';
+    else if (st.phase === 'check') acts = '<button class="btn ghost big" data-a="dno">写错了</button><button class="btn mint big nextb" data-a="dok">写对了</button>';
+    else if (st.phase === 'mark') acts = '<button class="btn go big nextb" data-a="dmark">好了</button>';
+    else acts = '<button class="btn ghost big" data-a="dclear">擦掉</button><button class="btn go big nextb" data-a="next">下一个</button>';
+  }
+  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-dict t-' + st.t + '">' + head + area + '<div class="dact">' + acts + '</div></main><footer class="s2foot">' + bud + '</footer></div>';
+  if (st.t === 'py') fourInit(st); else if (st.t !== 'pin') cellsInit(st, word);
+  if (!st.phase) later(function () { speak(session.say); }, 450);
+  else later(function () { speak(session.say); }, 200);
+}
+/* 田字格：每格一个画板。check/copy 时把正确的字画在格子里（半透明），孩子写的在上面 */
+function cellsInit(st, word) {
+  DW.cells = [];
+  $$('.dcell').forEach(function (box, i) {
+    const S0 = Math.round(box.getBoundingClientRect().width), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const g = box.querySelector('.dguide'), k = box.querySelector('.dink');
+    [g, k].forEach(function (cv) { cv.width = S0 * dpr; cv.height = S0 * dpr; cv.style.width = cv.style.height = S0 + 'px'; });
+    const gx = g.getContext('2d');
+    gx.fillStyle = '#FFFDF6'; gx.fillRect(0, 0, g.width, g.height);
+    gx.strokeStyle = '#F2A7A7'; gx.lineWidth = 2 * dpr; gx.setLineDash([8 * dpr, 8 * dpr]);
+    gx.beginPath(); gx.moveTo(g.width / 2, 0); gx.lineTo(g.width / 2, g.height); gx.moveTo(0, g.height / 2); gx.lineTo(g.width, g.height / 2); gx.stroke(); gx.setLineDash([]);
+    const font = '400 ' + Math.round(S0 * .82 * dpr) + 'px KaiTi, STKaiti, "Kaiti SC", "楷体", "AR PL UKai CN", serif';
+    if (st.phase === 'check' || st.phase === 'mark' || st.phase === 'copy' || st.peeking) {
+      gx.font = font; gx.textAlign = 'center'; gx.textBaseline = 'middle';
+      gx.fillStyle = st.phase === 'copy' ? '#D8D2C2' : 'rgba(255,95,122,.42)';
+      gx.fillText(word[i], g.width / 2, g.height * .54);
+    }
+    const kx = k.getContext('2d'); kx.lineCap = kx.lineJoin = 'round'; kx.strokeStyle = '#151A4F'; kx.lineWidth = S0 * .055 * dpr;
+    if (st.ink && st.ink[i] && st.phase !== 'copy') { const im = new Image(); im.onload = function () { kx.drawImage(im, 0, 0, k.width, k.height); }; im.src = st.ink[i]; }
+    const cell = { box: box, k: k, kx: kx, dpr: dpr, S0: S0, ch: word[i], font: font, drawn: false };
+    if (st.phase === 'mark') { box.classList.add('pickable'); box.onclick = function () { box.classList.toggle('bad'); }; }
+    if (!st.phase || st.phase === 'copy') padOn(cell);
+    DW.cells.push(cell);
+  });
+}
+function padOn(cell) {
+  const k = cell.k; let last = null;
+  function tp(e) { const r = k.getBoundingClientRect(); return [(e.clientX - r.left) * cell.dpr, (e.clientY - r.top) * cell.dpr]; }
+  k.onpointerdown = function (e) { k.setPointerCapture(e.pointerId); last = tp(e); cell.kx.beginPath(); cell.kx.arc(last[0], last[1], cell.kx.lineWidth / 2, 0, 7); cell.kx.fillStyle = cell.kx.strokeStyle; cell.kx.fill(); cell.drawn = true; };
+  k.onpointermove = function (e) { if (!last) return; const p = tp(e); cell.kx.beginPath(); cell.kx.moveTo(last[0], last[1]); cell.kx.lineTo(p[0], p[1]); cell.kx.stroke(); last = p; };
+  k.onpointerup = k.onpointercancel = function () { last = null; };
+}
+/* 四线三格：拼音写在中间格，b d 的竖顶到上格，g y 的尾巴伸到下格 */
+function fourInit(st) {
+  const box = $('#dfour'); if (!box) return;
+  const r = box.getBoundingClientRect(), W0 = Math.round(r.width), H0 = Math.round(r.height), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const g = box.querySelector('.dguide'), k = box.querySelector('.dink');
+  [g, k].forEach(function (cv) { cv.width = W0 * dpr; cv.height = H0 * dpr; cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px'; });
+  const gx = g.getContext('2d'), lines = [.18, .41, .64, .87].map(function (f) { return f * g.height; });
+  gx.fillStyle = '#FFFDF6'; gx.fillRect(0, 0, g.width, g.height);
+  lines.forEach(function (y, i) { gx.strokeStyle = i === 2 ? '#E57373' : '#9FB8E8'; gx.lineWidth = 2 * dpr; gx.beginPath(); gx.moveTo(0, y); gx.lineTo(g.width, y); gx.stroke(); });
+  if (st.phase || st.peeking) {
+    const mid = lines[2] - lines[1];
+    gx.font = '500 ' + Math.round(mid * 1.9) + 'px "Avenir Next","Helvetica Neue",Arial,sans-serif';
+    gx.textAlign = 'center'; gx.textBaseline = 'alphabetic'; gx.fillStyle = 'rgba(255,95,122,.45)';
+    gx.fillText(st.ans, g.width / 2, lines[2]);
+  }
+  const kx = k.getContext('2d'); kx.lineCap = kx.lineJoin = 'round'; kx.strokeStyle = '#151A4F'; kx.lineWidth = (lines[2] - lines[1]) * .14;
+  if (st.ink && st.ink[0]) { const im = new Image(); im.onload = function () { kx.drawImage(im, 0, 0, k.width, k.height); }; im.src = st.ink[0]; }
+  const cell = { k: k, kx: kx, dpr: dpr, drawn: false };
+  if (!st.phase) padOn(cell);
+  DW.cells = [cell];
+}
+function dictInk() { return (DW.cells || []).map(function (c) { try { return c.k.toDataURL('image/png'); } catch (e) { return ''; } }); }
+/* 粗略检查：孩子的笔迹盖住了多少正确的字（只用来提醒“再仔细对一对”，对错还是人来判断） */
+function dictRough() {
+  let worst = 1;
+  (DW.cells || []).forEach(function (cell) {
+    if (!cell.ch) return;
+    const m = document.createElement('canvas'); m.width = cell.k.width; m.height = cell.k.height;
+    const mx = m.getContext('2d'); mx.font = cell.font; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#000'; mx.fillText(cell.ch, m.width / 2, m.height * .54);
+    const md = mx.getImageData(0, 0, m.width, m.height).data, kd = cell.kx.getImageData(0, 0, m.width, m.height).data;
+    const st = Math.max(3, Math.round(4 * cell.dpr)), r0 = Math.round(m.width * .06);
+    let tot = 0, hit = 0;
+    for (let y = 0; y < m.height; y += st) for (let x = 0; x < m.width; x += st) {
+      if (md[(y * m.width + x) * 4 + 3] < 128) continue; tot++;
+      let h = false;
+      for (let dy = -r0; dy <= r0 && !h; dy += r0) for (let dx = -r0; dx <= r0 && !h; dx += r0) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= m.width || yy >= m.height) continue;
+        if (kd[(yy * m.width + xx) * 4 + 3] > 0) h = true;
+      }
+      if (h) hit++;
+    }
+    worst = Math.min(worst, tot ? hit / tot : 1);
+  });
+  return worst;
+}
+function dictDone() {
+  const st = cur(); if (!st || st.phase) return;
+  if (!(DW.cells || []).some(function (c) { return c.drawn; })) { buddyMood('wow', '还没写呢～<br><small>用手指写在格子里</small>'); speak('用手指写在格子里哦。'); return; }
+  st.ink = dictInk(); st.phase = 'check';
+  showDictStep(st);
+  if (st.t !== 'py') later(function () {
+    const r = dictRough();
+    if (r < .35) buddyMood('wow', '好像不太一样，<br><small>仔细对一对</small>');
+  }, 120);
+}
+function dictPeek() {
+  const st = cur(); if (!st || st.phase) return;
+  st.peeked = true; session.dpeek++;
+  st.ink = dictInk(); st.peeking = true; showDictStep(st);
+  buddyMood('happy', '看清楚了吗？<br><small>马上藏起来</small>');
+  later(function () { st.ink = dictInk(); st.peeking = false; showDictStep(st); }, 1600);
+}
+function dictClear() { (DW.cells || []).forEach(function (c) { c.kx.clearRect(0, 0, c.k.width, c.k.height); c.drawn = false; }); }
+function dictMark(st, ok) {
+  // 记录：每个字写对/写错；偷看过的写对算“差一点”
+  const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
+  const bad = st.bad || (ok ? [] : word.map(function (_, i) { return i; }));
+  word.forEach(function (ch, i) {
+    if (st.t === 'py' || st.t === 'pin') return;
+    const res = bad.indexOf(i) >= 0 ? 'no' : st.peeked ? 'peek' : 'ok';
+    writeGrade(ch, res);
+    if (!(ch in session.dres) || res === 'no') session.dres[ch] = res;
+  });
+  if (st.t === 'py' || st.t === 'pin') session.dres['py:' + st.ans] = ok ? 'ok' : 'no';
+  session.answers++;
+  if (ok && !bad.length) { session.correct++; session.stars++; S.stars++; session.combo++; session.best = Math.max(session.best, session.combo); }
+  else session.combo = 0;
+  save(); updHud();
+}
+function dictOK() {
+  const st = cur(); if (!st || st.phase !== 'check') return;
+  dictMark(st, true); st.phase = 'judged';
+  const g = $('.dgrid') || $('#dfour'); if (g) { const p = fxPoint(g); fxBoom(p.x, p.y, true); fxStarsTo(p.x, p.y, $('#scount'), 2, bumpStars); }
+  sfx('ok'); buddyMood('joy', esc(pick(PRAISE)) + (st.peeked ? '<br><small>下次不偷看试试！</small>' : ''));
+  speak(pick(VOICE_PRAISE));
+  later(next, 1500);
+}
+function dictNo() {
+  const st = cur(); if (!st || st.phase !== 'check') return;
+  if (st.t === 'wd') { st.phase = 'mark'; showDictStep(st); return; }
+  dictMark(st, false); toCopy(st);
+}
+function dictMarkDone() {
+  const st = cur(); if (!st || st.phase !== 'mark') return;
+  st.bad = []; $$('.dcell').forEach(function (b, i) { if (b.classList.contains('bad')) st.bad.push(i); });
+  if (!st.bad.length) { st.phase = 'check'; return dictOK(); }
+  dictMark(st, false); toCopy(st);
+}
+function toCopy(st) {
+  sfx('no');
+  if (st.t === 'py') { st.phase = 'judged'; showDictStep(st); buddyMood('wow', '是“' + esc(st.ans) + '”<br><small>记住它</small>'); speak('是这样写的。' + promptOf(st.c)); return; }
+  st.phase = 'copy'; st.ink = null; showDictStep(st);
+  speak('没关系，照着写一遍，记住它。' + (st.t === 'wd' ? st.word : promptOf(st.c)));
+}
+/* ---------- 拼一拼 ---------- */
+const INITIALS = ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'zh', 'ch', 'sh', 'r', 'z', 'c', 's', 'y', 'w'];
+const FINALS = ['a', 'o', 'e', 'i', 'u', 'ü', 'ai', 'ei', 'ui', 'ao', 'ou', 'iu', 'ie', 'üe', 'er', 'an', 'en', 'in', 'un', 'ün', 'ang', 'eng', 'ing', 'ong', 'ia', 'iao', 'ian', 'iang', 'iong', 'ua', 'uo', 'uai', 'uan', 'uang', 'ue'];
+function toneIdx(p) { const m = p.match(/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/); if (!m) return 4; for (const k in TONE_MARKS) { const j = TONE_MARKS[k].indexOf(m[0]); if (j >= 0) return j; } return 4; }
+function pinOptions(ans) {
+  const P = pyParts(ans), ini = [P.i], fin = [P.f];
+  const near = { b: 'pdm', p: 'bqm', d: 'btn', t: 'dfl', n: 'lm', l: 'nr', g: 'kh', k: 'gh', h: 'fk', j: 'qx', q: 'jx', x: 'jsq', zh: 'zch', ch: 'czh', sh: 'sx', z: 'zhc', c: 'chs', s: 'shx', r: 'l', y: 'w', w: 'y', m: 'n', f: 'h' };
+  const pool = shuffle(INITIALS.filter(function (x) { return x !== P.i; }));
+  INITIALS.filter(function (x) { return (near[P.i] || '').indexOf(x) >= 0 && x !== P.i && x.length <= 2; }).forEach(function (x) { if (ini.length < 4 && ini.indexOf(x) < 0) ini.push(x); });
+  pool.forEach(function (x) { if (ini.length < 4 && ini.indexOf(x) < 0) ini.push(x); });
+  if (P.i === '') ini[0] = '';
+  const fp = FINALS.filter(function (x) { return x !== P.f && (x[0] === P.f[0] || x.slice(-1) === P.f.slice(-1)); });
+  shuffle(fp).concat(shuffle(FINALS)).forEach(function (x) { if (fin.length < 4 && fin.indexOf(x) < 0) fin.push(x); });
+  return { ini: shuffle(ini), fin: shuffle(fin) };
+}
+function pinCompose(st) {
+  const i = st.pi == null ? '' : st.pi, f = st.pf || '', t = st.pt == null ? -1 : st.pt;
+  if (!f) return (i || '') + ' _';
+  const b = i + f;
+  return t < 0 || t === 4 ? b : withTone(b, t);
+}
+function pinSet(el, key) {
+  const st = cur(); if (!st || st.phase) return;
+  const v = el.getAttribute('data-v'); st[key] = key === 'pt' ? +v : v;
+  $$('.dpb[data-a="' + el.getAttribute('data-a') + '"]').forEach(function (b) { b.classList.toggle('on', b === el); });
+  const s = $('#dpshow'); if (s) s.textContent = pinCompose(st);
+}
+function pinOK() {
+  const st = cur(); if (!st || st.phase) return;
+  if (st.pf == null || st.pt == null) { buddyMood('wow', '声母、韵母、声调<br><small>都要选哦</small>'); speak('声母、韵母、声调都要选哦。'); return; }
+  const got = pinCompose(st), ok = got === st.ans;
+  dictMark(st, ok); st.phase = 'judged';
+  const s = $('#dpshow');
+  if (ok) {
+    if (s) s.classList.add('win'); sfx('ok');
+    const p = fxPoint(s); fxBoom(p.x, p.y, true); fxStarsTo(p.x, p.y, $('#scount'), 2, bumpStars);
+    buddyMood('joy', esc(pick(PRAISE))); speak(pick(VOICE_PRAISE)); later(next, 1500);
+  } else {
+    sfx('no'); if (s) { s.innerHTML = '<s>' + esc(got) + '</s> → ' + esc(st.ans); }
+    buddyMood('wow', '是“' + esc(st.ans) + '”<br><small>我们记住它</small>'); speak('是这样拼的。' + promptOf(st.c));
+    const a = $('.dact'); if (a) a.innerHTML = '<button class="btn go big nextb" data-a="next">下一个</button>';
+  }
+}
+/* ---------- 结束：记录 ---------- */
+function applyDict() {
+  const res = session.dres, chars = Object.keys(res).filter(function (k) { return k.indexOf('py:') !== 0; });
+  const ok = Object.keys(res).filter(function (k) { return res[k] !== 'no'; }), wrong = chars.filter(function (c) { return res[c] === 'no'; });
+  const pys = Object.keys(res).filter(function (k) { return k.indexOf('py:') === 0; });
+  if (!Array.isArray(S.dicts)) S.dicts = [];
+  S.dicts.unshift({ d: today(), s: session.dscope, n: Object.keys(res).length, ok: ok.length, wrong: wrong.join(''), py: pys.length, pyok: pys.filter(function (k) { return res[k] === 'ok'; }).length, peek: session.dpeek || 0 });
+  S.dicts = S.dicts.slice(0, 40);
+  S.stat.dicts = (S.stat.dicts || 0) + 1;
+  return { ok: chars.filter(function (c) { return res[c] !== 'no'; }), wrong: wrong };
+}
+function dictScopeName(s) { return { lesson: '这一课', unit: '这个单元', wrong: '写错过的字' }[s] || '听写'; }

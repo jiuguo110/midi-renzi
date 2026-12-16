@@ -686,3 +686,30 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .tq2 span{font-size:clamp(96px,18vw,170px)}
 .t-tone .ufo b,.t-poly .ufo b{font-size:clamp(26px,4.4vw,42px)}
 .fillq .fw{display:block;white-space:nowrap}
+/* ---------- 听写 ---------- */
+.dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+.k-dict{display:flex;flex-direction:column;align-items:center;gap:14px}
+.dhead{display:flex;align-items:center;gap:12px;color:#C9CFF5;font-weight:700}
+.dhead .dpeekb{margin-left:18px}
+.dgrid{display:flex;gap:14px;justify-content:center;width:100%}
+.dcell{position:relative;width:min(34vw,300px);aspect-ratio:1;border:4px solid #E57373;border-radius:10px;background:#FFFDF6;overflow:hidden;touch-action:none}
+.dgrid.n2 .dcell{width:min(40vw,290px)}.dgrid.n3 .dcell{width:min(28vw,230px)}
+.dgrid.n1 .dcell{width:min(56vw,360px)}
+.dcell canvas,.dfour canvas{position:absolute;left:0;top:0}
+.dcell.pickable{cursor:pointer}
+.dcell.bad{border-color:#FFB000;box-shadow:0 0 0 6px rgba(255,176,0,.45)}
+.dcell.bad::after{content:'写错了';position:absolute;right:6px;top:4px;background:#FFB000;color:#4A2300;font-weight:800;font-size:16px;padding:2px 8px;border-radius:8px}
+.dfour{position:relative;width:min(84vw,620px);height:min(34vw,240px);border:3px solid #9FB8E8;border-radius:10px;background:#FFFDF6;overflow:hidden;touch-action:none}
+.dans{font-size:34px;font-weight:900;color:#FFE9A8;margin:0}
+.dans small{font-size:.6em;color:#C9CFF5;margin-left:8px;font-weight:600}
+.dact{display:flex;gap:16px;justify-content:center;margin-top:6px}
+.dpin{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.dpshow{min-width:240px;padding:10px 30px;border-radius:24px;background:#fff;color:#151A4F;font:800 64px/1.15 "Avenir Next","Helvetica Neue",system-ui,sans-serif;text-align:center;box-shadow:0 8px 0 #C9CCF2}
+.dpshow.win{background:#DFF8EC}
+.dpshow s{color:#C9CCF2}
+.dplab{margin:6px 0 0;color:#C9CFF5;font-weight:700}
+.dprow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.dpb{min-width:92px;min-height:88px;padding:6px 14px;border-radius:20px;border:3px solid #3B44A0;background:#232A6E;color:#fff;font:800 36px "Avenir Next","Helvetica Neue",system-ui,sans-serif;cursor:pointer}
+.dpb.tone{font-size:40px}
+.dpb.on{border-color:#FFD23F;background:#3A3F98}
+@media (max-width:520px){.dpb{min-width:66px;min-height:66px;font-size:26px}.dpshow{font-size:44px}}

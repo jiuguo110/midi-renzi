@@ -14,7 +14,7 @@ function askGate(next) {
 function showParent(tab) {
   clearTimers(); screen = 'parent'; engineScene('parent');
   pTab = tab || pTab;
-  const tabs = [['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
+  const tabs = [['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['dicts', '听写本'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
   let body = '';
   if (pTab === 'stats') body = statsHTML();
   else if (pTab === 'progress') body = progressHTML();
@@ -22,6 +22,7 @@ function showParent(tab) {
   else if (pTab === 'set') body = settingsHTML();
   else if (pTab === 'kids') body = kidsHTML();
   else if (pTab === 'tests') body = testsHTML();
+  else if (pTab === 'dicts') body = dictsHTML();
   else body = helpHTML();
   app.innerHTML = topBar('家长区', (S.name ? esc(S.name) + ' · ' : '') + '认识 ' + knownCount() + ' 个字', '<button class="btn sm ghost" data-a="home">返回基地</button>') +
     '<main class="wrap parent"><nav class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (t[0] === pTab ? ' on' : '') + '" data-a="ptab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>' + body + '</main>';
@@ -153,6 +154,28 @@ function editModal(c) {
     '<div class="row"><button class="btn sm ghost" data-a="edknow" data-c="' + esc(c) + '">标记为认识</button><button class="btn sm danger" data-a="edreset" data-c="' + esc(c) + '">重新学这个字</button></div>');
 }
 
+/* ---------- 听写本 ---------- */
+function dictsHTML() {
+  const T = Array.isArray(S.dicts) ? S.dicts : [], wr = dictWrongList(), ws = Object.keys(writableSet());
+  const good = ws.filter(function (c) { return wrLv(c) >= 3; }).length, tried = ws.filter(function (c) { return S.wr && S.wr[c]; }).length;
+  const last = T[0];
+  const tiles = '<div class="tiles"><div class="tile"><small>听写次数</small><b>' + T.length + '</b><span>' + (last ? '最近一次 ' + last.d.slice(5).replace('-', '月') + '日' : '还没听写过') + '</span></div>' +
+    '<div class="tile"><small>最近一次写对</small><b>' + (last ? Math.round(last.ok / Math.max(1, last.n) * 100) + '%' : '—') + '</b><span>' + (last ? last.ok + ' / ' + last.n + (last.peek ? ' · 偷看 ' + last.peek + ' 次' : '') : '') + '</span></div>' +
+    '<div class="tile"><small>会写的字</small><b>' + good + '</b><span>学到的课里要会写 ' + ws.length + ' 个，写过 ' + tried + ' 个</span></div></div>';
+  const start = '<div class="panel sec"><h3>开始听写</h3><p class="small muted">米迪报字或词，孩子用手指写在田字格里，写完后正确的字会叠在上面，孩子或大人对一对，按“写对了 / 写错了”。写错的字过一两天会再听写，连续写对几次就算会写了。' +
+    '一年级上册还有拼音听写：在四线三格里写，或者用“拼一拼”选声母、韵母、声调（这种会自动判断）。<br>难度“轻松”“标准”时一二年级可以“偷看一下”；二年级以上（或进阶以上）报词语。<br>' +
+    '写字表来自统编版课本（每册“写字表”）；一年级按课分好，二年级以上按课文顺序自动分到每一课，个别字可能差一两课。</p><div class="row">' +
+    dictScopes().map(function (o) { return '<button class="btn' + (o[0] === 'wrong' ? ' mint' : '') + '" data-a="dstart" data-k="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+  const book = wr.length ? '<div class="panel sec"><h3>错字本（' + wr.length + '）</h3><div class="kchips">' + wr.map(function (c) { return '<button class="kc" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div><div class="row"><button class="btn mint" data-a="dstart" data-k="wrong">再听写这些字</button></div></div>' : '';
+  const rows = T.length ? '<div class="panel"><h3>听写记录</h3><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>范围</th><th>写对</th><th>写错的字</th></tr></thead><tbody>' +
+    T.map(function (r) {
+      const pct = Math.round(r.ok / Math.max(1, r.n) * 100);
+      return '<tr><td>' + esc(r.d) + '</td><td>' + esc(dictScopeName(r.s)) + (r.py ? '<br><small class="muted">含拼音 ' + r.pyok + '/' + r.py + '</small>' : '') + '</td><td><span class="tpct"><i style="width:' + pct + '%"></i></span>' + r.ok + ' / ' + r.n + '</td><td><div class="kchips">' +
+        (r.wrong ? Array.from(r.wrong).map(function (c) { return '<button class="kc" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '<span class="muted">全对</span>') + '</div></td></tr>';
+    }).join('') + '</tbody></table></div></div>' : '<div class="panel"><h3>听写记录</h3><p class="muted">还没有听写记录。</p></div>';
+  return tiles + start + book + rows;
+}
+
 /* ---------- 测验记录 ---------- */
 function testsHTML() {
   const T = Array.isArray(S.tests) ? S.tests : [], nL = learnedList().length;
@@ -270,6 +293,9 @@ function copyText(text, ta) {
 
 /* ========== 按钮动作 ========== */
 const ACT = {
+  dictpick: showDictPick, dstart: function (el) { closeModal(); startDict(el.getAttribute('data-k')); },
+  dsay: function () { const st = cur(); if (st) speak(dictSay(st)); }, dpeek: dictPeek, dclear: dictClear, ddone: dictDone, dok: dictOK, dno: dictNo, dmark: dictMarkDone,
+  dpi: function (el) { pinSet(el, 'pi'); }, dpf: function (el) { pinSet(el, 'pf'); }, dpt: function (el) { pinSet(el, 'pt'); }, dpok: pinOK,
   testpick: showTestPick, tstart: function (el) { closeModal(); startTest(el.getAttribute('data-k')); },
   start: startDaily, free: startFree, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
   map: function () { showMap(); },

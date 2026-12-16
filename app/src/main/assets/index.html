@@ -694,6 +694,33 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .tq2 span{font-size:clamp(96px,18vw,170px)}
 .t-tone .ufo b,.t-poly .ufo b{font-size:clamp(26px,4.4vw,42px)}
 .fillq .fw{display:block;white-space:nowrap}
+/* ---------- 听写 ---------- */
+.dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+.k-dict{display:flex;flex-direction:column;align-items:center;gap:14px}
+.dhead{display:flex;align-items:center;gap:12px;color:#C9CFF5;font-weight:700}
+.dhead .dpeekb{margin-left:18px}
+.dgrid{display:flex;gap:14px;justify-content:center;width:100%}
+.dcell{position:relative;width:min(34vw,300px);aspect-ratio:1;border:4px solid #E57373;border-radius:10px;background:#FFFDF6;overflow:hidden;touch-action:none}
+.dgrid.n2 .dcell{width:min(40vw,290px)}.dgrid.n3 .dcell{width:min(28vw,230px)}
+.dgrid.n1 .dcell{width:min(56vw,360px)}
+.dcell canvas,.dfour canvas{position:absolute;left:0;top:0}
+.dcell.pickable{cursor:pointer}
+.dcell.bad{border-color:#FFB000;box-shadow:0 0 0 6px rgba(255,176,0,.45)}
+.dcell.bad::after{content:'写错了';position:absolute;right:6px;top:4px;background:#FFB000;color:#4A2300;font-weight:800;font-size:16px;padding:2px 8px;border-radius:8px}
+.dfour{position:relative;width:min(84vw,620px);height:min(34vw,240px);border:3px solid #9FB8E8;border-radius:10px;background:#FFFDF6;overflow:hidden;touch-action:none}
+.dans{font-size:34px;font-weight:900;color:#FFE9A8;margin:0}
+.dans small{font-size:.6em;color:#C9CFF5;margin-left:8px;font-weight:600}
+.dact{display:flex;gap:16px;justify-content:center;margin-top:6px}
+.dpin{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.dpshow{min-width:240px;padding:10px 30px;border-radius:24px;background:#fff;color:#151A4F;font:800 64px/1.15 "Avenir Next","Helvetica Neue",system-ui,sans-serif;text-align:center;box-shadow:0 8px 0 #C9CCF2}
+.dpshow.win{background:#DFF8EC}
+.dpshow s{color:#C9CCF2}
+.dplab{margin:6px 0 0;color:#C9CFF5;font-weight:700}
+.dprow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.dpb{min-width:92px;min-height:88px;padding:6px 14px;border-radius:20px;border:3px solid #3B44A0;background:#232A6E;color:#fff;font:800 36px "Avenir Next","Helvetica Neue",system-ui,sans-serif;cursor:pointer}
+.dpb.tone{font-size:40px}
+.dpb.on{border-color:#FFD23F;background:#3A3F98}
+@media (max-width:520px){.dpb{min-width:66px;min-height:66px;font-size:26px}.dpshow{font-size:44px}}
 
 </style>
 </head>
@@ -4726,6 +4753,9 @@ const CHAR_RAW = `
 窘|jiǒng|窘境,发窘||||jiǒng jìng,fā jiǒng
 `;
 
+/* 自动生成：python3 tools/build_write.py。每课要会写的字（写字表），顺序和 LESSONS 一致 */
+const WRITE_LESSONS = ["","一二三上","口耳目手","日火田禾","六七八十","","","九王","","","","","","午下","","","","","","个去","了子大人","可叶东西","竹马牙用几","四小鸟是天","女开关先","云雨虫山水","力男土木心","尺本刀不少","中五风立正","工厂门卫","月儿头里见","在我左右","和也又才","爸妈","比巴长公","只多办石出","来半你有","牛羊爪白","春冬吹花飞入","什么古胡双言","青清睛苗请生","字红动万无明","文卡片合","共产党太阳光","井主江住方后","告的会北京广","写认","走河说让自己","从好们叫他回","快乐当书画毛","止斤寸丁千元","思床前地故乡","色把讲样笑再","节米间分吃肉","册支电衣","物造运欢房网","对今雪细夕语","打皮跑足沙包","近习远学玉义","饱抱","首池采尖角早","玩眼泪它贝气","机台唱伞朵美","这看鱼面问加","豆斗","笔知道放平安","灯车站课坐老师","国都百听时点林","高兴着往瓜兔进","巾洗","她空还干身星久","吓为怕家象没到","向边行草赶过找","页户交父","两条哪宽那短","孩成升连起海洋许作办法如已经别轻发胆","肚更识","转夹处","块座园群队领树","之杨松柏化金桂","拍世界彩丛休朋友","保护季肥农事谷体虽辛苦","初丑诚丽","提吗圆哥秋挂啊","宝活些总给诉曲名香数晚","奶您爷很变勺张汉","图泥铁环","依尽穷层照炉烟川","直银仙顶巨位闪狗形状湖区","胜岛弯现就外份枝客","城市孔钉味号","丰","观呀答话抬能信阵做冻","第像冰冷亮","种棵以次想邻居吧奇怪","货科","楼代穿视利路通知军","敌常非每战","士戴难忘民因理串裤令","反村由于员被声岁消","息抄炒","绝灭舟独阴","似野低论船猫切该散步失要伙伴","歌得闭忙谁","汽饥饿宁库拿","仔极送椅怎拉收接","纸抓线吵但受句哭游戏","爱呢跳咱","狼蛇","诗童趁碧妆绿丝剪冲寻姑","娘仔吐柳荡桃杏鲜邮","递员原叔局堆认礼","邓指格引","注满休息锋","昨冒留弯背洒温","暖能桌味买具甘甜菜","劳匹妹波","纹像景恋","舍求州华岛各民族谊齐奋","贴街舟艾敬转团热","闹贝壳甲骨钱币与财购","烧茄烤鸭肉鸡蛋炒","饭","彩梦森拉结苹般精","灵伞","姨弟便教","游戏母周","围补充药合死记屁股净总幸使劲亡牢钻劝丢告筋疲图课","摆座室交哈页抢嘻愿意","麦该伯刻突","掉湖莲穷","荷绝含岭吴雷","乌黑压垂户","新迎扑针帮助导永碰特","积杯失洗澡容易浴桶","","扇慢遇兔安根痛","最店决定商夫终完","换期蛙卖搬倒籽泉","破应整抽纺织编怎布","消祖啊浓望蓝摘","掏赛忆觉值类艰弓炎害","此帝传忽启由理段","通","","坡球招呼飘扬读热闹","粗壮洁轰湿润笛狂功罚互","碰黄","急庭相未寒径斜枫霜挑深落","朗晶珠粘印案展列规则凌乱凉","杏枚邮票爽挤争菊频匀挖","油屋板准备","等暴哦","钻爬","漂晒","恒圣萌妥轴阁培厘葫芦","错普宫肯冒式","怜旅另晴及卷救命尾齿胃管","刚","咬申介绍宗旨占乏搭亲祖","披摇停羽翠蓝静","悄吞捕蒲英盛耍使劲脸欠朝钓察拢喜","景优淡浅底岩鹿划布茂密厚","料滨棕帆灰跟渔壳","院亚透除踩抽封严挡坛显苍药材","软刮","捉返望断楚至岸孤饮亦欲抹宜","妙奏琴柔感充威器汇鸣塘虾","昆仅序荣枯姿态刺梨部奥秘","螺螃蟹鲤鲫鲨","司登跌皆弃持","击念差考试均退努单","留度奋棒伤陆血取盘匆医迅速夺秒","","睁眨瞪瞅怒眶呆睹","融燕鸳鸯惠崇芦芽梅溪泛","减凑拂集聚形掠偶尔沾倦闲纤痕","瓣蓬胀裂姿","势仿佛","随止守株待","宋耕触颈释其骄傲虚","弱提尘讶捧代价鹿","塘映欣赏匀致配","哎狮","追","叹","符欲","魂借酒何牧兄独异佳世界伟","录保存约验捞阿欧洲社赵","省县匠设计史创举且智慧历芬芳内醒寿强示昆修建组蜜蜂辨阻","跨括检查确误途陌宇宙秘密栋梯铃乘篇","越状","狐狸","腰零巧克肠继续","抬烦墨染竿腾碎拨浪葫爽蘑菇表胆夺","骂差付倍虽式鬼泡件皂剩碗悠若透娇扯仰串婴","","","希","","","呈幻诱润芒翔冰剑普模型宁官汪参攻推迅速退轮煤铁必","灿骑秒腿凶猛接庙威武镇性卷货算夹夸务衬衫负责艺漏","喂胖驴贼狼莫厉抱架胶","粘偏","","潮据堤阔盼滚顿逐渐堵犹崩震霎余淘牵","鹅卵坑洼填","庄稼俗跃葡萄","稻熟豌按舒适暗恐僵硬枪耐探愉曾沟溢蚊弄科","横竖绳系蝇证复研究达驾驶唤","纪技改程","超亿核奥","益联质哲","任善暮吟题侧峰庐缘降费须逊输虎操占","嫩顺均隙茎柄萎瞧","固宅临慎选择址良穴厅卧专","即较睁翻斧劈缓浊丈撑竭累液奔","茂滋曰溺返","衔悲惨兽佩坚违抗环锁既狠著愤","获","","嗅呆奈巢齿躯掩护幼搏庞量愣","级链颤攀猴念辫呵","摸","","甚","跪","捶绕顽脖脱概惹昏握摔凭掐班","鼓殷俩练套裤逃亏挖撤堂砸锅否旋","况败椅尤恨帅预溃品丑豪","","","","","","塞秦征词催醉杰亦雄项肃默晰振胸怀赞效凡顾训斥戎尝诸竞唯派妇淹逼浮旱扔饶灌","杂稀蜻蜓蝶宿徐疏茅翁笼剥","构饰蹲凤序投例率耸踏倘绘谐寄","眠慰藉卜锐滩","烁蝙蝠霸鹰","怒吼脂拭餐划晌辣渗挣番埋刷测","详笨钝鸽毫凌末描隧态吨颅膨肢翼辟","纳拥箱臭蔬碳钢隐健康胞疾防灶","需","繁","漫灭萝涛躲","瓶挤叉挥桦","涂茸绣潇穗朦胧","寂霞","抹","忧虑职屏蹭稿腔解闷蛇遭殃盆勃讨","厌忠毒绩孵戒歪咕汤掘伏啼","调促颇剧苟譬侍馆附","敏捷昂","供添扩范努刹烂替镶紫","仅浙罗杜鹃窄郁肩臀移额陆乳","笋端源萤恭勤博贫","逢晋扭炕铅晃哩栓胳膊劫绸扒敌尸","慌","","芙蓉洛壶雁","营射弹荣爆炸","伦腹剖窟窿混嘶维秩岗宰措遣","践","介绍","妖矩乖撵烫丫拽福葵瘦棒","罢硕允砌牌禁惩踪啸私颊拆","","宜鹤嫌朱嵌框","匣嗜哨恩韵亩播浇吩咐亭榨慕谈懂","兰箩婆糕饼浸茶","捡洪访鞋隔懒稳","免绰召臣议缺宫献诺典承抄罪怯拒荆冠俯喷枚","箭浩筒束赤圈置","侵略筑堡党丘妨","蔽陷拐酬珍叮嘱塌焦誓延灾","悔扶郎爹嫂辆歹罕纱妻趟","托溜婚辈","挨祭乃熏杭亥恃哀拘","泻潜试胎皇履纵疆","毁估损拱辉","煌殿陵览境宏唐闯","销奉氏殖粮炭区杀菌疗鼠秀玲珑帽","尾窝滑拾狭勉","梳辞抑碌酷暑噪脊罩竟哇忍械酸权蚕考疼","席糖屑迪钉陪毕煮孙泊愁寺榕纠耀涨","塔梢眉抛耻诲谓诵岂舅津斩凯","","","","","","","述贾衰统刊琐朴某","","昼耘桑晓","蝴蚱嗡樱拔瞎铲锄割拴逛","","","忌督委鲁遮漆疑惑寨擂呐插冈","饥碟斤俺榜杖申勿拖","悉坠","膛截","篱仞岳摩遗涕","彭拟谋瑞炼眷赴搞殊尊签踌躇革庆","诊沃龄匪绷审施吭崭衷晕慈","祥搂仗鞭","欺挠扳腕剃腮疤监侄浆","傅袱障芝圣犯馅轰堪诈捏怔","誉吾赢拳","擦策荐","航肆桅撕逗唬钩龇咧舱瞄","尼斯艇艄翘垫姆祷雇簇哗码","仪眺驰辽绵属凳吆恢踢牲畜","梁聪","诣禽","拇搔痒秽轧拧螺纽扣貌仓渺享庸憎",""];
+
 /* ========== 美术：米迪、外星朋友、勋章、星球（全部是矢量图） ========== */
 let svgUid = 0;
 
@@ -5203,6 +5233,8 @@ const BADGES = [
   { id: 'perfect', name: '满分任务', desc: '一次任务全部答对（至少 10 题）', tier: 'gold', glyph: '满', test: function (x) { return x.perfect >= 1; } },
   { id: 'lesson', name: '点亮一课', desc: '一课的字全部点亮', tier: 'bronze', glyph: '课', test: function (x) { return x.lessons >= 1; } },
   { id: 'place', name: '摸底完成', desc: '完成一次快速摸底', tier: 'bronze', glyph: '探', test: function (x) { return x.place >= 1; } },
+  { id: 'dict1', name: '听写小能手', desc: '完成一次听写', tier: 'bronze', glyph: '写', test: function (x) { return x.dicts >= 1; } },
+  { id: 'dict10', name: '小小书法家', desc: '完成 10 次听写', tier: 'silver', glyph: '书', test: function (x) { return x.dicts >= 10; } },
   { id: 'test1', name: '测验小勇士', desc: '完成一次小测验', tier: 'bronze', glyph: '测', test: function (x) { return x.tests >= 1; } },
   { id: 'test10', name: '闯关高手', desc: '完成 10 次小测验', tier: 'silver', glyph: '闯', test: function (x) { return x.tests >= 10; } },
   { id: 'early', name: '早起的鸟儿', desc: '早上 8 点前完成任务', tier: 'silver', glyph: '早', test: function (x) { return x.early >= 1; } },
@@ -5218,7 +5250,7 @@ const BADGES = [
   { id: 'b5b', name: '五年级下册通关', desc: '五年级下册的字全部点亮', tier: 'gold', glyph: '五下', test: function () { return bookDone('5b'); } }
 ];
 function checkBadges() {
-  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0 };
+  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0, dicts: S.stat.dicts || 0 };
   const got = [];
   BADGES.forEach(function (b) { if (!S.badges[b.id] && b.test(x)) { S.badges[b.id] = today(); got.push(b); } });
   return got;
@@ -5813,6 +5845,7 @@ const ICO = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg>',
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   sky: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2" fill="#FFD23F"/><circle cx="17" cy="5" r="1.6" fill="#FFD23F"/><circle cx="12" cy="13" r="2.4" fill="#FFD23F"/><circle cx="19" cy="17" r="1.8" fill="#FFD23F"/><circle cx="5" cy="18" r="1.4" fill="#FFD23F"/><path d="M6 7l6 6 5-8M12 13l7 4M12 13l-7 5" stroke="#FFE9A8" stroke-width="1" opacity=".7"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z" fill="#4CC9F0" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M14 6.6l3.4 3.4" stroke="#fff" stroke-width="1.2"/><path d="M4 20l1.2-4.6 3.4 3.4z" fill="#FFD23F"/></svg>',
   quiz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3" stroke="#C9BFF0" stroke-width="2" stroke-linecap="round"/><path d="M5 4h12l-2.5 4L17 12H5z" fill="#FF8FB1" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10" cy="8" r="1.6" fill="#fff"/></svg>',
   medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z" fill="#4CC9F0"/><circle cx="12" cy="15" r="6.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z" fill="#fff"/></svg>',
   fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c.7 3.8-1.4 6-3 7.8C7.6 11.8 6.5 13.7 6.5 16a5.5 5.5 0 0011 0c0-3.3-2-5.7-3.2-7.4-.2 1.6-.9 2.6-1.9 3.2.4-2.5 1.1-5.9.1-9.8z" fill="#FF7A3D"/><path d="M12 12.2c-1.5 1.5-2.5 2.6-2.5 4.3a2.5 2.5 0 005 0c0-1.6-1.1-2.8-2.5-4.3z" fill="#FFD23F"/></svg>'
@@ -5867,6 +5900,7 @@ function showHome() {
     '<button class="tile" data-a="map">' + ICO.sky + '<b>我的星空</b></button>' +
     '<button class="tile" data-a="friends">' + alienSVG(Math.max(0, got.length - 1)) + '<b>外星朋友</b><span class="fuel"><i style="width:' + fpct + '%"></i></span></button>' +
     '<button class="tile" data-a="testpick">' + ICO.quiz + '<b>小测验</b></button>' +
+    '<button class="tile" data-a="dictpick">' + ICO.pen + '<b>听写</b></button>' +
     '<button class="tile" data-a="badges">' + ICO.medal + '<b>奖章 ' + nb + '</b></button></nav>' +
     (storageOK ? '' : '<p class="warn">这个浏览器不能自动保存进度，关掉就没了。请家长在“家长 → 设置”里复制备份码。</p>') + '</main>';
   later(homeSay, 600);
@@ -6081,6 +6115,7 @@ const MOUTH_ALIEN = function (open) {
 function showStep() {
   clearTimers();
   const st = cur(); if (!st) return finish();
+  if (st.k === 'dict') return showDictStep(st);
   const c = st.c, x = info(c), sn = curStation();
   if (sn >= 0) markDay(sn);
   let body = '', foot = '', bud = '';
@@ -6599,6 +6634,8 @@ function finish() {
   if (session.mode === 'extra') { extraUsed(); session.stars += 1; S.stars += 1; }
   let tr = null;
   if (session.mode === 'test') { tr = applyTest(session.tres, session.kind); session.stars += 2; S.stars += 2; }
+  let dr = null;
+  if (session.mode === 'dict') { dr = applyDict(); session.stars += 2; S.stars += 2; }
   S.stat.sessions++;
   S.stat.bestCombo = Math.max(S.stat.bestCombo, session.best);
   if (session.mode !== 'place' && session.answers >= 10 && session.correct === session.answers) S.stat.perfect++;
@@ -6615,11 +6652,11 @@ function finish() {
   newUnits.forEach(function (u) { ach.push('<div class="achc unit">' + ICO.sky + '<div><b>' + esc(u.bookName + ' · ' + u.unit) + ' 通关！</b><small>这一整个单元的星星全都点亮啦</small></div></div>'); });
   if (!newUnits.length) newLessons.forEach(function (L) { ach.push('<div class="achc star">' + ICO.sky + '<div><b>点亮新星座：' + esc(L.bookName + ' · ' + L.name) + '</b><small>这一课的字全都认识啦</small></div></div>'); });
   if (conq.length) ach.push('<div class="achc mint">' + ICO.check + '<div><b>收服难字：' + conq.map(function (c) { return '「' + esc(c) + '」'; }).join('') + '</b><small>以前难住过你，今天一下就认出来啦！</small></div></div>');
-  const lit = session.mode === 'test' ? Object.keys(session.tres).filter(function (c) { return session.tres[c]; }).slice(0, 12) : session.newDone.concat(session.grew.filter(function (c) { return session.newDone.indexOf(c) < 0; })).slice(0, 10);
+  const lit = dr ? dr.ok.slice(0, 12) : session.mode === 'test' ? Object.keys(session.tres).filter(function (c) { return session.tres[c]; }).slice(0, 12) : session.newDone.concat(session.grew.filter(function (c) { return session.newDone.indexOf(c) < 0; })).slice(0, 10);
   const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   engineScene('done'); if (!daily) { fxConfetti(); sfx('win'); }
-  const title = session.mode === 'test' ? '测验完成！' : session.mode === 'place' ? '摸底完成！' : daily ? '今天的航线完成啦！' : session.mode === 'extra' ? (session.ahead ? '探险成功！' : '又点亮了新星星！') : '挑战完成！';
+  const title = dr ? '听写完成！' : session.mode === 'test' ? '测验完成！' : session.mode === 'place' ? '摸底完成！' : daily ? '今天的航线完成啦！' : session.mode === 'extra' ? (session.ahead ? '探险成功！' : '又点亮了新星星！') : '挑战完成！';
   const xpn = session.mode === 'extra' ? extraPlan() : null;
   const more = session.mode === 'place' && placeQueue().length ? '<button class="btn mint" data-a="place">再摸底 20 个</button>'
     : xpn ? '<button class="btn mint" data-a="extra">' + (xpn.ahead ? '继续探险：' + esc(xpn.ahead.name) : '再点亮 ' + xpn.nw.length + ' 颗') + '</button>' : '';
@@ -6628,13 +6665,15 @@ function finish() {
     : nv ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(nv)) + '<div><b>再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客</b><span class="tank"><i style="width:' + fpct + '%"></i></span></div></div>' : '';
   const bud = '<div class="buddy"><button class="bmidi" data-a="bsay" aria-label="米迪">' + wearHat(mascotSVG('joy')) + '</button><p class="bbub" id="bbub">' + (daily ? '点一点宝箱！' : (S.name ? esc(S.name) : '你') + '真棒！') + '</p></div>';
   const extraSay = rankUp ? '恭喜你晋升为' + rankUp.name + '！' : newUnits.length ? newUnits[0].unit + '全部点亮通关啦！' : newLessons.length ? '点亮了' + newLessons[0].name + '整座星座！' : conq.length ? '太厉害啦，把难字' + conq[0] + '彻底收服啦！' : '';
-  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : (extraSay || '真棒！'));
+  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : dr ? '听写完成！' + (dr.ok.length ? '你会写好多字了，真棒！' : '多练练就会写啦！') : (extraSay || '真棒！'));
   app.innerHTML = '<div class="s2 fin"><main class="s2main">' +
     '<h2 class="fint">' + title + '</h2><p class="got">' + ICO.star + '+' + session.stars + '</p>' +
     (daily ? '<button class="chestb" data-a="chest" aria-label="打开宝箱">' + CHEST_C + '</button><div id="prize"></div>' : '') +
     (ach.length ? '<div class="achlist">' + ach.join('') + '</div>' : '') +
+    (dr ? '<div class="tblock"><p class="tsum">' + (lit.length ? '这些字你都会写啦！' : '写字有点难，多练练就会！') + '</p>' + (lit.length ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
+      (dr.wrong.length ? '<p class="tsum small">“' + esc(dr.wrong.join('')) + '”还要再练练，米迪过几天再来听写。</p>' : '') + '</div>' : '') +
     (tr ? '<div class="tblock"><p class="tsum">' + (lit.length ? '这些字你都认出来啦！' : '这次的字有点难，没关系！') + '</p>' : '') +
-    (lit.length ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
+    (lit.length && !dr ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
     (tr && tr.known.length ? '<p class="tsum small">还有 ' + tr.known.length + ' 个没学过的字你也认识，直接点亮成星星啦！</p>' : '') +
     (tr && tr.weak.length ? '<p class="tsum small">' + tr.weak.length + ' 个字还要再练练，米迪会让它们早点再来找你。</p>' : '') + (tr ? '</div>' : '') +
     (daily && lit.length ? quizParentHTML(pick(lit)) : '') +
@@ -6719,6 +6758,319 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 /* 自动测试用（只读状态） */
 window.__midi = { tr: TR, cur: function () { return cur(); }, readWord: readWord, S: function () { return S; }, session: function () { return session; }, run: function (code) { return eval(code); } };
 
+/* ========== 听写（会写的字） ==========
+   一年级上册：拼音听写（手写在四线三格 / 拼一拼）+ 单字听写；
+   一年级下册起：单字 → 词语（按难度）。写在 pad 的田字格上，写完叠上正确答案对一对，孩子或大人判断对错。
+   会写的进度单独存在 S.wr：{ 字: { l: 0-5, d: 下次听写日期, r: 写对次数, w: 写错次数 } }，和认字的 S.cards 分开。 */
+const WGAP = [0, 1, 2, 4, 7, 15];
+function wrOf(c) { if (!S.wr) S.wr = {}; return S.wr[c] || (S.wr[c] = { l: 0, d: '', r: 0, w: 0 }); }
+function wrLv(c) { return S.wr && S.wr[c] ? S.wr[c].l : 0; }
+function writeGrade(c, res) {          // res: ok 写对 · peek 偷看后写对 · no 写错
+  const k = wrOf(c), t = today();
+  if (res === 'ok') { k.r++; k.l = Math.min(5, k.l + 1); k.d = addDays(t, WGAP[k.l]); }
+  else if (res === 'peek') { k.r++; k.d = addDays(t, 2); }
+  else { k.w++; k.l = Math.max(0, k.l - 1); k.d = addDays(t, 1); }
+}
+function lessonWrite(L) { return L && !L.custom && typeof WRITE_LESSONS !== 'undefined' ? (WRITE_LESSONS[L.idx] || '') : ''; }
+/* 学校学到的课（含这一课）为止，所有要会写的字 */
+function writableSet() { const s = {}; for (let i = 0; i <= S.progress && i < BASE_LESSONS; i++) Array.from(lessonWrite(LESSONS[i])).forEach(function (c) { s[c] = 1; }); return s; }
+function dictLesson() { for (let i = Math.min(S.progress, BASE_LESSONS - 1); i >= 0; i--) if (lessonWrite(LESSONS[i])) return LESSONS[i]; return null; }
+function dictPool(scope) {
+  const t = today();
+  if (scope === 'lesson') { const L = dictLesson(); return L ? Array.from(lessonWrite(L)) : []; }
+  if (scope === 'wrong') return Object.keys(S.wr || {}).filter(function (c) { const k = S.wr[c]; return k.w > 0 && (k.l < 3 || (k.d && k.d <= t)); });
+  // 这个单元：当前课所在单元学到的课；字太少就往前补
+  const L0 = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)], a = [];
+  LESSONS.forEach(function (L) { if (!L.custom && L.book === L0.book && L.unit === L0.unit && L.idx <= S.progress) Array.from(lessonWrite(L)).forEach(function (c) { if (a.indexOf(c) < 0) a.push(c); }); });
+  for (let i = S.progress; i >= 0 && a.length < 8; i--) Array.from(lessonWrite(LESSONS[i])).forEach(function (c) { if (a.indexOf(c) < 0) a.push(c); });
+  // 该复习的写字也带上
+  Object.keys(S.wr || {}).forEach(function (c) { const k = S.wr[c]; if (k.d && k.d <= t && a.indexOf(c) < 0) a.push(c); });
+  return a;
+}
+function dictWrongList() { return dictPool('wrong'); }
+/* 拼音听写用的字：一年级上册学到的课里、读音是一个音节的字 */
+function pinyinPool() {
+  const out = [];
+  for (let i = 0; i <= S.progress && i < BASE_LESSONS; i++) LESSONS[i].chars.forEach(function (c) { const p = info(c).py; if (p && /^[a-zāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü]+$/.test(p) && out.indexOf(c) < 0) out.push(c); });
+  return out;
+}
+function dictPeekOK() { return level() <= 1 && curGrade() <= 2; }
+function dictPlan(scope) {
+  const L = level(), g = curGrade(), book = (LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0]).book;
+  const n = g <= 1 ? (L >= 2 ? 8 : 5) : (L >= 2 ? 10 : 8), steps = [];
+  if (book === '1a' && scope !== 'wrong') {
+    const pp = shuffle(pinyinPool()), np = L === 0 ? 3 : 2;
+    pp.slice(0, np).forEach(function (c, i) { steps.push({ k: 'dict', t: L === 0 || i % 2 ? 'pin' : 'py', c: c, ans: info(c).py }); });
+  }
+  const ws = writableSet(), useWord = (g >= 2 && L >= 1) || L >= 2;
+  shuffle(dictPool(scope)).forEach(function (c) {
+    if (steps.length >= n) return;
+    let w = null;
+    if (useWord) {
+      const cand = info(c).words.filter(function (x) { const a = Array.from(x); return a.length >= 2 && a.length <= 3 && a.indexOf(c) >= 0 && a.every(function (ch) { return ws[ch] || ch === c; }); });
+      if (cand.length) w = pick(cand);
+    }
+    steps.push(w ? { k: 'dict', t: 'wd', c: c, word: w } : { k: 'dict', t: 'ch', c: c });
+  });
+  return steps;
+}
+function dictScopes() {
+  const L = dictLesson(), wr = dictWrongList().length, book = (LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0]).book;
+  const o = [];
+  if (L) o.push(['lesson', '这一课', esc(L.name) + '：' + esc(lessonWrite(L))]);
+  o.push(['unit', '这个单元', book === '1a' ? '拼音和学过的字' : '这个单元要会写的字']);
+  if (wr) o.push(['wrong', '写错过的字', wr + ' 个字再写一写']);
+  return o;
+}
+function showDictPick() {
+  const o = dictScopes();
+  if (!Object.keys(writableSet()).length && (LESSONS[S.progress] || {}).book !== '1a') { toast('还没有要会写的字'); return; }
+  modal('<h3>听写</h3><p class="muted">米迪读，你来写！写在格子里，写完和正确的字对一对。</p><div class="tkinds">' +
+    o.map(function (x, i) { return '<button class="tkind' + (i === 0 ? ' cur' : '') + '" data-a="dstart" data-k="' + x[0] + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') +
+    '</div><div class="row"><button class="btn ghost" data-a="mclose">下次再写</button></div>', true);
+  later(function () { speak('听写！米迪读，你来写。'); }, 200);
+}
+function startDict(scope) {
+  const steps = dictPlan(scope);
+  if (!steps.length) { toast('这里还没有要写的字'); return; }
+  session = newSession('dict', steps); session.dscope = scope; session.dres = {}; session.dpeek = 0;
+  primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
+}
+/* ---------- 每一题 ---------- */
+const DW = {};   // 当前题的画板
+function dictSay(st) {
+  if (st.t === 'wd') return st.word + '。' + st.word + '。';
+  if (st.t === 'py' || st.t === 'pin') return '写拼音：' + promptOf(st.c) + '。';
+  return '写一写：' + promptOf(st.c) + '。';
+}
+const EAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg>';
+function showDictStep(st) {
+  rocketMode('hide');
+  const head = '<div class="dhead"><button class="earb small" data-a="dsay" aria-label="再听一遍">' + EAR_SVG + '</button><span>再听一遍</span>' +
+    (dictPeekOK() && st.t !== 'pin' && !st.phase ? '<button class="btn ghost sm dpeekb" data-a="dpeek">偷看一下</button>' : '') + '</div>';
+  let area = '', acts = '', bud;
+  const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
+  if (st.t === 'pin') {
+    if (!st.pin) st.pin = pinOptions(st.ans);
+    const P = st.pin;
+    area = '<div class="dpin"><div class="dpshow" id="dpshow">' + esc(pinCompose(st)) + '</div>' +
+      '<p class="dplab">声母</p><div class="dprow">' + P.ini.map(function (x) { return '<button class="dpb' + (st.pi === x ? ' on' : '') + '" data-a="dpi" data-v="' + esc(x) + '">' + (x || '没有') + '</button>'; }).join('') + '</div>' +
+      '<p class="dplab">韵母</p><div class="dprow">' + P.fin.map(function (x) { return '<button class="dpb' + (st.pf === x ? ' on' : '') + '" data-a="dpf" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<p class="dplab">声调</p><div class="dprow">' + [0, 1, 2, 3, 4].map(function (t) { return '<button class="dpb tone' + (st.pt === t ? ' on' : '') + '" data-a="dpt" data-v="' + t + '">' + ['ˉ', 'ˊ', 'ˇ', 'ˋ', '轻声'][t] + '</button>'; }).join('') + '</div></div>';
+    acts = st.phase === 'judged' ? '<button class="btn go big nextb" data-a="next">下一个</button>' : '<button class="btn go big nextb" data-a="dpok">拼好了</button>';
+    bud = buddy('听一听，<br>拼出来！', dictSay(st));
+  } else if (st.t === 'py') {
+    area = '<div class="dfour" id="dfour"><canvas class="dguide"></canvas><canvas class="dink"></canvas></div>' + (st.phase ? '<p class="dans">' + esc(st.ans) + '</p>' : '');
+    bud = buddy(st.phase === 'check' ? '对一对，<br>写对了吗？' : '听一听，<br>把拼音写下来！', st.phase === 'check' ? '对一对，写对了吗？' : dictSay(st));
+  } else {
+    area = '<div class="dgrid n' + word.length + '">' + word.map(function (ch, i) { return '<div class="dcell" data-i="' + i + '"><canvas class="dguide"></canvas><canvas class="dink"></canvas></div>'; }).join('') + '</div>' +
+      (st.phase ? '<p class="dans">' + esc(st.t === 'wd' ? st.word : st.c) + ' <small>' + esc(st.t === 'wd' ? wordPy(st.c, st.word) : info(st.c).py) + '</small></p>' : '');
+    bud = buddy(st.phase === 'check' ? '对一对，<br>写对了吗？' : st.phase === 'copy' ? '照着写一遍，<br>记住它！' : st.phase === 'mark' ? '点一下<br>写错的字' : '听一听，<br>写下来！',
+      st.phase === 'check' ? '对一对，写对了吗？' : st.phase === 'copy' ? '照着写一遍，记住它。' : st.phase === 'mark' ? '点一下写错的字。' : dictSay(st));
+  }
+  if (st.t !== 'pin') {
+    if (!st.phase) acts = '<button class="btn ghost big" data-a="dclear">擦掉</button><button class="btn go big nextb" data-a="ddone">写好了</button>';
+    else if (st.phase === 'check') acts = '<button class="btn ghost big" data-a="dno">写错了</button><button class="btn mint big nextb" data-a="dok">写对了</button>';
+    else if (st.phase === 'mark') acts = '<button class="btn go big nextb" data-a="dmark">好了</button>';
+    else acts = '<button class="btn ghost big" data-a="dclear">擦掉</button><button class="btn go big nextb" data-a="next">下一个</button>';
+  }
+  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-dict t-' + st.t + '">' + head + area + '<div class="dact">' + acts + '</div></main><footer class="s2foot">' + bud + '</footer></div>';
+  if (st.t === 'py') fourInit(st); else if (st.t !== 'pin') cellsInit(st, word);
+  if (!st.phase) later(function () { speak(session.say); }, 450);
+  else later(function () { speak(session.say); }, 200);
+}
+/* 田字格：每格一个画板。check/copy 时把正确的字画在格子里（半透明），孩子写的在上面 */
+function cellsInit(st, word) {
+  DW.cells = [];
+  $$('.dcell').forEach(function (box, i) {
+    const S0 = Math.round(box.getBoundingClientRect().width), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const g = box.querySelector('.dguide'), k = box.querySelector('.dink');
+    [g, k].forEach(function (cv) { cv.width = S0 * dpr; cv.height = S0 * dpr; cv.style.width = cv.style.height = S0 + 'px'; });
+    const gx = g.getContext('2d');
+    gx.fillStyle = '#FFFDF6'; gx.fillRect(0, 0, g.width, g.height);
+    gx.strokeStyle = '#F2A7A7'; gx.lineWidth = 2 * dpr; gx.setLineDash([8 * dpr, 8 * dpr]);
+    gx.beginPath(); gx.moveTo(g.width / 2, 0); gx.lineTo(g.width / 2, g.height); gx.moveTo(0, g.height / 2); gx.lineTo(g.width, g.height / 2); gx.stroke(); gx.setLineDash([]);
+    const font = '400 ' + Math.round(S0 * .82 * dpr) + 'px KaiTi, STKaiti, "Kaiti SC", "楷体", "AR PL UKai CN", serif';
+    if (st.phase === 'check' || st.phase === 'mark' || st.phase === 'copy' || st.peeking) {
+      gx.font = font; gx.textAlign = 'center'; gx.textBaseline = 'middle';
+      gx.fillStyle = st.phase === 'copy' ? '#D8D2C2' : 'rgba(255,95,122,.42)';
+      gx.fillText(word[i], g.width / 2, g.height * .54);
+    }
+    const kx = k.getContext('2d'); kx.lineCap = kx.lineJoin = 'round'; kx.strokeStyle = '#151A4F'; kx.lineWidth = S0 * .055 * dpr;
+    if (st.ink && st.ink[i] && st.phase !== 'copy') { const im = new Image(); im.onload = function () { kx.drawImage(im, 0, 0, k.width, k.height); }; im.src = st.ink[i]; }
+    const cell = { box: box, k: k, kx: kx, dpr: dpr, S0: S0, ch: word[i], font: font, drawn: false };
+    if (st.phase === 'mark') { box.classList.add('pickable'); box.onclick = function () { box.classList.toggle('bad'); }; }
+    if (!st.phase || st.phase === 'copy') padOn(cell);
+    DW.cells.push(cell);
+  });
+}
+function padOn(cell) {
+  const k = cell.k; let last = null;
+  function tp(e) { const r = k.getBoundingClientRect(); return [(e.clientX - r.left) * cell.dpr, (e.clientY - r.top) * cell.dpr]; }
+  k.onpointerdown = function (e) { k.setPointerCapture(e.pointerId); last = tp(e); cell.kx.beginPath(); cell.kx.arc(last[0], last[1], cell.kx.lineWidth / 2, 0, 7); cell.kx.fillStyle = cell.kx.strokeStyle; cell.kx.fill(); cell.drawn = true; };
+  k.onpointermove = function (e) { if (!last) return; const p = tp(e); cell.kx.beginPath(); cell.kx.moveTo(last[0], last[1]); cell.kx.lineTo(p[0], p[1]); cell.kx.stroke(); last = p; };
+  k.onpointerup = k.onpointercancel = function () { last = null; };
+}
+/* 四线三格：拼音写在中间格，b d 的竖顶到上格，g y 的尾巴伸到下格 */
+function fourInit(st) {
+  const box = $('#dfour'); if (!box) return;
+  const r = box.getBoundingClientRect(), W0 = Math.round(r.width), H0 = Math.round(r.height), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const g = box.querySelector('.dguide'), k = box.querySelector('.dink');
+  [g, k].forEach(function (cv) { cv.width = W0 * dpr; cv.height = H0 * dpr; cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px'; });
+  const gx = g.getContext('2d'), lines = [.18, .41, .64, .87].map(function (f) { return f * g.height; });
+  gx.fillStyle = '#FFFDF6'; gx.fillRect(0, 0, g.width, g.height);
+  lines.forEach(function (y, i) { gx.strokeStyle = i === 2 ? '#E57373' : '#9FB8E8'; gx.lineWidth = 2 * dpr; gx.beginPath(); gx.moveTo(0, y); gx.lineTo(g.width, y); gx.stroke(); });
+  if (st.phase || st.peeking) {
+    const mid = lines[2] - lines[1];
+    gx.font = '500 ' + Math.round(mid * 1.9) + 'px "Avenir Next","Helvetica Neue",Arial,sans-serif';
+    gx.textAlign = 'center'; gx.textBaseline = 'alphabetic'; gx.fillStyle = 'rgba(255,95,122,.45)';
+    gx.fillText(st.ans, g.width / 2, lines[2]);
+  }
+  const kx = k.getContext('2d'); kx.lineCap = kx.lineJoin = 'round'; kx.strokeStyle = '#151A4F'; kx.lineWidth = (lines[2] - lines[1]) * .14;
+  if (st.ink && st.ink[0]) { const im = new Image(); im.onload = function () { kx.drawImage(im, 0, 0, k.width, k.height); }; im.src = st.ink[0]; }
+  const cell = { k: k, kx: kx, dpr: dpr, drawn: false };
+  if (!st.phase) padOn(cell);
+  DW.cells = [cell];
+}
+function dictInk() { return (DW.cells || []).map(function (c) { try { return c.k.toDataURL('image/png'); } catch (e) { return ''; } }); }
+/* 粗略检查：孩子的笔迹盖住了多少正确的字（只用来提醒“再仔细对一对”，对错还是人来判断） */
+function dictRough() {
+  let worst = 1;
+  (DW.cells || []).forEach(function (cell) {
+    if (!cell.ch) return;
+    const m = document.createElement('canvas'); m.width = cell.k.width; m.height = cell.k.height;
+    const mx = m.getContext('2d'); mx.font = cell.font; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#000'; mx.fillText(cell.ch, m.width / 2, m.height * .54);
+    const md = mx.getImageData(0, 0, m.width, m.height).data, kd = cell.kx.getImageData(0, 0, m.width, m.height).data;
+    const st = Math.max(3, Math.round(4 * cell.dpr)), r0 = Math.round(m.width * .06);
+    let tot = 0, hit = 0;
+    for (let y = 0; y < m.height; y += st) for (let x = 0; x < m.width; x += st) {
+      if (md[(y * m.width + x) * 4 + 3] < 128) continue; tot++;
+      let h = false;
+      for (let dy = -r0; dy <= r0 && !h; dy += r0) for (let dx = -r0; dx <= r0 && !h; dx += r0) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= m.width || yy >= m.height) continue;
+        if (kd[(yy * m.width + xx) * 4 + 3] > 0) h = true;
+      }
+      if (h) hit++;
+    }
+    worst = Math.min(worst, tot ? hit / tot : 1);
+  });
+  return worst;
+}
+function dictDone() {
+  const st = cur(); if (!st || st.phase) return;
+  if (!(DW.cells || []).some(function (c) { return c.drawn; })) { buddyMood('wow', '还没写呢～<br><small>用手指写在格子里</small>'); speak('用手指写在格子里哦。'); return; }
+  st.ink = dictInk(); st.phase = 'check';
+  showDictStep(st);
+  if (st.t !== 'py') later(function () {
+    const r = dictRough();
+    if (r < .35) buddyMood('wow', '好像不太一样，<br><small>仔细对一对</small>');
+  }, 120);
+}
+function dictPeek() {
+  const st = cur(); if (!st || st.phase) return;
+  st.peeked = true; session.dpeek++;
+  st.ink = dictInk(); st.peeking = true; showDictStep(st);
+  buddyMood('happy', '看清楚了吗？<br><small>马上藏起来</small>');
+  later(function () { st.ink = dictInk(); st.peeking = false; showDictStep(st); }, 1600);
+}
+function dictClear() { (DW.cells || []).forEach(function (c) { c.kx.clearRect(0, 0, c.k.width, c.k.height); c.drawn = false; }); }
+function dictMark(st, ok) {
+  // 记录：每个字写对/写错；偷看过的写对算“差一点”
+  const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
+  const bad = st.bad || (ok ? [] : word.map(function (_, i) { return i; }));
+  word.forEach(function (ch, i) {
+    if (st.t === 'py' || st.t === 'pin') return;
+    const res = bad.indexOf(i) >= 0 ? 'no' : st.peeked ? 'peek' : 'ok';
+    writeGrade(ch, res);
+    if (!(ch in session.dres) || res === 'no') session.dres[ch] = res;
+  });
+  if (st.t === 'py' || st.t === 'pin') session.dres['py:' + st.ans] = ok ? 'ok' : 'no';
+  session.answers++;
+  if (ok && !bad.length) { session.correct++; session.stars++; S.stars++; session.combo++; session.best = Math.max(session.best, session.combo); }
+  else session.combo = 0;
+  save(); updHud();
+}
+function dictOK() {
+  const st = cur(); if (!st || st.phase !== 'check') return;
+  dictMark(st, true); st.phase = 'judged';
+  const g = $('.dgrid') || $('#dfour'); if (g) { const p = fxPoint(g); fxBoom(p.x, p.y, true); fxStarsTo(p.x, p.y, $('#scount'), 2, bumpStars); }
+  sfx('ok'); buddyMood('joy', esc(pick(PRAISE)) + (st.peeked ? '<br><small>下次不偷看试试！</small>' : ''));
+  speak(pick(VOICE_PRAISE));
+  later(next, 1500);
+}
+function dictNo() {
+  const st = cur(); if (!st || st.phase !== 'check') return;
+  if (st.t === 'wd') { st.phase = 'mark'; showDictStep(st); return; }
+  dictMark(st, false); toCopy(st);
+}
+function dictMarkDone() {
+  const st = cur(); if (!st || st.phase !== 'mark') return;
+  st.bad = []; $$('.dcell').forEach(function (b, i) { if (b.classList.contains('bad')) st.bad.push(i); });
+  if (!st.bad.length) { st.phase = 'check'; return dictOK(); }
+  dictMark(st, false); toCopy(st);
+}
+function toCopy(st) {
+  sfx('no');
+  if (st.t === 'py') { st.phase = 'judged'; showDictStep(st); buddyMood('wow', '是“' + esc(st.ans) + '”<br><small>记住它</small>'); speak('是这样写的。' + promptOf(st.c)); return; }
+  st.phase = 'copy'; st.ink = null; showDictStep(st);
+  speak('没关系，照着写一遍，记住它。' + (st.t === 'wd' ? st.word : promptOf(st.c)));
+}
+/* ---------- 拼一拼 ---------- */
+const INITIALS = ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'zh', 'ch', 'sh', 'r', 'z', 'c', 's', 'y', 'w'];
+const FINALS = ['a', 'o', 'e', 'i', 'u', 'ü', 'ai', 'ei', 'ui', 'ao', 'ou', 'iu', 'ie', 'üe', 'er', 'an', 'en', 'in', 'un', 'ün', 'ang', 'eng', 'ing', 'ong', 'ia', 'iao', 'ian', 'iang', 'iong', 'ua', 'uo', 'uai', 'uan', 'uang', 'ue'];
+function toneIdx(p) { const m = p.match(/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/); if (!m) return 4; for (const k in TONE_MARKS) { const j = TONE_MARKS[k].indexOf(m[0]); if (j >= 0) return j; } return 4; }
+function pinOptions(ans) {
+  const P = pyParts(ans), ini = [P.i], fin = [P.f];
+  const near = { b: 'pdm', p: 'bqm', d: 'btn', t: 'dfl', n: 'lm', l: 'nr', g: 'kh', k: 'gh', h: 'fk', j: 'qx', q: 'jx', x: 'jsq', zh: 'zch', ch: 'czh', sh: 'sx', z: 'zhc', c: 'chs', s: 'shx', r: 'l', y: 'w', w: 'y', m: 'n', f: 'h' };
+  const pool = shuffle(INITIALS.filter(function (x) { return x !== P.i; }));
+  INITIALS.filter(function (x) { return (near[P.i] || '').indexOf(x) >= 0 && x !== P.i && x.length <= 2; }).forEach(function (x) { if (ini.length < 4 && ini.indexOf(x) < 0) ini.push(x); });
+  pool.forEach(function (x) { if (ini.length < 4 && ini.indexOf(x) < 0) ini.push(x); });
+  if (P.i === '') ini[0] = '';
+  const fp = FINALS.filter(function (x) { return x !== P.f && (x[0] === P.f[0] || x.slice(-1) === P.f.slice(-1)); });
+  shuffle(fp).concat(shuffle(FINALS)).forEach(function (x) { if (fin.length < 4 && fin.indexOf(x) < 0) fin.push(x); });
+  return { ini: shuffle(ini), fin: shuffle(fin) };
+}
+function pinCompose(st) {
+  const i = st.pi == null ? '' : st.pi, f = st.pf || '', t = st.pt == null ? -1 : st.pt;
+  if (!f) return (i || '') + ' _';
+  const b = i + f;
+  return t < 0 || t === 4 ? b : withTone(b, t);
+}
+function pinSet(el, key) {
+  const st = cur(); if (!st || st.phase) return;
+  const v = el.getAttribute('data-v'); st[key] = key === 'pt' ? +v : v;
+  $$('.dpb[data-a="' + el.getAttribute('data-a') + '"]').forEach(function (b) { b.classList.toggle('on', b === el); });
+  const s = $('#dpshow'); if (s) s.textContent = pinCompose(st);
+}
+function pinOK() {
+  const st = cur(); if (!st || st.phase) return;
+  if (st.pf == null || st.pt == null) { buddyMood('wow', '声母、韵母、声调<br><small>都要选哦</small>'); speak('声母、韵母、声调都要选哦。'); return; }
+  const got = pinCompose(st), ok = got === st.ans;
+  dictMark(st, ok); st.phase = 'judged';
+  const s = $('#dpshow');
+  if (ok) {
+    if (s) s.classList.add('win'); sfx('ok');
+    const p = fxPoint(s); fxBoom(p.x, p.y, true); fxStarsTo(p.x, p.y, $('#scount'), 2, bumpStars);
+    buddyMood('joy', esc(pick(PRAISE))); speak(pick(VOICE_PRAISE)); later(next, 1500);
+  } else {
+    sfx('no'); if (s) { s.innerHTML = '<s>' + esc(got) + '</s> → ' + esc(st.ans); }
+    buddyMood('wow', '是“' + esc(st.ans) + '”<br><small>我们记住它</small>'); speak('是这样拼的。' + promptOf(st.c));
+    const a = $('.dact'); if (a) a.innerHTML = '<button class="btn go big nextb" data-a="next">下一个</button>';
+  }
+}
+/* ---------- 结束：记录 ---------- */
+function applyDict() {
+  const res = session.dres, chars = Object.keys(res).filter(function (k) { return k.indexOf('py:') !== 0; });
+  const ok = Object.keys(res).filter(function (k) { return res[k] !== 'no'; }), wrong = chars.filter(function (c) { return res[c] === 'no'; });
+  const pys = Object.keys(res).filter(function (k) { return k.indexOf('py:') === 0; });
+  if (!Array.isArray(S.dicts)) S.dicts = [];
+  S.dicts.unshift({ d: today(), s: session.dscope, n: Object.keys(res).length, ok: ok.length, wrong: wrong.join(''), py: pys.length, pyok: pys.filter(function (k) { return res[k] === 'ok'; }).length, peek: session.dpeek || 0 });
+  S.dicts = S.dicts.slice(0, 40);
+  S.stat.dicts = (S.stat.dicts || 0) + 1;
+  return { ok: chars.filter(function (c) { return res[c] !== 'no'; }), wrong: wrong };
+}
+function dictScopeName(s) { return { lesson: '这一课', unit: '这个单元', wrong: '写错过的字' }[s] || '听写'; }
+
 /* ========== 家长区 ========== */
 let gateAns = 0, pTab = 'stats', charBook = null, charQ = '';
 const RAMP = ['#1757ac', '#2370cd', '#338ced', '#6aabf1', '#b6d5f8'];   // 星尘 → 星球（同一色相，由暗到亮）
@@ -6735,7 +7087,7 @@ function askGate(next) {
 function showParent(tab) {
   clearTimers(); screen = 'parent'; engineScene('parent');
   pTab = tab || pTab;
-  const tabs = [['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
+  const tabs = [['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['dicts', '听写本'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
   let body = '';
   if (pTab === 'stats') body = statsHTML();
   else if (pTab === 'progress') body = progressHTML();
@@ -6743,6 +7095,7 @@ function showParent(tab) {
   else if (pTab === 'set') body = settingsHTML();
   else if (pTab === 'kids') body = kidsHTML();
   else if (pTab === 'tests') body = testsHTML();
+  else if (pTab === 'dicts') body = dictsHTML();
   else body = helpHTML();
   app.innerHTML = topBar('家长区', (S.name ? esc(S.name) + ' · ' : '') + '认识 ' + knownCount() + ' 个字', '<button class="btn sm ghost" data-a="home">返回基地</button>') +
     '<main class="wrap parent"><nav class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (t[0] === pTab ? ' on' : '') + '" data-a="ptab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>' + body + '</main>';
@@ -6874,6 +7227,28 @@ function editModal(c) {
     '<div class="row"><button class="btn sm ghost" data-a="edknow" data-c="' + esc(c) + '">标记为认识</button><button class="btn sm danger" data-a="edreset" data-c="' + esc(c) + '">重新学这个字</button></div>');
 }
 
+/* ---------- 听写本 ---------- */
+function dictsHTML() {
+  const T = Array.isArray(S.dicts) ? S.dicts : [], wr = dictWrongList(), ws = Object.keys(writableSet());
+  const good = ws.filter(function (c) { return wrLv(c) >= 3; }).length, tried = ws.filter(function (c) { return S.wr && S.wr[c]; }).length;
+  const last = T[0];
+  const tiles = '<div class="tiles"><div class="tile"><small>听写次数</small><b>' + T.length + '</b><span>' + (last ? '最近一次 ' + last.d.slice(5).replace('-', '月') + '日' : '还没听写过') + '</span></div>' +
+    '<div class="tile"><small>最近一次写对</small><b>' + (last ? Math.round(last.ok / Math.max(1, last.n) * 100) + '%' : '—') + '</b><span>' + (last ? last.ok + ' / ' + last.n + (last.peek ? ' · 偷看 ' + last.peek + ' 次' : '') : '') + '</span></div>' +
+    '<div class="tile"><small>会写的字</small><b>' + good + '</b><span>学到的课里要会写 ' + ws.length + ' 个，写过 ' + tried + ' 个</span></div></div>';
+  const start = '<div class="panel sec"><h3>开始听写</h3><p class="small muted">米迪报字或词，孩子用手指写在田字格里，写完后正确的字会叠在上面，孩子或大人对一对，按“写对了 / 写错了”。写错的字过一两天会再听写，连续写对几次就算会写了。' +
+    '一年级上册还有拼音听写：在四线三格里写，或者用“拼一拼”选声母、韵母、声调（这种会自动判断）。<br>难度“轻松”“标准”时一二年级可以“偷看一下”；二年级以上（或进阶以上）报词语。<br>' +
+    '写字表来自统编版课本（每册“写字表”）；一年级按课分好，二年级以上按课文顺序自动分到每一课，个别字可能差一两课。</p><div class="row">' +
+    dictScopes().map(function (o) { return '<button class="btn' + (o[0] === 'wrong' ? ' mint' : '') + '" data-a="dstart" data-k="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+  const book = wr.length ? '<div class="panel sec"><h3>错字本（' + wr.length + '）</h3><div class="kchips">' + wr.map(function (c) { return '<button class="kc" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div><div class="row"><button class="btn mint" data-a="dstart" data-k="wrong">再听写这些字</button></div></div>' : '';
+  const rows = T.length ? '<div class="panel"><h3>听写记录</h3><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>范围</th><th>写对</th><th>写错的字</th></tr></thead><tbody>' +
+    T.map(function (r) {
+      const pct = Math.round(r.ok / Math.max(1, r.n) * 100);
+      return '<tr><td>' + esc(r.d) + '</td><td>' + esc(dictScopeName(r.s)) + (r.py ? '<br><small class="muted">含拼音 ' + r.pyok + '/' + r.py + '</small>' : '') + '</td><td><span class="tpct"><i style="width:' + pct + '%"></i></span>' + r.ok + ' / ' + r.n + '</td><td><div class="kchips">' +
+        (r.wrong ? Array.from(r.wrong).map(function (c) { return '<button class="kc" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '<span class="muted">全对</span>') + '</div></td></tr>';
+    }).join('') + '</tbody></table></div></div>' : '<div class="panel"><h3>听写记录</h3><p class="muted">还没有听写记录。</p></div>';
+  return tiles + start + book + rows;
+}
+
 /* ---------- 测验记录 ---------- */
 function testsHTML() {
   const T = Array.isArray(S.tests) ? S.tests : [], nL = learnedList().length;
@@ -6991,6 +7366,9 @@ function copyText(text, ta) {
 
 /* ========== 按钮动作 ========== */
 const ACT = {
+  dictpick: showDictPick, dstart: function (el) { closeModal(); startDict(el.getAttribute('data-k')); },
+  dsay: function () { const st = cur(); if (st) speak(dictSay(st)); }, dpeek: dictPeek, dclear: dictClear, ddone: dictDone, dok: dictOK, dno: dictNo, dmark: dictMarkDone,
+  dpi: function (el) { pinSet(el, 'pi'); }, dpf: function (el) { pinSet(el, 'pf'); }, dpt: function (el) { pinSet(el, 'pt'); }, dpok: pinOK,
   testpick: showTestPick, tstart: function (el) { closeModal(); startTest(el.getAttribute('data-k')); },
   start: startDaily, free: startFree, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
   map: function () { showMap(); },
