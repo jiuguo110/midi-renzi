@@ -294,7 +294,7 @@ function copyText(text, ta) {
 /* ========== 按钮动作 ========== */
 const ACT = {
   dictpick: showDictPick, dstart: function (el) { closeModal(); startDict(el.getAttribute('data-k')); },
-  dsay: function () { const st = cur(); if (st) speak(dictSay(st)); }, dpeek: dictPeek, dclear: dictClear, ddone: dictDone, dok: dictOK, dno: dictNo, dmark: dictMarkDone,
+  dsay: function () { const st = cur(); if (st) speak(dictSay(st)); }, dpeek: dictPeek, dclear: dictClear, dredo: dictRedo, dgiveup: dictGiveUp, ddone: dictDone, dok: dictOK, dno: dictNo, dmark: dictMarkDone,
   dpi: function (el) { pinSet(el, 'pi'); }, dpf: function (el) { pinSet(el, 'pf'); }, dpt: function (el) { pinSet(el, 'pt'); }, dpok: pinOK,
   testpick: showTestPick, tstart: function (el) { closeModal(); startTest(el.getAttribute('data-k')); },
   start: startDaily, free: startFree, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,

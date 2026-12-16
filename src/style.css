@@ -713,3 +713,12 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .dpb.tone{font-size:40px}
 .dpb.on{border-color:#FFD23F;background:#3A3F98}
 @media (max-width:520px){.dpb{min-width:66px;min-height:66px;font-size:26px}.dpshow{font-size:44px}}
+.dgo{min-width:200px}
+.dact .btn{min-height:96px;font-size:28px;padding:0 34px}
+.dock{gap:12px}
+.dock .tile b{white-space:nowrap;font-size:clamp(15px,2.9vw,24px)}
+.dhw{position:absolute;inset:0}
+.dhw svg{display:block}
+.dgrid.auto .dcell{background:
+  linear-gradient(90deg,transparent calc(50% - 1px),rgba(242,167,167,.8) calc(50% - 1px),rgba(242,167,167,.8) calc(50% + 1px),transparent calc(50% + 1px)),
+  linear-gradient(0deg,transparent calc(50% - 1px),rgba(242,167,167,.8) calc(50% - 1px),rgba(242,167,167,.8) calc(50% + 1px),transparent calc(50% + 1px)),#FFFDF6}
