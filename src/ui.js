@@ -429,9 +429,9 @@ function showStep() {
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : level() >= 2 ? hardDistract(c, st.six ? 5 : 3, st.t) : distract(c, st.six ? 5 : 3)));
       const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly';
       const hlw = function (w, blank) { return Array.from(w).map(function (ch) { return ch === c ? (blank ? '<span class="blank">？</span>' : '<em>' + esc(ch) + '</em>') : esc(ch); }).join(''); };
-      const head = st.t === 'fill' ? '<div class="fillq">' + hlw(st.word, true) + '</div>'
+      const head = st.t === 'fill' ? '<div class="fillq"><span class="fw">' + hlw(st.word, true) + '</span></div>'
         : st.t === 'tone' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
-        : st.t === 'poly' ? '<div class="fillq polyq">' + hlw(st.word, false) + '</div>'
+        : st.t === 'poly' ? '<div class="fillq polyq"><span class="fw">' + hlw(st.word, false) + '</span></div>'
         : st.t === 'listen'
         ? '<div class="earw"><button class="earb" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button><span>再听一遍</span></div>'
         : st.t === 'py' ? '<div class="pyq">' + esc(x.py) + '</div>'
@@ -531,7 +531,7 @@ function chooseOpt(el) {
     $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === ans) b.classList.add('glow'); });
     buddyMood('wow', (st.t === 'listen' ? '我们再听一次～' : '是发光的这个～') + '<br><small>点发光的那个</small>');
     later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + (st.t === 'poly' || st.t === 'fill' ? st.word : promptOf(st.c))); }, 400);
-    if (st.t === 'fill' || st.t === 'poly') later(function () { const f = $('.fillq'); if (f) f.innerHTML = Array.from(st.word).map(function (ch) { return ch === st.c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') + (st.t === 'poly' ? '<small>' + esc(st.ans) + '</small>' : ''); }, 200);
+    if (st.t === 'fill' || st.t === 'poly') later(function () { const f = $('.fillq'); if (f) f.innerHTML = '<span class="fw">' + Array.from(st.word).map(function (ch) { return ch === st.c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') + '</span>' + (st.t === 'poly' ? '<small>' + esc(st.ans) + '</small>' : ''); }, 200);
   }
 }
 /* 手指描一描：整字描红，描到字的大部分就算完成 */
