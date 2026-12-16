@@ -515,6 +515,26 @@ function distract(c, n) {
   shuffle(Object.keys(CH)).slice(0, 80).forEach(function (x) { add(x, n); });
   return out;
 }
+/* 进阶以上的干扰项：同音或只差声调的字、长得像的字、韵母或声母相同的字，从孩子可能学过的字里挑 */
+function pyParts(p) { const b = plainPy(p || ''); const m = b.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw]?)(.*)$/); return { b: b, i: m ? m[1] : '', f: m ? m[2] : b }; }
+function hardDistract(c, n, t) {
+  const me = info(c), P = pyParts(me.py), sim = simOf(c), g = curGrade();
+  const pool = learnedList().concat(unlockedChars()).concat(Object.keys(CH).filter(function (x) { return CH[x].book && gradeOf(CH[x].book) <= g; }));
+  const seen = {}, scored = [];
+  pool.forEach(function (x) {
+    if (seen[x] || x === c || !CH[x]) return; seen[x] = 1;
+    const xp = info(x).py; if (!xp) return;
+    if (t === 'py' && xp === me.py) return;          // 看拼音找字：读音完全一样的字不能当干扰项
+    const Q = pyParts(xp); let sc = 0;
+    if (sim.indexOf(x) >= 0) sc += 6;
+    if (Q.b === P.b) sc += 5; else if (Q.f === P.f) sc += 2; else if (Q.i && Q.i === P.i) sc += 1.5;
+    if (sc > 0) scored.push([sc + Math.random() * 1.5, x]);
+  });
+  scored.sort(function (a, b) { return b[0] - a[0]; });
+  const out = scored.slice(0, n).map(function (z) { return z[1]; });
+  distract(c, n).forEach(function (x) { if (out.length < n && out.indexOf(x) < 0) out.push(x); });
+  return out;
+}
 const PIC_CONFLICT = ['鸟鸭鸡', '云雨', '水海', '木禾草竹', '米禾', '蛋鸡', '奶牛', '书画笔'];
 function conflict(a, b) { return PIC_CONFLICT.some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
 function picDistract(c, n) {

@@ -684,3 +684,4 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .fillq .blank{display:inline-block;min-width:1.05em;border-bottom:.08em dashed #4CC9F0;color:#4CC9F0;text-align:center}
 .t-tone .opt b,.t-poly .opt b{font-size:clamp(34px,6vw,58px);letter-spacing:0;font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif}
 .tq2 span{font-size:clamp(96px,18vw,170px)}
+.t-tone .ufo b,.t-poly .ufo b{font-size:clamp(26px,4.4vw,42px)}

@@ -408,7 +408,7 @@ function showStep() {
       later(function () { speak(session.say); }, 450);
     } else if ((st.t === 'listen') && (st.v === 'feed' || (!st.v && session.mode === 'daily' && (st.v = gameVariant()) === 'feed'))) {
       rocketMode('hide');
-      if (!st.opts) st.opts = shuffle([c].concat(distract(c, 3)));
+      if (!st.opts) st.opts = shuffle([c].concat(level() >= 2 ? hardDistract(c, 3, 'listen') : distract(c, 3)));
       const ci = ['#4CC9F0', '#3DDC97', '#FFD23F', '#B28DFF'];
       body = '<div class="feedw"><button class="earb small" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button>' +
         '<div class="feeder" id="mouth">' + MOUTH_ALIEN(true) + '</div></div>' +
@@ -426,7 +426,7 @@ function showStep() {
         if (pl.length > 1) { const it = pick(pl); st.ans = it.py; st.word = it.w; const o = pl.map(function (z) { return z.py; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); shuffle(toneOpts(it.py)).forEach(function (v) { if (o.length < 4 && o.indexOf(v) < 0) o.push(v); }); st.opts = shuffle(o.slice(0, 4)); }
         else st.t = 'py';
       }
-      if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : distract(c, st.six ? 5 : 3)));
+      if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : level() >= 2 ? hardDistract(c, st.six ? 5 : 3, st.t) : distract(c, st.six ? 5 : 3)));
       const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly';
       const hlw = function (w, blank) { return Array.from(w).map(function (ch) { return ch === c ? (blank ? '<span class="blank">？</span>' : '<em>' + esc(ch) + '</em>') : esc(ch); }).join(''); };
       const head = st.t === 'fill' ? '<div class="fillq">' + hlw(st.word, true) + '</div>'
