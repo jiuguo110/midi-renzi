@@ -24,6 +24,10 @@
 | `app/` | 安卓工程：`MainActivity.java`（WebView、`AndroidTTS`/`AndroidStore`/`AndroidASR` 桥、返回键、屏幕常亮），离线语音识别模型在 `app/src/main/assets/asr/` |
 | `dist/米迪认字.html` | 合成后的离线网页（生成物，但要提交） |
 
+## 在哪里跑
+
+**优先用本机（这台 Mac）**：打包（`bash build.sh`，约 5 秒）、网页走查、`adb` 装到平板实测，都直接在本机做。平板一般已经用 USB 连着，可以直接装。云端环境只在本机做不了时才用。
+
 ## 常用命令
 
 ```bash
