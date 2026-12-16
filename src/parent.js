@@ -60,7 +60,7 @@ function statsHTML() {
     '<div class="stack1">' + cnt.map(function (n, i) { return n ? '<i style="width:' + (n / tot * 100).toFixed(2) + '%;background:' + RAMP[i] + '" title="' + STAGE_NAMES[i] + ' ' + n + '"></i>' : ''; }).join('') + '</div>' +
     '<div class="lg" style="margin-top:10px">' + cnt.map(function (n, i) { return '<span><i style="background:' + RAMP[i] + '"></i>' + STAGE_NAMES[i] + ' ' + n + '</span>'; }).join('') + '</div></div>';
   // 各册进度
-  const books = '<div class="panel chart"><h4>各册认识了多少</h4><p class="sub">统编版 2024 修订版识字表</p>' + BOOKS.map(function (b) {
+  const books = '<div class="panel chart"><h4>各册认识了多少</h4><p class="sub">统编版小学语文一至五年级识字表</p>' + BOOKS.map(function (b) {
     const all = Object.keys(CH).filter(function (c) { return CH[c].book === b.id; }), k = all.filter(function (c) { return lv(c) > 0; }).length;
     return '<div class="bk"><span>' + b.name + '</span><span class="tr"><i style="width:' + (k / all.length * 100).toFixed(1) + '%"></i></span><em>' + k + ' / ' + all.length + '</em></div>';
   }).join('') + '</div>';
@@ -95,18 +95,19 @@ function showTip(el) {
 
 /* ---------- 课本进度 ---------- */
 function progressHTML() {
-  const L = LESSONS[S.progress], pq = placeQueue().length;
+  const L = LESSONS[S.progress], pq = placeQueue().length, pu = priorUnlitChars(L.book).length;
   return '<div class="panel sec"><h3>学校里学到哪一课了？</h3><p class="small muted">新字只会从这一课和它之前的课里出。开着“自动进入下一课”时，学完一课会自动往后走；如果想和学校进度保持一致，可以关掉，手动调。</p>' +
     '<div class="fld"><span>册</span>' + bookSelect('p-book', L.book) + '</div><div class="fld"><span>课</span><span id="p-lw">' + lessonSelect('p-lesson', L.book, L.idx) + '</span></div>' +
     '<div class="setrow"><label>学完一课自动进入下一课</label><div class="seg"><button class="' + (S.settings.auto !== false ? 'on' : '') + '" data-a="autoadv" data-v="1">开</button><button class="' + (S.settings.auto === false ? 'on' : '') + '" data-a="autoadv" data-v="0">关</button></div></div>' +
     '<div class="setrow"><label>预习下一课</label><div class="seg"><button class="' + (S.settings.preview ? 'on' : '') + '" data-a="prev" data-v="1">开</button><button class="' + (!S.settings.preview ? 'on' : '') + '" data-a="prev" data-v="0">关</button></div></div>' +
     '<div class="setrow"><label>孩子自己选择多学<small class="muted">（做完今天的航线后，每天最多再学 ' + EXTRA_MAX + ' 次，每次 ' + EXTRA_N + ' 个字；这一课学完了就提前学下一课）</small></label><div class="seg"><button class="' + (S.settings.more !== false ? 'on' : '') + '" data-a="morex" data-v="1">开</button><button class="' + (S.settings.more === false ? 'on' : '') + '" data-a="morex" data-v="0">关</button></div></div>' +
-    '<p class="msg">现在：<b>' + esc(L.bookName + ' · ' + L.unit + ' · ' + L.name) + '</b>。已学课文里共 ' + unlockedChars().length + ' 个字，还有 ' + newQueue().length + ' 个等着点亮。</p></div>' +
+    '<p class="msg">现在：<b>' + esc(L.bookName + ' · ' + L.unit + ' · ' + L.name) + '</b>。已学课文里共 ' + unlockedChars().length + ' 个字，还有 ' + newQueue().length + ' 个等着点亮。</p>' +
+    (pu ? '<div class="row"><button class="btn mint" data-a="mprior">把前面册次（' + esc(priorRangeLabel(L.book)) + '）设为满级星球（' + pu + ' 字）</button></div><p class="small muted">高年级孩子可以直接把前面册次里没点亮的字设为已掌握（不安排每天复习），直接从现在这一册开始学；以后想抽查可以用“小测验”。</p>' : '') + '</div>' +
     '<div class="panel sec"><h3>快速摸底</h3><p class="small muted">把学校已经教过、但还没点亮的字快速过一遍：孩子读，大人按“认识/不认识”。认识的直接变成亮星星，不认识的留在学习队列里。每次 20 个。</p>' +
     '<div class="row"><button class="btn mint" data-a="place"' + (pq ? '' : ' disabled') + '>开始摸底（还有 ' + pq + ' 个）</button></div></div>' +
-    '<div class="panel sec"><h3>自定义字组</h3><p class="small muted">课外书、三年级以后的生字、或者孩子总是认错的字，都可以建一个字组。字组里的字会和课本的字一起学。</p>' +
+    '<div class="panel sec"><h3>自定义字组</h3><p class="small muted">课外书、六年级生字、或者孩子总是认错的字，都可以建一个字组。字组里的字会和课本的字一起学。</p>' +
     (S.custom.length ? S.custom.map(function (g, i) { return '<div class="setrow"><label>' + esc(g.name) + '<small class="muted">（' + hanOnly(g.chars).length + ' 字）</small></label><button class="btn sm danger" data-a="cdel" data-i="' + i + '">删除</button></div>'; }).join('') : '') +
-    '<label class="fld" for="c-name"><span>字组名字</span><input id="c-name" maxlength="20" placeholder="例如：三年级上册 第1课" autocomplete="off"></label>' +
+    '<label class="fld" for="c-name"><span>字组名字</span><input id="c-name" maxlength="20" placeholder="例如：课外书生字" autocomplete="off"></label>' +
     '<label class="fld" for="c-chars"><span>字（可以连着打，标点和空格会自动去掉）</span><textarea id="c-chars" placeholder="例如：秋季苹果"></textarea></label>' +
     '<div class="row"><button class="btn" data-a="cadd">添加字组</button></div><p class="small muted">内置字库里没有的字，拼音和组词是空的，可以到“字表”里补上。</p></div>';
 }
@@ -116,7 +117,7 @@ function charsHTML() {
   const books = allBooks();
   if (!charBook || !books.some(function (b) { return b.id === charBook; })) charBook = (LESSONS[S.progress] || LESSONS[0]).book;
   return '<div class="panel sec"><div class="row" style="justify-content:space-between"><h3>字表</h3><input id="q-search" style="max-width:220px" placeholder="搜一个字" value="' + esc(charQ) + '" autocomplete="off"></div>' +
-    '<nav class="tabs" style="margin:0">' + books.map(function (b) { return '<button class="tab' + (b.id === charBook ? ' on' : '') + '" data-a="cbook" data-b="' + b.id + '">' + b.name + '</button>'; }).join('') + '</nav>' +
+    bookPickerHTML(charBook, 'cbook') +
     '<div class="lg">' + STAGE_NAMES.map(function (n, i) { return '<span><i style="background:' + (i ? RAMP[i] : 'rgba(255,255,255,.12)') + '"></i>' + n + '</span>'; }).join('') + '</div>' +
     '<p class="small muted">点一个字可以修改拼音、组词、记忆小故事，或者直接标记认识。</p><div id="clist">' + charList() + '</div></div>';
 }
@@ -221,7 +222,7 @@ function helpHTML() {
     ['读音不对就换语音或关掉', '读音来自平板自带的“文字转语音”。读得不准可以在平板设置里换一个中文语音，或者在这里关掉读音，听音题会换成读字题。']
   ];
   return '<div class="sec">' + tips.map(function (t) { return '<div class="tip"><b>' + t[0] + '</b>' + t[1] + '</div>'; }).join('') +
-    '<p class="small muted">字表来源：统编版小学语文（人教社）2024 修订版书后识字表，一年级上册 280 字、下册 410 字、二年级上册 460 字、下册 450 字。拼音和组词按常用读音整理，个别多音字以课本为准，可在“字表”里修改。</p></div>';
+    '<p class="small muted">字表来源：统编版小学语文（人教社）一至五年级共十册书后识字表，共 ' + TEXT_CHARS + ' 字（一上 280、一下 410、二上 460、二下 450、三上 250、三下 250、四上 250、四下 250、五上 200、五下 200，不含各册重复出现的多音字）。拼音和组词按课本及常用读音整理，可在“字表”里修改。</p></div>';
 }
 function copyText(text, ta) {
   function fallback() { try { ta.classList.remove('hide'); ta.value = text; ta.select(); document.execCommand('copy'); toast('已复制，也可以手动全选复制'); } catch (e) { toast('请手动全选复制下面的文字'); } }
@@ -274,6 +275,13 @@ const ACT = {
   autoadv: function (el) { S.settings.auto = el.getAttribute('data-v') === '1'; save(); showParent('progress'); },
   morex: function (el) { S.settings.more = el.getAttribute('data-v') === '1'; save(); showParent('progress'); },
   prev: function (el) { S.settings.preview = el.getAttribute('data-v') === '1'; save(); showParent('progress'); },
+  mprior: function () {
+    const L = LESSONS[S.progress], n = priorUnlitChars(L.book).length;
+    if (!n) { toast('前面册次的字已经都点亮了'); return; }
+    confirmBox('把' + priorRangeLabel(L.book) + '里还没点亮的 ' + n + ' 个字直接设为满级星球（已掌握，不安排每天复习）？以后想抽查可以用“小测验”。', '设为满级星球', function () {
+      const k = masterPrior(L.book); showParent('progress'); toast('已将 ' + k + ' 个字设为满级星球');
+    });
+  },
   cadd: function () {
     const chars = hanOnly($('#c-chars').value), name = $('#c-name').value.trim() || ('字组' + (S.custom.length + 1));
     if (!chars.length) { toast('请先输入字'); return; }
@@ -322,7 +330,7 @@ document.addEventListener('click', function (e) {
 document.addEventListener('mouseover', function (e) { const el = e.target.closest ? e.target.closest('[data-a=ctip],[data-a=htip]') : null; if (el) showTip(el); });
 document.addEventListener('change', function (e) {
   const id = e.target.id;
-  if (id === 'w-book') $('#w-lw').innerHTML = lessonSelect('w-lesson', e.target.value, -1);
+  if (id === 'w-book') { $('#w-lw').innerHTML = lessonSelect('w-lesson', e.target.value, -1); const mw = $('#w-mw'); if (mw) mw.innerHTML = priorMasterHTML(e.target.value); }
   if (id === 'p-book') { $('#p-lw').innerHTML = lessonSelect('p-lesson', e.target.value, -1); S.progress = +$('#p-lesson').value; save(); showParent('progress'); }
   if (id === 'p-lesson') { S.progress = +e.target.value; save(); showParent('progress'); toast('已更新课本进度'); }
 });

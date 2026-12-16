@@ -222,10 +222,25 @@ function testPool(kind) {
     return L.sort(function (a, b) { return score(b) - score(a); }).slice(0, 15);
   }
   const g = +String(kind).slice(1), groups = [];
-  LESSONS.forEach(function (L) { if (!L.custom && gradeOf(L.book) === g) groups.push(shuffle(L.chars.filter(function (c) { return CH[c] && CH[c].lesson === L.idx; }))); });
+  LESSONS.forEach(function (L) {
+    if (!L.custom && gradeOf(L.book) === g) {
+      const qs = shuffle(L.chars.filter(function (c) { return CH[c] && CH[c].lesson === L.idx; }));
+      if (qs.length) groups.push(qs);
+    }
+  });
   const out = [], G = groups.length;
-  if (G >= 20) { for (let i = 0; i < 20; i++) { const q = groups[Math.floor(i * G / 20 + Math.random() * G / 20)] || groups[i]; if (q[0] && out.indexOf(q[0]) < 0) out.push(q[0]); } }
-  else { let r = 0; while (out.length < 20 && r < 40) { groups.forEach(function (q) { if (out.length < 20 && q[r] && out.indexOf(q[r]) < 0) out.push(q[r]); }); r++; } }
+  if (G >= 20) {
+    for (let i = 0; i < 20; i++) {
+      const a = Math.floor(i * G / 20), b = Math.max(a + 1, Math.floor((i + 1) * G / 20));
+      const q = groups[a + Math.floor(Math.random() * (b - a))];
+      if (q && q[0] && out.indexOf(q[0]) < 0) out.push(q[0]);
+    }
+  }
+  let r = 0;
+  while (out.length < 20 && r < 40 && G) {
+    groups.forEach(function (q) { if (out.length < 20 && q[r] && out.indexOf(q[r]) < 0) out.push(q[r]); });
+    r++;
+  }
   return shuffle(out);
 }
 function testKindName(kind) { return kind === 'learned' ? '学过的字' : GRADE_NAMES[+String(kind).slice(1)] + '年级的字'; }
@@ -258,12 +273,40 @@ function placeQueue() {
   });
   return out;
 }
+/* 某一册之前的所有内置册次（帮高年级孩子一键把低年级的字设为满级星球） */
+function priorBooks(bid) {
+  const out = [];
+  for (let i = 0; i < BOOKS.length; i++) { if (BOOKS[i].id === bid) break; out.push(BOOKS[i]); }
+  return out;
+}
+function priorRangeLabel(bid) {
+  const bs = priorBooks(bid);
+  return bs.length === 1 ? bs[0].name : bs.length > 1 ? bs[0].name + '～' + bs[bs.length - 1].name : '';
+}
+function priorUnlitChars(bid) {
+  const bs = priorBooks(bid); if (!bs.length) return [];
+  const bset = {}; bs.forEach(function (b) { bset[b.id] = 1; });
+  const seen = {}, out = [];
+  LESSONS.forEach(function (L) {
+    if (!L.custom && bset[L.book]) L.chars.forEach(function (c) {
+      if (!seen[c]) { seen[c] = 1; if (lv(c) === 0) out.push(c); }
+    });
+  });
+  return out;
+}
+function masterPrior(bid) {
+  const cs = priorUnlitChars(bid), t = today();
+  cs.forEach(function (c) { const k = cardOf(c); k.l = MAX_LEVEL; k.d = ''; k.s = k.s || t; k.p = 1; });
+  if (cs.length) { checkBadges(); save(); }
+  return cs.length;
+}
 function knownCount() { return learnedList().length; }
 function planetCount() { return learnedList().filter(function (c) { return S.cards[c].l >= MAX_LEVEL; }).length; }
 function streakNow() { if (!S.lastDone) return 0; return diffDays(S.lastDone, today()) <= 1 ? S.streak : 0; }
 function nextLabel(c) {
   const k = S.cards[c];
   if (!k || k.l === 0) return '还没点亮';
+  if (!k.d) return '已掌握';
   const d = diffDays(today(), k.d);
   return d <= 0 ? '今天' : d === 1 ? '明天' : d + ' 天后';
 }
@@ -290,8 +333,12 @@ const BADGES = [
   { id: 'k300', name: '认识 300 字', desc: '点亮 300 颗星星', tier: 'silver', glyph: '300', test: function (x) { return x.known >= 300; } },
   { id: 'k500', name: '认识 500 字', desc: '点亮 500 颗星星', tier: 'gold', glyph: '500', test: function (x) { return x.known >= 500; } },
   { id: 'k1000', name: '认识 1000 字', desc: '点亮 1000 颗星星', tier: 'gold', glyph: '1000', test: function (x) { return x.known >= 1000; } },
+  { id: 'k1500', name: '认识 1500 字', desc: '点亮 1500 颗星星', tier: 'gold', glyph: '1500', test: function (x) { return x.known >= 1500; } },
+  { id: 'k2000', name: '认识 2000 字', desc: '点亮 2000 颗星星', tier: 'gold', glyph: '2000', test: function (x) { return x.known >= 2000; } },
+  { id: 'k2500', name: '认识 2500 字', desc: '点亮 2500 颗星星', tier: 'star', glyph: '2500', test: function (x) { return x.known >= 2500; } },
   { id: 'p1', name: '第一颗星球', desc: '有一个字长成星球（完全记住）', tier: 'star', glyph: '球', test: function (x) { return x.planets >= 1; } },
   { id: 'p50', name: '星球收藏家', desc: '50 个字长成星球', tier: 'star', glyph: '50', test: function (x) { return x.planets >= 50; } },
+  { id: 'p200', name: '星系领航员', desc: '200 个字长成星球', tier: 'star', glyph: '200', test: function (x) { return x.planets >= 200; } },
   { id: 'c10', name: '十连击', desc: '一次任务里连续答对 10 个', tier: 'silver', glyph: '×10', test: function (x) { return x.combo >= 10; } },
   { id: 'perfect', name: '满分任务', desc: '一次任务全部答对（至少 10 题）', tier: 'gold', glyph: '满', test: function (x) { return x.perfect >= 1; } },
   { id: 'lesson', name: '点亮一课', desc: '一课的字全部点亮', tier: 'bronze', glyph: '课', test: function (x) { return x.lessons >= 1; } },
@@ -302,7 +349,13 @@ const BADGES = [
   { id: 'b1a', name: '一年级上册通关', desc: '一年级上册的字全部点亮', tier: 'gold', glyph: '一上', test: function () { return bookDone('1a'); } },
   { id: 'b1b', name: '一年级下册通关', desc: '一年级下册的字全部点亮', tier: 'gold', glyph: '一下', test: function () { return bookDone('1b'); } },
   { id: 'b2a', name: '二年级上册通关', desc: '二年级上册的字全部点亮', tier: 'gold', glyph: '二上', test: function () { return bookDone('2a'); } },
-  { id: 'b2b', name: '二年级下册通关', desc: '二年级下册的字全部点亮', tier: 'gold', glyph: '二下', test: function () { return bookDone('2b'); } }
+  { id: 'b2b', name: '二年级下册通关', desc: '二年级下册的字全部点亮', tier: 'gold', glyph: '二下', test: function () { return bookDone('2b'); } },
+  { id: 'b3a', name: '三年级上册通关', desc: '三年级上册的字全部点亮', tier: 'gold', glyph: '三上', test: function () { return bookDone('3a'); } },
+  { id: 'b3b', name: '三年级下册通关', desc: '三年级下册的字全部点亮', tier: 'gold', glyph: '三下', test: function () { return bookDone('3b'); } },
+  { id: 'b4a', name: '四年级上册通关', desc: '四年级上册的字全部点亮', tier: 'gold', glyph: '四上', test: function () { return bookDone('4a'); } },
+  { id: 'b4b', name: '四年级下册通关', desc: '四年级下册的字全部点亮', tier: 'gold', glyph: '四下', test: function () { return bookDone('4b'); } },
+  { id: 'b5a', name: '五年级上册通关', desc: '五年级上册的字全部点亮', tier: 'gold', glyph: '五上', test: function () { return bookDone('5a'); } },
+  { id: 'b5b', name: '五年级下册通关', desc: '五年级下册的字全部点亮', tier: 'gold', glyph: '五下', test: function () { return bookDone('5b'); } }
 ];
 function checkBadges() {
   const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0 };
@@ -398,7 +451,7 @@ function asrErrText(e) {
 }
 
 /* ========== 干扰项 ========== */
-const SIMILAR = ['人入八大', '日目白田', '大太天夫', '土士王工', '木本禾米', '鸟乌马', '己已', '口日田中', '子了', '几九儿', '今会令', '小少水', '问间门们', '左右石在', '来米', '手毛', '目自白', '见贝只', '他她地也', '云去会', '爸把巴吧', '青清晴睛请情', '马妈吗', '早草', '红江工', '刀力方', '出山', '二三', '四西回', '五王', '十千干', '白百', '羊美', '禾和秋', '开井', '午牛年', '东车', '头买', '看着', '鸭鸡', '笑哭', '拍打', '跑跳', '冬条', '雨两', '林森木', '明朋月', '休体', '从众', '男田力', '尖尘小', '未末', '万方', '住往注', '睛晴', '拔拨', '哪那', '很跟根', '读续', '他地池驰', '己已巳', '洋样', '饭饮', '处外', '历厉', '辨辩', '狼浪', '情晴请清', '包抱跑泡饱', '方放房访', '皮被披波破', '工功攻', '冷今令', '底低', '游泳', '快块', '哥歌', '晚挽', '湖胡', '蜂峰锋', '慕墓幕', '园圆', '鸟岛', '坐座', '直真', '凉晾', '燕热', '季李'];
+const SIMILAR = ['人入八大', '日目白田', '大太天夫', '土士王工', '木本禾米', '鸟乌马', '己已', '口日田中', '子了', '几九儿', '今会令', '小少水', '问间门们', '左右石在', '来米', '手毛', '目自白', '见贝只', '他她地也', '云去会', '爸把巴吧', '青清晴睛请情', '马妈吗', '早草', '红江工', '刀力方', '出山', '二三', '四西回', '五王', '十千干', '白百', '羊美', '禾和秋', '开井', '午牛年', '东车', '头买', '看着', '鸭鸡', '笑哭', '拍打', '跑跳', '冬条', '雨两', '林森木', '明朋月', '休体', '从众', '男田力', '尖尘小', '未末', '万方', '住往注', '睛晴', '拔拨', '哪那', '很跟根', '读续', '他地池驰', '己已巳', '洋样', '饭饮', '处外', '历厉', '辨辩', '狼浪', '情晴请清', '包抱跑泡饱', '方放房访', '皮被披波破', '工功攻', '冷今令', '底低', '游泳', '快块', '哥歌', '晚挽', '湖胡', '蜂峰锋', '慕墓幕', '园圆', '鸟岛', '坐座', '直真', '凉晾', '燕热', '季李', '戒戎', '扬杨场', '荒慌谎', '赠增曾', '诵涌通', '郊效较', '钓钩', '怜冷铃', '遥摇谣', '燥躁澡', '峻俊骏', '俏峭梢哨', '涣焕唤换', '哺捕铺浦', '纲钢刚岗', '侍待诗持', '拆折诉', '辩辨瓣辫', '仑伦论沦', '测侧厕', '搏博膊', '历厉励', '帐账胀张', '检捡险验', '缓暖援', '赔倍培陪', '睁挣筝净', '眨泛乏', '娇骄桥轿', '悔梅海侮', '拂佛沸费', '仰抑迎柳', '拆析折', '壁璧臂避', '瑕暇遐霞', '饶浇绕烧', '漂飘瓢', '梢稍捎哨', '厉历励', '骗偏篇遍', '催摧璀', '谦歉嫌赚', '浸侵寝', '汛迅讯', '驰弛池', '斩渐暂', '疆僵姜', '噪燥躁', '榜膀傍', '愉偷喻愈', '钓钧', '馅陷焰', '喘瑞端', '诡跪脆', '怯却劫', '瞄描锚猫', '梢悄消硝', '纺访仿防', '廷庭挺蜓', '框眶筐'];
 function simOf(c) { const out = []; SIMILAR.forEach(function (g) { if (g.indexOf(c) >= 0) Array.from(g).forEach(function (x) { if (x !== c && out.indexOf(x) < 0) out.push(x); }); }); return out; }
 function distract(c, n) {
   const used = [c], out = [], maxSim = lv(c) >= 3 ? n : 1;

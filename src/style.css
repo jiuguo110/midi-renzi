@@ -248,7 +248,7 @@ box-shadow:inset -12px -14px 0 rgba(0,0,0,.25),inset 8px 8px 0 rgba(255,255,255,
 .tipbox{position:absolute;z-index:3;pointer-events:none;background:#F3F5FF;color:#14183A;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap;transform:translate(-50%,-100%)}
 .stack1{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden}
 .stack1 i{display:block;height:100%}
-.bk{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bk{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
 .bk .tr{height:14px;border-radius:0 4px 4px 0;background:rgba(255,255,255,.07)}
 .bk .tr i{display:block;height:100%;max-width:100%;background:var(--s1);border-radius:0 4px 4px 0}
 .bk em{font-style:normal;color:var(--muted);text-align:right}
@@ -614,7 +614,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .qpar .btn{min-height:48px;font-size:18px}
 .qans{margin:4px 0 0;font-size:20px;color:#151A4F}.qans b{color:#E0A800;font-size:26px}
 @media (orientation:landscape) and (max-height:820px){.qpar .qc{width:72px;height:72px;font-size:54px}}
-.chestb{margin-top:26px}
+.chestb{margin-top:48px}
 @media (max-width:520px){.chestb .chest{width:44vw}.fin .s2main{gap:10px}}
 
 /* 性能：常驻的发光动画只用 transform/opacity，交给 GPU 合成 */
@@ -635,13 +635,21 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .kidrow .ava{width:48px;height:48px;font-size:22px;border-width:3px;flex:none}
 .kidrow{gap:12px;flex-wrap:wrap}
 .kidrow .kidl{flex:1 1 200px;min-width:0}
+.bpick{display:flex;flex-direction:column;gap:8px;margin:0}
+.bpick .tabs{margin:0}
+.bpick-sub .tab{min-height:38px;padding:6px 16px;font-size:14px}
+.mcheck{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(61,220,151,.1);border:1.5px solid rgba(61,220,151,.35);cursor:pointer;margin-top:4px;font-size:15px;line-height:1.45}
+.mcheck input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:#3DDC97}
+.mcheck span{display:flex;flex-direction:column;gap:2px}
 /* ---------- 小测验 ---------- */
 .dock{grid-template-columns:repeat(4,minmax(0,1fr))}
-.tkinds{width:100%;display:grid;gap:12px}
-.tkind{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 20px;border-radius:20px;background:#232A6E;border:3px solid #3B44A0;color:#fff;text-align:left;cursor:pointer;min-height:76px}
-.tkind b{font-size:22px}.tkind small{font-size:15px;color:#C9CFF5}
+.tkinds{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tkind{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border-radius:20px;background:#232A6E;border:3px solid #3B44A0;color:#fff;text-align:left;cursor:pointer;min-height:76px}
+.tkind.wide{grid-column:1/-1}
+.tkind b{font-size:21px}.tkind small{font-size:14px;color:#C9CFF5}
 .tkind.cur{border-color:#FFD23F}
 .tkind:disabled{opacity:.45;cursor:default}
+@media (max-width:520px){.tkind{padding:12px 12px;min-height:70px}.tkind b{font-size:18px}.tkind small{font-size:13px}}
 .tsum{font-size:20px;font-weight:800;text-align:center;margin:4px 0}
 .tsum.small{font-size:16px;font-weight:600;color:#C9CFF5}
 .tpct{display:inline-block;width:60px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin-right:8px;vertical-align:middle;overflow:hidden}

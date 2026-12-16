@@ -34,10 +34,10 @@ python3 tools/build_html.py
 python3 tools/build_data.py        # 需要 pip install pypinyin jieba
 
 # 打包 APK（发新版本时同步改 build.sh 和 app/build.gradle 里的默认版本号）
-BT=<build-tools 目录> ANDROID_JAR=<platforms/android-35/android.jar> bash build.sh
+bash build.sh
 ```
 
-这台 Mac 上没有装 Android SDK，打包一般在云端环境里做，再把 APK 拷回来。
+本机已装好 Android SDK 命令行工具（`~/Library/Android/sdk`，含 `build-tools/35.0.0` 和 `platforms/android-35`），`build.sh` 会自动识别，直接 `bash build.sh` 即可本地打包。
 
 ## 测试
 

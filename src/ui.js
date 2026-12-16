@@ -21,6 +21,25 @@ function bookSelect(id, val) { return '<select id="' + id + '">' + BOOKS.map(fun
 function lessonSelect(id, bid, val) {
   return '<select id="' + id + '">' + lessonsOf(bid).map(function (L) { return '<option value="' + L.idx + '"' + (L.idx === val ? ' selected' : '') + '>' + esc(L.unit + ' · ' + L.name) + '（' + L.chars.length + '字）</option>'; }).join('') + '</select>';
 }
+/* 10 册两级切换：先选年级（一～五 / 自定义），再选上册 / 下册 */
+function bookPickerHTML(curId, act, extraCls) {
+  const custom = curId === 'custom', cg = custom ? 0 : (gradeOf(curId) || 1);
+  const myL = LESSONS[S.progress] || LESSONS[0];
+  const gTabs = gradesAvail().map(function (g) {
+    const def = gradeOf(myL.book) === g ? myL.book : (g + 'a');
+    return '<button class="tab' + (!custom && cg === g ? ' on' : '') + '" data-a="' + act + '" data-b="' + def + '">' + GRADE_NAMES[g] + '年级</button>';
+  }).join('') + (S.custom.length ? '<button class="tab' + (custom ? ' on' : '') + '" data-a="' + act + '" data-b="custom">自定义字组</button>' : '');
+  const sTabs = custom ? '' : '<div class="tabs bpick-sub">' + BOOKS.filter(function (b) { return gradeOf(b.id) === cg; }).map(function (b) {
+    const lbl = b.id.slice(-1) === 'a' ? '上册' : '下册';
+    return '<button class="tab' + (b.id === curId ? ' on' : '') + '" data-a="' + act + '" data-b="' + b.id + '">' + lbl + '</button>';
+  }).join('') + '</div>';
+  return '<div class="bpick' + (extraCls ? ' ' + extraCls : '') + '"><nav class="tabs">' + gTabs + '</nav>' + sTabs + '</div>';
+}
+function priorMasterHTML(bid) {
+  const n = priorUnlitChars(bid).length;
+  if (!n) return '';
+  return '<label class="mcheck"><input type="checkbox" id="w-master" checked><span>把前面册次（' + esc(priorRangeLabel(bid)) + '，共 ' + n + ' 字）直接设为满级星球<small class="muted">算已掌握，不安排每天复习；以后想抽查可以用“小测验”</small></span></label>';
+}
 function showWelcome() {
   clearTimers(); screen = 'welcome'; engineScene('home');
   const cur = LESSONS[S.progress] || LESSONS[0];
@@ -30,14 +49,18 @@ function showWelcome() {
     '<section class="panel sec"><h3>请家长先设置一下</h3>' +
     '<label class="fld" for="w-name"><span>孩子的名字</span><input id="w-name" maxlength="12" placeholder="例如：小宝" autocomplete="off" value="' + esc(S.name) + '"></label>' +
     '<div class="fld"><span>学校里已经学到哪一课？</span>' + bookSelect('w-book', cur.book) + '<span id="w-lw">' + lessonSelect('w-lesson', cur.book, cur.idx) + '</span>' +
-    '<small class="muted">内置统编版 2024 修订版一、二年级四册识字表，共 ' + TEXT_CHARS + ' 个字。新字只会从已经学过的课里出。</small></div>' +
+    '<div id="w-mw">' + priorMasterHTML(cur.book) + '</div>' +
+    '<small class="muted">内置统编版小学语文一至五年级共十册识字表（' + TEXT_CHARS + ' 字）。新字只会从已经学过的课里出。</small></div>' +
     '<div class="row"><button class="btn go big" data-a="wgo">出发</button>' + (W.kids.length > 1 ? '<button class="btn ghost" data-a="wcancel">不添加了</button>' : '') + '</div></section></div>' +
     (storageOK ? '' : '<p class="warn">这个浏览器不能自动保存进度。建议换用平板自带浏览器、Chrome 或 QQ 浏览器打开。</p>') + '</main>';
 }
 function welcomeDone() {
   S.name = $('#w-name').value.trim().slice(0, 12);
   if (!S.name && W.kids.length > 1) { toast('请填孩子的名字，方便切换'); return; }
-  S.progress = +$('#w-lesson').value || 0; S.onboarded = true; save();
+  S.progress = +$('#w-lesson').value || 0; S.onboarded = true;
+  const mp = $('#w-master');
+  if (mp && mp.checked) masterPrior($('#w-book').value);
+  else save();
   const q = placeQueue();
   if (q.length >= 8) {
     pendingOk = function () { startPlace(); };
@@ -191,7 +214,7 @@ function showTestPick() {
   const opts = [['learned', '学过的字', nL >= 5 ? '从你点亮的 ' + nL + ' 颗星星里抽 ' + Math.min(15, nL) + ' 个' : '先点亮 5 颗星星才能测', nL >= 5]]
     .concat(gradesAvail().map(function (g) { return ['g' + g, GRADE_NAMES[g] + '年级的字', '课本里抽 20 个' + (g === cg ? ' · 你现在学的' : g > cg ? ' · 挑战一下' : ''), true]; }));
   modal('<h3>小测验</h3><p class="muted">测一测，米迪看看你记住了多少！答错的字，米迪会让它早点再来找你。</p><div class="tkinds">' +
-    opts.map(function (o) { return '<button class="tkind' + (o[0] === 'g' + cg ? ' cur' : '') + '" data-a="tstart" data-k="' + o[0] + '"' + (o[3] ? '' : ' disabled') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; }).join('') +
+    opts.map(function (o) { return '<button class="tkind' + (o[0] === 'learned' ? ' wide' : '') + (o[0] === 'g' + cg ? ' cur' : '') + '" data-a="tstart" data-k="' + o[0] + '"' + (o[3] ? '' : ' disabled') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; }).join('') +
     '</div><div class="row"><button class="btn ghost" data-a="mclose">下次再测</button></div>', true);
   later(function () { speak('小测验！选一个，米迪看看你记住了多少。'); }, 200);
 }
@@ -486,33 +509,60 @@ function traceInit(c) {
   gx.beginPath(); gx.moveTo(g.width / 2, 0); gx.lineTo(g.width / 2, g.height); gx.moveTo(0, g.height / 2); gx.lineTo(g.width, g.height / 2);
   gx.moveTo(0, 0); gx.lineTo(g.width, g.height); gx.moveTo(g.width, 0); gx.lineTo(0, g.height); gx.stroke(); gx.setLineDash([]);
   gx.font = font; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillStyle = '#D8D2C2'; gx.fillText(c, g.width / 2, g.height * .54);
-  // 字形遮罩，用来算描了多少
+  // 字形遮罩 + 6×6 分格统计，防止漏掉整笔也提前判定完成
   const m = document.createElement('canvas'); m.width = g.width; m.height = g.height;
   const mx = m.getContext('2d'); mx.font = font; mx.textAlign = 'center'; mx.textBaseline = 'middle'; mx.fillStyle = '#000'; mx.fillText(c, m.width / 2, m.height * .54);
   const md = mx.getImageData(0, 0, m.width, m.height).data, pts = [], step = Math.max(3, Math.round(4 * dpr));
-  for (let y = 0; y < m.height; y += step) for (let x = 0; x < m.width; x += step) if (md[(y * m.width + x) * 4 + 3] > 128) pts.push(x, y);
-  TR.c = c; TR.k = k; TR.kx = k.getContext('2d'); TR.pts = pts; TR.dpr = dpr; TR.done = false; TR.last = null;
-  TR.kx.lineCap = TR.kx.lineJoin = 'round'; TR.kx.strokeStyle = '#FFB000'; TR.kx.lineWidth = S0 * .085 * dpr;
+  const GN = 8, cw = m.width / GN, ch = m.height / GN, cellTot = new Array(GN * GN).fill(0), pcell = [];
+  for (let y = 0; y < m.height; y += step) for (let x = 0; x < m.width; x += step) if (md[(y * m.width + x) * 4 + 3] > 128) {
+    const ci = Math.min(GN - 1, Math.floor(y / ch)) * GN + Math.min(GN - 1, Math.floor(x / cw));
+    pts.push(x, y); pcell.push(ci); cellTot[ci]++;
+  }
+  TR.c = c; TR.k = k; TR.kx = k.getContext('2d'); TR.pts = pts; TR.pcell = pcell; TR.cellTot = cellTot; TR.dpr = dpr; TR.tol = Math.max(4, Math.round(S0 * .02 * dpr)); TR.done = false; TR.last = null; TR.t0 = 0;
+  TR.kx.lineCap = TR.kx.lineJoin = 'round'; TR.kx.strokeStyle = '#FFB000'; TR.kx.lineWidth = S0 * .064 * dpr;
   k.onpointerdown = function (e) { if (TR.done) return; k.setPointerCapture(e.pointerId); TR.last = tp(e); dot(TR.last); };
-  k.onpointermove = function (e) { if (!TR.last || TR.done) return; const p = tp(e); TR.kx.beginPath(); TR.kx.moveTo(TR.last[0], TR.last[1]); TR.kx.lineTo(p[0], p[1]); TR.kx.stroke(); TR.last = p; };
-  k.onpointerup = k.onpointercancel = function () { if (!TR.last) return; TR.last = null; traceCheck(); };
+  k.onpointermove = function (e) {
+    if (!TR.last || TR.done) return;
+    const p = tp(e); TR.kx.beginPath(); TR.kx.moveTo(TR.last[0], TR.last[1]); TR.kx.lineTo(p[0], p[1]); TR.kx.stroke(); TR.last = p;
+    const now = performance.now(); if (now - TR.t0 > 120) { TR.t0 = now; traceCheck(true); }
+  };
+  k.onpointerup = k.onpointercancel = function () { if (!TR.last) return; TR.last = null; traceCheck(false); };
   function tp(e) { const r = k.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; }
   function dot(p) { TR.kx.beginPath(); TR.kx.arc(p[0], p[1], TR.kx.lineWidth / 2, 0, 7); TR.kx.fillStyle = '#FFB000'; TR.kx.fill(); }
 }
 function traceCov() {
-  if (!TR.kx || !TR.pts.length) return 0;
-  const d = TR.kx.getImageData(0, 0, TR.k.width, TR.k.height).data, w = TR.k.width;
-  let hit = 0, ink = 0;
-  for (let i = 0; i < TR.pts.length; i += 2) if (d[(TR.pts[i + 1] * w + TR.pts[i]) * 4 + 3] > 0) hit++;
+  if (!TR.kx || !TR.pts.length) return { cov: 0, cell: 0, prog: 0 };
+  const d = TR.kx.getImageData(0, 0, TR.k.width, TR.k.height).data, w = TR.k.width, h = TR.k.height, r0 = TR.tol || 5;
+  const cellHit = new Array(TR.cellTot.length).fill(0);
+  let hit = 0, exact = 0, ink = 0;
+  for (let i = 0, j = 0; i < TR.pts.length; i += 2, j++) {
+    const x = TR.pts[i], y = TR.pts[i + 1];
+    if (d[(y * w + x) * 4 + 3] > 0) { exact++; hit++; cellHit[TR.pcell[j]]++; continue; }
+    // 容忍手指描红时的轻微偏离（约字框的 2%），但漏描的笔画仍会被分格统计拦住
+    if ((x >= r0 && d[(y * w + x - r0) * 4 + 3] > 0) || (x + r0 < w && d[(y * w + x + r0) * 4 + 3] > 0) ||
+        (y >= r0 && d[((y - r0) * w + x) * 4 + 3] > 0) || (y + r0 < h && d[((y + r0) * w + x) * 4 + 3] > 0)) {
+      hit++; cellHit[TR.pcell[j]]++;
+    }
+  }
   const st = Math.max(3, Math.round(4 * TR.dpr));
-  for (let y = 0; y < TR.k.height; y += st) for (let x = 0; x < w; x += st) if (d[(y * w + x) * 4 + 3] > 0) ink++;
-  TR.messy = (ink - hit) > (TR.pts.length / 2) * 1.8;   // 字外面的墨太多 = 乱涂，不算
-  return hit / (TR.pts.length / 2);
+  for (let y = 0; y < h; y += st) for (let x = 0; x < w; x += st) if (d[(y * w + x) * 4 + 3] > 0) ink++;
+  const tot = TR.pts.length / 2;
+  TR.messy = (ink - exact) > tot * 1.8;   // 字外面的墨太多 = 乱涂，不算
+  let act = 0, okc = 0;
+  for (let c = 0; c < TR.cellTot.length; c++) {
+    if (TR.cellTot[c] >= 3) { act++; if (cellHit[c] / TR.cellTot[c] >= 0.45) okc++; }
+  }
+  const cov = hit / tot, cell = act ? okc / act : cov;
+  const done = cov >= 0.85 && cell >= 0.9;
+  const prog = done ? 1 : Math.min(0.95, Math.min(cov, cell));
+  return { cov: cov, cell: cell, done: done, prog: prog };
 }
-function traceCheck() {
-  const cov = traceCov(), m = $('#tmeter'); if (m) m.style.width = Math.min(100, Math.round(cov / .6 * 100)) + '%';
+function traceCheck(live) {
+  const r = traceCov(), m = $('#tmeter');
+  if (m) m.style.width = (TR.messy ? 0 : Math.min(100, Math.round(r.prog * 100))) + '%';
+  if (live) return;
   if (TR.messy && !TR.done) { buddyMood('wow', '描在字上哦～<br><small>擦掉再来一次</small>'); speak('要描在字上哦，擦掉再来一次。'); return; }
-  if (cov >= .6 && !TR.done) {
+  if (r.done && !TR.done) {
     TR.done = true;
     const t = $('#trace'); if (t) t.classList.add('win');
     TR.kx.globalCompositeOperation = 'source-over';
@@ -830,11 +880,12 @@ function showMap(bid) {
   clearTimers(); screen = 'map'; engineScene('map');
   const L0 = LESSONS[S.progress];
   mapBook = bid || mapBook || (L0 ? L0.book : '1a');
+  if (mapBook === 'custom' && !S.custom.length) mapBook = L0 ? L0.book : '1a';
   const due = dueList().length, lit = learnedList().length;
   let n = 0;
   app.innerHTML = '<div class="m2"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">我的星空</h2><span class="s2stars">' + ICO.star + '<b>点亮 ' + lit + ' 颗</b></span></header>' +
     (due ? '<div class="rescue"><span class="fadedemo st l2 fading" aria-hidden="true">字</span><p><b>' + due + ' 颗星星快熄灭了！</b><br><small>复习一下，它们就会重新亮起来</small></p>' + (S.lastDone === today() ? '<button class="btn go" data-a="free">去救它们</button>' : '<button class="btn go" data-a="start">去救它们</button>') + '</div>' : '') +
-    '<nav class="tabs m2tabs">' + allBooks().map(function (b) { return '<button class="tab' + (b.id === mapBook ? ' on' : '') + '" data-a="mapbook" data-b="' + b.id + '">' + b.name + '</button>'; }).join('') + '</nav>' +
+    bookPickerHTML(mapBook, 'mapbook', 'm2tabs') +
     '<main class="m2list">' + lessonsOf(mapBook).map(function (L) {
       const open = lessonOpen(L), litN = L.chars.filter(function (c) { return lv(c) > 0; }).length;
       if (!open && litN) {   // 提前探险学过的课：显示学过的星星，没学的还是锁着
