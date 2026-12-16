@@ -677,3 +677,10 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @media (max-width:520px){.dock{gap:8px}.dock .tile b{font-size:15px}}
 .tblock{display:flex;flex-direction:column;align-items:center;gap:8px}
 @media (max-width:520px){.dock .tile b{font-size:13px;white-space:nowrap}}
+/* ---------- 难题：组词补字、看字选拼音、多音字 ---------- */
+.fillq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:8px auto 4px;padding:16px 34px;border-radius:28px;background:#fff;color:#151A4F;font-size:clamp(64px,11vw,110px);font-weight:900;line-height:1.1;letter-spacing:.06em;box-shadow:0 8px 0 #C9CCF2}
+.fillq em{font-style:normal;color:#E0A100}
+.fillq small{font-size:.32em;color:#E0A100;letter-spacing:0}
+.fillq .blank{display:inline-block;min-width:1.05em;border-bottom:.08em dashed #4CC9F0;color:#4CC9F0;text-align:center}
+.t-tone .opt b,.t-poly .opt b{font-size:clamp(34px,6vw,58px);letter-spacing:0;font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif}
+.tq2 span{font-size:clamp(96px,18vw,170px)}

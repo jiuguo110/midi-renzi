@@ -181,7 +181,7 @@ function kidsHTML() {
   return '<div class="panel sec"><h3>孩子账号</h3><p class="small muted">每个孩子的课本进度、星星、宝箱收藏和复习安排都是分开的。孩子在首页点自己的头像就能切换。读音、语音识别这些设置，新添加的孩子会照着现在这个孩子的来。</p>' +
     W.kids.map(function (k, i) {
       const cur = i === W.cur, known = Object.keys(k.cards || {}).filter(function (c) { return k.cards[c].l > 0; }).length;
-      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星 · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
+      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">' + LEVELS[(function () { const sv = S; S = k; const l = level(); S = sv; return l; })()] + ' · 认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星 · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
         (cur ? '' : '<button class="btn sm" data-a="pswitch" data-i="' + i + '">切换到 TA</button>') +
         (W.kids.length > 1 ? '<button class="btn sm danger" data-a="pdel" data-i="' + i + '">删除</button>' : '') + '</div>';
     }).join('') +
@@ -198,6 +198,8 @@ function settingsHTML() {
     : !WTTS ? '这个浏览器不能朗读。请关闭声音，听音题会换成读字题。' : voicesSeen ? (zhVoice ? '找到中文语音：' + esc(zhVoice.name) : '这台设备没有中文语音，听音题会换成读字题。') : '如果按“试听”没有声音，请关闭声音。';
   return '<div class="panel sec">' +
     '<div class="setrow"><label for="s-name">孩子的名字</label><input id="s-name" maxlength="12" style="max-width:220px" value="' + esc(S.name) + '" autocomplete="off"></div>' +
+    '<div class="setrow"><label>难度</label>' + segBtns('lvl', [-1, 0, 1, 2, 3], levelAuto() ? -1 : S.settings.level, ['按年级', '轻松', '标准', '进阶', '挑战']) + '</div>' +
+    '<p class="small muted">现在是“' + LEVELS[level()] + '”' + (levelAuto() ? '（按课本年级自动选：一二年级标准，三四年级进阶，五年级挑战）' : '') + '：' + LEVEL_TIPS[level()] + '每个孩子单独设置。</p>' +
     '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
     '<p class="small muted">建议每天 5 个新字、最多复习 20 个，大约 10 分钟。复习的字多的时候，会自动少安排新字。</p>' +
@@ -352,6 +354,7 @@ const ACT = {
   },
   edknow: function (el) { const c = el.getAttribute('data-c'), k = cardOf(c); if (k.l < 3) { k.l = 3; k.d = addDays(today(), 4); k.s = k.s || today(); } save(); closeModal(); toast('已标记为认识'); showParent(); },
   edreset: function (el) { const c = el.getAttribute('data-c'); confirmBox('把“' + c + '”变回星尘，重新学？', '重新学', function () { delete S.cards[c]; save(); showParent(); }); },
+  lvl: function (el) { const v = +el.getAttribute('data-v'); if (v < 0) delete S.settings.level; else S.settings.level = v; save(); showParent('set'); toast('难度：' + LEVELS[level()]); },
   npd: function (el) { S.settings.newPerDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
   aud: function (el) { S.settings.audio = el.getAttribute('data-v') === '1'; save(); showParent('set'); },

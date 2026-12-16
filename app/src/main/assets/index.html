@@ -685,6 +685,13 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @media (max-width:520px){.dock{gap:8px}.dock .tile b{font-size:15px}}
 .tblock{display:flex;flex-direction:column;align-items:center;gap:8px}
 @media (max-width:520px){.dock .tile b{font-size:13px;white-space:nowrap}}
+/* ---------- 难题：组词补字、看字选拼音、多音字 ---------- */
+.fillq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:8px auto 4px;padding:16px 34px;border-radius:28px;background:#fff;color:#151A4F;font-size:clamp(64px,11vw,110px);font-weight:900;line-height:1.1;letter-spacing:.06em;box-shadow:0 8px 0 #C9CCF2}
+.fillq em{font-style:normal;color:#E0A100}
+.fillq small{font-size:.32em;color:#E0A100;letter-spacing:0}
+.fillq .blank{display:inline-block;min-width:1.05em;border-bottom:.08em dashed #4CC9F0;color:#4CC9F0;text-align:center}
+.t-tone .opt b,.t-poly .opt b{font-size:clamp(34px,6vw,58px);letter-spacing:0;font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif}
+.tq2 span{font-size:clamp(96px,18vw,170px)}
 
 </style>
 </head>
@@ -4882,7 +4889,7 @@ function wordPy(c, w) {
   return Array.from(w).map(function (ch) { return /[\u3400-\u9fff]/.test(ch) ? info(ch).py : ''; }).filter(Boolean).join(' ');
 }
 /* 拼音显示：learn 学习和看字时显示（题目里不显示）；all 全部显示；off 不显示 */
-function pyShow(where) { const m = S.settings.pinyin; return m === 'all' || (m === 'learn' && where === 'learn'); }
+function pyShow(where) { const m = S.settings.pinyin; if (m !== 'off' && where === 'quiz' && level() === 0) return true; return m === 'all' || (m === 'learn' && where === 'learn'); }
 function lessonLabel(i) { const L = LESSONS[i]; return L ? L.bookName + ' · ' + L.name : ''; }
 
 /* ========== 保存 ========== */
@@ -5034,6 +5041,7 @@ function plan() {
   const due = dueList().slice(0, S.settings.maxReview);
   let n = S.settings.newPerDay;
   if (due.length >= 15) n = Math.min(n, 2); else if (due.length >= 10) n = Math.min(n, 3);
+  if (level() === 0) n = Math.min(n, 3);
   return { due: due, nw: newQueue().slice(0, n) };
 }
 /* 孩子自己选择多学：每天最多 EXTRA_MAX 次，每次 EXTRA_N 个字；
@@ -5336,7 +5344,7 @@ function asrErrText(e) {
 const SIMILAR = ['人入八大', '日目白田', '大太天夫', '土士王工', '木本禾米', '鸟乌马', '己已', '口日田中', '子了', '几九儿', '今会令', '小少水', '问间门们', '左右石在', '来米', '手毛', '目自白', '见贝只', '他她地也', '云去会', '爸把巴吧', '青清晴睛请情', '马妈吗', '早草', '红江工', '刀力方', '出山', '二三', '四西回', '五王', '十千干', '白百', '羊美', '禾和秋', '开井', '午牛年', '东车', '头买', '看着', '鸭鸡', '笑哭', '拍打', '跑跳', '冬条', '雨两', '林森木', '明朋月', '休体', '从众', '男田力', '尖尘小', '未末', '万方', '住往注', '睛晴', '拔拨', '哪那', '很跟根', '读续', '他地池驰', '己已巳', '洋样', '饭饮', '处外', '历厉', '辨辩', '狼浪', '情晴请清', '包抱跑泡饱', '方放房访', '皮被披波破', '工功攻', '冷今令', '底低', '游泳', '快块', '哥歌', '晚挽', '湖胡', '蜂峰锋', '慕墓幕', '园圆', '鸟岛', '坐座', '直真', '凉晾', '燕热', '季李', '戒戎', '扬杨场', '荒慌谎', '赠增曾', '诵涌通', '郊效较', '钓钩', '怜冷铃', '遥摇谣', '燥躁澡', '峻俊骏', '俏峭梢哨', '涣焕唤换', '哺捕铺浦', '纲钢刚岗', '侍待诗持', '拆折诉', '辩辨瓣辫', '仑伦论沦', '测侧厕', '搏博膊', '历厉励', '帐账胀张', '检捡险验', '缓暖援', '赔倍培陪', '睁挣筝净', '眨泛乏', '娇骄桥轿', '悔梅海侮', '拂佛沸费', '仰抑迎柳', '拆析折', '壁璧臂避', '瑕暇遐霞', '饶浇绕烧', '漂飘瓢', '梢稍捎哨', '厉历励', '骗偏篇遍', '催摧璀', '谦歉嫌赚', '浸侵寝', '汛迅讯', '驰弛池', '斩渐暂', '疆僵姜', '噪燥躁', '榜膀傍', '愉偷喻愈', '钓钧', '馅陷焰', '喘瑞端', '诡跪脆', '怯却劫', '瞄描锚猫', '梢悄消硝', '纺访仿防', '廷庭挺蜓', '框眶筐'];
 function simOf(c) { const out = []; SIMILAR.forEach(function (g) { if (g.indexOf(c) >= 0) Array.from(g).forEach(function (x) { if (x !== c && out.indexOf(x) < 0) out.push(x); }); }); return out; }
 function distract(c, n) {
-  const used = [c], out = [], maxSim = lv(c) >= 3 ? n : 1;
+  const L = level(), used = [c], out = [], maxSim = L >= 2 ? n : L === 0 ? 0 : lv(c) >= 3 ? n : 1;
   function add(x, lim) { if (out.length < lim && used.indexOf(x) < 0) { out.push(x); used.push(x); } }
   shuffle(simOf(c)).forEach(function (x) { add(x, maxSim); });
   shuffle(learnedList()).slice(0, 60).forEach(function (x) { add(x, n); });
@@ -5353,11 +5361,56 @@ function picDistract(c, n) {
   return mine.concat(rest).slice(0, n);
 }
 function pickType(c) {
-  const t = [];
+  const t = [], L = level();
   if (audioOn()) t.push('listen', 'listen'); else t.push('py');   // 没有声音时：看拼音找字
   t.push('read');
-  if (info(c).emoji) t.push('pic');
-  return pick(t);
+  if (info(c).emoji && L <= 1) t.push('pic');
+  if (info(c).emoji && L === 0) t.push('pic');
+  return pick(t.concat(hardTypes(c)));
+}
+/* ========== 难度 ==========
+   0 轻松 · 1 标准 · 2 进阶 · 3 挑战。没设时按课本年级：一二年级标准，三四年级进阶，五年级挑战 */
+const LEVELS = ['轻松', '标准', '进阶', '挑战'];
+const LEVEL_TIPS = ['每天最多 3 个新字，做题时一直显示拼音，干扰项不用长得像的字，多出看图题。适合刚开始认字、容易着急的孩子。',
+  '一年级默认的玩法：听音找字、读组词、看图找字。',
+  '干扰项都是长得像的字；加上“组词补字”“看字选拼音（分声调）”，二年级以上还有“多音字”；读字题读错不再示范。',
+  '和进阶一样，但难题出得更多。'];
+function level() { const v = S && S.settings ? S.settings.level : undefined; if (v >= 0 && v <= 3) return v; const g = curGrade(); return g <= 2 ? 1 : g <= 4 ? 2 : 3; }
+function levelAuto() { return !(S.settings.level >= 0 && S.settings.level <= 3); }
+function hardTypes(c) {
+  const L = level(), t = [];
+  if (L < 2) return t;
+  const n = L >= 3 ? 2 : 1;
+  for (let i = 0; i < n; i++) {
+    if (fillWords(c).length) t.push('fill');
+    if (toneOpts(info(c).py).length >= 3) t.push('tone');
+    if (polyList(c).length > 1 && curGrade() >= 2) t.push('poly');
+  }
+  return t;
+}
+/* 组词补字：含这个字的两到四个字的词 */
+function fillWords(c) { return info(c).words.filter(function (w) { const a = Array.from(w); return a.length >= 2 && a.length <= 4 && a.indexOf(c) >= 0 && a.filter(function (x) { return x === c; }).length === 1; }); }
+/* 声调：把拼音换成其他声调，做“看字选拼音”的干扰项 */
+const TONE_MARKS = { a: 'āáǎà', o: 'ōóǒò', e: 'ēéěè', i: 'īíǐì', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' };
+function plainPy(p) { return p.replace(/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/g, function (ch) { for (const k in TONE_MARKS) if (TONE_MARKS[k].indexOf(ch) >= 0) return k; return ch; }); }
+function withTone(b, t) {   // t: 0-3 是一到四声
+  let i = b.indexOf('a'); if (i < 0) i = b.indexOf('e'); if (i < 0) i = b.indexOf('ou');
+  if (i < 0) { for (let j = b.length - 1; j >= 0; j--) if ('iuüo'.indexOf(b[j]) >= 0) { i = j; break; } }
+  if (i < 0) return b;
+  return b.slice(0, i) + TONE_MARKS[b[i]][t] + b.slice(i + 1);
+}
+function toneOpts(py) {
+  if (!py || /\s/.test(py)) return [];
+  const b = plainPy(py), all = [0, 1, 2, 3].map(function (t) { return withTone(b, t); });
+  if (all.indexOf(py) < 0 && py !== b) return [];
+  return all.filter(function (x, i, a) { return x !== py && a.indexOf(x) === i; });
+}
+/* 多音字：每种读音配一个词 */
+function polyList(c) {
+  const x = info(c), out = [];
+  if (x.py && x.words[0]) out.push({ py: x.py, w: x.words[0] });
+  (x.alt || []).forEach(function (a) { const m = String(a).trim().split(/\s+/); if (m.length >= 2 && Array.from(m[1]).indexOf(c) >= 0 && !out.some(function (o) { return o.py === m[0]; })) out.push({ py: m[0], w: m[1] }); });
+  return out;
 }
 
 /* ========== 游戏引擎：PixiJS（WebGL）画星空、火箭、特效 ==========
@@ -5892,8 +5945,8 @@ function testType(c) {
   if (audioOn()) t.push('listen', 'listen'); 
   t.push('py');
   if (asrOn()) t.push('read');
-  else if (info(c).emoji) t.push('pic');
-  return pick(t);
+  else if (info(c).emoji && level() <= 1) t.push('pic');
+  return pick(t.concat(hardTypes(c)));
 }
 function startTest(kind) {
   const pool = testPool(kind);
@@ -6069,19 +6122,33 @@ function showStep() {
     } else {
       rocketMode('session');
       if (!st.v || st.v === 'feed') st.v = Math.random() < .5 ? 'rock' : 'ufo';
+      if (st.t === 'fill' && !st.word) { const fw = fillWords(c); if (fw.length) st.word = pick(fw); else st.t = 'py'; }
+      if (st.t === 'tone' && !st.opts) { const to = toneOpts(x.py); if (to.length >= 2) { st.ans = x.py; st.opts = shuffle([x.py].concat(shuffle(to).slice(0, 3))); } else st.t = 'py'; }
+      if (st.t === 'poly' && !st.opts) {
+        const pl = polyList(c);
+        if (pl.length > 1) { const it = pick(pl); st.ans = it.py; st.word = it.w; const o = pl.map(function (z) { return z.py; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); shuffle(toneOpts(it.py)).forEach(function (v) { if (o.length < 4 && o.indexOf(v) < 0) o.push(v); }); st.opts = shuffle(o.slice(0, 4)); }
+        else st.t = 'py';
+      }
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : distract(c, st.six ? 5 : 3)));
-      const rock = st.v === 'rock';
-      const head = st.t === 'listen'
+      const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly';
+      const hlw = function (w, blank) { return Array.from(w).map(function (ch) { return ch === c ? (blank ? '<span class="blank">？</span>' : '<em>' + esc(ch) + '</em>') : esc(ch); }).join(''); };
+      const head = st.t === 'fill' ? '<div class="fillq">' + hlw(st.word, true) + '</div>'
+        : st.t === 'tone' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
+        : st.t === 'poly' ? '<div class="fillq polyq">' + hlw(st.word, false) + '</div>'
+        : st.t === 'listen'
         ? '<div class="earw"><button class="earb" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button><span>再听一遍</span></div>'
         : st.t === 'py' ? '<div class="pyq">' + esc(x.py) + '</div>'
         : '<div class="radar" aria-hidden="true"><span>' + esc(x.emoji) + '</span></div>';
       body = head + '<div class="field2' + (st.opts.length > 4 ? ' six' : '') + '">' + st.opts.map(function (o, i) {
-        const op = pyShow('quiz') && st.t !== 'py' ? '<small class="opy">' + esc(info(o).py) + '</small>' : '';
+        const op = pyShow('quiz') && st.t !== 'py' && !pyo ? '<small class="opy">' + esc(info(o).py) + '</small>' : '';
         return rock ? '<button class="opt rock r' + (i % 4) + '" style="--d:' + (i * .41).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '">' + op + '<b>' + esc(o) + '</b></button>'
           : '<button class="opt ufo" style="--d:' + (i * .37).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '"><span class="dome">' + op + '<b>' + esc(o) + '</b></span><span class="saucer"><i></i><i></i><i></i></span></button>';
       }).join('') + '</div>' + (st.t === 'listen' ? '<button class="link" data-a="nosound">听不到声音？</button>' : '');
-      const q = st.t === 'listen' ? (rock ? '哪块陨石是它？' : '它在哪个飞碟上？') : st.t === 'py' ? '看拼音，<br>找出这个字！' : '雷达发现了它，<br>是哪个字？';
-      bud = buddy(q, st.t === 'listen' ? '找一找，' + promptOf(c) : st.t === 'py' ? '看拼音，找出这个字！' : '雷达发现了它，是哪个字？');
+      const Q = { listen: [rock ? '哪块陨石是它？' : '它在哪个飞碟上？', '找一找，' + promptOf(c)], py: ['看拼音，<br>找出这个字！', '看拼音，找出这个字！'],
+        fill: ['这个词缺了一个字，<br>是哪个？', '这个词缺了一个字，是哪个？看仔细，长得像的字很多哦！'],
+        tone: ['这个字念什么？<br><small>看清声调</small>', '这个字念什么？看清楚声调哦！'],
+        poly: ['在这个词里，<br>它念什么？', '它是多音字！在这个词里念什么？'] }[st.t] || ['雷达发现了它，<br>是哪个字？', '雷达发现了它，是哪个字？'];
+      bud = buddy(Q[0], Q[1]);
       later(function () { speak(session.say); }, 450);
     }
   }
@@ -6137,7 +6204,7 @@ function feedEat(el, withStars, done) {
 function chooseOpt(el) {
   const st = cur(); if (!st || el.classList.contains('hit')) return;
   if (el.getAttribute('data-dragged') === '1') { el.removeAttribute('data-dragged'); return; }
-  const ok = el.getAttribute('data-o') === st.c;
+  const ans = st.ans || st.c, ok = el.getAttribute('data-o') === ans;
   const feed = el.classList.contains('candy');
   if (feed) {
     if (st.done) { if (ok) { feedEat(el, false); buddyMood('joy', '啊呜！好吃！'); later(next, 1100); } else { el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); } return; }
@@ -6164,9 +6231,10 @@ function chooseOpt(el) {
   } else {
     // 不出现红叉、不扣星：被点的陨石晃一晃，正确的那块发光，米迪再读一遍
     el.classList.add('wob'); result(st, false); sfx('no');
-    $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === st.c) b.classList.add('glow'); });
+    $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === ans) b.classList.add('glow'); });
     buddyMood('wow', (st.t === 'listen' ? '我们再听一次～' : '是发光的这个～') + '<br><small>点发光的那个</small>');
-    later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + promptOf(st.c)); }, 400);
+    later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + (st.t === 'poly' || st.t === 'fill' ? st.word : promptOf(st.c))); }, 400);
+    if (st.t === 'fill' || st.t === 'poly') later(function () { const f = $('.fillq'); if (f) f.innerHTML = Array.from(st.word).map(function (ch) { return ch === st.c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') + (st.t === 'poly' ? '<small>' + esc(st.ans) + '</small>' : ''); }, 200);
   }
 }
 /* 手指描一描：整字描红，描到字的大部分就算完成 */
@@ -6377,8 +6445,8 @@ function micTap() {
       if (r.ok) { if (st.k === 'judge') { asrMsg('米迪听到了：' + r.heard, true); judgeAnswer(true); } else readAnswer(true, r.heard); return; }
       // 没听对：不说“错”，米迪先示范，再请孩子跟着读；第 3 次就先过去，稍后再复习
       st.tries = (st.tries || 0) + 1;
-      if (st.k !== 'judge' && st.tries >= (session.mode === 'test' ? 2 : 3)) { readAnswer(false); return; }
-      if (session.mode === 'test') { buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>再大声读一次</small>'); later(function () { speak('米迪没听清，再大声读一次。'); }, 300); return; }
+      if (st.k !== 'judge' && st.tries >= (session.mode === 'test' || level() >= 2 ? 2 : 3)) { readAnswer(false); return; }
+      if (session.mode === 'test' || level() >= 2) { buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>再大声读一次</small>'); later(function () { speak('米迪没听清，再大声读一次。'); }, 300); return; }
       const w = readWord(st.c) || st.c;
       if (st.k !== 'judge') buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>听米迪读，再跟着读一次</small>');
       else asrMsg(r.heard ? '米迪听到的是“' + r.heard + '”，再读一次，或者请大人判断。' : '米迪没听清，再大声读一次吧。');
@@ -6812,7 +6880,7 @@ function kidsHTML() {
   return '<div class="panel sec"><h3>孩子账号</h3><p class="small muted">每个孩子的课本进度、星星、宝箱收藏和复习安排都是分开的。孩子在首页点自己的头像就能切换。读音、语音识别这些设置，新添加的孩子会照着现在这个孩子的来。</p>' +
     W.kids.map(function (k, i) {
       const cur = i === W.cur, known = Object.keys(k.cards || {}).filter(function (c) { return k.cards[c].l > 0; }).length;
-      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星 · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
+      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">' + LEVELS[(function () { const sv = S; S = k; const l = level(); S = sv; return l; })()] + ' · 认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星 · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
         (cur ? '' : '<button class="btn sm" data-a="pswitch" data-i="' + i + '">切换到 TA</button>') +
         (W.kids.length > 1 ? '<button class="btn sm danger" data-a="pdel" data-i="' + i + '">删除</button>' : '') + '</div>';
     }).join('') +
@@ -6829,6 +6897,8 @@ function settingsHTML() {
     : !WTTS ? '这个浏览器不能朗读。请关闭声音，听音题会换成读字题。' : voicesSeen ? (zhVoice ? '找到中文语音：' + esc(zhVoice.name) : '这台设备没有中文语音，听音题会换成读字题。') : '如果按“试听”没有声音，请关闭声音。';
   return '<div class="panel sec">' +
     '<div class="setrow"><label for="s-name">孩子的名字</label><input id="s-name" maxlength="12" style="max-width:220px" value="' + esc(S.name) + '" autocomplete="off"></div>' +
+    '<div class="setrow"><label>难度</label>' + segBtns('lvl', [-1, 0, 1, 2, 3], levelAuto() ? -1 : S.settings.level, ['按年级', '轻松', '标准', '进阶', '挑战']) + '</div>' +
+    '<p class="small muted">现在是“' + LEVELS[level()] + '”' + (levelAuto() ? '（按课本年级自动选：一二年级标准，三四年级进阶，五年级挑战）' : '') + '：' + LEVEL_TIPS[level()] + '每个孩子单独设置。</p>' +
     '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
     '<p class="small muted">建议每天 5 个新字、最多复习 20 个，大约 10 分钟。复习的字多的时候，会自动少安排新字。</p>' +
@@ -6983,6 +7053,7 @@ const ACT = {
   },
   edknow: function (el) { const c = el.getAttribute('data-c'), k = cardOf(c); if (k.l < 3) { k.l = 3; k.d = addDays(today(), 4); k.s = k.s || today(); } save(); closeModal(); toast('已标记为认识'); showParent(); },
   edreset: function (el) { const c = el.getAttribute('data-c'); confirmBox('把“' + c + '”变回星尘，重新学？', '重新学', function () { delete S.cards[c]; save(); showParent(); }); },
+  lvl: function (el) { const v = +el.getAttribute('data-v'); if (v < 0) delete S.settings.level; else S.settings.level = v; save(); showParent('set'); toast('难度：' + LEVELS[level()]); },
   npd: function (el) { S.settings.newPerDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
   aud: function (el) { S.settings.audio = el.getAttribute('data-v') === '1'; save(); showParent('set'); },

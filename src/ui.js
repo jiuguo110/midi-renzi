@@ -242,8 +242,8 @@ function testType(c) {
   if (audioOn()) t.push('listen', 'listen'); 
   t.push('py');
   if (asrOn()) t.push('read');
-  else if (info(c).emoji) t.push('pic');
-  return pick(t);
+  else if (info(c).emoji && level() <= 1) t.push('pic');
+  return pick(t.concat(hardTypes(c)));
 }
 function startTest(kind) {
   const pool = testPool(kind);
@@ -419,19 +419,33 @@ function showStep() {
     } else {
       rocketMode('session');
       if (!st.v || st.v === 'feed') st.v = Math.random() < .5 ? 'rock' : 'ufo';
+      if (st.t === 'fill' && !st.word) { const fw = fillWords(c); if (fw.length) st.word = pick(fw); else st.t = 'py'; }
+      if (st.t === 'tone' && !st.opts) { const to = toneOpts(x.py); if (to.length >= 2) { st.ans = x.py; st.opts = shuffle([x.py].concat(shuffle(to).slice(0, 3))); } else st.t = 'py'; }
+      if (st.t === 'poly' && !st.opts) {
+        const pl = polyList(c);
+        if (pl.length > 1) { const it = pick(pl); st.ans = it.py; st.word = it.w; const o = pl.map(function (z) { return z.py; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); shuffle(toneOpts(it.py)).forEach(function (v) { if (o.length < 4 && o.indexOf(v) < 0) o.push(v); }); st.opts = shuffle(o.slice(0, 4)); }
+        else st.t = 'py';
+      }
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : distract(c, st.six ? 5 : 3)));
-      const rock = st.v === 'rock';
-      const head = st.t === 'listen'
+      const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly';
+      const hlw = function (w, blank) { return Array.from(w).map(function (ch) { return ch === c ? (blank ? '<span class="blank">？</span>' : '<em>' + esc(ch) + '</em>') : esc(ch); }).join(''); };
+      const head = st.t === 'fill' ? '<div class="fillq">' + hlw(st.word, true) + '</div>'
+        : st.t === 'tone' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
+        : st.t === 'poly' ? '<div class="fillq polyq">' + hlw(st.word, false) + '</div>'
+        : st.t === 'listen'
         ? '<div class="earw"><button class="earb" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button><span>再听一遍</span></div>'
         : st.t === 'py' ? '<div class="pyq">' + esc(x.py) + '</div>'
         : '<div class="radar" aria-hidden="true"><span>' + esc(x.emoji) + '</span></div>';
       body = head + '<div class="field2' + (st.opts.length > 4 ? ' six' : '') + '">' + st.opts.map(function (o, i) {
-        const op = pyShow('quiz') && st.t !== 'py' ? '<small class="opy">' + esc(info(o).py) + '</small>' : '';
+        const op = pyShow('quiz') && st.t !== 'py' && !pyo ? '<small class="opy">' + esc(info(o).py) + '</small>' : '';
         return rock ? '<button class="opt rock r' + (i % 4) + '" style="--d:' + (i * .41).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '">' + op + '<b>' + esc(o) + '</b></button>'
           : '<button class="opt ufo" style="--d:' + (i * .37).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '"><span class="dome">' + op + '<b>' + esc(o) + '</b></span><span class="saucer"><i></i><i></i><i></i></span></button>';
       }).join('') + '</div>' + (st.t === 'listen' ? '<button class="link" data-a="nosound">听不到声音？</button>' : '');
-      const q = st.t === 'listen' ? (rock ? '哪块陨石是它？' : '它在哪个飞碟上？') : st.t === 'py' ? '看拼音，<br>找出这个字！' : '雷达发现了它，<br>是哪个字？';
-      bud = buddy(q, st.t === 'listen' ? '找一找，' + promptOf(c) : st.t === 'py' ? '看拼音，找出这个字！' : '雷达发现了它，是哪个字？');
+      const Q = { listen: [rock ? '哪块陨石是它？' : '它在哪个飞碟上？', '找一找，' + promptOf(c)], py: ['看拼音，<br>找出这个字！', '看拼音，找出这个字！'],
+        fill: ['这个词缺了一个字，<br>是哪个？', '这个词缺了一个字，是哪个？看仔细，长得像的字很多哦！'],
+        tone: ['这个字念什么？<br><small>看清声调</small>', '这个字念什么？看清楚声调哦！'],
+        poly: ['在这个词里，<br>它念什么？', '它是多音字！在这个词里念什么？'] }[st.t] || ['雷达发现了它，<br>是哪个字？', '雷达发现了它，是哪个字？'];
+      bud = buddy(Q[0], Q[1]);
       later(function () { speak(session.say); }, 450);
     }
   }
@@ -487,7 +501,7 @@ function feedEat(el, withStars, done) {
 function chooseOpt(el) {
   const st = cur(); if (!st || el.classList.contains('hit')) return;
   if (el.getAttribute('data-dragged') === '1') { el.removeAttribute('data-dragged'); return; }
-  const ok = el.getAttribute('data-o') === st.c;
+  const ans = st.ans || st.c, ok = el.getAttribute('data-o') === ans;
   const feed = el.classList.contains('candy');
   if (feed) {
     if (st.done) { if (ok) { feedEat(el, false); buddyMood('joy', '啊呜！好吃！'); later(next, 1100); } else { el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); } return; }
@@ -514,9 +528,10 @@ function chooseOpt(el) {
   } else {
     // 不出现红叉、不扣星：被点的陨石晃一晃，正确的那块发光，米迪再读一遍
     el.classList.add('wob'); result(st, false); sfx('no');
-    $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === st.c) b.classList.add('glow'); });
+    $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === ans) b.classList.add('glow'); });
     buddyMood('wow', (st.t === 'listen' ? '我们再听一次～' : '是发光的这个～') + '<br><small>点发光的那个</small>');
-    later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + promptOf(st.c)); }, 400);
+    later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + (st.t === 'poly' || st.t === 'fill' ? st.word : promptOf(st.c))); }, 400);
+    if (st.t === 'fill' || st.t === 'poly') later(function () { const f = $('.fillq'); if (f) f.innerHTML = Array.from(st.word).map(function (ch) { return ch === st.c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') + (st.t === 'poly' ? '<small>' + esc(st.ans) + '</small>' : ''); }, 200);
   }
 }
 /* 手指描一描：整字描红，描到字的大部分就算完成 */
@@ -727,8 +742,8 @@ function micTap() {
       if (r.ok) { if (st.k === 'judge') { asrMsg('米迪听到了：' + r.heard, true); judgeAnswer(true); } else readAnswer(true, r.heard); return; }
       // 没听对：不说“错”，米迪先示范，再请孩子跟着读；第 3 次就先过去，稍后再复习
       st.tries = (st.tries || 0) + 1;
-      if (st.k !== 'judge' && st.tries >= (session.mode === 'test' ? 2 : 3)) { readAnswer(false); return; }
-      if (session.mode === 'test') { buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>再大声读一次</small>'); later(function () { speak('米迪没听清，再大声读一次。'); }, 300); return; }
+      if (st.k !== 'judge' && st.tries >= (session.mode === 'test' || level() >= 2 ? 2 : 3)) { readAnswer(false); return; }
+      if (session.mode === 'test' || level() >= 2) { buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>再大声读一次</small>'); later(function () { speak('米迪没听清，再大声读一次。'); }, 300); return; }
       const w = readWord(st.c) || st.c;
       if (st.k !== 'judge') buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>听米迪读，再跟着读一次</small>');
       else asrMsg(r.heard ? '米迪听到的是“' + r.heard + '”，再读一次，或者请大人判断。' : '米迪没听清，再大声读一次吧。');
