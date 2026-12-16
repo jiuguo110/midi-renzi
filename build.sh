@@ -7,11 +7,17 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-BT="${BT:-$HOME/sdk/android-15}"
-ANDROID_JAR="${ANDROID_JAR:-$HOME/sdk/android-35/android.jar}"
+if [ -z "${BT:-}" ]; then
+  if [ -d "$HOME/Library/Android/sdk/build-tools/35.0.0" ]; then BT="$HOME/Library/Android/sdk/build-tools/35.0.0"
+  else BT="$HOME/sdk/android-15"; fi
+fi
+if [ -z "${ANDROID_JAR:-}" ]; then
+  if [ -f "$HOME/Library/Android/sdk/platforms/android-35/android.jar" ]; then ANDROID_JAR="$HOME/Library/Android/sdk/platforms/android-35/android.jar"
+  else ANDROID_JAR="$HOME/sdk/android-35/android.jar"; fi
+fi
 PKG="cn.midi.renzi"
-VERSION_CODE="${VERSION_CODE:-15}"
-VERSION_NAME="${VERSION_NAME:-2.1-beta1}"
+VERSION_CODE="${VERSION_CODE:-16}"
+VERSION_NAME="${VERSION_NAME:-2.1-beta2}"
 SRC="$ROOT/app/src/main"
 OUT="$ROOT/build-out"
 APK="$ROOT/米迪认字.apk"
