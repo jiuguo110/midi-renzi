@@ -94,4 +94,4 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - 远程：`https://github.com/jiuguo110/midi-renzi.git`（私有）。主分支 `main`；旧版留在标签 `v1.4`、`v2.0-beta9`。
 - 大改动先拉分支，测好再合并回 `main`。推送前先问用户。
 - `米迪认字.apk`、`build-out/`、测试截图都不提交（见 `.gitignore`）。
-- 这台 Mac 没有 GitHub 凭据，推送要通过别的途径，比如云端环境转交。
+- 这台 Mac 已通过 `gh auth login` 登录 `jiuguo110`，可直接 `git push`（需保持代理或 TUN 开启）。推送前先问用户。
