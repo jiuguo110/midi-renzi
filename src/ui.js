@@ -89,7 +89,8 @@ const ICO = {
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   sky: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2" fill="#FFD23F"/><circle cx="17" cy="5" r="1.6" fill="#FFD23F"/><circle cx="12" cy="13" r="2.4" fill="#FFD23F"/><circle cx="19" cy="17" r="1.8" fill="#FFD23F"/><circle cx="5" cy="18" r="1.4" fill="#FFD23F"/><path d="M6 7l6 6 5-8M12 13l7 4M12 13l-7 5" stroke="#FFE9A8" stroke-width="1" opacity=".7"/></svg>',
   quiz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3" stroke="#C9BFF0" stroke-width="2" stroke-linecap="round"/><path d="M5 4h12l-2.5 4L17 12H5z" fill="#FF8FB1" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10" cy="8" r="1.6" fill="#fff"/></svg>',
-  medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z" fill="#4CC9F0"/><circle cx="12" cy="15" r="6.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z" fill="#fff"/></svg>'
+  medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z" fill="#4CC9F0"/><circle cx="12" cy="15" r="6.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z" fill="#fff"/></svg>',
+  fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c.7 3.8-1.4 6-3 7.8C7.6 11.8 6.5 13.7 6.5 16a5.5 5.5 0 0011 0c0-3.3-2-5.7-3.2-7.4-.2 1.6-.9 2.6-1.9 3.2.4-2.5 1.1-5.9.1-9.8z" fill="#FF7A3D"/><path d="M12 12.2c-1.5 1.5-2.5 2.6-2.5 4.3a2.5 2.5 0 005 0c0-1.6-1.1-2.8-2.5-4.3z" fill="#FFD23F"/></svg>'
 };
 function stationsHTML(state) {
   // state: 0..4 已完成的站数；当前站 = state
@@ -100,7 +101,7 @@ function stationsHTML(state) {
       const cls = i < state ? 'done' : i === state ? 'now' : '';
       return '<div class="stn p' + i + ' ' + cls + '"><span class="ball">' + (i < state ? ICO.check : x[1]) + '</span><b>' + x[0] + '</b></div>';
     }).join('') +
-    (state < 4 ? '<span class="rk p' + state + '" aria-hidden="true">' + ROCKET_IC + '</span>' : '') + '</div>';
+    (state < 4 ? '<span class="rk p' + state + '" aria-hidden="true">' + rocketIconSVG(S && S.paint) + '</span>' : '') + '</div>';
 }
 function homeSay() { const b = $('#hsay'); if (b) speak(b.getAttribute('data-say')); }
 function showHome() {
@@ -127,9 +128,10 @@ function showHome() {
   const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
-  const xp0 = done ? extraPlan() : null;
+  const xp0 = done ? extraPlan() : null, sk = streakNow();
   app.innerHTML = '<main class="h2">' +
-    '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><span class="spill">' + ICO.star + '<b>' + S.stars + '</b></span></div>' +
+    '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><span class="spill">' + ICO.star + '<b>' + S.stars + '</b></span>' +
+    (sk >= 1 ? '<span class="fpill" aria-label="连续打卡 ' + sk + ' 天">' + ICO.fire + '<b>' + sk + '天</b></span>' : '') + '</div>' +
     '<button class="pbtn" data-a="parent" aria-label="家长区">' + ICO.lock + '家长</button></header>' +
     '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + wearHat(mascotSVG(mood)) + '</button>' +
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
@@ -147,7 +149,8 @@ function showHome() {
 /* ---------- 谁在学习：切换孩子 ---------- */
 function showWho() {
   modal('<h3>谁在学习？</h3><div class="whogrid">' + W.kids.map(function (k, i) {
-    return '<button class="whok' + (i === W.cur ? ' on' : '') + '" data-a="pickkid" data-i="' + i + '">' + kidAva(k, 'big') + '<b>' + esc(kidName(k)) + '</b><small>' + ICO.star + (k.stars || 0) + '</small></button>';
+    const r = rankOf(knownOf(k));
+    return '<button class="whok' + (i === W.cur ? ' on' : '') + '" data-a="pickkid" data-i="' + i + '">' + kidAva(k, 'big') + '<b>' + esc(kidName(k)) + '</b><span class="rtag" style="--rc:' + r.c + '">' + esc(r.name) + '</span><small>' + ICO.star + (k.stars || 0) + '</small></button>';
   }).join('') + '<button class="whok add" data-a="addkid">' + '<span class="ava big plus">＋</span><b>添加小朋友</b><small>需要家长</small></button></div>' +
     '<div class="row"><button class="btn ghost" data-a="mclose">关闭</button></div>', true);
 }
@@ -158,6 +161,13 @@ function pickKid(el) {
 }
 function newKidFlow() { addKid(); showWelcome(); }
 function wearIt(el) { const h = el.getAttribute('data-h'); S.hat = S.hat === h ? '' : h; save(); showFriends(); if (screen === 'home') { const m = $('.mascot-btn'); if (m) m.innerHTML = wearHat(mascotSVG('happy')); } }
+function paintIt(el) {
+  const p = el.getAttribute('data-p');
+  S.paint = S.paint === p ? '' : p; save();
+  if (typeof rocketPaint === 'function') rocketPaint();
+  showFriends();
+  if (screen === 'home') { const r = $('.rk'); if (r) r.innerHTML = rocketIconSVG(S.paint); }
+}
 function showFriends() {
   const got = visitorsFor(S.stars), nv = nextVisitor();
   modal('<h3>外星朋友</h3><div class="fgrid">' + ALIENS.map(function (a, i) {
@@ -166,14 +176,18 @@ function showFriends() {
   }).join('') + '</div>' + (nv ? '<p class="muted">再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客啦！</p>' : '') +
     '<h3>宝箱收藏 <small class="muted">' + (S.treasure || []).length + ' / ' + TREASURE.length + '</small></h3><div class="tgrid">' + TREASURE.map(function (t) {
       const has = (S.treasure || []).indexOf(t.id) >= 0;
-      return has ? '<button class="tr' + (S.hat === t.id ? ' on' : '') + '"' + (t.k === 'hat' ? ' data-a="wear" data-h="' + t.id + '"' : '') + ' aria-label="' + esc(t.name) + '">' + treasureSVG(t) + '<small>' + esc(t.name) + (t.k === 'hat' ? (S.hat === t.id ? '（戴着）' : '（点我戴上）') : '') + '</small></button>'
+      const isHat = t.k === 'hat', isPaint = t.k === 'paint';
+      const on = (isHat && S.hat === t.id) || (isPaint && S.paint === t.id);
+      const attr = isHat ? ' data-a="wear" data-h="' + t.id + '"' : isPaint ? ' data-a="paint" data-p="' + t.id + '"' : '';
+      const tip = isHat ? (on ? '（戴着）' : '（点我戴上）') : isPaint ? (on ? '（用着）' : '（点我换上）') : '';
+      return has ? '<button class="tr' + (on ? ' on' : '') + '"' + attr + ' aria-label="' + esc(t.name) + '">' + treasureSVG(t) + '<small>' + esc(t.name) + tip + '</small></button>'
         : '<span class="tr no" aria-label="还没开到">？</span>';
     }).join('') + '</div><div class="row"><button class="btn go" data-a="mclose">好的</button></div>', true);
 }
 
 /* ---------- 任务 ---------- */
 function newSession(mode, steps) {
-  return { mode: mode, steps: steps, i: 0, stars: 0, combo: 0, best: 0, answers: 0, correct: 0, newDone: [], grew: [], wrong: [], t0: Date.now(), startStars: S.stars, placeKnown: 0 };
+  return { mode: mode, steps: steps, i: 0, stars: 0, combo: 0, best: 0, answers: 0, correct: 0, newDone: [], grew: [], wrong: [], conquered: [], t0: Date.now(), startStars: S.stars, startKnown: knownCount(), litL0: litLessonSet(), litU0: litUnitSet(), placeKnown: 0 };
 }
 function countdown(cb) {
   const ov = document.createElement('div'); ov.className = 'count3'; document.body.appendChild(ov);
@@ -435,7 +449,12 @@ function result(st, ok) {
     k.w++; session.combo = 0; session.comboMsg = '';
     if (session.wrong.indexOf(st.c) < 0) session.wrong.push(st.c);
   }
-  if (st.g) { grade(st.c, ok); if (ok && session.grew.indexOf(st.c) < 0) session.grew.push(st.c); }
+  if (st.g) {
+    const prevLv = k.l;
+    grade(st.c, ok);
+    if (ok && session.grew.indexOf(st.c) < 0) session.grew.push(st.c);
+    if (ok && k.w >= 2 && k.l > prevLv && k.l >= 3 && session.wrong.indexOf(st.c) < 0 && session.conquered.indexOf(st.c) < 0) session.conquered.push(st.c);
+  }
   if (st.fin && learnNew(st.c)) { session.newDone.push(st.c); session.stars++; S.stars++; }
   if (session.mode === 'test' && !(st.c in session.tres)) session.tres[st.c] = ok;
   if (!ok && !st.r) {
@@ -759,11 +778,14 @@ const TREASURE = [
   { id: 'hat-crown', k: 'hat', name: '金色王冠', c: '#FFD23F' }, { id: 'hat-party', k: 'hat', name: '派对小帽', c: '#FF6B8B' },
   { id: 'hat-cap', k: 'hat', name: '蓝色鸭舌帽', c: '#4CC9F0' }, { id: 'hat-flower', k: 'hat', name: '头顶小花', c: '#FF8FB1' },
   { id: 'hat-wizard', k: 'hat', name: '魔法师帽', c: '#8E7CC3' }, { id: 'hat-chef', k: 'hat', name: '厨师帽', c: '#FFFFFF' },
+  { id: 'hat-cat', k: 'hat', name: '猫耳发箍', c: '#FF8FB1' }, { id: 'hat-halo', k: 'hat', name: '星星光环', c: '#FFD23F' },
   { id: 'stk-heart', k: 'sticker', name: '爱心贴纸', c: '#FF6B8B' }, { id: 'stk-moon', k: 'sticker', name: '月亮贴纸', c: '#F5A623' },
   { id: 'stk-comet', k: 'sticker', name: '彗星贴纸', c: '#4CC9F0' }, { id: 'stk-planet', k: 'sticker', name: '星球贴纸', c: '#B28DFF' },
   { id: 'stk-sun', k: 'sticker', name: '太阳贴纸', c: '#FFB000' }, { id: 'stk-rainbow', k: 'sticker', name: '彩虹贴纸', c: '#3DDC97' },
+  { id: 'stk-rocket', k: 'sticker', name: '小火箭贴纸', c: '#FF5F7A' }, { id: 'stk-ufo', k: 'sticker', name: '飞碟贴纸', c: '#4CC9F0' },
   { id: 'paint-mint', k: 'paint', name: '薄荷绿火箭', c: '#3DDC97' }, { id: 'paint-gold', k: 'paint', name: '金色火箭', c: '#FFD23F' },
-  { id: 'paint-purple', k: 'paint', name: '紫色火箭', c: '#B28DFF' }, { id: 'paint-pink', k: 'paint', name: '粉色火箭', c: '#FF8FB1' }
+  { id: 'paint-purple', k: 'paint', name: '紫色火箭', c: '#B28DFF' }, { id: 'paint-pink', k: 'paint', name: '粉色火箭', c: '#FF8FB1' },
+  { id: 'paint-sky', k: 'paint', name: '天蓝号火箭', c: '#4CC9F0' }, { id: 'paint-flame', k: 'paint', name: '烈焰橙火箭', c: '#FF7A3D' }
 ];
 function hatSVG(id) {
   const t = TREASURE.filter(function (x) { return x.id === id; })[0]; if (!t) return '';
@@ -774,6 +796,8 @@ function hatSVG(id) {
   if (id === 'hat-flower') return '<svg viewBox="0 0 60 40"><g fill="' + c + '" stroke="#fff" stroke-width="2"><circle cx="30" cy="12" r="7"/><circle cx="20" cy="20" r="7"/><circle cx="40" cy="20" r="7"/><circle cx="24" cy="31" r="7"/><circle cx="36" cy="31" r="7"/></g><circle cx="30" cy="23" r="6" fill="#FFD23F"/></svg>';
   if (id === 'hat-wizard') return '<svg viewBox="0 0 60 40"><path d="M8 38h44L34 2z" fill="' + c + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 20l1.5 3 3.3.4-2.4 2.2.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.2 3.3-.4z" fill="#FFD23F"/></svg>';
   if (id === 'hat-chef') return '<svg viewBox="0 0 60 40"><path d="M16 38V24a10 10 0 018-16 10 10 0 0112 0 10 10 0 018 16v14z" fill="#fff" stroke="#C9CFF5" stroke-width="2.5"/></svg>';
+  if (id === 'hat-cat') return '<svg viewBox="0 0 60 40"><path d="M10 34Q30 16 50 34" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/><path d="M14 28L12 8l13 13zM46 28L48 8L35 21z" fill="' + c + '" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
+  if (id === 'hat-halo') return '<svg viewBox="0 0 60 40"><ellipse cx="30" cy="22" rx="22" ry="7" fill="none" stroke="' + c + '" stroke-width="4.5"/><path d="M30 6l1.8 4 4.2.5-3.1 2.8.8 4.2-3.7-2-3.7 2 .8-4.2-3.1-2.8 4.2-.5z" fill="#fff"/></svg>';
   return '';
 }
 function treasureSVG(t) {
@@ -781,7 +805,9 @@ function treasureSVG(t) {
   if (t.k === 'paint') return '<svg viewBox="0 0 24 30"><path d="M12 1c3.5 2.5 5.5 7 5.5 11.5L15 18H9l-2.5-5.5C6.5 8 8.5 3.5 12 1z" fill="' + t.c + '" stroke="#fff" stroke-width="1"/><circle cx="12" cy="9" r="2.4" fill="#4CC9F0" stroke="#fff" stroke-width=".8"/><path d="M9 18l-4 4 1.5-7M15 18l4 4-1.5-7" fill="#FF6B6B"/><path d="M10 18l2 7 2-7z" fill="#FFD23F"/></svg>';
   const sh = { 'stk-heart': '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>', 'stk-moon': '<path d="M15 3A9 9 0 1 0 21 15A7 7 0 0 1 15 3z"/>', 'stk-comet': '<circle cx="15" cy="9" r="5"/><path d="M11 12L3 20M12 14l-5 7M9 10l-6 5" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
     'stk-planet': '<circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="13" rx="11" ry="3" fill="none" stroke="#fff" stroke-width="1.5"/>', 'stk-sun': '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
-    'stk-rainbow': '<path d="M3 17a9 9 0 0118 0" fill="none" stroke="#FF6B6B" stroke-width="2.5"/><path d="M6 17a6 6 0 0112 0" fill="none" stroke="#FFD23F" stroke-width="2.5"/><path d="M9 17a3 3 0 016 0" fill="none" stroke="#3DDC97" stroke-width="2.5"/>' };
+    'stk-rainbow': '<path d="M3 17a9 9 0 0118 0" fill="none" stroke="#FF6B6B" stroke-width="2.5"/><path d="M6 17a6 6 0 0112 0" fill="none" stroke="#FFD23F" stroke-width="2.5"/><path d="M9 17a3 3 0 016 0" fill="none" stroke="#3DDC97" stroke-width="2.5"/>',
+    'stk-rocket': '<path d="M12 3c3 2.5 4 6 3.5 11H8.5C8 9 9 5.5 12 3z"/><path d="M8.5 14l-3 3 1-4.5M15.5 14l3 3-1-4.5" fill="#FFD23F"/><circle cx="12" cy="9.5" r="1.8" fill="#fff"/>',
+    'stk-ufo': '<ellipse cx="12" cy="13.5" rx="8" ry="3.2"/><path d="M7.5 12a4.5 4.5 0 019 0z" fill="#FFD23F"/>' };
   return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#fff" opacity=".95"/><g fill="' + t.c + '">' + (sh[t.id] || '') + '</g></svg>';
 }
 function drawTreasure() {
@@ -799,8 +825,10 @@ function openChest() {
   const p = fxPoint(b); fxBoom(p.x, p.y, true);
   const t = session && session.prize; if (!t) return;
   if (t.k === 'hat') { S.hat = t.id; save(); const m = $('.bmidi'); if (m) m.innerHTML = wearHat(mascotSVG('joy')); }
+  if (t.k === 'paint') { S.paint = t.id; save(); if (typeof rocketPaint === 'function') rocketPaint(); }
   const r = $('#prize');
-  if (r) r.innerHTML = '<div class="prize">' + treasureSVG(t) + '<b>' + esc(t.name) + '</b>' + (t.k === 'hat' ? '<small>米迪戴上啦！</small>' : '<small>收进宝箱收藏</small>') + '</div>';
+  const note = t.k === 'hat' ? '米迪戴上啦！' : t.k === 'paint' ? '火箭换上新涂装啦！' : '收进宝箱收藏';
+  if (r) r.innerHTML = '<div class="prize">' + treasureSVG(t) + '<b>' + esc(t.name) + '</b><small>' + note + '</small></div>';
   buddyMood('joy', '哇！是' + esc(t.name) + '！<br><small>明天还有新惊喜</small>');
   speak('哇！是' + t.name + '！');
 }
@@ -837,6 +865,16 @@ function finish() {
   const badges = checkBadges();
   save();
   const newVis = visitorsFor(S.stars).slice(visitorsFor(session.startStars).length);
+  const litL1 = litLessonSet(), litU1 = litUnitSet();
+  const newUnits = Object.keys(litU1).filter(function (k) { return !session.litU0[k]; }).map(function (k) { return litU1[k]; }).slice(0, 2);
+  const newLessons = Object.keys(litL1).filter(function (i) { return !session.litL0[i]; }).map(function (i) { return LESSONS[+i]; }).slice(0, 2);
+  const r0 = rankOf(session.startKnown), r1 = rankOf(knownCount()), rankUp = r1.min > r0.min ? r1 : null;
+  const conq = (session.conquered || []).slice(0, 4);
+  const ach = [];
+  if (rankUp) ach.push('<div class="achc gold">' + ICO.medal + '<div><b>恭喜晋升「' + esc(rankUp.name) + '」！</b><small>已经认识 ' + knownCount() + ' 个汉字啦</small></div></div>');
+  newUnits.forEach(function (u) { ach.push('<div class="achc unit">' + ICO.sky + '<div><b>' + esc(u.bookName + ' · ' + u.unit) + ' 通关！</b><small>这一整个单元的星星全都点亮啦</small></div></div>'); });
+  if (!newUnits.length) newLessons.forEach(function (L) { ach.push('<div class="achc star">' + ICO.sky + '<div><b>点亮新星座：' + esc(L.bookName + ' · ' + L.name) + '</b><small>这一课的字全都认识啦</small></div></div>'); });
+  if (conq.length) ach.push('<div class="achc mint">' + ICO.check + '<div><b>收服难字：' + conq.map(function (c) { return '「' + esc(c) + '」'; }).join('') + '</b><small>以前难住过你，今天一下就认出来啦！</small></div></div>');
   const lit = session.mode === 'test' ? Object.keys(session.tres).filter(function (c) { return session.tres[c]; }).slice(0, 12) : session.newDone.concat(session.grew.filter(function (c) { return session.newDone.indexOf(c) < 0; })).slice(0, 10);
   const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
@@ -849,10 +887,12 @@ function finish() {
     ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(newVis[newVis.length - 1])) + '<div><b>新朋友「' + esc(newVis[newVis.length - 1].name) + '」来做客啦！</b><span class="tank full"><i style="width:100%"></i></span></div></div>'
     : nv ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(nv)) + '<div><b>再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客</b><span class="tank"><i style="width:' + fpct + '%"></i></span></div></div>' : '';
   const bud = '<div class="buddy"><button class="bmidi" data-a="bsay" aria-label="米迪">' + wearHat(mascotSVG('joy')) + '</button><p class="bbub" id="bbub">' + (daily ? '点一点宝箱！' : (S.name ? esc(S.name) : '你') + '真棒！') + '</p></div>';
-  session.say = daily ? '今天的航线完成啦！点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : '真棒！';
+  const extraSay = rankUp ? '恭喜你晋升为' + rankUp.name + '！' : newUnits.length ? newUnits[0].unit + '全部点亮通关啦！' : newLessons.length ? '点亮了' + newLessons[0].name + '整座星座！' : conq.length ? '太厉害啦，把难字' + conq[0] + '彻底收服啦！' : '';
+  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : (extraSay || '真棒！'));
   app.innerHTML = '<div class="s2 fin"><main class="s2main">' +
     '<h2 class="fint">' + title + '</h2><p class="got">' + ICO.star + '+' + session.stars + '</p>' +
     (daily ? '<button class="chestb" data-a="chest" aria-label="打开宝箱">' + CHEST_C + '</button><div id="prize"></div>' : '') +
+    (ach.length ? '<div class="achlist">' + ach.join('') + '</div>' : '') +
     (tr ? '<div class="tblock"><p class="tsum">' + (lit.length ? '这些字你都认出来啦！' : '这次的字有点难，没关系！') + '</p>' : '') +
     (lit.length ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
     (tr && tr.known.length ? '<p class="tsum small">还有 ' + tr.known.length + ' 个没学过的字你也认识，直接点亮成星星啦！</p>' : '') +
@@ -908,8 +948,14 @@ function showMap(bid) {
 function showBadges() {
   clearTimers(); screen = 'badges'; engineScene('badges');
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
+  const kn = knownCount(), r = rankOf(kn), nr = nextRankOf(kn), sk = streakNow();
+  const rpct = nr ? Math.round((kn - r.min) / (nr.min - r.min) * 100) : 100;
+  const rankCard = '<div class="panel rankcard"><div class="rhead"><div><span class="rtag big" style="--rc:' + r.c + '">' + esc(r.name) + '</span>' +
+    '<p class="rsub">已认识 <b>' + kn + '</b> 字 · 连续打卡 <b>' + sk + '</b> 天' + (S.stat.bestStreak > sk ? '（最高 ' + S.stat.bestStreak + ' 天）' : '') + '</p></div>' +
+    '<span class="rnext">' + (nr ? '再认 ' + (nr.min - kn) + ' 字升「' + esc(nr.name) + '」' : '已达最高头衔！') + '</span></div>' +
+    '<span class="tank"><i style="width:' + rpct + '%;background:' + r.c + '"></i></span></div>';
   app.innerHTML = '<div class="m2" style="padding-bottom:0;min-height:0"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">我的奖章</h2><span class="s2stars">' + ICO.medal + '<b>' + nb + ' / ' + BADGES.length + '</b></span></header></div>' +
-    '<main class="wrap"><div class="medals">' + BADGES.map(function (b) {
+    '<main class="wrap">' + rankCard + '<div class="medals">' + BADGES.map(function (b) {
       const on = !!S.badges[b.id];
       return '<div class="panel medal' + (on ? '' : ' off') + '">' + medalSVG(b, on) + '<b>' + esc(b.name) + '</b><small>' + esc(b.desc) + (on ? '<br>' + esc(S.badges[b.id]) : '') + '</small></div>';
     }).join('') + '</div><h3 style="margin:24px 0 12px">外星朋友</h3><div class="medals">' + ALIENS.map(function (a, i) {

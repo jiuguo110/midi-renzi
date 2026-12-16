@@ -66,7 +66,7 @@ function fresh() {
   return {
     v: 1, name: '', progress: 0, onboarded: false, id: kidId(), color: 0,
     settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true },
-    cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {},
+    cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {}, paint: '',
     stat: { sessions: 0, bestStreak: 0, bestCombo: 0, perfect: 0, place: 0, early: 0 },
     custom: [], edits: {}
   };
@@ -385,6 +385,38 @@ function checkBadges() {
 }
 function visitorsFor(stars) { return ALIENS.filter(function (a) { return stars >= a.thr; }); }
 function nextVisitor() { return ALIENS.filter(function (a) { return S.stars < a.thr; })[0]; }
+/* 宇航员头衔（按真实认识的字数晋升）与星座/单元完成快照 */
+const RANKS = [
+  { min: 0, name: '见习宇航员', c: '#4CC9F0' },
+  { min: 100, name: '星空探险员', c: '#3DDC97' },
+  { min: 400, name: '银河领航员', c: '#FFD23F' },
+  { min: 1000, name: '星系舰长', c: '#FF9A4D' },
+  { min: 1800, name: '宇宙开拓者', c: '#B28DFF' },
+  { min: 2500, name: '汉字总舰长', c: '#FF6B8B' }
+];
+function knownOf(k) { const cs = (k && k.cards) || {}; return Object.keys(cs).filter(function (c) { return cs[c].l > 0; }).length; }
+function rankOf(n) { let r = RANKS[0]; RANKS.forEach(function (x) { if (n >= x.min) r = x; }); return r; }
+function nextRankOf(n) { for (let i = 0; i < RANKS.length; i++) if (n < RANKS[i].min) return RANKS[i]; return null; }
+function litLessonSet() {
+  const s = {};
+  for (let i = 0; i < BASE_LESSONS; i++) {
+    const L = LESSONS[i];
+    if (L.chars.length && L.chars.every(function (c) { return lv(c) > 0; })) s[i] = 1;
+  }
+  return s;
+}
+function litUnitSet() {
+  const groups = {}, out = {};
+  for (let i = 0; i < BASE_LESSONS; i++) {
+    const L = LESSONS[i], key = L.book + '|' + L.unit;
+    if (!groups[key]) groups[key] = { bookName: L.bookName, unit: L.unit, ls: [] };
+    groups[key].ls.push(L);
+  }
+  Object.keys(groups).forEach(function (k) {
+    if (groups[k].ls.every(function (L) { return L.chars.every(function (c) { return lv(c) > 0; }); })) out[k] = groups[k];
+  });
+  return out;
+}
 
 /* ========== 读音 ========== */
 const NTTS = window.AndroidTTS || null;

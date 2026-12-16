@@ -53,29 +53,40 @@ function buildStars() {
     s.scale.set(s.bs); starLayer.addChild(s); stars.push(s);
   }
 }
-/* 火箭：窗口里坐着米迪 */
-function makeRocket() {
-  const c = new PIXI.Container();
-  const flame = new PIXI.Graphics(); c.addChild(flame);
-  const g = new PIXI.Graphics();
-  g.beginFill(0xFF5F7A); g.drawPolygon([-20, 16, -46, 50, -44, 68, -16, 48]); g.drawPolygon([20, 16, 46, 50, 44, 68, 16, 48]); g.endFill();
+/* 火箭：窗口里坐着米迪，支持切换宝箱开出的火箭涂装 */
+function drawRocketHull(g, pid) {
+  const p = paintCfg(pid);
+  g.clear();
+  g.beginFill(p.hex); g.drawPolygon([-20, 16, -46, 50, -44, 68, -16, 48]); g.drawPolygon([20, 16, 46, 50, 44, 68, 16, 48]); g.endFill();
   g.beginFill(0xF4F6FF); g.drawEllipse(0, 4, 26, 58); g.endFill();
   g.beginFill(0xC6CEF2, .8); g.drawEllipse(14, 8, 8, 44); g.endFill();
-  g.beginFill(0xFF5F7A); g.moveTo(-21, -30); g.bezierCurveTo(-19, -46, -8, -58, 0, -60); g.bezierCurveTo(8, -58, 19, -46, 21, -30); g.quadraticCurveTo(0, -37, -21, -30); g.endFill();
+  g.beginFill(p.hex); g.moveTo(-21, -30); g.bezierCurveTo(-19, -46, -8, -58, 0, -60); g.bezierCurveTo(8, -58, 19, -46, 21, -30); g.quadraticCurveTo(0, -37, -21, -30); g.endFill();
   g.beginFill(0xFFB830); g.drawRoundedRect(-24, 30, 48, 7, 3.5); g.endFill();
   g.beginFill(0x6C75B8); g.drawRoundedRect(-13, 58, 26, 9, 4); g.endFill();
-  g.beginFill(0xE04E66); g.drawRoundedRect(-3.5, 34, 7, 32, 3.5); g.endFill();
+  g.beginFill(p.dhex); g.drawRoundedRect(-3.5, 34, 7, 32, 3.5); g.endFill();
   g.lineStyle(5, 0x9AA6E0); g.beginFill(0x6FE3C4); g.drawCircle(0, -6, 15); g.endFill(); g.lineStyle(0);
   g.beginFill(0xFF8FB1, .8); g.drawEllipse(-9, 0, 2.8, 1.7); g.drawEllipse(9, 0, 2.8, 1.7); g.endFill();
   g.lineStyle(1.8, 0x1B1F3B); g.moveTo(-3.2, 1.5); g.quadraticCurveTo(0, 4.5, 3.2, 1.5); g.lineStyle(0);
   g.beginFill(0xFFFFFF, .55); g.drawEllipse(-6, -14, 4.5, 2.6); g.endFill();
+}
+function makeRocket() {
+  const c = new PIXI.Container();
+  const flame = new PIXI.Graphics(); c.addChild(flame);
+  const g = new PIXI.Graphics();
+  const pid = (S && S.paint) || '';
+  drawRocketHull(g, pid);
   c.addChild(g);
   const eyes = new PIXI.Graphics();
   eyes.beginFill(0x1B1F3B); eyes.drawEllipse(-5, 0, 2.8, 3.8); eyes.drawEllipse(5, 0, 2.8, 3.8); eyes.endFill();
   eyes.beginFill(0xFFFFFF); eyes.drawCircle(-4, -1.6, 1.1); eyes.drawCircle(6, -1.6, 1.1); eyes.endFill();
   eyes.position.set(0, -6); c.addChild(eyes);
-  c.flame = flame; c.eyes = eyes;
+  c.flame = flame; c.eyes = eyes; c.hull = g; c.paintId = pid;
   return c;
+}
+function rocketPaint() {
+  if (!rocket || !rocket.hull) return;
+  const pid = (S && S.paint) || '';
+  if (rocket.paintId !== pid) { drawRocketHull(rocket.hull, pid); rocket.paintId = pid; }
 }
 function drawFlame(f, p) {
   f.clear();
@@ -161,6 +172,7 @@ function showAliens(on) {
 }
 function engineScene(name) {
   if (!FX.ok) return;
+  rocketPaint();
   rocketMode(name === 'home' ? 'hide' : name === 'session' ? 'session' : name === 'done' ? 'done' : 'hide');
   showAliens(name === 'home' || name === 'done' || name === 'map' || name === 'badges');
 }

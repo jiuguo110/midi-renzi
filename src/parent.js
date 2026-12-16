@@ -279,7 +279,7 @@ const ACT = {
   pdel: function (el) {
     const i = +el.getAttribute('data-i'), k = W.kids[i];
     confirmBox('删除“' + kidName(k) + '”的账号？TA 的星星、进度和收藏都会删掉，不能撤回。删除前可以先复制 TA 的备份码。', '删除', function () { removeKid(i); showParent('kids'); toast('已删除'); });
-  }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
+  }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, paint: paintIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },

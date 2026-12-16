@@ -70,14 +70,14 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - 一年级孩子不识字也能玩：每一屏米迪都会说话（`buddy()` 加 `speak()`），主按钮大，放在右下角。
 - 答错不扣星、不出现红叉：被点的晃一晃，正确的发光，孩子点对了才继续。
 - 孩子能点的按钮至少 88px（`edge_cases.py` 会检查）。
-- `.tr`、`.s2`、`.tpick`、`.bpick`、`.mcheck`、`.jnote` 这类短类名、`data-a` 动作名（如 `mprior`、`jmaster`、`jskip`、`jplace`、`catchup`），曾经撞过名（`.tr` 宝箱和进度条、`tpick` 测验和“米迪认错了”）。新增前先 `grep` 一下。
+- `.tr`、`.s2`、`.tpick`、`.bpick`、`.mcheck`、`.jnote`、`.fpill`、`.rtag`、`.rankcard`、`.achc` 这类短类名、`data-a` 动作名（如 `mprior`、`jmaster`、`jskip`、`jplace`、`catchup`、`paint`），曾经撞过名（`.tr` 宝箱和进度条、`tpick` 测验和“米迪认错了”）。新增前先 `grep` 一下。
 - 手指描一描：`traceCov()` 返回 `{ cov, cell, done, prog }`，用 8×8 分格 + 2% 手指容差判定（`cov >= 0.85 && cell >= 0.9`），防止漏掉整笔就提前判完成。
 - 流畅度：太空背景限 30 帧、分辨率 1、关抗锯齿；CSS 循环动画只动 `transform` 和 `opacity`，不要用 `box-shadow` 或 `filter` 做循环动画。
 
 ## 数据和存档
 
 - 存档是一个 JSON 字符串，安卓里存在 `AndroidStore`（SharedPreferences），网页里存在 `localStorage` 的 `midi-renzi-v1`。
-- 格式（2.1 起）：`{v:2, cur, kids:[孩子1, 孩子2…]}`。`S` 是当前孩子，`W` 是整个存档，`save()` 会把 `S` 写回 `W.kids[W.cur]`。
+- 格式（2.1 起）：`{v:2, cur, kids:[孩子1, 孩子2…]}`。`S` 是当前孩子，`W` 是整个存档，`save()` 会把 `S` 写回 `W.kids[W.cur]`。`S.paint` 存当前装备的火箭涂装 ID（空字符串为默认红白火箭），换涂装时同时重绘首页小火箭和 PixiJS 飞船。
 - 老格式（只有一个孩子）在 `load()` 里自动升级成第一个孩子，**改存档结构时必须保证老存档能升级**，并用 `accounts.py`、`three_days.py` 验证。
 - 2.1 的存档装回 2.0 或更早的版本会读不出进度。
 - 复习等级 0–6，间隔 `[0,1,2,4,7,15,30]` 天。新字优先从当前选定的课 `S.progress`（含预习下一课）+ 摸底标“不认识”的字（`k.l===0 && k.p`）+ 自定义字组出；往后跳课时弹窗三选一（设满级星球 / 先跳过 / 快速摸底），往回调到已全部点亮的课会自动暂停 `autoAdvance`；“多学”和“提前探险”不改课本进度。

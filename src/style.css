@@ -643,6 +643,24 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .mcheck span{display:flex;flex-direction:column;gap:2px}
 .jnote{padding:12px 14px;border-radius:14px;background:rgba(255,210,63,.09);border:1.5px solid rgba(255,210,63,.32);display:flex;flex-direction:column;gap:10px}
 .jnote p{margin:0;font-size:15px;line-height:1.45}
+/* ---------- 成就感：连胜火苗、头衔、高光卡 ---------- */
+.fpill{display:flex;align-items:center;gap:4px;background:#2C2254;border:3px solid #FF7A3D;border-radius:999px;padding:6px 14px 6px 8px;font-size:22px;font-weight:900;color:#FFD23F}
+.fpill svg{width:26px;height:26px}
+@media (max-width:520px){.h2top .me{gap:8px}.spill{font-size:22px;padding:5px 12px 5px 8px}.spill svg{width:24px;height:24px}.fpill{font-size:17px;padding:5px 10px 5px 6px}.fpill svg{width:20px;height:20px}}
+.rtag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#151A4F;background:var(--rc,#4CC9F0)}
+.rtag.big{font-size:16px;padding:4px 14px}
+.rankcard{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.rankcard .rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.rankcard .rsub{margin:6px 0 0;font-size:15px;color:var(--muted)}
+.rankcard .rsub b{color:#fff}
+.rankcard .rnext{font-size:14px;font-weight:700;color:#FFD23F}
+.achlist{width:min(94vw,540px);display:flex;flex-direction:column;gap:10px}
+.achc{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:22px;background:#232A6E;border:3px solid #FFD23F;text-align:left}
+.achc svg{width:40px;height:40px;flex:none}
+.achc b{display:block;font-size:19px;color:#FFD23F}.achc small{display:block;font-size:14px;color:#C9CFF5;margin-top:2px}
+.achc.mint{border-color:#3DDC97;background:#1A3550}.achc.mint b{color:#3DDC97}.achc.mint svg{background:#3DDC97;border-radius:50%;padding:6px;box-sizing:border-box}
+.achc.unit{border-color:#B28DFF;background:#2B205E}.achc.unit b{color:#FFE27A}
+.achc.gold{border-color:#FFD23F;background:#36295A}
 /* ---------- 小测验 ---------- */
 .dock{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tkinds{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

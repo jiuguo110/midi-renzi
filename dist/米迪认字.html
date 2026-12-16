@@ -651,6 +651,24 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .mcheck span{display:flex;flex-direction:column;gap:2px}
 .jnote{padding:12px 14px;border-radius:14px;background:rgba(255,210,63,.09);border:1.5px solid rgba(255,210,63,.32);display:flex;flex-direction:column;gap:10px}
 .jnote p{margin:0;font-size:15px;line-height:1.45}
+/* ---------- 成就感：连胜火苗、头衔、高光卡 ---------- */
+.fpill{display:flex;align-items:center;gap:4px;background:#2C2254;border:3px solid #FF7A3D;border-radius:999px;padding:6px 14px 6px 8px;font-size:22px;font-weight:900;color:#FFD23F}
+.fpill svg{width:26px;height:26px}
+@media (max-width:520px){.h2top .me{gap:8px}.spill{font-size:22px;padding:5px 12px 5px 8px}.spill svg{width:24px;height:24px}.fpill{font-size:17px;padding:5px 10px 5px 6px}.fpill svg{width:20px;height:20px}}
+.rtag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#151A4F;background:var(--rc,#4CC9F0)}
+.rtag.big{font-size:16px;padding:4px 14px}
+.rankcard{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.rankcard .rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.rankcard .rsub{margin:6px 0 0;font-size:15px;color:var(--muted)}
+.rankcard .rsub b{color:#fff}
+.rankcard .rnext{font-size:14px;font-weight:700;color:#FFD23F}
+.achlist{width:min(94vw,540px);display:flex;flex-direction:column;gap:10px}
+.achc{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:22px;background:#232A6E;border:3px solid #FFD23F;text-align:left}
+.achc svg{width:40px;height:40px;flex:none}
+.achc b{display:block;font-size:19px;color:#FFD23F}.achc small{display:block;font-size:14px;color:#C9CFF5;margin-top:2px}
+.achc.mint{border-color:#3DDC97;background:#1A3550}.achc.mint b{color:#3DDC97}.achc.mint svg{background:#3DDC97;border-radius:50%;padding:6px;box-sizing:border-box}
+.achc.unit{border-color:#B28DFF;background:#2B205E}.achc.unit b{color:#FFE27A}
+.achc.gold{border-color:#FFD23F;background:#36295A}
 /* ---------- 小测验 ---------- */
 .dock{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tkinds{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -4790,9 +4808,23 @@ function planetSVG(cls) {
     '<path d="M30 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM206 150l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#fff"/></svg>';
 }
 
-/* 小图标 */
+/* 小图标与火箭涂装 */
+const PAINTS = {
+  '': { main: '#FF5F7A', dark: '#E04E66', hex: 0xFF5F7A, dhex: 0xE04E66 },
+  'paint-mint': { main: '#3DDC97', dark: '#1FA971', hex: 0x3DDC97, dhex: 0x1FA971 },
+  'paint-gold': { main: '#FFD23F', dark: '#D99B00', hex: 0xFFD23F, dhex: 0xD99B00 },
+  'paint-purple': { main: '#B28DFF', dark: '#8459E0', hex: 0xB28DFF, dhex: 0x8459E0 },
+  'paint-pink': { main: '#FF8FB1', dark: '#E05A88', hex: 0xFF8FB1, dhex: 0xE05A88 },
+  'paint-sky': { main: '#4CC9F0', dark: '#2196C4', hex: 0x4CC9F0, dhex: 0x2196C4 },
+  'paint-flame': { main: '#FF7A3D', dark: '#D44D13', hex: 0xFF7A3D, dhex: 0xD44D13 }
+};
+function paintCfg(id) { return PAINTS[id] || PAINTS['']; }
+function rocketIconSVG(id) {
+  const p = paintCfg(id);
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 26l-6 4 2-8zM28 26l6 4-2-8z" fill="' + p.main + '"/><path d="M20 3c7 6 9 14 7 24H13c-2-10 0-18 7-24z" fill="#F4F6FF"/><path d="M20 3c3.5 3 5.5 7 6.4 12H13.6C14.5 10 16.5 6 20 3z" fill="' + p.main + '"/><circle cx="20" cy="17" r="4.5" fill="#45E3B5" stroke="#9AA6E0" stroke-width="2"/><path d="M15 28h10l-2 7h-6z" fill="#FFB830"/></svg>';
+}
 const SPK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-const ROCKET_IC = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 26l-6 4 2-8zM28 26l6 4-2-8z" fill="#FF5F7A"/><path d="M20 3c7 6 9 14 7 24H13c-2-10 0-18 7-24z" fill="#F4F6FF"/><circle cx="20" cy="16" r="4.5" fill="#45E3B5" stroke="#9AA6E0" stroke-width="2"/><path d="M15 28h10l-2 7h-6z" fill="#FFB830"/></svg>';
+const ROCKET_IC = rocketIconSVG('');
 const PLANET_IC = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11" fill="#FF9A6A"/><ellipse cx="20" cy="21" rx="18" ry="5" fill="none" stroke="#FFD54A" stroke-width="2.5" transform="rotate(-15 20 21)"/></svg>';
 const LOGO = '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2B2F7A"/><circle cx="32" cy="32" r="30" fill="none" stroke="#FFD54A" stroke-width="3"/><path d="M24 40l-7 5 3-10zM40 40l7 5-3-10z" fill="#FF5F7A"/><path d="M32 10c9 8 11 18 8 31H24c-3-13-1-23 8-31z" fill="#F4F6FF"/><circle cx="32" cy="25" r="6" fill="#45E3B5" stroke="#9AA6E0" stroke-width="2.5"/><circle cx="30" cy="24" r="1.3" fill="#1B1F3B"/><circle cx="34" cy="24" r="1.3" fill="#1B1F3B"/><path d="M26 43h12l-3 9h-6z" fill="#FFB830"/></svg>';
 
@@ -4864,7 +4896,7 @@ function fresh() {
   return {
     v: 1, name: '', progress: 0, onboarded: false, id: kidId(), color: 0,
     settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true },
-    cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {},
+    cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {}, paint: '',
     stat: { sessions: 0, bestStreak: 0, bestCombo: 0, perfect: 0, place: 0, early: 0 },
     custom: [], edits: {}
   };
@@ -5183,6 +5215,38 @@ function checkBadges() {
 }
 function visitorsFor(stars) { return ALIENS.filter(function (a) { return stars >= a.thr; }); }
 function nextVisitor() { return ALIENS.filter(function (a) { return S.stars < a.thr; })[0]; }
+/* 宇航员头衔（按真实认识的字数晋升）与星座/单元完成快照 */
+const RANKS = [
+  { min: 0, name: '见习宇航员', c: '#4CC9F0' },
+  { min: 100, name: '星空探险员', c: '#3DDC97' },
+  { min: 400, name: '银河领航员', c: '#FFD23F' },
+  { min: 1000, name: '星系舰长', c: '#FF9A4D' },
+  { min: 1800, name: '宇宙开拓者', c: '#B28DFF' },
+  { min: 2500, name: '汉字总舰长', c: '#FF6B8B' }
+];
+function knownOf(k) { const cs = (k && k.cards) || {}; return Object.keys(cs).filter(function (c) { return cs[c].l > 0; }).length; }
+function rankOf(n) { let r = RANKS[0]; RANKS.forEach(function (x) { if (n >= x.min) r = x; }); return r; }
+function nextRankOf(n) { for (let i = 0; i < RANKS.length; i++) if (n < RANKS[i].min) return RANKS[i]; return null; }
+function litLessonSet() {
+  const s = {};
+  for (let i = 0; i < BASE_LESSONS; i++) {
+    const L = LESSONS[i];
+    if (L.chars.length && L.chars.every(function (c) { return lv(c) > 0; })) s[i] = 1;
+  }
+  return s;
+}
+function litUnitSet() {
+  const groups = {}, out = {};
+  for (let i = 0; i < BASE_LESSONS; i++) {
+    const L = LESSONS[i], key = L.book + '|' + L.unit;
+    if (!groups[key]) groups[key] = { bookName: L.bookName, unit: L.unit, ls: [] };
+    groups[key].ls.push(L);
+  }
+  Object.keys(groups).forEach(function (k) {
+    if (groups[k].ls.every(function (L) { return L.chars.every(function (c) { return lv(c) > 0; }); })) out[k] = groups[k];
+  });
+  return out;
+}
 
 /* ========== 读音 ========== */
 const NTTS = window.AndroidTTS || null;
@@ -5351,29 +5415,40 @@ function buildStars() {
     s.scale.set(s.bs); starLayer.addChild(s); stars.push(s);
   }
 }
-/* 火箭：窗口里坐着米迪 */
-function makeRocket() {
-  const c = new PIXI.Container();
-  const flame = new PIXI.Graphics(); c.addChild(flame);
-  const g = new PIXI.Graphics();
-  g.beginFill(0xFF5F7A); g.drawPolygon([-20, 16, -46, 50, -44, 68, -16, 48]); g.drawPolygon([20, 16, 46, 50, 44, 68, 16, 48]); g.endFill();
+/* 火箭：窗口里坐着米迪，支持切换宝箱开出的火箭涂装 */
+function drawRocketHull(g, pid) {
+  const p = paintCfg(pid);
+  g.clear();
+  g.beginFill(p.hex); g.drawPolygon([-20, 16, -46, 50, -44, 68, -16, 48]); g.drawPolygon([20, 16, 46, 50, 44, 68, 16, 48]); g.endFill();
   g.beginFill(0xF4F6FF); g.drawEllipse(0, 4, 26, 58); g.endFill();
   g.beginFill(0xC6CEF2, .8); g.drawEllipse(14, 8, 8, 44); g.endFill();
-  g.beginFill(0xFF5F7A); g.moveTo(-21, -30); g.bezierCurveTo(-19, -46, -8, -58, 0, -60); g.bezierCurveTo(8, -58, 19, -46, 21, -30); g.quadraticCurveTo(0, -37, -21, -30); g.endFill();
+  g.beginFill(p.hex); g.moveTo(-21, -30); g.bezierCurveTo(-19, -46, -8, -58, 0, -60); g.bezierCurveTo(8, -58, 19, -46, 21, -30); g.quadraticCurveTo(0, -37, -21, -30); g.endFill();
   g.beginFill(0xFFB830); g.drawRoundedRect(-24, 30, 48, 7, 3.5); g.endFill();
   g.beginFill(0x6C75B8); g.drawRoundedRect(-13, 58, 26, 9, 4); g.endFill();
-  g.beginFill(0xE04E66); g.drawRoundedRect(-3.5, 34, 7, 32, 3.5); g.endFill();
+  g.beginFill(p.dhex); g.drawRoundedRect(-3.5, 34, 7, 32, 3.5); g.endFill();
   g.lineStyle(5, 0x9AA6E0); g.beginFill(0x6FE3C4); g.drawCircle(0, -6, 15); g.endFill(); g.lineStyle(0);
   g.beginFill(0xFF8FB1, .8); g.drawEllipse(-9, 0, 2.8, 1.7); g.drawEllipse(9, 0, 2.8, 1.7); g.endFill();
   g.lineStyle(1.8, 0x1B1F3B); g.moveTo(-3.2, 1.5); g.quadraticCurveTo(0, 4.5, 3.2, 1.5); g.lineStyle(0);
   g.beginFill(0xFFFFFF, .55); g.drawEllipse(-6, -14, 4.5, 2.6); g.endFill();
+}
+function makeRocket() {
+  const c = new PIXI.Container();
+  const flame = new PIXI.Graphics(); c.addChild(flame);
+  const g = new PIXI.Graphics();
+  const pid = (S && S.paint) || '';
+  drawRocketHull(g, pid);
   c.addChild(g);
   const eyes = new PIXI.Graphics();
   eyes.beginFill(0x1B1F3B); eyes.drawEllipse(-5, 0, 2.8, 3.8); eyes.drawEllipse(5, 0, 2.8, 3.8); eyes.endFill();
   eyes.beginFill(0xFFFFFF); eyes.drawCircle(-4, -1.6, 1.1); eyes.drawCircle(6, -1.6, 1.1); eyes.endFill();
   eyes.position.set(0, -6); c.addChild(eyes);
-  c.flame = flame; c.eyes = eyes;
+  c.flame = flame; c.eyes = eyes; c.hull = g; c.paintId = pid;
   return c;
+}
+function rocketPaint() {
+  if (!rocket || !rocket.hull) return;
+  const pid = (S && S.paint) || '';
+  if (rocket.paintId !== pid) { drawRocketHull(rocket.hull, pid); rocket.paintId = pid; }
 }
 function drawFlame(f, p) {
   f.clear();
@@ -5459,6 +5534,7 @@ function showAliens(on) {
 }
 function engineScene(name) {
   if (!FX.ok) return;
+  rocketPaint();
   rocketMode(name === 'home' ? 'hide' : name === 'session' ? 'session' : name === 'done' ? 'done' : 'hide');
   showAliens(name === 'home' || name === 'done' || name === 'map' || name === 'badges');
 }
@@ -5663,7 +5739,8 @@ const ICO = {
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   sky: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2" fill="#FFD23F"/><circle cx="17" cy="5" r="1.6" fill="#FFD23F"/><circle cx="12" cy="13" r="2.4" fill="#FFD23F"/><circle cx="19" cy="17" r="1.8" fill="#FFD23F"/><circle cx="5" cy="18" r="1.4" fill="#FFD23F"/><path d="M6 7l6 6 5-8M12 13l7 4M12 13l-7 5" stroke="#FFE9A8" stroke-width="1" opacity=".7"/></svg>',
   quiz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3" stroke="#C9BFF0" stroke-width="2" stroke-linecap="round"/><path d="M5 4h12l-2.5 4L17 12H5z" fill="#FF8FB1" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10" cy="8" r="1.6" fill="#fff"/></svg>',
-  medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z" fill="#4CC9F0"/><circle cx="12" cy="15" r="6.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z" fill="#fff"/></svg>'
+  medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z" fill="#4CC9F0"/><circle cx="12" cy="15" r="6.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z" fill="#fff"/></svg>',
+  fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c.7 3.8-1.4 6-3 7.8C7.6 11.8 6.5 13.7 6.5 16a5.5 5.5 0 0011 0c0-3.3-2-5.7-3.2-7.4-.2 1.6-.9 2.6-1.9 3.2.4-2.5 1.1-5.9.1-9.8z" fill="#FF7A3D"/><path d="M12 12.2c-1.5 1.5-2.5 2.6-2.5 4.3a2.5 2.5 0 005 0c0-1.6-1.1-2.8-2.5-4.3z" fill="#FFD23F"/></svg>'
 };
 function stationsHTML(state) {
   // state: 0..4 已完成的站数；当前站 = state
@@ -5674,7 +5751,7 @@ function stationsHTML(state) {
       const cls = i < state ? 'done' : i === state ? 'now' : '';
       return '<div class="stn p' + i + ' ' + cls + '"><span class="ball">' + (i < state ? ICO.check : x[1]) + '</span><b>' + x[0] + '</b></div>';
     }).join('') +
-    (state < 4 ? '<span class="rk p' + state + '" aria-hidden="true">' + ROCKET_IC + '</span>' : '') + '</div>';
+    (state < 4 ? '<span class="rk p' + state + '" aria-hidden="true">' + rocketIconSVG(S && S.paint) + '</span>' : '') + '</div>';
 }
 function homeSay() { const b = $('#hsay'); if (b) speak(b.getAttribute('data-say')); }
 function showHome() {
@@ -5701,9 +5778,10 @@ function showHome() {
   const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
-  const xp0 = done ? extraPlan() : null;
+  const xp0 = done ? extraPlan() : null, sk = streakNow();
   app.innerHTML = '<main class="h2">' +
-    '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><span class="spill">' + ICO.star + '<b>' + S.stars + '</b></span></div>' +
+    '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><span class="spill">' + ICO.star + '<b>' + S.stars + '</b></span>' +
+    (sk >= 1 ? '<span class="fpill" aria-label="连续打卡 ' + sk + ' 天">' + ICO.fire + '<b>' + sk + '天</b></span>' : '') + '</div>' +
     '<button class="pbtn" data-a="parent" aria-label="家长区">' + ICO.lock + '家长</button></header>' +
     '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + wearHat(mascotSVG(mood)) + '</button>' +
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
@@ -5721,7 +5799,8 @@ function showHome() {
 /* ---------- 谁在学习：切换孩子 ---------- */
 function showWho() {
   modal('<h3>谁在学习？</h3><div class="whogrid">' + W.kids.map(function (k, i) {
-    return '<button class="whok' + (i === W.cur ? ' on' : '') + '" data-a="pickkid" data-i="' + i + '">' + kidAva(k, 'big') + '<b>' + esc(kidName(k)) + '</b><small>' + ICO.star + (k.stars || 0) + '</small></button>';
+    const r = rankOf(knownOf(k));
+    return '<button class="whok' + (i === W.cur ? ' on' : '') + '" data-a="pickkid" data-i="' + i + '">' + kidAva(k, 'big') + '<b>' + esc(kidName(k)) + '</b><span class="rtag" style="--rc:' + r.c + '">' + esc(r.name) + '</span><small>' + ICO.star + (k.stars || 0) + '</small></button>';
   }).join('') + '<button class="whok add" data-a="addkid">' + '<span class="ava big plus">＋</span><b>添加小朋友</b><small>需要家长</small></button></div>' +
     '<div class="row"><button class="btn ghost" data-a="mclose">关闭</button></div>', true);
 }
@@ -5732,6 +5811,13 @@ function pickKid(el) {
 }
 function newKidFlow() { addKid(); showWelcome(); }
 function wearIt(el) { const h = el.getAttribute('data-h'); S.hat = S.hat === h ? '' : h; save(); showFriends(); if (screen === 'home') { const m = $('.mascot-btn'); if (m) m.innerHTML = wearHat(mascotSVG('happy')); } }
+function paintIt(el) {
+  const p = el.getAttribute('data-p');
+  S.paint = S.paint === p ? '' : p; save();
+  if (typeof rocketPaint === 'function') rocketPaint();
+  showFriends();
+  if (screen === 'home') { const r = $('.rk'); if (r) r.innerHTML = rocketIconSVG(S.paint); }
+}
 function showFriends() {
   const got = visitorsFor(S.stars), nv = nextVisitor();
   modal('<h3>外星朋友</h3><div class="fgrid">' + ALIENS.map(function (a, i) {
@@ -5740,14 +5826,18 @@ function showFriends() {
   }).join('') + '</div>' + (nv ? '<p class="muted">再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客啦！</p>' : '') +
     '<h3>宝箱收藏 <small class="muted">' + (S.treasure || []).length + ' / ' + TREASURE.length + '</small></h3><div class="tgrid">' + TREASURE.map(function (t) {
       const has = (S.treasure || []).indexOf(t.id) >= 0;
-      return has ? '<button class="tr' + (S.hat === t.id ? ' on' : '') + '"' + (t.k === 'hat' ? ' data-a="wear" data-h="' + t.id + '"' : '') + ' aria-label="' + esc(t.name) + '">' + treasureSVG(t) + '<small>' + esc(t.name) + (t.k === 'hat' ? (S.hat === t.id ? '（戴着）' : '（点我戴上）') : '') + '</small></button>'
+      const isHat = t.k === 'hat', isPaint = t.k === 'paint';
+      const on = (isHat && S.hat === t.id) || (isPaint && S.paint === t.id);
+      const attr = isHat ? ' data-a="wear" data-h="' + t.id + '"' : isPaint ? ' data-a="paint" data-p="' + t.id + '"' : '';
+      const tip = isHat ? (on ? '（戴着）' : '（点我戴上）') : isPaint ? (on ? '（用着）' : '（点我换上）') : '';
+      return has ? '<button class="tr' + (on ? ' on' : '') + '"' + attr + ' aria-label="' + esc(t.name) + '">' + treasureSVG(t) + '<small>' + esc(t.name) + tip + '</small></button>'
         : '<span class="tr no" aria-label="还没开到">？</span>';
     }).join('') + '</div><div class="row"><button class="btn go" data-a="mclose">好的</button></div>', true);
 }
 
 /* ---------- 任务 ---------- */
 function newSession(mode, steps) {
-  return { mode: mode, steps: steps, i: 0, stars: 0, combo: 0, best: 0, answers: 0, correct: 0, newDone: [], grew: [], wrong: [], t0: Date.now(), startStars: S.stars, placeKnown: 0 };
+  return { mode: mode, steps: steps, i: 0, stars: 0, combo: 0, best: 0, answers: 0, correct: 0, newDone: [], grew: [], wrong: [], conquered: [], t0: Date.now(), startStars: S.stars, startKnown: knownCount(), litL0: litLessonSet(), litU0: litUnitSet(), placeKnown: 0 };
 }
 function countdown(cb) {
   const ov = document.createElement('div'); ov.className = 'count3'; document.body.appendChild(ov);
@@ -6009,7 +6099,12 @@ function result(st, ok) {
     k.w++; session.combo = 0; session.comboMsg = '';
     if (session.wrong.indexOf(st.c) < 0) session.wrong.push(st.c);
   }
-  if (st.g) { grade(st.c, ok); if (ok && session.grew.indexOf(st.c) < 0) session.grew.push(st.c); }
+  if (st.g) {
+    const prevLv = k.l;
+    grade(st.c, ok);
+    if (ok && session.grew.indexOf(st.c) < 0) session.grew.push(st.c);
+    if (ok && k.w >= 2 && k.l > prevLv && k.l >= 3 && session.wrong.indexOf(st.c) < 0 && session.conquered.indexOf(st.c) < 0) session.conquered.push(st.c);
+  }
   if (st.fin && learnNew(st.c)) { session.newDone.push(st.c); session.stars++; S.stars++; }
   if (session.mode === 'test' && !(st.c in session.tres)) session.tres[st.c] = ok;
   if (!ok && !st.r) {
@@ -6333,11 +6428,14 @@ const TREASURE = [
   { id: 'hat-crown', k: 'hat', name: '金色王冠', c: '#FFD23F' }, { id: 'hat-party', k: 'hat', name: '派对小帽', c: '#FF6B8B' },
   { id: 'hat-cap', k: 'hat', name: '蓝色鸭舌帽', c: '#4CC9F0' }, { id: 'hat-flower', k: 'hat', name: '头顶小花', c: '#FF8FB1' },
   { id: 'hat-wizard', k: 'hat', name: '魔法师帽', c: '#8E7CC3' }, { id: 'hat-chef', k: 'hat', name: '厨师帽', c: '#FFFFFF' },
+  { id: 'hat-cat', k: 'hat', name: '猫耳发箍', c: '#FF8FB1' }, { id: 'hat-halo', k: 'hat', name: '星星光环', c: '#FFD23F' },
   { id: 'stk-heart', k: 'sticker', name: '爱心贴纸', c: '#FF6B8B' }, { id: 'stk-moon', k: 'sticker', name: '月亮贴纸', c: '#F5A623' },
   { id: 'stk-comet', k: 'sticker', name: '彗星贴纸', c: '#4CC9F0' }, { id: 'stk-planet', k: 'sticker', name: '星球贴纸', c: '#B28DFF' },
   { id: 'stk-sun', k: 'sticker', name: '太阳贴纸', c: '#FFB000' }, { id: 'stk-rainbow', k: 'sticker', name: '彩虹贴纸', c: '#3DDC97' },
+  { id: 'stk-rocket', k: 'sticker', name: '小火箭贴纸', c: '#FF5F7A' }, { id: 'stk-ufo', k: 'sticker', name: '飞碟贴纸', c: '#4CC9F0' },
   { id: 'paint-mint', k: 'paint', name: '薄荷绿火箭', c: '#3DDC97' }, { id: 'paint-gold', k: 'paint', name: '金色火箭', c: '#FFD23F' },
-  { id: 'paint-purple', k: 'paint', name: '紫色火箭', c: '#B28DFF' }, { id: 'paint-pink', k: 'paint', name: '粉色火箭', c: '#FF8FB1' }
+  { id: 'paint-purple', k: 'paint', name: '紫色火箭', c: '#B28DFF' }, { id: 'paint-pink', k: 'paint', name: '粉色火箭', c: '#FF8FB1' },
+  { id: 'paint-sky', k: 'paint', name: '天蓝号火箭', c: '#4CC9F0' }, { id: 'paint-flame', k: 'paint', name: '烈焰橙火箭', c: '#FF7A3D' }
 ];
 function hatSVG(id) {
   const t = TREASURE.filter(function (x) { return x.id === id; })[0]; if (!t) return '';
@@ -6348,6 +6446,8 @@ function hatSVG(id) {
   if (id === 'hat-flower') return '<svg viewBox="0 0 60 40"><g fill="' + c + '" stroke="#fff" stroke-width="2"><circle cx="30" cy="12" r="7"/><circle cx="20" cy="20" r="7"/><circle cx="40" cy="20" r="7"/><circle cx="24" cy="31" r="7"/><circle cx="36" cy="31" r="7"/></g><circle cx="30" cy="23" r="6" fill="#FFD23F"/></svg>';
   if (id === 'hat-wizard') return '<svg viewBox="0 0 60 40"><path d="M8 38h44L34 2z" fill="' + c + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 20l1.5 3 3.3.4-2.4 2.2.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.2 3.3-.4z" fill="#FFD23F"/></svg>';
   if (id === 'hat-chef') return '<svg viewBox="0 0 60 40"><path d="M16 38V24a10 10 0 018-16 10 10 0 0112 0 10 10 0 018 16v14z" fill="#fff" stroke="#C9CFF5" stroke-width="2.5"/></svg>';
+  if (id === 'hat-cat') return '<svg viewBox="0 0 60 40"><path d="M10 34Q30 16 50 34" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/><path d="M14 28L12 8l13 13zM46 28L48 8L35 21z" fill="' + c + '" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
+  if (id === 'hat-halo') return '<svg viewBox="0 0 60 40"><ellipse cx="30" cy="22" rx="22" ry="7" fill="none" stroke="' + c + '" stroke-width="4.5"/><path d="M30 6l1.8 4 4.2.5-3.1 2.8.8 4.2-3.7-2-3.7 2 .8-4.2-3.1-2.8 4.2-.5z" fill="#fff"/></svg>';
   return '';
 }
 function treasureSVG(t) {
@@ -6355,7 +6455,9 @@ function treasureSVG(t) {
   if (t.k === 'paint') return '<svg viewBox="0 0 24 30"><path d="M12 1c3.5 2.5 5.5 7 5.5 11.5L15 18H9l-2.5-5.5C6.5 8 8.5 3.5 12 1z" fill="' + t.c + '" stroke="#fff" stroke-width="1"/><circle cx="12" cy="9" r="2.4" fill="#4CC9F0" stroke="#fff" stroke-width=".8"/><path d="M9 18l-4 4 1.5-7M15 18l4 4-1.5-7" fill="#FF6B6B"/><path d="M10 18l2 7 2-7z" fill="#FFD23F"/></svg>';
   const sh = { 'stk-heart': '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>', 'stk-moon': '<path d="M15 3A9 9 0 1 0 21 15A7 7 0 0 1 15 3z"/>', 'stk-comet': '<circle cx="15" cy="9" r="5"/><path d="M11 12L3 20M12 14l-5 7M9 10l-6 5" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
     'stk-planet': '<circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="13" rx="11" ry="3" fill="none" stroke="#fff" stroke-width="1.5"/>', 'stk-sun': '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
-    'stk-rainbow': '<path d="M3 17a9 9 0 0118 0" fill="none" stroke="#FF6B6B" stroke-width="2.5"/><path d="M6 17a6 6 0 0112 0" fill="none" stroke="#FFD23F" stroke-width="2.5"/><path d="M9 17a3 3 0 016 0" fill="none" stroke="#3DDC97" stroke-width="2.5"/>' };
+    'stk-rainbow': '<path d="M3 17a9 9 0 0118 0" fill="none" stroke="#FF6B6B" stroke-width="2.5"/><path d="M6 17a6 6 0 0112 0" fill="none" stroke="#FFD23F" stroke-width="2.5"/><path d="M9 17a3 3 0 016 0" fill="none" stroke="#3DDC97" stroke-width="2.5"/>',
+    'stk-rocket': '<path d="M12 3c3 2.5 4 6 3.5 11H8.5C8 9 9 5.5 12 3z"/><path d="M8.5 14l-3 3 1-4.5M15.5 14l3 3-1-4.5" fill="#FFD23F"/><circle cx="12" cy="9.5" r="1.8" fill="#fff"/>',
+    'stk-ufo': '<ellipse cx="12" cy="13.5" rx="8" ry="3.2"/><path d="M7.5 12a4.5 4.5 0 019 0z" fill="#FFD23F"/>' };
   return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#fff" opacity=".95"/><g fill="' + t.c + '">' + (sh[t.id] || '') + '</g></svg>';
 }
 function drawTreasure() {
@@ -6373,8 +6475,10 @@ function openChest() {
   const p = fxPoint(b); fxBoom(p.x, p.y, true);
   const t = session && session.prize; if (!t) return;
   if (t.k === 'hat') { S.hat = t.id; save(); const m = $('.bmidi'); if (m) m.innerHTML = wearHat(mascotSVG('joy')); }
+  if (t.k === 'paint') { S.paint = t.id; save(); if (typeof rocketPaint === 'function') rocketPaint(); }
   const r = $('#prize');
-  if (r) r.innerHTML = '<div class="prize">' + treasureSVG(t) + '<b>' + esc(t.name) + '</b>' + (t.k === 'hat' ? '<small>米迪戴上啦！</small>' : '<small>收进宝箱收藏</small>') + '</div>';
+  const note = t.k === 'hat' ? '米迪戴上啦！' : t.k === 'paint' ? '火箭换上新涂装啦！' : '收进宝箱收藏';
+  if (r) r.innerHTML = '<div class="prize">' + treasureSVG(t) + '<b>' + esc(t.name) + '</b><small>' + note + '</small></div>';
   buddyMood('joy', '哇！是' + esc(t.name) + '！<br><small>明天还有新惊喜</small>');
   speak('哇！是' + t.name + '！');
 }
@@ -6411,6 +6515,16 @@ function finish() {
   const badges = checkBadges();
   save();
   const newVis = visitorsFor(S.stars).slice(visitorsFor(session.startStars).length);
+  const litL1 = litLessonSet(), litU1 = litUnitSet();
+  const newUnits = Object.keys(litU1).filter(function (k) { return !session.litU0[k]; }).map(function (k) { return litU1[k]; }).slice(0, 2);
+  const newLessons = Object.keys(litL1).filter(function (i) { return !session.litL0[i]; }).map(function (i) { return LESSONS[+i]; }).slice(0, 2);
+  const r0 = rankOf(session.startKnown), r1 = rankOf(knownCount()), rankUp = r1.min > r0.min ? r1 : null;
+  const conq = (session.conquered || []).slice(0, 4);
+  const ach = [];
+  if (rankUp) ach.push('<div class="achc gold">' + ICO.medal + '<div><b>恭喜晋升「' + esc(rankUp.name) + '」！</b><small>已经认识 ' + knownCount() + ' 个汉字啦</small></div></div>');
+  newUnits.forEach(function (u) { ach.push('<div class="achc unit">' + ICO.sky + '<div><b>' + esc(u.bookName + ' · ' + u.unit) + ' 通关！</b><small>这一整个单元的星星全都点亮啦</small></div></div>'); });
+  if (!newUnits.length) newLessons.forEach(function (L) { ach.push('<div class="achc star">' + ICO.sky + '<div><b>点亮新星座：' + esc(L.bookName + ' · ' + L.name) + '</b><small>这一课的字全都认识啦</small></div></div>'); });
+  if (conq.length) ach.push('<div class="achc mint">' + ICO.check + '<div><b>收服难字：' + conq.map(function (c) { return '「' + esc(c) + '」'; }).join('') + '</b><small>以前难住过你，今天一下就认出来啦！</small></div></div>');
   const lit = session.mode === 'test' ? Object.keys(session.tres).filter(function (c) { return session.tres[c]; }).slice(0, 12) : session.newDone.concat(session.grew.filter(function (c) { return session.newDone.indexOf(c) < 0; })).slice(0, 10);
   const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
@@ -6423,10 +6537,12 @@ function finish() {
     ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(newVis[newVis.length - 1])) + '<div><b>新朋友「' + esc(newVis[newVis.length - 1].name) + '」来做客啦！</b><span class="tank full"><i style="width:100%"></i></span></div></div>'
     : nv ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(nv)) + '<div><b>再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客</b><span class="tank"><i style="width:' + fpct + '%"></i></span></div></div>' : '';
   const bud = '<div class="buddy"><button class="bmidi" data-a="bsay" aria-label="米迪">' + wearHat(mascotSVG('joy')) + '</button><p class="bbub" id="bbub">' + (daily ? '点一点宝箱！' : (S.name ? esc(S.name) : '你') + '真棒！') + '</p></div>';
-  session.say = daily ? '今天的航线完成啦！点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : '真棒！';
+  const extraSay = rankUp ? '恭喜你晋升为' + rankUp.name + '！' : newUnits.length ? newUnits[0].unit + '全部点亮通关啦！' : newLessons.length ? '点亮了' + newLessons[0].name + '整座星座！' : conq.length ? '太厉害啦，把难字' + conq[0] + '彻底收服啦！' : '';
+  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : (extraSay || '真棒！'));
   app.innerHTML = '<div class="s2 fin"><main class="s2main">' +
     '<h2 class="fint">' + title + '</h2><p class="got">' + ICO.star + '+' + session.stars + '</p>' +
     (daily ? '<button class="chestb" data-a="chest" aria-label="打开宝箱">' + CHEST_C + '</button><div id="prize"></div>' : '') +
+    (ach.length ? '<div class="achlist">' + ach.join('') + '</div>' : '') +
     (tr ? '<div class="tblock"><p class="tsum">' + (lit.length ? '这些字你都认出来啦！' : '这次的字有点难，没关系！') + '</p>' : '') +
     (lit.length ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
     (tr && tr.known.length ? '<p class="tsum small">还有 ' + tr.known.length + ' 个没学过的字你也认识，直接点亮成星星啦！</p>' : '') +
@@ -6482,8 +6598,14 @@ function showMap(bid) {
 function showBadges() {
   clearTimers(); screen = 'badges'; engineScene('badges');
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
+  const kn = knownCount(), r = rankOf(kn), nr = nextRankOf(kn), sk = streakNow();
+  const rpct = nr ? Math.round((kn - r.min) / (nr.min - r.min) * 100) : 100;
+  const rankCard = '<div class="panel rankcard"><div class="rhead"><div><span class="rtag big" style="--rc:' + r.c + '">' + esc(r.name) + '</span>' +
+    '<p class="rsub">已认识 <b>' + kn + '</b> 字 · 连续打卡 <b>' + sk + '</b> 天' + (S.stat.bestStreak > sk ? '（最高 ' + S.stat.bestStreak + ' 天）' : '') + '</p></div>' +
+    '<span class="rnext">' + (nr ? '再认 ' + (nr.min - kn) + ' 字升「' + esc(nr.name) + '」' : '已达最高头衔！') + '</span></div>' +
+    '<span class="tank"><i style="width:' + rpct + '%;background:' + r.c + '"></i></span></div>';
   app.innerHTML = '<div class="m2" style="padding-bottom:0;min-height:0"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">我的奖章</h2><span class="s2stars">' + ICO.medal + '<b>' + nb + ' / ' + BADGES.length + '</b></span></header></div>' +
-    '<main class="wrap"><div class="medals">' + BADGES.map(function (b) {
+    '<main class="wrap">' + rankCard + '<div class="medals">' + BADGES.map(function (b) {
       const on = !!S.badges[b.id];
       return '<div class="panel medal' + (on ? '' : ' off') + '">' + medalSVG(b, on) + '<b>' + esc(b.name) + '</b><small>' + esc(b.desc) + (on ? '<br>' + esc(S.badges[b.id]) : '') + '</small></div>';
     }).join('') + '</div><h3 style="margin:24px 0 12px">外星朋友</h3><div class="medals">' + ALIENS.map(function (a, i) {
@@ -6788,7 +6910,7 @@ const ACT = {
   pdel: function (el) {
     const i = +el.getAttribute('data-i'), k = W.kids[i];
     confirmBox('删除“' + kidName(k) + '”的账号？TA 的星星、进度和收藏都会删掉，不能撤回。删除前可以先复制 TA 的备份码。', '删除', function () { removeKid(i); showParent('kids'); toast('已删除'); });
-  }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
+  }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, paint: paintIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },

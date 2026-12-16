@@ -89,8 +89,22 @@ function planetSVG(cls) {
     '<path d="M30 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM206 150l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#fff"/></svg>';
 }
 
-/* 小图标 */
+/* 小图标与火箭涂装 */
+const PAINTS = {
+  '': { main: '#FF5F7A', dark: '#E04E66', hex: 0xFF5F7A, dhex: 0xE04E66 },
+  'paint-mint': { main: '#3DDC97', dark: '#1FA971', hex: 0x3DDC97, dhex: 0x1FA971 },
+  'paint-gold': { main: '#FFD23F', dark: '#D99B00', hex: 0xFFD23F, dhex: 0xD99B00 },
+  'paint-purple': { main: '#B28DFF', dark: '#8459E0', hex: 0xB28DFF, dhex: 0x8459E0 },
+  'paint-pink': { main: '#FF8FB1', dark: '#E05A88', hex: 0xFF8FB1, dhex: 0xE05A88 },
+  'paint-sky': { main: '#4CC9F0', dark: '#2196C4', hex: 0x4CC9F0, dhex: 0x2196C4 },
+  'paint-flame': { main: '#FF7A3D', dark: '#D44D13', hex: 0xFF7A3D, dhex: 0xD44D13 }
+};
+function paintCfg(id) { return PAINTS[id] || PAINTS['']; }
+function rocketIconSVG(id) {
+  const p = paintCfg(id);
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 26l-6 4 2-8zM28 26l6 4-2-8z" fill="' + p.main + '"/><path d="M20 3c7 6 9 14 7 24H13c-2-10 0-18 7-24z" fill="#F4F6FF"/><path d="M20 3c3.5 3 5.5 7 6.4 12H13.6C14.5 10 16.5 6 20 3z" fill="' + p.main + '"/><circle cx="20" cy="17" r="4.5" fill="#45E3B5" stroke="#9AA6E0" stroke-width="2"/><path d="M15 28h10l-2 7h-6z" fill="#FFB830"/></svg>';
+}
 const SPK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-const ROCKET_IC = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 26l-6 4 2-8zM28 26l6 4-2-8z" fill="#FF5F7A"/><path d="M20 3c7 6 9 14 7 24H13c-2-10 0-18 7-24z" fill="#F4F6FF"/><circle cx="20" cy="16" r="4.5" fill="#45E3B5" stroke="#9AA6E0" stroke-width="2"/><path d="M15 28h10l-2 7h-6z" fill="#FFB830"/></svg>';
+const ROCKET_IC = rocketIconSVG('');
 const PLANET_IC = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11" fill="#FF9A6A"/><ellipse cx="20" cy="21" rx="18" ry="5" fill="none" stroke="#FFD54A" stroke-width="2.5" transform="rotate(-15 20 21)"/></svg>';
 const LOGO = '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2B2F7A"/><circle cx="32" cy="32" r="30" fill="none" stroke="#FFD54A" stroke-width="3"/><path d="M24 40l-7 5 3-10zM40 40l7 5-3-10z" fill="#FF5F7A"/><path d="M32 10c9 8 11 18 8 31H24c-3-13-1-23 8-31z" fill="#F4F6FF"/><circle cx="32" cy="25" r="6" fill="#45E3B5" stroke="#9AA6E0" stroke-width="2.5"/><circle cx="30" cy="24" r="1.3" fill="#1B1F3B"/><circle cx="34" cy="24" r="1.3" fill="#1B1F3B"/><path d="M26 43h12l-3 9h-6z" fill="#FFB830"/></svg>';
