@@ -2,12 +2,13 @@
 import os, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = lambda *p: open(os.path.join(ROOT, *p), encoding='utf-8').read()
-app = '\n'.join(S('src', f) for f in ['data.js', 'art.js', 'core.js', 'engine.js', 'ui.js', 'parent.js'])
-pixi = S('vendor', 'pixi.min.js')
+app = '\n'.join(S('src', f) for f in ['data.js', 'write.js', 'art.js', 'core.js', 'engine.js', 'ui.js', 'dict.js', 'parent.js'])
+pixi = S('vendor', 'pixi.min.js') + '\n' + S('vendor', 'hanzi-writer.min.js')
 html = S('src', 'shell.html').replace('/*__CSS__*/', S('src', 'style.css')).replace('/*__PIXI__*/', pixi).replace('/*__APP__*/', app)
 out = os.path.join(ROOT, 'dist', '米迪认字.html')
 open(out, 'w', encoding='utf-8').write(html)
 assets = os.path.join(ROOT, 'app', 'src', 'main', 'assets')
 os.makedirs(assets, exist_ok=True)
 shutil.copy(out, os.path.join(assets, 'index.html'))
+if os.path.exists(os.path.join(assets, 'strokes.js')): shutil.copy(os.path.join(assets, 'strokes.js'), os.path.join(ROOT, 'dist', 'strokes.js'))   # 听写的笔画数据，网页版也要放在旁边
 print('ok', len(html.encode()) // 1024, 'KB')

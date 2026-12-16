@@ -88,6 +88,7 @@ const ICO = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg>',
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   sky: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2" fill="#FFD23F"/><circle cx="17" cy="5" r="1.6" fill="#FFD23F"/><circle cx="12" cy="13" r="2.4" fill="#FFD23F"/><circle cx="19" cy="17" r="1.8" fill="#FFD23F"/><circle cx="5" cy="18" r="1.4" fill="#FFD23F"/><path d="M6 7l6 6 5-8M12 13l7 4M12 13l-7 5" stroke="#FFE9A8" stroke-width="1" opacity=".7"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z" fill="#4CC9F0" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M14 6.6l3.4 3.4" stroke="#fff" stroke-width="1.2"/><path d="M4 20l1.2-4.6 3.4 3.4z" fill="#FFD23F"/></svg>',
   quiz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3" stroke="#C9BFF0" stroke-width="2" stroke-linecap="round"/><path d="M5 4h12l-2.5 4L17 12H5z" fill="#FF8FB1" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10" cy="8" r="1.6" fill="#fff"/></svg>',
   medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z" fill="#4CC9F0"/><circle cx="12" cy="15" r="6.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z" fill="#fff"/></svg>',
   fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c.7 3.8-1.4 6-3 7.8C7.6 11.8 6.5 13.7 6.5 16a5.5 5.5 0 0011 0c0-3.3-2-5.7-3.2-7.4-.2 1.6-.9 2.6-1.9 3.2.4-2.5 1.1-5.9.1-9.8z" fill="#FF7A3D"/><path d="M12 12.2c-1.5 1.5-2.5 2.6-2.5 4.3a2.5 2.5 0 005 0c0-1.6-1.1-2.8-2.5-4.3z" fill="#FFD23F"/></svg>'
@@ -142,6 +143,7 @@ function showHome() {
     '<button class="tile" data-a="map">' + ICO.sky + '<b>我的星空</b></button>' +
     '<button class="tile" data-a="friends">' + alienSVG(Math.max(0, got.length - 1)) + '<b>外星朋友</b><span class="fuel"><i style="width:' + fpct + '%"></i></span></button>' +
     '<button class="tile" data-a="testpick">' + ICO.quiz + '<b>小测验</b></button>' +
+    '<button class="tile" data-a="dictpick">' + ICO.pen + '<b>听写</b></button>' +
     '<button class="tile" data-a="badges">' + ICO.medal + '<b>奖章 ' + nb + '</b></button></nav>' +
     (storageOK ? '' : '<p class="warn">这个浏览器不能自动保存进度，关掉就没了。请家长在“家长 → 设置”里复制备份码。</p>') + '</main>';
   later(homeSay, 600);
@@ -242,8 +244,8 @@ function testType(c) {
   if (audioOn()) t.push('listen', 'listen'); 
   t.push('py');
   if (asrOn()) t.push('read');
-  else if (info(c).emoji) t.push('pic');
-  return pick(t);
+  else if (info(c).emoji && level() <= 1) t.push('pic');
+  return pick(t.concat(hardTypes(c)));
 }
 function startTest(kind) {
   const pool = testPool(kind);
@@ -356,6 +358,7 @@ const MOUTH_ALIEN = function (open) {
 function showStep() {
   clearTimers();
   const st = cur(); if (!st) return finish();
+  if (st.k === 'dict') return showDictStep(st);
   const c = st.c, x = info(c), sn = curStation();
   if (sn >= 0) markDay(sn);
   let body = '', foot = '', bud = '';
@@ -408,7 +411,7 @@ function showStep() {
       later(function () { speak(session.say); }, 450);
     } else if ((st.t === 'listen') && (st.v === 'feed' || (!st.v && session.mode === 'daily' && (st.v = gameVariant()) === 'feed'))) {
       rocketMode('hide');
-      if (!st.opts) st.opts = shuffle([c].concat(distract(c, 3)));
+      if (!st.opts) st.opts = shuffle([c].concat(level() >= 2 ? hardDistract(c, 3, 'listen') : distract(c, 3)));
       const ci = ['#4CC9F0', '#3DDC97', '#FFD23F', '#B28DFF'];
       body = '<div class="feedw"><button class="earb small" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button>' +
         '<div class="feeder" id="mouth">' + MOUTH_ALIEN(true) + '</div></div>' +
@@ -419,19 +422,33 @@ function showStep() {
     } else {
       rocketMode('session');
       if (!st.v || st.v === 'feed') st.v = Math.random() < .5 ? 'rock' : 'ufo';
-      if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : distract(c, st.six ? 5 : 3)));
-      const rock = st.v === 'rock';
-      const head = st.t === 'listen'
+      if (st.t === 'fill' && !st.word) { const fw = fillWords(c); if (fw.length) st.word = pick(fw); else st.t = 'py'; }
+      if (st.t === 'tone' && !st.opts) { const to = toneOpts(x.py); if (to.length >= 2) { st.ans = x.py; st.opts = shuffle([x.py].concat(shuffle(to).slice(0, 3))); } else st.t = 'py'; }
+      if (st.t === 'poly' && !st.opts) {
+        const pl = polyList(c);
+        if (pl.length > 1) { const it = pick(pl); st.ans = it.py; st.word = it.w; const o = pl.map(function (z) { return z.py; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); shuffle(toneOpts(it.py)).forEach(function (v) { if (o.length < 4 && o.indexOf(v) < 0) o.push(v); }); st.opts = shuffle(o.slice(0, 4)); }
+        else st.t = 'py';
+      }
+      if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : level() >= 2 ? hardDistract(c, st.six ? 5 : 3, st.t) : distract(c, st.six ? 5 : 3)));
+      const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly';
+      const hlw = function (w, blank) { return Array.from(w).map(function (ch) { return ch === c ? (blank ? '<span class="blank">？</span>' : '<em>' + esc(ch) + '</em>') : esc(ch); }).join(''); };
+      const head = st.t === 'fill' ? '<div class="fillq"><span class="fw">' + hlw(st.word, true) + '</span></div>'
+        : st.t === 'tone' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
+        : st.t === 'poly' ? '<div class="fillq polyq"><span class="fw">' + hlw(st.word, false) + '</span></div>'
+        : st.t === 'listen'
         ? '<div class="earw"><button class="earb" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button><span>再听一遍</span></div>'
         : st.t === 'py' ? '<div class="pyq">' + esc(x.py) + '</div>'
         : '<div class="radar" aria-hidden="true"><span>' + esc(x.emoji) + '</span></div>';
       body = head + '<div class="field2' + (st.opts.length > 4 ? ' six' : '') + '">' + st.opts.map(function (o, i) {
-        const op = pyShow('quiz') && st.t !== 'py' ? '<small class="opy">' + esc(info(o).py) + '</small>' : '';
+        const op = pyShow('quiz') && st.t !== 'py' && !pyo ? '<small class="opy">' + esc(info(o).py) + '</small>' : '';
         return rock ? '<button class="opt rock r' + (i % 4) + '" style="--d:' + (i * .41).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '">' + op + '<b>' + esc(o) + '</b></button>'
           : '<button class="opt ufo" style="--d:' + (i * .37).toFixed(2) + 's" data-a="opt" data-o="' + esc(o) + '"><span class="dome">' + op + '<b>' + esc(o) + '</b></span><span class="saucer"><i></i><i></i><i></i></span></button>';
       }).join('') + '</div>' + (st.t === 'listen' ? '<button class="link" data-a="nosound">听不到声音？</button>' : '');
-      const q = st.t === 'listen' ? (rock ? '哪块陨石是它？' : '它在哪个飞碟上？') : st.t === 'py' ? '看拼音，<br>找出这个字！' : '雷达发现了它，<br>是哪个字？';
-      bud = buddy(q, st.t === 'listen' ? '找一找，' + promptOf(c) : st.t === 'py' ? '看拼音，找出这个字！' : '雷达发现了它，是哪个字？');
+      const Q = { listen: [rock ? '哪块陨石是它？' : '它在哪个飞碟上？', '找一找，' + promptOf(c)], py: ['看拼音，<br>找出这个字！', '看拼音，找出这个字！'],
+        fill: ['这个词缺了一个字，<br>是哪个？', '这个词缺了一个字，是哪个？看仔细，长得像的字很多哦！'],
+        tone: ['这个字念什么？<br><small>看清声调</small>', '这个字念什么？看清楚声调哦！'],
+        poly: ['在这个词里，<br>它念什么？', '它是多音字！在这个词里念什么？'] }[st.t] || ['雷达发现了它，<br>是哪个字？', '雷达发现了它，是哪个字？'];
+      bud = buddy(Q[0], Q[1]);
       later(function () { speak(session.say); }, 450);
     }
   }
@@ -487,7 +504,7 @@ function feedEat(el, withStars, done) {
 function chooseOpt(el) {
   const st = cur(); if (!st || el.classList.contains('hit')) return;
   if (el.getAttribute('data-dragged') === '1') { el.removeAttribute('data-dragged'); return; }
-  const ok = el.getAttribute('data-o') === st.c;
+  const ans = st.ans || st.c, ok = el.getAttribute('data-o') === ans;
   const feed = el.classList.contains('candy');
   if (feed) {
     if (st.done) { if (ok) { feedEat(el, false); buddyMood('joy', '啊呜！好吃！'); later(next, 1100); } else { el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); } return; }
@@ -514,9 +531,10 @@ function chooseOpt(el) {
   } else {
     // 不出现红叉、不扣星：被点的陨石晃一晃，正确的那块发光，米迪再读一遍
     el.classList.add('wob'); result(st, false); sfx('no');
-    $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === st.c) b.classList.add('glow'); });
+    $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === ans) b.classList.add('glow'); });
     buddyMood('wow', (st.t === 'listen' ? '我们再听一次～' : '是发光的这个～') + '<br><small>点发光的那个</small>');
-    later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + promptOf(st.c)); }, 400);
+    later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + (st.t === 'poly' || st.t === 'fill' ? st.word : promptOf(st.c))); }, 400);
+    if (st.t === 'fill' || st.t === 'poly') later(function () { const f = $('.fillq'); if (f) f.innerHTML = '<span class="fw">' + Array.from(st.word).map(function (ch) { return ch === st.c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') + '</span>' + (st.t === 'poly' ? '<small>' + esc(st.ans) + '</small>' : ''); }, 200);
   }
 }
 /* 手指描一描：整字描红，描到字的大部分就算完成 */
@@ -727,8 +745,8 @@ function micTap() {
       if (r.ok) { if (st.k === 'judge') { asrMsg('米迪听到了：' + r.heard, true); judgeAnswer(true); } else readAnswer(true, r.heard); return; }
       // 没听对：不说“错”，米迪先示范，再请孩子跟着读；第 3 次就先过去，稍后再复习
       st.tries = (st.tries || 0) + 1;
-      if (st.k !== 'judge' && st.tries >= (session.mode === 'test' ? 2 : 3)) { readAnswer(false); return; }
-      if (session.mode === 'test') { buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>再大声读一次</small>'); later(function () { speak('米迪没听清，再大声读一次。'); }, 300); return; }
+      if (st.k !== 'judge' && st.tries >= (session.mode === 'test' || level() >= 2 ? 2 : 3)) { readAnswer(false); return; }
+      if (session.mode === 'test' || level() >= 2) { buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>再大声读一次</small>'); later(function () { speak('米迪没听清，再大声读一次。'); }, 300); return; }
       const w = readWord(st.c) || st.c;
       if (st.k !== 'judge') buddyMood('wow', (r.heard ? '米迪听成了“' + esc(r.heard) + '”<br>' : '') + '<small>听米迪读，再跟着读一次</small>');
       else asrMsg(r.heard ? '米迪听到的是“' + r.heard + '”，再读一次，或者请大人判断。' : '米迪没听清，再大声读一次吧。');
@@ -859,6 +877,8 @@ function finish() {
   if (session.mode === 'extra') { extraUsed(); session.stars += 1; S.stars += 1; }
   let tr = null;
   if (session.mode === 'test') { tr = applyTest(session.tres, session.kind); session.stars += 2; S.stars += 2; }
+  let dr = null;
+  if (session.mode === 'dict') { dr = applyDict(); session.stars += 2; S.stars += 2; }
   S.stat.sessions++;
   S.stat.bestCombo = Math.max(S.stat.bestCombo, session.best);
   if (session.mode !== 'place' && session.answers >= 10 && session.correct === session.answers) S.stat.perfect++;
@@ -875,11 +895,11 @@ function finish() {
   newUnits.forEach(function (u) { ach.push('<div class="achc unit">' + ICO.sky + '<div><b>' + esc(u.bookName + ' · ' + u.unit) + ' 通关！</b><small>这一整个单元的星星全都点亮啦</small></div></div>'); });
   if (!newUnits.length) newLessons.forEach(function (L) { ach.push('<div class="achc star">' + ICO.sky + '<div><b>点亮新星座：' + esc(L.bookName + ' · ' + L.name) + '</b><small>这一课的字全都认识啦</small></div></div>'); });
   if (conq.length) ach.push('<div class="achc mint">' + ICO.check + '<div><b>收服难字：' + conq.map(function (c) { return '「' + esc(c) + '」'; }).join('') + '</b><small>以前难住过你，今天一下就认出来啦！</small></div></div>');
-  const lit = session.mode === 'test' ? Object.keys(session.tres).filter(function (c) { return session.tres[c]; }).slice(0, 12) : session.newDone.concat(session.grew.filter(function (c) { return session.newDone.indexOf(c) < 0; })).slice(0, 10);
+  const lit = dr ? dr.ok.slice(0, 12) : session.mode === 'test' ? Object.keys(session.tres).filter(function (c) { return session.tres[c]; }).slice(0, 12) : session.newDone.concat(session.grew.filter(function (c) { return session.newDone.indexOf(c) < 0; })).slice(0, 10);
   const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   engineScene('done'); if (!daily) { fxConfetti(); sfx('win'); }
-  const title = session.mode === 'test' ? '测验完成！' : session.mode === 'place' ? '摸底完成！' : daily ? '今天的航线完成啦！' : session.mode === 'extra' ? (session.ahead ? '探险成功！' : '又点亮了新星星！') : '挑战完成！';
+  const title = dr ? '听写完成！' : session.mode === 'test' ? '测验完成！' : session.mode === 'place' ? '摸底完成！' : daily ? '今天的航线完成啦！' : session.mode === 'extra' ? (session.ahead ? '探险成功！' : '又点亮了新星星！') : '挑战完成！';
   const xpn = session.mode === 'extra' ? extraPlan() : null;
   const more = session.mode === 'place' && placeQueue().length ? '<button class="btn mint" data-a="place">再摸底 20 个</button>'
     : xpn ? '<button class="btn mint" data-a="extra">' + (xpn.ahead ? '继续探险：' + esc(xpn.ahead.name) : '再点亮 ' + xpn.nw.length + ' 颗') + '</button>' : '';
@@ -888,13 +908,15 @@ function finish() {
     : nv ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(nv)) + '<div><b>再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客</b><span class="tank"><i style="width:' + fpct + '%"></i></span></div></div>' : '';
   const bud = '<div class="buddy"><button class="bmidi" data-a="bsay" aria-label="米迪">' + wearHat(mascotSVG('joy')) + '</button><p class="bbub" id="bbub">' + (daily ? '点一点宝箱！' : (S.name ? esc(S.name) : '你') + '真棒！') + '</p></div>';
   const extraSay = rankUp ? '恭喜你晋升为' + rankUp.name + '！' : newUnits.length ? newUnits[0].unit + '全部点亮通关啦！' : newLessons.length ? '点亮了' + newLessons[0].name + '整座星座！' : conq.length ? '太厉害啦，把难字' + conq[0] + '彻底收服啦！' : '';
-  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : (extraSay || '真棒！'));
+  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : dr ? '听写完成！' + (dr.ok.length ? '你会写好多字了，真棒！' : '多练练就会写啦！') : (extraSay || '真棒！'));
   app.innerHTML = '<div class="s2 fin"><main class="s2main">' +
     '<h2 class="fint">' + title + '</h2><p class="got">' + ICO.star + '+' + session.stars + '</p>' +
     (daily ? '<button class="chestb" data-a="chest" aria-label="打开宝箱">' + CHEST_C + '</button><div id="prize"></div>' : '') +
     (ach.length ? '<div class="achlist">' + ach.join('') + '</div>' : '') +
+    (dr ? '<div class="tblock"><p class="tsum">' + (lit.length ? '这些字你都会写啦！' : '写字有点难，多练练就会！') + '</p>' + (lit.length ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
+      (dr.wrong.length ? '<p class="tsum small">“' + esc(dr.wrong.join('')) + '”还要再练练，米迪过几天再来听写。</p>' : '') + '</div>' : '') +
     (tr ? '<div class="tblock"><p class="tsum">' + (lit.length ? '这些字你都认出来啦！' : '这次的字有点难，没关系！') + '</p>' : '') +
-    (lit.length ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
+    (lit.length && !dr ? '<div class="litrow">' + lit.map(function (c) { return '<span class="litc">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
     (tr && tr.known.length ? '<p class="tsum small">还有 ' + tr.known.length + ' 个没学过的字你也认识，直接点亮成星星啦！</p>' : '') +
     (tr && tr.weak.length ? '<p class="tsum small">' + tr.weak.length + ' 个字还要再练练，米迪会让它们早点再来找你。</p>' : '') + (tr ? '</div>' : '') +
     (daily && lit.length ? quizParentHTML(pick(lit)) : '') +

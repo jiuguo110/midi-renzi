@@ -17,3 +17,5 @@ _test/
 _tmp/
 _perf/
 build-out/
+# 笔画数据的副本（build_html.py 从 app/src/main/assets 复制过来）
+dist/strokes.js

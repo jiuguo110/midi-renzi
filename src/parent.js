@@ -14,7 +14,7 @@ function askGate(next) {
 function showParent(tab) {
   clearTimers(); screen = 'parent'; engineScene('parent');
   pTab = tab || pTab;
-  const tabs = [['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
+  const tabs = [['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['dicts', '听写本'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
   let body = '';
   if (pTab === 'stats') body = statsHTML();
   else if (pTab === 'progress') body = progressHTML();
@@ -22,6 +22,7 @@ function showParent(tab) {
   else if (pTab === 'set') body = settingsHTML();
   else if (pTab === 'kids') body = kidsHTML();
   else if (pTab === 'tests') body = testsHTML();
+  else if (pTab === 'dicts') body = dictsHTML();
   else body = helpHTML();
   app.innerHTML = topBar('家长区', (S.name ? esc(S.name) + ' · ' : '') + '认识 ' + knownCount() + ' 个字', '<button class="btn sm ghost" data-a="home">返回基地</button>') +
     '<main class="wrap parent"><nav class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (t[0] === pTab ? ' on' : '') + '" data-a="ptab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>' + body + '</main>';
@@ -153,6 +154,28 @@ function editModal(c) {
     '<div class="row"><button class="btn sm ghost" data-a="edknow" data-c="' + esc(c) + '">标记为认识</button><button class="btn sm danger" data-a="edreset" data-c="' + esc(c) + '">重新学这个字</button></div>');
 }
 
+/* ---------- 听写本 ---------- */
+function dictsHTML() {
+  const T = Array.isArray(S.dicts) ? S.dicts : [], wr = dictWrongList(), ws = Object.keys(writableSet());
+  const good = ws.filter(function (c) { return wrLv(c) >= 3; }).length, tried = ws.filter(function (c) { return S.wr && S.wr[c]; }).length;
+  const last = T[0];
+  const tiles = '<div class="tiles"><div class="tile"><small>听写次数</small><b>' + T.length + '</b><span>' + (last ? '最近一次 ' + last.d.slice(5).replace('-', '月') + '日' : '还没听写过') + '</span></div>' +
+    '<div class="tile"><small>最近一次写对</small><b>' + (last ? Math.round(last.ok / Math.max(1, last.n) * 100) + '%' : '—') + '</b><span>' + (last ? last.ok + ' / ' + last.n + (last.peek ? ' · 偷看 ' + last.peek + ' 次' : '') : '') + '</span></div>' +
+    '<div class="tile"><small>会写的字</small><b>' + good + '</b><span>学到的课里要会写 ' + ws.length + ' 个，写过 ' + tried + ' 个</span></div></div>';
+  const start = '<div class="panel sec"><h3>开始听写</h3><p class="small muted">米迪报字或词，孩子用手指写在田字格里。每写一笔都会和这个字这一笔的样子、顺序比对，写错了马上提示，写完自动判断：写对、写出来但不熟（错笔多、看了提示或偷看）、不会写（点“不会写”，米迪示范后照着写一遍）。不熟和不会写的字过一两天会再听写，连续写对几次就算会写了。' +
+    '一年级上册还有拼音听写：“拼一拼”选声母、韵母、声调（自动判断）；在四线三格里手写的拼音，写完和答案对一对，孩子或大人判断。<br>难度“轻松”“标准”时一二年级可以“偷看一下”；二年级以上（或进阶以上）报词语。<br>' +
+    '写字表来自统编版课本（每册“写字表”）；一年级按课分好，二年级以上按课文顺序自动分到每一课，个别字可能差一两课。</p><div class="row">' +
+    dictScopes().map(function (o) { return '<button class="btn' + (o[0] === 'wrong' ? ' mint' : '') + '" data-a="dstart" data-k="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+  const book = wr.length ? '<div class="panel sec"><h3>错字本（' + wr.length + '）</h3><div class="kchips">' + wr.map(function (c) { return '<button class="kc" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div><div class="row"><button class="btn mint" data-a="dstart" data-k="wrong">再听写这些字</button></div></div>' : '';
+  const rows = T.length ? '<div class="panel"><h3>听写记录</h3><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>范围</th><th>写对</th><th>写错的字</th></tr></thead><tbody>' +
+    T.map(function (r) {
+      const pct = Math.round(r.ok / Math.max(1, r.n) * 100);
+      return '<tr><td>' + esc(r.d) + '</td><td>' + esc(dictScopeName(r.s)) + (r.py ? '<br><small class="muted">含拼音 ' + r.pyok + '/' + r.py + '</small>' : '') + '</td><td><span class="tpct"><i style="width:' + pct + '%"></i></span>' + r.ok + ' / ' + r.n + '</td><td><div class="kchips">' +
+        (r.wrong ? Array.from(r.wrong).map(function (c) { return '<button class="kc" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '<span class="muted">全对</span>') + '</div></td></tr>';
+    }).join('') + '</tbody></table></div></div>' : '<div class="panel"><h3>听写记录</h3><p class="muted">还没有听写记录。</p></div>';
+  return tiles + start + book + rows;
+}
+
 /* ---------- 测验记录 ---------- */
 function testsHTML() {
   const T = Array.isArray(S.tests) ? S.tests : [], nL = learnedList().length;
@@ -181,7 +204,7 @@ function kidsHTML() {
   return '<div class="panel sec"><h3>孩子账号</h3><p class="small muted">每个孩子的课本进度、星星、宝箱收藏和复习安排都是分开的。孩子在首页点自己的头像就能切换。读音、语音识别这些设置，新添加的孩子会照着现在这个孩子的来。</p>' +
     W.kids.map(function (k, i) {
       const cur = i === W.cur, known = Object.keys(k.cards || {}).filter(function (c) { return k.cards[c].l > 0; }).length;
-      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星 · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
+      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">' + LEVELS[(function () { const sv = S; S = k; const l = level(); S = sv; return l; })()] + ' · 认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星 · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
         (cur ? '' : '<button class="btn sm" data-a="pswitch" data-i="' + i + '">切换到 TA</button>') +
         (W.kids.length > 1 ? '<button class="btn sm danger" data-a="pdel" data-i="' + i + '">删除</button>' : '') + '</div>';
     }).join('') +
@@ -198,6 +221,8 @@ function settingsHTML() {
     : !WTTS ? '这个浏览器不能朗读。请关闭声音，听音题会换成读字题。' : voicesSeen ? (zhVoice ? '找到中文语音：' + esc(zhVoice.name) : '这台设备没有中文语音，听音题会换成读字题。') : '如果按“试听”没有声音，请关闭声音。';
   return '<div class="panel sec">' +
     '<div class="setrow"><label for="s-name">孩子的名字</label><input id="s-name" maxlength="12" style="max-width:220px" value="' + esc(S.name) + '" autocomplete="off"></div>' +
+    '<div class="setrow"><label>难度</label>' + segBtns('lvl', [-1, 0, 1, 2, 3], levelAuto() ? -1 : S.settings.level, ['按年级', '轻松', '标准', '进阶', '挑战']) + '</div>' +
+    '<p class="small muted">现在是“' + LEVELS[level()] + '”' + (levelAuto() ? '（按课本年级自动选：一二年级标准，三四年级进阶，五年级挑战）' : '') + '：' + LEVEL_TIPS[level()] + '每个孩子单独设置。</p>' +
     '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
     '<p class="small muted">建议每天 5 个新字、最多复习 20 个，大约 10 分钟。复习的字多的时候，会自动少安排新字。</p>' +
@@ -268,6 +293,9 @@ function copyText(text, ta) {
 
 /* ========== 按钮动作 ========== */
 const ACT = {
+  dictpick: showDictPick, dstart: function (el) { closeModal(); startDict(el.getAttribute('data-k')); },
+  dsay: function () { const st = cur(); if (st) speak(dictSay(st)); }, dpeek: dictPeek, dclear: dictClear, dredo: dictRedo, dgiveup: dictGiveUp, ddone: dictDone, dok: dictOK, dno: dictNo, dmark: dictMarkDone,
+  dpi: function (el) { pinSet(el, 'pi'); }, dpf: function (el) { pinSet(el, 'pf'); }, dpt: function (el) { pinSet(el, 'pt'); }, dpok: pinOK,
   testpick: showTestPick, tstart: function (el) { closeModal(); startTest(el.getAttribute('data-k')); },
   start: startDaily, free: startFree, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
   map: function () { showMap(); },
@@ -352,6 +380,7 @@ const ACT = {
   },
   edknow: function (el) { const c = el.getAttribute('data-c'), k = cardOf(c); if (k.l < 3) { k.l = 3; k.d = addDays(today(), 4); k.s = k.s || today(); } save(); closeModal(); toast('已标记为认识'); showParent(); },
   edreset: function (el) { const c = el.getAttribute('data-c'); confirmBox('把“' + c + '”变回星尘，重新学？', '重新学', function () { delete S.cards[c]; save(); showParent(); }); },
+  lvl: function (el) { const v = +el.getAttribute('data-v'); if (v < 0) delete S.settings.level; else S.settings.level = v; save(); showParent('set'); toast('难度：' + LEVELS[level()]); },
   npd: function (el) { S.settings.newPerDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
   aud: function (el) { S.settings.audio = el.getAttribute('data-v') === '1'; save(); showParent('set'); },

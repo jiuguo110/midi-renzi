@@ -52,7 +52,7 @@ function wordPy(c, w) {
   return Array.from(w).map(function (ch) { return /[\u3400-\u9fff]/.test(ch) ? info(ch).py : ''; }).filter(Boolean).join(' ');
 }
 /* 拼音显示：learn 学习和看字时显示（题目里不显示）；all 全部显示；off 不显示 */
-function pyShow(where) { const m = S.settings.pinyin; return m === 'all' || (m === 'learn' && where === 'learn'); }
+function pyShow(where) { const m = S.settings.pinyin; if (m !== 'off' && where === 'quiz' && level() === 0) return true; return m === 'all' || (m === 'learn' && where === 'learn'); }
 function lessonLabel(i) { const L = LESSONS[i]; return L ? L.bookName + ' · ' + L.name : ''; }
 
 /* ========== 保存 ========== */
@@ -204,6 +204,7 @@ function plan() {
   const due = dueList().slice(0, S.settings.maxReview);
   let n = S.settings.newPerDay;
   if (due.length >= 15) n = Math.min(n, 2); else if (due.length >= 10) n = Math.min(n, 3);
+  if (level() === 0) n = Math.min(n, 3);
   return { due: due, nw: newQueue().slice(0, n) };
 }
 /* 孩子自己选择多学：每天最多 EXTRA_MAX 次，每次 EXTRA_N 个字；
@@ -363,6 +364,8 @@ const BADGES = [
   { id: 'perfect', name: '满分任务', desc: '一次任务全部答对（至少 10 题）', tier: 'gold', glyph: '满', test: function (x) { return x.perfect >= 1; } },
   { id: 'lesson', name: '点亮一课', desc: '一课的字全部点亮', tier: 'bronze', glyph: '课', test: function (x) { return x.lessons >= 1; } },
   { id: 'place', name: '摸底完成', desc: '完成一次快速摸底', tier: 'bronze', glyph: '探', test: function (x) { return x.place >= 1; } },
+  { id: 'dict1', name: '听写小能手', desc: '完成一次听写', tier: 'bronze', glyph: '写', test: function (x) { return x.dicts >= 1; } },
+  { id: 'dict10', name: '小小书法家', desc: '完成 10 次听写', tier: 'silver', glyph: '书', test: function (x) { return x.dicts >= 10; } },
   { id: 'test1', name: '测验小勇士', desc: '完成一次小测验', tier: 'bronze', glyph: '测', test: function (x) { return x.tests >= 1; } },
   { id: 'test10', name: '闯关高手', desc: '完成 10 次小测验', tier: 'silver', glyph: '闯', test: function (x) { return x.tests >= 10; } },
   { id: 'early', name: '早起的鸟儿', desc: '早上 8 点前完成任务', tier: 'silver', glyph: '早', test: function (x) { return x.early >= 1; } },
@@ -378,7 +381,7 @@ const BADGES = [
   { id: 'b5b', name: '五年级下册通关', desc: '五年级下册的字全部点亮', tier: 'gold', glyph: '五下', test: function () { return bookDone('5b'); } }
 ];
 function checkBadges() {
-  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0 };
+  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0, dicts: S.stat.dicts || 0 };
   const got = [];
   BADGES.forEach(function (b) { if (!S.badges[b.id] && b.test(x)) { S.badges[b.id] = today(); got.push(b); } });
   return got;
@@ -506,12 +509,32 @@ function asrErrText(e) {
 const SIMILAR = ['人入八大', '日目白田', '大太天夫', '土士王工', '木本禾米', '鸟乌马', '己已', '口日田中', '子了', '几九儿', '今会令', '小少水', '问间门们', '左右石在', '来米', '手毛', '目自白', '见贝只', '他她地也', '云去会', '爸把巴吧', '青清晴睛请情', '马妈吗', '早草', '红江工', '刀力方', '出山', '二三', '四西回', '五王', '十千干', '白百', '羊美', '禾和秋', '开井', '午牛年', '东车', '头买', '看着', '鸭鸡', '笑哭', '拍打', '跑跳', '冬条', '雨两', '林森木', '明朋月', '休体', '从众', '男田力', '尖尘小', '未末', '万方', '住往注', '睛晴', '拔拨', '哪那', '很跟根', '读续', '他地池驰', '己已巳', '洋样', '饭饮', '处外', '历厉', '辨辩', '狼浪', '情晴请清', '包抱跑泡饱', '方放房访', '皮被披波破', '工功攻', '冷今令', '底低', '游泳', '快块', '哥歌', '晚挽', '湖胡', '蜂峰锋', '慕墓幕', '园圆', '鸟岛', '坐座', '直真', '凉晾', '燕热', '季李', '戒戎', '扬杨场', '荒慌谎', '赠增曾', '诵涌通', '郊效较', '钓钩', '怜冷铃', '遥摇谣', '燥躁澡', '峻俊骏', '俏峭梢哨', '涣焕唤换', '哺捕铺浦', '纲钢刚岗', '侍待诗持', '拆折诉', '辩辨瓣辫', '仑伦论沦', '测侧厕', '搏博膊', '历厉励', '帐账胀张', '检捡险验', '缓暖援', '赔倍培陪', '睁挣筝净', '眨泛乏', '娇骄桥轿', '悔梅海侮', '拂佛沸费', '仰抑迎柳', '拆析折', '壁璧臂避', '瑕暇遐霞', '饶浇绕烧', '漂飘瓢', '梢稍捎哨', '厉历励', '骗偏篇遍', '催摧璀', '谦歉嫌赚', '浸侵寝', '汛迅讯', '驰弛池', '斩渐暂', '疆僵姜', '噪燥躁', '榜膀傍', '愉偷喻愈', '钓钧', '馅陷焰', '喘瑞端', '诡跪脆', '怯却劫', '瞄描锚猫', '梢悄消硝', '纺访仿防', '廷庭挺蜓', '框眶筐'];
 function simOf(c) { const out = []; SIMILAR.forEach(function (g) { if (g.indexOf(c) >= 0) Array.from(g).forEach(function (x) { if (x !== c && out.indexOf(x) < 0) out.push(x); }); }); return out; }
 function distract(c, n) {
-  const used = [c], out = [], maxSim = lv(c) >= 3 ? n : 1;
+  const L = level(), used = [c], out = [], maxSim = L >= 2 ? n : L === 0 ? 0 : lv(c) >= 3 ? n : 1;
   function add(x, lim) { if (out.length < lim && used.indexOf(x) < 0) { out.push(x); used.push(x); } }
   shuffle(simOf(c)).forEach(function (x) { add(x, maxSim); });
   shuffle(learnedList()).slice(0, 60).forEach(function (x) { add(x, n); });
   shuffle(unlockedChars()).slice(0, 60).forEach(function (x) { add(x, n); });
   shuffle(Object.keys(CH)).slice(0, 80).forEach(function (x) { add(x, n); });
+  return out;
+}
+/* 进阶以上的干扰项：同音或只差声调的字、长得像的字、韵母或声母相同的字，从孩子可能学过的字里挑 */
+function pyParts(p) { const b = plainPy(p || ''); const m = b.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw]?)(.*)$/); return { b: b, i: m ? m[1] : '', f: m ? m[2] : b }; }
+function hardDistract(c, n, t) {
+  const me = info(c), P = pyParts(me.py), sim = simOf(c), g = curGrade();
+  const pool = learnedList().concat(unlockedChars()).concat(Object.keys(CH).filter(function (x) { return CH[x].book && gradeOf(CH[x].book) <= g; }));
+  const seen = {}, scored = [];
+  pool.forEach(function (x) {
+    if (seen[x] || x === c || !CH[x]) return; seen[x] = 1;
+    const xp = info(x).py; if (!xp) return;
+    if (t === 'py' && xp === me.py) return;          // 看拼音找字：读音完全一样的字不能当干扰项
+    const Q = pyParts(xp); let sc = 0;
+    if (sim.indexOf(x) >= 0) sc += 6;
+    if (Q.b === P.b) sc += 5; else if (Q.f === P.f) sc += 2; else if (Q.i && Q.i === P.i) sc += 1.5;
+    if (sc > 0) scored.push([sc + Math.random() * 1.5, x]);
+  });
+  scored.sort(function (a, b) { return b[0] - a[0]; });
+  const out = scored.slice(0, n).map(function (z) { return z[1]; });
+  distract(c, n).forEach(function (x) { if (out.length < n && out.indexOf(x) < 0) out.push(x); });
   return out;
 }
 const PIC_CONFLICT = ['鸟鸭鸡', '云雨', '水海', '木禾草竹', '米禾', '蛋鸡', '奶牛', '书画笔'];
@@ -523,9 +546,54 @@ function picDistract(c, n) {
   return mine.concat(rest).slice(0, n);
 }
 function pickType(c) {
-  const t = [];
+  const t = [], L = level();
   if (audioOn()) t.push('listen', 'listen'); else t.push('py');   // 没有声音时：看拼音找字
   t.push('read');
-  if (info(c).emoji) t.push('pic');
-  return pick(t);
+  if (info(c).emoji && L <= 1) t.push('pic');
+  if (info(c).emoji && L === 0) t.push('pic');
+  return pick(t.concat(hardTypes(c)));
+}
+/* ========== 难度 ==========
+   0 轻松 · 1 标准 · 2 进阶 · 3 挑战。没设时按课本年级：一二年级标准，三四年级进阶，五年级挑战 */
+const LEVELS = ['轻松', '标准', '进阶', '挑战'];
+const LEVEL_TIPS = ['每天最多 3 个新字，做题时一直显示拼音，干扰项不用长得像的字，多出看图题。适合刚开始认字、容易着急的孩子。',
+  '一年级默认的玩法：听音找字、读组词、看图找字。',
+  '干扰项都是长得像的字；加上“组词补字”“看字选拼音（分声调）”，二年级以上还有“多音字”；读字题读错不再示范。',
+  '和进阶一样，但难题出得更多。'];
+function level() { const v = S && S.settings ? S.settings.level : undefined; if (v >= 0 && v <= 3) return v; const g = curGrade(); return g <= 2 ? 1 : g <= 4 ? 2 : 3; }
+function levelAuto() { return !(S.settings.level >= 0 && S.settings.level <= 3); }
+function hardTypes(c) {
+  const L = level(), t = [];
+  if (L < 2) return t;
+  const n = L >= 3 ? 2 : 1;
+  for (let i = 0; i < n; i++) {
+    if (fillWords(c).length) t.push('fill');
+    if (toneOpts(info(c).py).length >= 3) t.push('tone');
+    if (polyList(c).length > 1 && curGrade() >= 2) t.push('poly');
+  }
+  return t;
+}
+/* 组词补字：含这个字的两到四个字的词 */
+function fillWords(c) { return info(c).words.filter(function (w) { const a = Array.from(w); return a.length >= 2 && a.length <= 4 && a.indexOf(c) >= 0 && a.filter(function (x) { return x === c; }).length === 1; }); }
+/* 声调：把拼音换成其他声调，做“看字选拼音”的干扰项 */
+const TONE_MARKS = { a: 'āáǎà', o: 'ōóǒò', e: 'ēéěè', i: 'īíǐì', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' };
+function plainPy(p) { return p.replace(/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/g, function (ch) { for (const k in TONE_MARKS) if (TONE_MARKS[k].indexOf(ch) >= 0) return k; return ch; }); }
+function withTone(b, t) {   // t: 0-3 是一到四声
+  let i = b.indexOf('a'); if (i < 0) i = b.indexOf('e'); if (i < 0) i = b.indexOf('ou');
+  if (i < 0) { for (let j = b.length - 1; j >= 0; j--) if ('iuüo'.indexOf(b[j]) >= 0) { i = j; break; } }
+  if (i < 0) return b;
+  return b.slice(0, i) + TONE_MARKS[b[i]][t] + b.slice(i + 1);
+}
+function toneOpts(py) {
+  if (!py || /\s/.test(py)) return [];
+  const b = plainPy(py), all = [0, 1, 2, 3].map(function (t) { return withTone(b, t); });
+  if (all.indexOf(py) < 0 && py !== b) return [];
+  return all.filter(function (x, i, a) { return x !== py && a.indexOf(x) === i; });
+}
+/* 多音字：每种读音配一个词 */
+function polyList(c) {
+  const x = info(c), out = [];
+  if (x.py && x.words[0]) out.push({ py: x.py, w: x.words[0] });
+  (x.alt || []).forEach(function (a) { const m = String(a).trim().split(/\s+/); if (m.length >= 2 && Array.from(m[1]).indexOf(c) >= 0 && !out.some(function (o) { return o.py === m[0]; })) out.push({ py: m[0], w: m[1] }); });
+  return out;
 }
