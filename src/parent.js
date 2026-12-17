@@ -24,10 +24,17 @@ function showParent(tab) {
   else if (pTab === 'tests') body = testsHTML();
   else if (pTab === 'dicts') body = dictsHTML();
   else body = helpHTML();
+  if (syncDue()) body = syncCardHTML() + body;
   app.innerHTML = topBar('家长区', (S.name ? esc(S.name) + ' · ' : '') + '认识 ' + knownCount() + ' 个字', '<button class="btn sm ghost" data-a="home">返回基地</button>') +
     '<main class="wrap parent"><nav class="tabs">' + tabs.map(function (t) { return '<button class="tab' + (t[0] === pTab ? ' on' : '') + '" data-a="ptab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>' + body + '</main>';
 }
 
+/* ---------- 每两周对一下学校进度 ---------- */
+function syncCardHTML() {
+  const L = LESSONS[S.progress];
+  return '<div class="panel sec synccard"><h3>学校学到哪一课了？</h3><p class="small">米迪现在教到 <b>' + esc(L.bookName + ' · ' + L.unit + ' · ' + L.name) + '</b>。和学校差不多就点“一样”；学校快了或慢了，去“课本进度”里调一下。每两周问一次。</p>' +
+    '<div class="row"><button class="btn mint" data-a="syncok">一样，不用改</button><button class="btn ghost" data-a="syncgo">去调整</button></div></div>';
+}
 /* ---------- 统计 ---------- */
 function niceMax(v) { if (v <= 5) return 5; if (v <= 10) return 10; if (v <= 20) return 20; if (v <= 50) return Math.ceil(v / 10) * 10; return Math.ceil(v / 50) * 50; }
 function statsHTML() {
@@ -214,6 +221,10 @@ function kidsHTML() {
 
 /* ---------- 设置 ---------- */
 function segBtns(act, vals, cur, labels) { return '<div class="seg">' + vals.map(function (v, i) { return '<button class="' + (v === cur ? 'on' : '') + '" data-a="' + act + '" data-v="' + v + '">' + (labels ? labels[i] : v) + '</button>'; }).join('') + '</div>'; }
+function todayPlanText() {
+  const p = plan(), dn = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw).length : 0;
+  return '<br>今天' + (p.review ? '（复习日）' : '') + '：' + p.nw.length + ' 个新字、' + (p.due.length + p.slip.length + p.weak.length) + ' 个复习' + (dn ? '、' + dn + ' 个写字' : '') + '，大约 <b>' + dayMinutes(p, dn) + ' 分钟</b>' + (p.later ? '；有 ' + p.later + ' 个复习字顺延到明天' : '') + '。';
+}
 function settingsHTML() {
   const st = S.settings;
   let eng = ''; if (NTTS) { try { eng = NTTS.engine() || ''; } catch (e) { } }
@@ -225,11 +236,13 @@ function settingsHTML() {
     '<p class="small muted">现在是“' + LEVELS[level()] + '”' + (levelAuto() ? '（按课本年级自动选：一二年级标准，三四年级进阶，五年级挑战）' : '') + '：' + LEVEL_TIPS[level()] + '每个孩子单独设置。</p>' +
     '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
-    '<p class="small muted">建议每天 5 个新字、最多复习 20 个，大约 10 分钟。复习的字多的时候，会自动少安排新字。</p>' +
+    '<div class="setrow"><label>每天最多做几题<small class="muted">（新字一个算 4 题，复习字 1 题，听写 1 题算 2 题）</small></label>' + segBtns('dcap', [0, 20, 30, 40], +st.dailyCap > 0 ? +st.dailyCap : 0, ['按年级', '20', '30', '40']) + '</div>' +
+    '<p class="small muted">按年级：一年级 25 题，二年级 30 题，三年级以上 36 题。复习的字多的时候，会自动少安排新字；超出的复习字顺延到明天。' + todayPlanText() + '</p>' +
+    '<div class="setrow"><label>复习日<small class="muted">（这一天不学新字，只复习、多写几个、把不牢的字擦亮）</small></label>' + segBtns('rday', [-1, 6, 0], st.reviewDay == null ? 0 : +st.reviewDay, ['关', '周六', '周日']) + '</div>' +
     '<div class="setrow"><label>读音</label>' + segBtns('aud', [1, 0], st.audio ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><label>读音速度</label>' + segBtns('rate', [.65, .8, 1], st.rate < .75 ? .65 : st.rate < .9 ? .8 : 1, ['慢', '适中', '正常']) + '</div>' +
     '<div class="setrow"><label>游戏音效</label>' + segBtns('sfxo', [1, 0], st.sfx ? 1 : 0, ['开', '关']) + '</div>' +
-    '<div class="setrow"><label>手指描一描<small class="muted">（认新字后描一遍）</small></label><div class="seg"><button class="' + (S.settings.trace !== false ? 'on' : '') + '" data-a="trc" data-v="1">开</button><button class="' + (S.settings.trace === false ? 'on' : '') + '" data-a="trc" data-v="0">关</button></div></div>' +
+    '<div class="setrow"><label>认完新字练一练<small class="muted">（要会写的字看笔顺描一遍，只认的字在词里找一找）</small></label><div class="seg"><button class="' + (S.settings.trace !== false ? 'on' : '') + '" data-a="trc" data-v="1">开</button><button class="' + (S.settings.trace === false ? 'on' : '') + '" data-a="trc" data-v="0">关</button></div></div>' +
     '<div class="setrow"><label>每日航线带听写<small class="muted">（读一读后顺手写几题）</small></label>' + segBtns('ddict', [0, 2, 4], st.dailyDict == null ? 2 : st.dailyDict, ['关', '2 题', '4 题']) + '</div>' +
     '<div class="setrow"><label>拼音</label>' + segBtns('pym', ['learn', 'all', 'off'], st.pinyin, ['学习时显示', '全部显示', '不显示']) + '</div>' +
     '<p class="small muted">“学习时显示”：新字、星空、星图、组词都标拼音；做题时不显示，等答完再显示，这样孩子是在认字，不是在读拼音。刚开始学、拼音还不熟时可以选“全部显示”。</p>' +
@@ -259,6 +272,7 @@ function helpHTML() {
 }
 function setProgress(newIdx) {
   const prev = S.progress;
+  S.syncAt = today();
   S.progress = clamp(+newIdx || 0, 0, BASE_LESSONS - 1);
   const L = LESSONS[S.progress];
   // 往回调到已经全部点亮的课：自动暂停“自动进入下一课”，防止一回到首页又被推回后面
@@ -384,6 +398,11 @@ const ACT = {
   edknow: function (el) { const c = el.getAttribute('data-c'), k = cardOf(c); if (k.l < 3) { k.l = 3; k.d = addDays(today(), 4); k.s = k.s || today(); } save(); closeModal(); toast('已标记为认识'); showParent(); },
   edreset: function (el) { const c = el.getAttribute('data-c'); confirmBox('把“' + c + '”变回星尘，重新学？', '重新学', function () { delete S.cards[c]; save(); showParent(); }); },
   lvl: function (el) { const v = +el.getAttribute('data-v'); if (v < 0) delete S.settings.level; else S.settings.level = v; save(); showParent('set'); toast('难度：' + LEVELS[level()]); },
+  dcap: function (el) { const v = +el.getAttribute('data-v'); if (v > 0) S.settings.dailyCap = v; else delete S.settings.dailyCap; save(); showParent('set'); },
+  rday: function (el) { S.settings.reviewDay = +el.getAttribute('data-v'); save(); showParent('set'); },
+  syncok: function () { S.syncAt = today(); save(); showParent(); toast('好的，两周后再问'); },
+  syncgo: function () { S.syncAt = today(); save(); showParent('progress'); },
+  fch: function (el) { findTap(el); }, cpredo: function () { const st = cur(); if (st && st.t === 'copy') { st.done = false; showCopyStep(st); } },
   npd: function (el) { S.settings.newPerDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
   aud: function (el) { S.settings.audio = el.getAttribute('data-v') === '1'; save(); showParent('set'); },

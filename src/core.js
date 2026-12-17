@@ -65,7 +65,7 @@ function kidId() { return 'k' + Date.now().toString(36) + Math.floor(Math.random
 function fresh() {
   return {
     v: 1, name: '', progress: 0, onboarded: false, id: kidId(), color: 0,
-    settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true, dailyDict: 2 },
+    settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true, dailyDict: 2, reviewDay: 0 },
     cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {}, paint: '',
     stat: { sessions: 0, bestStreak: 0, bestCombo: 0, perfect: 0, place: 0, early: 0 },
     custom: [], edits: {}
@@ -81,6 +81,7 @@ function merge(o) {
   b.progress = clamp(+b.progress || 0, 0, BASE_LESSONS - 1);
   if (!b.id) b.id = kidId();
   if (!(b.color >= 0)) b.color = 0;
+  if (!b.syncAt) b.syncAt = today();
   return b;
 }
 function load() {
@@ -185,6 +186,8 @@ function newQueue() {
   for (let i = BASE_LESSONS; i < LESSONS.length; i++) LESSONS[i].chars.forEach(push);
   return out;
 }
+/* 每两周提醒家长对一下学校进度 */
+function syncDue() { return !!(S.onboarded && S.syncAt && diffDays(S.syncAt, today()) >= 14); }
 function learnedList() { return Object.keys(S.cards).filter(function (c) { return S.cards[c].l > 0; }); }
 function dueList() {
   const t = today();
@@ -199,14 +202,39 @@ function autoAdvance() {
   if (moved) save();
   return moved;
 }
+/* 每天的题量上限：按年级，家长可改。新字一个算 4 题（认、练一练、找字、读），复习字一题，听写一题算 2 题 */
+function dailyCap() { const v = +S.settings.dailyCap; if (v > 0) return v; const g = curGrade(); return g <= 1 ? 25 : g <= 2 ? 30 : 36; }
+/* 复习日：每周一天不学新字，只复习、多写几个、把不牢的字擦亮（家长可选周六/周日/关） */
+function isReviewDay() { const v = S.settings.reviewDay == null ? 0 : +S.settings.reviewDay; return v >= 0 && new Date().getDay() === v; }
+function reviewDayName() { const v = S.settings.reviewDay == null ? 0 : +S.settings.reviewDay; return v < 0 ? '' : '周' + '日一二三四五六'.charAt(v); }
+/* 听写写错、还没在认字里再练过的字（写错的第二天出“长得像的字”来辨一辨） */
+function slipList() { const t = today(); return learnedList().filter(function (c) { const k = S.cards[c]; return k.ws && k.ws < t; }); }
+/* 不牢的字：还没到复习日子，但等级低或错过的 */
+function weakList(excl) {
+  return learnedList().filter(function (c) { const k = S.cards[c]; return !excl[c] && (k.l <= 3 || k.w > 0); })
+    .sort(function (a, b) { const x = S.cards[a], y = S.cards[b]; return (x.l - y.l) || (y.w - x.w); });
+}
 function plan() {
   autoAdvance();
-  const due = dueList().slice(0, S.settings.maxReview);
-  let n = S.settings.newPerDay;
+  const rd = isReviewDay(), all = dueList(), cap = dailyCap();
+  let due = all.slice(0, S.settings.maxReview);
+  let n = rd ? 0 : S.settings.newPerDay;
   if (due.length >= 15) n = Math.min(n, 2); else if (due.length >= 10) n = Math.min(n, 3);
   if (level() === 0) n = Math.min(n, 3);
-  return { due: due, nw: newQueue().slice(0, n) };
+  const inDue = {}; due.forEach(function (c) { inDue[c] = 1; });
+  const slip = slipList().filter(function (c) { return !inDue[c]; }).slice(0, 3);
+  const dw = typeof dailyDictWant === 'function' ? dailyDictWant() : 0;
+  const room = cap - dw * 2 - slip.length;
+  // 先保证至少 8 个复习字（不够 8 个就全留），剩下的给新字；超出上限的复习字顺延到明天
+  n = Math.max(0, Math.min(n, Math.floor((room - Math.min(due.length, 8)) / 4)));
+  if (!rd && n === 0 && S.settings.newPerDay > 0 && due.length < room) n = 1;
+  due = due.slice(0, Math.max(0, room - n * 4));
+  let weak = [];
+  if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - due.length))); }
+  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
 }
+/* 今天的航线大约几分钟：每题约 22 秒，听写一题约 40 秒 */
+function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length) * 22 + (dn || 0) * 40) / 60)); }
 /* 孩子自己选择多学：每天最多 EXTRA_MAX 次，每次 EXTRA_N 个字；
    这一课的新字学完了，就从后面最近的一课里取（提前探险），课本进度不变 */
 const EXTRA_MAX = 2, EXTRA_N = 3;
@@ -221,6 +249,7 @@ function extraPlan() {
   if (!nw.length) { L = aheadLesson(); if (L) nw = L.chars.filter(function (c) { return lv(c) === 0; }).slice(0, EXTRA_N); }
   return nw.length ? { nw: nw, ahead: L } : null;
 }
+function noteAhead(L) { if (L && !(S.aheadMax >= L.idx)) S.aheadMax = L.idx; }
 function extraUsed() { const t = today(); if (!S.extra || S.extra.d !== t) S.extra = { d: t, n: 0 }; S.extra.n++; }
 /* ========== 小测验 ==========
    learned：学过的字，优先抽错过的、等级低的、快忘的；gN：N 年级课本里的字（包括还没在应用里学的） */

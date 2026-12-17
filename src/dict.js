@@ -9,7 +9,7 @@ function writeGrade(c, res) {          // res: ok 写对 · peek 偷看后写对
   const k = wrOf(c), t = today();
   if (res === 'ok') { k.r++; k.l = Math.min(5, k.l + 1); k.d = addDays(t, WGAP[k.l]); }
   else if (res === 'peek') { k.r++; k.d = addDays(t, 2); }
-  else { k.w++; k.l = Math.max(0, k.l - 1); k.d = addDays(t, 1); }
+  else { k.w++; k.l = Math.max(0, k.l - 1); k.d = addDays(t, 1); if (S.cards[c] && S.cards[c].l > 0) S.cards[c].ws = t; }   // 写错的字，明天在打陨石里辨一辨长得像的字
 }
 function lessonWrite(L) { return L && !L.custom && typeof WRITE_LESSONS !== 'undefined' ? (WRITE_LESSONS[L.idx] || '') : ''; }
 /* 学校学到的课（含这一课）为止，所有要会写的字 */
@@ -35,14 +35,14 @@ function pinyinPool() {
   return out;
 }
 function dictPeekOK() { return level() <= 1 && curGrade() <= 2; }
-function dailyDictWant() { return !audioOn() ? 0 : (S.settings.dailyDict == null ? 2 : +S.settings.dailyDict); }
+function dailyDictWant() { const n = !audioOn() ? 0 : (S.settings.dailyDict == null ? 2 : +S.settings.dailyDict); return n && typeof isReviewDay === 'function' && isReviewDay() ? n + 2 : n; }
 /* 写字表的字在全书第几课；这个字现在要不要会写（写字表里、那一课已经学到） */
 let WIDX = null;
 function writeIdx(c) {
   if (!WIDX) { WIDX = {}; if (typeof WRITE_LESSONS !== 'undefined') WRITE_LESSONS.forEach(function (w, i) { Array.from(w).forEach(function (ch) { if (!(ch in WIDX)) WIDX[ch] = i; }); }); }
   return WIDX[c];
 }
-function mustWrite(c) { const i = writeIdx(c); return i != null && i <= Math.max(maxUnlocked(), S.progress); }
+function mustWrite(c) { const i = writeIdx(c); return i != null && i <= Math.max(maxUnlocked(), S.progress, S.aheadMax >= 0 ? S.aheadMax : -1); }
 function daysAgo(d) { if (!d) return 99; const a = d.split('-').map(Number), b = today().split('-').map(Number); return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5); }
 /* 每日航线第 4 站“写一写”：和“认新字”连起来——
    1. 前一两天刚认识、还没写过的写字表字（昨天学，今天写）；
@@ -84,7 +84,9 @@ function dailyDictSteps(nw) {
       steps.push(st);
     });
   }
-  return steps;
+  // 今天刚认识、要会写的字：先照着写一遍（有淡淡的字形，不算听写成绩），明天再正式听写
+  const cp = (nw || []).filter(function (c) { return mustWrite(c); }).slice(0, 2).map(function (c) { return { k: 'dict', t: 'copy', c: c }; });
+  return cp.concat(steps);
 }
 function dictPlan(scope) {
   const L = level(), g = curGrade(), book = (LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0]).book;
@@ -149,8 +151,9 @@ function dictSay(st) {
 const EAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg>';
 function showDictStep(st) {
   rocketMode('hide');
-  const head = (st.recent ? '<p class="dtag">' + ICO.starW + (st.recent === 1 ? '昨天' : st.recent === 2 ? '前天' : '前几天') + '认识的字，今天会写吗？</p>' : '') + '<div class="dhead"><button class="earb small" data-a="dsay" aria-label="再听一遍">' + EAR_SVG + '</button><span>再听一遍</span>' +
-    (dictPeekOK() && st.t !== 'pin' && !st.phase ? '<button class="btn ghost sm dpeekb" data-a="dpeek">偷看一下</button>' : '') + '</div>';
+  if (st.t === 'copy') { if (canAuto([st.c])) return showCopyStep(st); st.phase = 'copy'; }
+  const head = (st.t === 'copy' ? '<p class="dtag">' + ICO.pen + '今天新认识的字，照着写一写</p>' : '') + (st.recent ? '<p class="dtag">' + ICO.starW + (st.recent === 1 ? '昨天' : st.recent === 2 ? '前天' : '前几天') + '认识的字，今天会写吗？</p>' : '') + '<div class="dhead"><button class="earb small" data-a="dsay" aria-label="再听一遍">' + EAR_SVG + '</button><span>再听一遍</span>' +
+    (dictPeekOK() && st.t !== 'pin' && st.t !== 'copy' && !st.phase ? '<button class="btn ghost sm dpeekb" data-a="dpeek">偷看一下</button>' : '') + '</div>';
   let area = '', acts = '', bud;
   const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
   if (st.t === 'pin') {
@@ -479,4 +482,28 @@ function hwTrace(c) {
   w.animateCharacter({ onComplete: go });
   TR.replay = function () { w.cancelQuiz(); w.hideCharacter(); w.animateCharacter({ onComplete: go }); };
   return true;
+}
+
+/* 看着写：今天新认识的字，格子里有淡淡的字形，照着一笔一笔写；不记听写成绩 */
+function showCopyStep(st) {
+  const c = st.c;
+  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-dict t-copy"><p class="dtag">' + ICO.pen + '今天新认识的字，照着写一写</p>' +
+    '<div class="dhead"><button class="earb small" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍">' + EAR_SVG + '</button><span>再听一遍</span></div>' +
+    '<div class="dgrid auto n1"><div class="dcell"><div class="dhw" id="dhw0"></div></div></div><div class="dact"><button class="btn ghost big" data-a="cpredo">重写</button></div></main>' +
+    '<footer class="s2foot">' + buddy('照着淡淡的字，<br>一笔一笔写！', '今天认识的' + promptOf(c) + '，照着写一写。') + '<button class="nextb skip" data-a="next" aria-label="跳过"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></footer></div>';
+  later(function () { speak(session.say); }, 400);
+  later(function () {
+    const el = $('#dhw0'); if (!el) return;
+    const w = hwMake(el, c, true); DW.hw = [w];
+    w.quiz({ leniency: 1.5, showHintAfterMisses: 2, highlightOnComplete: true,
+      onMistake: function (d) { if (d.mistakesOnStroke === 1) buddyMood('wow', '这一笔不对哦～<br><small>照着淡淡的字写</small>'); },
+      onComplete: function () {
+        if (st.done) return; st.done = true;
+        const g = $('.dgrid'); if (g) { const p = fxPoint(g); fxBoom(p.x, p.y, true); fxStarsTo(p.x, p.y, $('#scount'), 1, bumpStars); }
+        S.stars++; session.stars++; save(); updHud(); sfx('ok');
+        buddyMood('joy', '写得真好！<br><small>明天不看着写试试</small>'); speak('写得真好！明天我们不看着写，试一试。');
+        const n = $('.nextb.skip'); if (n) n.classList.remove('skip');
+        later(next, 2000);
+      } });
+  }, 60);
 }

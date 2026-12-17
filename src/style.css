@@ -765,3 +765,39 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .trace.hwt{background:
   linear-gradient(90deg,transparent calc(50% - 1px),rgba(231,201,138,.9) calc(50% - 1px),rgba(231,201,138,.9) calc(50% + 1px),transparent calc(50% + 1px)),
   linear-gradient(0deg,transparent calc(50% - 1px),rgba(231,201,138,.9) calc(50% - 1px),rgba(231,201,138,.9) calc(50% + 1px),transparent calc(50% + 1px)),#FFF8E7}
+/* ---------- 找一找 ---------- */
+.findw{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;max-width:760px}
+.findq{margin:0;font-size:clamp(22px,4.4vw,30px);font-weight:900;color:#fff;text-align:center}
+.findq b{color:#FFD23F;font-size:1.25em}
+.findq small{display:block;margin-top:6px;font-size:16px;font-weight:700;color:#BDEBFF}
+.finds{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px}
+.fgrp{display:inline-flex;gap:6px;padding:8px;border-radius:22px;background:rgba(255,255,255,.08)}
+.fch{width:clamp(62px,13vw,92px);height:clamp(62px,13vw,92px);border:0;border-radius:16px;background:#FFF8E7;color:#151A4F;font:700 clamp(36px,8vw,54px)/1 KaiTi,STKaiti,"Kaiti SC","楷体",serif;box-shadow:0 5px 0 #C9B98E;cursor:pointer}
+.fch.got{background:#3DDC97;color:#0E1446;box-shadow:0 5px 0 #1E9E68;animation:fgot .4s}
+.fch.wob{animation:wob .45s}
+@keyframes fgot{50%{transform:scale(1.15)}}
+/* ---------- 星空：会写了 ---------- */
+.st.wr{position:relative}
+.st.wr::before{content:"";position:absolute;z-index:2;right:-4px;bottom:-4px;width:40%;height:40%;max-width:22px;max-height:22px;border-radius:50%;background:#4CC9F0 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 20l1-5L15 5l4 4L9 19z' fill='%23fff' stroke='%230E1446' stroke-width='1.6' stroke-linejoin='round'/></svg>") center/70% no-repeat;box-shadow:0 0 0 2px #0E1446}
+/* ---------- 家长按钮红点、对进度 ---------- */
+.pbtn.dot{position:relative}
+.pbtn.dot::after{content:"";position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#FF5D73;box-shadow:0 0 0 2px #151A4F}
+.synccard{border:2px solid #FFD23F}
+.pbtn{white-space:nowrap;flex:none}
+.stn.off .ball{opacity:.4;filter:grayscale(.8)}
+.stn.off b{opacity:.6;font-weight:700}
+.fpill,.spill{white-space:nowrap;flex:none}
+/* 窄手机：顶栏四个按钮放得下（星星上千、连续打卡两位数时也不挤） */
+.h2top{gap:8px}.h2top .me{min-width:0}.whob{flex:none}
+@media (max-width:430px){
+  .h2top .whob .ava{width:50px;height:50px;font-size:24px;border-width:3px}
+  .h2top .me{gap:6px}
+  .spill{font-size:19px;padding:4px 10px 4px 6px;gap:4px;border-width:2px}.spill svg{width:20px;height:20px}
+  .fpill{font-size:15px;padding:4px 9px 4px 5px;gap:2px;border-width:2px}.fpill svg{width:17px;height:17px}
+  .pbtn{padding:6px 10px;font-size:15px;gap:4px;min-height:40px}.pbtn svg{width:15px;height:15px}
+}
+/* 竖屏手机：屏幕长的时候，把多出来的空白平均分到航线、出发按钮和底部按钮之间，不要都堆在底部 */
+@media (max-width:520px) and (orientation:portrait){
+  .h2hero{margin-top:clamp(0px,1.5vh,16px)}
+  .route,.h2go,.dock{margin-top:auto}
+}
