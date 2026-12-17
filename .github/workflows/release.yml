@@ -21,6 +21,27 @@ jobs:
       - name: 拉取代码
         uses: actions/checkout@v4
 
+      - name: 检查版本号一致性
+        env:
+          TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          sh = open('build.sh', encoding='utf-8').read()
+          gr = open('app/build.gradle', encoding='utf-8').read()
+          sh_code = re.search(r'VERSION_CODE="\$\{VERSION_CODE:-(\d+)\}"', sh).group(1)
+          sh_name = re.search(r'VERSION_NAME="\$\{VERSION_NAME:-([^}]+)\}"', sh).group(1)
+          gr_code = re.search(r'versionCode\s+(\d+)', gr).group(1)
+          gr_name = re.search(r'versionName\s+"([^"]+)"', gr).group(1)
+          print(f'build.sh: {sh_name} ({sh_code}) | build.gradle: {gr_name} ({gr_code})')
+          if sh_code != gr_code or sh_name != gr_name:
+              sys.exit(f'版本号不一致：build.sh=({sh_name},{sh_code}) vs build.gradle=({gr_name},{gr_code})')
+          tag = os.environ.get('TAG', '').strip()
+          if tag and tag.lstrip('v') != sh_name:
+              sys.exit(f'标签 {tag} 与 build.sh 默认版本号 {sh_name} 不一致，请先同步更新 versionCode 与 versionName')
+          print('版本号检查通过')
+          PY
+
       - name: 设置 JDK 17
         uses: actions/setup-java@v4
         with:
@@ -50,11 +71,13 @@ jobs:
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
           if [ -n "$TAG" ]; then
             VERSION_NAME="${TAG#v}" bash build.sh
+            "$BT/apksigner" verify --print-certs 米迪认字.apk | head -n 3
             mv 米迪认字.apk "midi-renzi-${TAG}.apk"
             echo "APK_NAME=midi-renzi-${TAG}.apk" >> "$GITHUB_ENV"
             echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
           else
             bash build.sh
+            "$BT/apksigner" verify --print-certs 米迪认字.apk | head -n 3
             mv 米迪认字.apk "midi-renzi-dev.apk"
             echo "APK_NAME=midi-renzi-dev.apk" >> "$GITHUB_ENV"
             echo "RELEASE_TAG=" >> "$GITHUB_ENV"

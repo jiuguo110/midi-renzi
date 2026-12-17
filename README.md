@@ -182,11 +182,21 @@ APK 不放进 git（见 `.gitignore`），要先按“重新打包”生成 `米
 ```bash
 # 改了字表时
 python3 tools/build_data.py
-# 合成网页并打包 APK（发新版本时把版本号加 1）
-BT=~/Library/Android/sdk/build-tools/35.0.0 \
-ANDROID_JAR=~/Library/Android/sdk/platforms/android-35/android.jar \
-VERSION_CODE=16 VERSION_NAME=2.1-beta2 ./build.sh
+# 合成网页并打包 APK（自动找 ~/Library/Android/sdk，其他位置用 BT、ANDROID_JAR 指定）
+bash build.sh
 ```
+
+## 发布新版本
+
+1. 把 `build.sh` 和 `app/build.gradle` 里的 `versionCode` 加 1，`versionName` 改成新版本号（例如 `2.3.1`）。
+2. 提交后打标签并推送：
+
+   ```bash
+   git tag v2.3.1
+   git push origin main v2.3.1
+   ```
+
+3. GitHub Actions（`.github/workflows/release.yml`）会在云端编译、签名，并把 `midi-renzi-v2.3.1.apk` 发布到 Releases。标签和 `versionName` 不一致、或者 `build.sh` 和 `app/build.gradle` 的版本号不一致时，工作流会直接报错。签名用的钥匙存在仓库的 Actions Secrets 里（`KEYSTORE_BASE64`、`KEYSTORE_PASS`、`KEY_ALIAS`、`KEY_PASS`）。
 
 需要：Android SDK 的 build-tools（用到 `aapt2`、`d8`、`apksigner`、`zipalign`）和 platform 35 的 `android.jar`，JDK 11 及以上，Python 3。
 
@@ -203,6 +213,20 @@ VERSION_CODE=16 VERSION_NAME=2.1-beta2 ./build.sh
 - 识别引擎：[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) v2.0.4（Apache 2.0 许可，见 `LICENSE-sherpa-onnx`）。Java 接口代码在 `app/src/main/java/com/k2fsa/sherpa/onnx/`，安卓原生库在 `app/src/main/jniLibs/arm64-v8a/`。
 - 识别模型：Paraformer 中文小模型 int8 版（来自 FunASR / ModelScope，sherpa-onnx 转换版本），在 `app/src/main/assets/asr/`。
 - 自己写的部分：`AsrCore.java`（调用识别器）、`Endpointer.java`（按音量判断孩子开始说话、说完了）、`MainActivity.java` 里的录音和桥接。
+
+## 许可
+
+本项目自己编写的代码采用 [MIT 许可](LICENSE)。仓库里的第三方组件和数据沿用各自的许可：
+
+| 组件 | 许可 | 许可文件 |
+| --- | --- | --- |
+| PixiJS 7.4.2 | MIT | `vendor/PIXI-LICENSE` |
+| Hanzi Writer | MIT | `vendor/LICENSE-hanzi-writer` |
+| 笔画数据 hanzi-writer-data（源自 Make Me A Hanzi） | Arphic Public License | `vendor/ARPHICPL-hanzi-writer-data.txt` |
+| sherpa-onnx | Apache 2.0 | `app/src/main/java/com/k2fsa/sherpa/onnx/LICENSE-sherpa-onnx` |
+| Paraformer 中文语音识别模型（FunASR / ModelScope） | 以模型原始发布方的许可为准 | — |
+
+字表按统编版小学语文课本的识字表、写字表整理，仅供家庭学习使用。
 
 ## 在平板上自动测试语音识别（不用人开口）
 
