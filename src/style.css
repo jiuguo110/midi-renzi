@@ -786,3 +786,13 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .pbtn{white-space:nowrap;flex:none}
 .stn.off .ball{opacity:.4;filter:grayscale(.8)}
 .stn.off b{opacity:.6;font-weight:700}
+.fpill,.spill{white-space:nowrap;flex:none}
+/* 窄手机：顶栏四个按钮放得下（星星上千、连续打卡两位数时也不挤） */
+.h2top{gap:8px}.h2top .me{min-width:0}.whob{flex:none}
+@media (max-width:430px){
+  .h2top .whob .ava{width:50px;height:50px;font-size:24px;border-width:3px}
+  .h2top .me{gap:6px}
+  .spill{font-size:19px;padding:4px 10px 4px 6px;gap:4px;border-width:2px}.spill svg{width:20px;height:20px}
+  .fpill{font-size:15px;padding:4px 9px 4px 5px;gap:2px;border-width:2px}.fpill svg{width:17px;height:17px}
+  .pbtn{padding:6px 10px;font-size:15px;gap:4px;min-height:40px}.pbtn svg{width:15px;height:15px}
+}
