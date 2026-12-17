@@ -6,10 +6,10 @@ build/
 .gradle/
 local.properties
 __pycache__/
-# 签名钥匙 midi.jks 要提交（私有仓库），其他钥匙不提交
+# 签名钥匙与密码配置不提交
 *.jks
 *.keystore
-!midi.jks
+keystore.properties
 # 自动测试的临时文件
 tools/webtest/old14.html
 tools/webtest/*.png

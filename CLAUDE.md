@@ -70,7 +70,7 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 
 ### 平板实测
 
-- 平板用 USB 连 Mac，`adb devices` 能看到 `2PN6R24425006344`。
+- 平板用 USB 连 Mac，`adb devices` 能看到设备序列号。
 - `adb install -r 米迪认字.apk` 时，华为平板会弹出安装确认，**必须有人在平板上点**。macOS 没有 `timeout`，用 `perl -e 'alarm 170; exec @ARGV' adb install -r ...` 限时。
 - WebView 没开远程调试，只能截图加点击。`../_pad/` 里有辅助脚本：`shot.sh`（截图）、`tap.sh`（按截图坐标点击，截图宽 625）、`answer.py`（自动答测验）、`draw.py`（按笔画中线在格子里写字，测听写）。
 - 流畅度：`adb shell dumpsys gfxinfo cn.midi.renzi reset`，操作一会儿后再看 `Janky frames`。首页应低于 5%。
@@ -98,12 +98,12 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 
 ## 签名钥匙
 
-- `midi.jks` 在仓库里（私有仓库），密码 `midi2026`。**仓库不能改成公开。**
-- `build.sh` 找不到 `midi.jks` 时会生成一把新钥匙。用新钥匙打的包装不上已经装了旧版的平板，只能卸载重装，进度会丢。所以绝不能让它生成新钥匙。
+- 签名钥匙与 `keystore.properties` **不提交到仓库**（见 `.gitignore`），本机原钥匙备份在仓库外（`~/.android/midi-renzi.jks`），通过本地 `keystore.properties` 引用。
+- `build.sh` 找不到配置和钥匙时会生成一把新钥匙。用新钥匙打的包装不上已经装了旧版的平板，只能卸载重装，进度会丢。所以发正式更新前务必确认本地 `keystore.properties` 指向原钥匙。
 
 ## Git 和发布
 
-- 远程：`https://github.com/jiuguo110/midi-renzi.git`（私有）。主分支 `main`；旧版留在标签 `v1.4`、`v2.0-beta9`。
+- 远程：`https://github.com/jiuguo110/midi-renzi.git`。主分支 `main`；旧版留在标签 `v1.4`、`v2.0-beta9`。
 - 大改动先拉分支，测好再合并回 `main`。推送前先问用户。
 - `米迪认字.apk`、`build-out/`、测试截图都不提交（见 `.gitignore`）。
 - 这台 Mac 已通过 `gh auth login` 登录 `jiuguo110`，可直接 `git push`（需保持代理或 TUN 开启）。推送前先问用户。

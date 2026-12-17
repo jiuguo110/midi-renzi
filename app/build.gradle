@@ -24,13 +24,22 @@ android {
         jniLibs { useLegacyPackaging true }
     }
 
-    // 和 build.sh 用同一把签名钥匙 midi.jks，这样新版本可以直接覆盖安装，孩子的进度不会丢
+    // 优先读取仓库根目录 keystore.properties（不提交）或环境变量，和 build.sh 共用同一把签名钥匙，避免覆盖安装丢进度
     signingConfigs {
         midi {
-            storeFile file('../midi.jks')
-            storePassword 'midi2026'
-            keyAlias 'midi'
-            keyPassword 'midi2026'
+            def ksProps = new Properties()
+            def ksPropsFile = rootProject.file('keystore.properties')
+            if (ksPropsFile.exists()) {
+                ksPropsFile.withInputStream { ksProps.load(it) }
+            }
+            def ksPath = System.getenv('KEYSTORE') ?: ksProps.getProperty('storeFile', 'midi.jks')
+            def ksPass = System.getenv('KEYSTORE_PASS') ?: ksProps.getProperty('storePassword', 'android')
+            def ksAlias = System.getenv('KEY_ALIAS') ?: ksProps.getProperty('keyAlias', 'midi')
+            def ksKeyPass = System.getenv('KEY_PASS') ?: ksProps.getProperty('keyPassword', ksPass)
+            storeFile rootProject.file(ksPath)
+            storePassword ksPass
+            keyAlias ksAlias
+            keyPassword ksKeyPass
         }
     }
 

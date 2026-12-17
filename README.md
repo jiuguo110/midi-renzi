@@ -148,7 +148,7 @@ APK 不放进 git（见 `.gitignore`），要先按“重新打包”生成 `米
 | --- | --- |
 | `米迪认字.apk` | 安装包（打包生成，不在 git 里） |
 | `dist/米迪认字.html` | 网页版，电脑或平板浏览器直接打开就能用 |
-| `midi.jks` | 签名钥匙（密码 `midi2026`），已提交到这个私有仓库。**仓库千万不要改成公开**；丢了钥匙以后新版本就不能覆盖安装，只能卸载重装，孩子的进度会清空 |
+| `keystore.properties` | 本地签名配置（不在 git 里，指定 `storeFile`/`storePassword`/`keyAlias`/`keyPassword`）；未配置时首次打包会在本地自动生成钥匙 |
 | `tools/webtest/` | 网页自动走查脚本（Playwright） |
 | `tools/asr_device_test.py` | 在平板上自动测语音识别 |
 | `src/` | 源代码：`style.css` 样式，`art.js` 米迪和外星朋友，`core.js` 字库和复习算法，`engine.js` 游戏引擎和音效，`ui.js` 孩子的画面，`parent.js` 家长区，`data.js` 字表（自动生成） |
@@ -171,9 +171,9 @@ ANDROID_JAR=~/Library/Android/sdk/platforms/android-35/android.jar \
 VERSION_CODE=16 VERSION_NAME=2.1-beta2 ./build.sh
 ```
 
-需要：Android SDK 的 build-tools（用到 `aapt2`、`d8`、`apksigner`、`zipalign`）和 platform 35 的 `android.jar`，JDK 11 及以上，Python 3；`midi.jks` 放在仓库根目录。
+需要：Android SDK 的 build-tools（用到 `aapt2`、`d8`、`apksigner`、`zipalign`）和 platform 35 的 `android.jar`，JDK 11 及以上，Python 3。
 
-**注意**：`build.sh` 找不到 `midi.jks` 时会自动生成一把新钥匙（密码 `midi2026`）。用新钥匙打的包装不上已经装了旧版的平板，钥匙已经在仓库里，clone 下来就有；如果不小心删了，用 `git checkout midi.jks` 找回，不要让脚本生成新的。版本号也要同步改 `build.sh` 和 `app/build.gradle` 里的默认值。
+**签名钥匙**：仓库不含私钥。第一次运行 `build.sh` 会在本地自动生成一把 `midi.jks`（已被 `.gitignore` 忽略），或者在仓库根目录创建 `keystore.properties`（填 `storeFile`、`storePassword`、`keyAlias`、`keyPassword`）指向你自己的签名钥匙。**请自行备份好你的签名钥匙**——换新钥匙打的包无法覆盖安装旧版，只能卸载重装（卸载前先在家长区复制备份码）。版本号也要同步改 `build.sh` 和 `app/build.gradle` 里的默认值。
 
 也可以用 Android Studio 打开这个文件夹，选 Build → Build APK(s)。打包前先运行 `python3 tools/build_html.py`，把网页更新进 `app/src/main/assets/index.html`。工程已设置成用 `midi.jks` 签名，并使用 Android Gradle Plugin 8.5.2；没有附带 Gradle Wrapper，Android Studio 会提示使用本机 Gradle。Gradle 工程文件没有在打包环境里实际运行过，`米迪认字.apk` 是用 `build.sh` 打包并校验过的。
 
