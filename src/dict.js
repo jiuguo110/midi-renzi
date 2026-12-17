@@ -36,34 +36,52 @@ function pinyinPool() {
 }
 function dictPeekOK() { return level() <= 1 && curGrade() <= 2; }
 function dailyDictWant() { return !audioOn() ? 0 : (S.settings.dailyDict == null ? 2 : +S.settings.dailyDict); }
+/* 写字表的字在全书第几课；这个字现在要不要会写（写字表里、那一课已经学到） */
+let WIDX = null;
+function writeIdx(c) {
+  if (!WIDX) { WIDX = {}; if (typeof WRITE_LESSONS !== 'undefined') WRITE_LESSONS.forEach(function (w, i) { Array.from(w).forEach(function (ch) { if (!(ch in WIDX)) WIDX[ch] = i; }); }); }
+  return WIDX[c];
+}
+function mustWrite(c) { const i = writeIdx(c); return i != null && i <= Math.max(maxUnlocked(), S.progress); }
+function daysAgo(d) { if (!d) return 99; const a = d.split('-').map(Number), b = today().split('-').map(Number); return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5); }
+/* 每日航线第 4 站“写一写”：和“认新字”连起来——
+   1. 前一两天刚认识、还没写过的写字表字（昨天学，今天写）；
+   2. 写错过或到了复习日子的字；
+   3. 其他已经认识的写字表字（会写程度低的先来）。
+   只写已经认识的字（先会认，再会写）；今天刚学的字留到明天。一年级上册还没有能写的字时出“拼一拼”。 */
 function dailyDictSteps(nw) {
   const want = dailyDictWant();
   if (want <= 0) return [];
   const ex = {}; (nw || []).forEach(function (c) { ex[c] = 1; });
   const t = today(), L = level(), g = curGrade();
   const curL = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0], book = curL.book;
-  const ws = writableSet(), wchars = Object.keys(ws), steps = [];
-  // 一年级上册前 20 课（拼音与识字阶段）：还没有写字表生字时出“拼一拼”，已有写字表则先搭 1 题“拼一拼”
-  if (book === '1a' && (wchars.length === 0 || (S.progress < 21 && want >= 2))) {
-    const pp = shuffle(pinyinPool()), np = wchars.length === 0 ? want : 1;
+  const ws = writableSet(), steps = [];
+  const ok = Object.keys(S.cards).filter(function (c) { return !ex[c] && lv(c) > 0 && mustWrite(c); });
+  if (book === '1a' && (ok.length === 0 || (S.progress < 21 && want >= 2))) {
+    const pp = shuffle(pinyinPool()), np = ok.length === 0 ? want : 1;
     pp.slice(0, np).forEach(function (c) { steps.push({ k: 'dict', t: 'pin', c: c, ans: info(c).py }); });
   }
-  if (steps.length < want) {
-    const due = shuffle(Object.keys(S.wr || {}).filter(function (c) { const k = S.wr[c]; return !ex[c] && ((k.w > 0 && k.l < 3) || (k.d && k.d <= t)); }));
-    const seen = {}; due.forEach(function (c) { seen[c] = 1; });
-    const known = shuffle(wchars.filter(function (c) { return !seen[c] && !ex[c] && lv(c) > 0; })).sort(function (a, b) { return wrLv(a) - wrLv(b); });
-    known.forEach(function (c) { seen[c] = 1; });
-    const rest = shuffle(wchars.filter(function (c) { return !seen[c] && !ex[c]; })).concat(shuffle(wchars.filter(function (c) { return !seen[c] && ex[c]; })));
-    const pool = due.concat(known, rest);
+  if (steps.length < want && ok.length) {
+    const seen = {}, ago = {};
+    ok.forEach(function (c) { ago[c] = daysAgo(S.cards[c].s); });
+    const fresh = ok.filter(function (c) { const w = S.wr && S.wr[c]; return ago[c] >= 1 && ago[c] <= 3 && !(w && (w.r || w.w)); })
+      .sort(function (a, b) { return ago[a] - ago[b]; });
+    fresh.forEach(function (c) { seen[c] = 1; });
+    const due = shuffle(ok.filter(function (c) { const k = S.wr && S.wr[c]; return !seen[c] && k && ((k.w > 0 && k.l < 3) || (k.d && k.d <= t)); }));
+    due.forEach(function (c) { seen[c] = 1; });
+    const rest = shuffle(ok.filter(function (c) { return !seen[c]; })).sort(function (a, b) { return wrLv(a) - wrLv(b); });
+    const pool = fresh.concat(due, rest);
     const useWord = (g >= 2 && L >= 1) || L >= 2;
     pool.forEach(function (c) {
       if (steps.length >= want) return;
       let w = null;
       if (useWord) {
-        const cand = info(c).words.filter(function (x) { const a = Array.from(x); return a.length >= 2 && a.length <= 3 && a.indexOf(c) >= 0 && a.every(function (ch) { return ws[ch] || ch === c; }); });
+        const cand = info(c).words.filter(function (x) { const a = Array.from(x); return a.length >= 2 && a.length <= 3 && a.indexOf(c) >= 0 && a.every(function (ch) { return ws[ch] || ch === c || (lv(ch) > 0 && mustWrite(ch)); }); });
         if (cand.length) w = pick(cand);
       }
-      steps.push(w ? { k: 'dict', t: 'wd', c: c, word: w } : { k: 'dict', t: 'ch', c: c });
+      const st = w ? { k: 'dict', t: 'wd', c: c, word: w } : { k: 'dict', t: 'ch', c: c };
+      if (ago[c] >= 1 && ago[c] <= 3 && fresh.indexOf(c) >= 0) st.recent = ago[c];
+      steps.push(st);
     });
   }
   return steps;
@@ -131,7 +149,7 @@ function dictSay(st) {
 const EAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg>';
 function showDictStep(st) {
   rocketMode('hide');
-  const head = '<div class="dhead"><button class="earb small" data-a="dsay" aria-label="再听一遍">' + EAR_SVG + '</button><span>再听一遍</span>' +
+  const head = (st.recent ? '<p class="dtag">' + ICO.starW + (st.recent === 1 ? '昨天' : st.recent === 2 ? '前天' : '前几天') + '认识的字，今天会写吗？</p>' : '') + '<div class="dhead"><button class="earb small" data-a="dsay" aria-label="再听一遍">' + EAR_SVG + '</button><span>再听一遍</span>' +
     (dictPeekOK() && st.t !== 'pin' && !st.phase ? '<button class="btn ghost sm dpeekb" data-a="dpeek">偷看一下</button>' : '') + '</div>';
   let area = '', acts = '', bud;
   const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
@@ -440,3 +458,25 @@ function applyDict() {
   return { ok: chars.filter(function (c) { return res[c] !== 'no'; }), wrong: wrong };
 }
 function dictScopeName(s) { return { lesson: '这一课', unit: '这个单元', wrong: '写错过的字', daily: '每日航线' }[s] || '听写'; }
+
+/* 认新字的“描一描”：写字表里要会写的字，用笔顺动画演示，再按笔顺一笔一笔描 */
+function hwTrace(c) {
+  const el = $('#thw'); if (!el) return false;
+  const w = hwMake(el, c, true); TR.hw = w; TR.c = c; TR.done = false;
+  const go = function () {
+    w.quiz({ leniency: 1.5, showHintAfterMisses: 1, highlightOnComplete: true,
+      onMistake: function (d) { if (d.mistakesOnStroke === 1) buddyMood('wow', '跟着笔顺描哦～<br><small>发光的是下一笔</small>'); },
+      onComplete: function () {
+        if (TR.done) return; TR.done = true;
+        const t = $('#trace'); if (t) t.classList.add('win');
+        const p = fxPoint(t); fxBoom(p.x, p.y, true); sfx('ok'); fxStarsTo(p.x, p.y, $('#scount'), 1, bumpStars);
+        S.stars++; if (session) session.stars++; save(); updHud();
+        buddyMood('joy', '笔顺描对啦！<br>明天来写“' + esc(c) + '”！'); speak('笔顺描对啦！明天我们来写一写。');
+        const n = $('.nextb.skip'); if (n) n.classList.remove('skip');
+        later(next, 2400);
+      } });
+  };
+  w.animateCharacter({ onComplete: go });
+  TR.replay = function () { w.cancelQuiz(); w.hideCharacter(); w.animateCharacter({ onComplete: go }); };
+  return true;
+}

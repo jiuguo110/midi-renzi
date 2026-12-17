@@ -374,14 +374,23 @@ function showStep() {
     const mo = morphHTML(c);
     body = '<div class="lcard"><button class="bigchar' + (mo ? ' hasmorph' : '') + '" data-a="' + (mo ? 'remorph' : 'say') + '" data-c="' + esc(c) + '" aria-label="' + esc(c) + '，点一下听读音">' + mo +
       (pyShow('learn') ? '<span class="bpy">' + esc(x.py) + '</span>' : '') + '<span class="bc">' + esc(c) + '</span><span class="spk">' + SPK + '</span></button>' +
-      (x.emoji && !mo ? '<div class="emo" aria-hidden="true">' + esc(x.emoji) + '</div>' : '') + '</div>' + wordCards(c) +
+      (x.emoji && !mo ? '<div class="emo" aria-hidden="true">' + esc(x.emoji) + '</div>' : '') + (typeof mustWrite === 'function' && mustWrite(c) ? '<span class="wbadge">' + ICO.pen + '要会写</span>' : '') + '</div>' + wordCards(c) +
       (x.alt && x.alt.length ? '<p class="alt">多音字：' + x.alt.map(esc).join('，') + '</p>' : '') +
       (x.story ? '<button class="storyb" data-a="story" data-t="' + esc(x.story) + '">' + SPK + '听米迪讲这个字</button>' : '');
     const w0 = x.words[0];
     bud = MORPH[c] && st.phase !== 'trace' ? buddy('看！' + MORPH[c][2] + '<br>变成了“' + esc(c) + '”！', '看，' + MORPH[c][2] + '，变呀变，变成了' + promptOf(c) + '。')
       : buddy('“' + esc(c) + '”' + (w0 ? '，' + esc(w0) + '的' + esc(c) : '') + '！<br><small>点一点字和词，听一听</small>', promptOf(c) + '。点一点字和词，听一听。');
     foot = '<button class="nextb" data-a="lnext" aria-label="下一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-    if (st.phase === 'trace') {
+    const hwOK = typeof mustWrite === 'function' && mustWrite(c) && canAuto([c]);
+    if (!st.phase && typeof mustWrite === 'function' && mustWrite(c)) loadStrokes(function () { });
+    if (st.phase === 'trace' && hwOK) {
+      body = '<div class="tracew"><div class="trace hwt" id="trace"><div class="dhw" id="thw"></div></div>' +
+        '<div class="tbar"><button class="tbtn" data-a="say" data-c="' + esc(c) + '">' + SPK + '听一听</button><button class="tbtn" data-a="tdemo">再看一遍笔顺</button></div></div>';
+      bud = buddy('看米迪写一遍，<br>再跟着笔顺描！', '这个字要会写哦。看米迪写一遍，再跟着笔顺描一描。');
+      foot = '<button class="nextb skip" data-a="next" aria-label="跳过"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      later(function () { speak(session.say); }, 300);
+      later(function () { hwTrace(c); }, 60);
+    } else if (st.phase === 'trace') {
       body = '<div class="tracew"><div class="trace" id="trace"><canvas id="tguide"></canvas><canvas id="tink"></canvas></div>' +
         '<div class="tbar"><button class="tbtn" data-a="say" data-c="' + esc(c) + '">' + SPK + '听一听</button><button class="tbtn" data-a="tclear">擦掉重来</button></div>' +
         '<div class="tmeter"><i id="tmeter"></i></div></div>';

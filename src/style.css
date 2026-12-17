@@ -756,3 +756,12 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
   .dock .tile{height:clamp(84px,12vh,112px);border-radius:22px;gap:4px}
   .dock .tile svg{width:clamp(34px,9vw,46px);height:clamp(34px,9vw,46px)}
 }
+/* ---------- 认新字 → 写一写 ---------- */
+.wbadge{position:absolute;right:-10px;top:-12px;display:inline-flex;align-items:center;gap:4px;padding:5px 12px 5px 8px;border-radius:999px;background:#4CC9F0;color:#0E1446;font-weight:900;font-size:17px;box-shadow:0 4px 0 #2A8FB2}
+.wbadge svg{width:22px;height:22px}
+.lcard{position:relative}
+.dtag{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 16px;border-radius:999px;background:rgba(76,201,240,.18);color:#BDEBFF;font-weight:800;font-size:18px}
+.dtag svg{width:22px;height:22px}
+.trace.hwt{background:
+  linear-gradient(90deg,transparent calc(50% - 1px),rgba(231,201,138,.9) calc(50% - 1px),rgba(231,201,138,.9) calc(50% + 1px),transparent calc(50% + 1px)),
+  linear-gradient(0deg,transparent calc(50% - 1px),rgba(231,201,138,.9) calc(50% - 1px),rgba(231,201,138,.9) calc(50% + 1px),transparent calc(50% + 1px)),#FFF8E7}
