@@ -39,6 +39,8 @@ jobs:
           tag = os.environ.get('TAG', '').strip()
           if tag and tag.lstrip('v') != sh_name:
               sys.exit(f'标签 {tag} 与 build.sh 默认版本号 {sh_name} 不一致，请先同步更新 versionCode 与 versionName')
+          if tag and not os.path.exists(f'docs/release-notes/{tag}.md'):
+              print(f'::warning::没有 docs/release-notes/{tag}.md，发布页的更新说明会用 GitHub 自动生成的')
           print('版本号检查通过')
           PY
 
@@ -96,9 +98,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # 更新说明：仓库里有 docs/release-notes/<标签>.md 就用它，没有就用 GitHub 自动生成的
+          NOTES="docs/release-notes/${RELEASE_TAG}.md"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$APK_NAME" --clobber
+            if [ -f "$NOTES" ]; then gh release edit "$RELEASE_TAG" --notes-file "$NOTES"; fi
+          elif [ -f "$NOTES" ]; then
+            gh release create "$RELEASE_TAG" "$APK_NAME" \
+              --title "米迪认字 ${RELEASE_TAG}" \
+              --notes-file "$NOTES"
           else
+            echo "::warning::没有找到 $NOTES，更新说明改用 GitHub 自动生成"
             gh release create "$RELEASE_TAG" "$APK_NAME" \
               --title "米迪认字 ${RELEASE_TAG}" \
               --generate-notes

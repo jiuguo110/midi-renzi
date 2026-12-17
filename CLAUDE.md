@@ -107,3 +107,8 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - 大改动先拉分支，测好再合并回 `main`。推送前先问用户。
 - `米迪认字.apk`、`build-out/`、测试截图都不提交（见 `.gitignore`）。
 - 这台 Mac 已通过 `gh auth login` 登录 `jiuguo110`，可直接 `git push`（需保持代理或 TUN 开启）。推送前先问用户。
+- 发新版：
+  1. 同步改 `build.sh`（`VERSION_CODE`、`VERSION_NAME` 默认值）和 `app/build.gradle`（`versionCode` 加 1、`versionName`），两处不一致或和标签对不上，自动打包会报错。
+  2. 写 `docs/release-notes/v<版本号>.md`：中文更新说明，按“改了什么 / 升级说明”写给家长看，最后附 `compare/上个标签...这个标签` 链接。没有这个文件时，发布页只有 GitHub 自动生成的一行“Full Changelog”。
+  3. 更新 README 的“当前版本”和标签表。
+  4. 合并到 `main`，打标签 `git tag -a v<版本号>`，问过用户后推送 `main` 和标签。GitHub Actions（`.github/workflows/release.yml`）会编译、签名、建 Release 并上传 APK；Release 已存在时会补传 APK 并用说明文件更新说明。
