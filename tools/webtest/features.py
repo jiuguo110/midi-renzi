@@ -40,6 +40,9 @@ def run(pg, wrong_every=0):
             pg.wait_for_timeout(2200)
         elif s['t'] == 'teach':
             pg.click('[data-a=tno]', force=True); pg.wait_for_timeout(300); pg.click(f'.tpick[data-o="{s["c"]}"]', force=True); pg.wait_for_timeout(2700)
+        elif s['k'] == 'dict':
+            ev(pg, "(()=>{const st=cur();if(st.t==='pin'){const P=pyParts(st.ans),t=toneIdx(st.ans);document.querySelector('.dpb[data-a=dpi][data-v=\"'+P.i+'\"]').click();document.querySelector('.dpb[data-a=dpf][data-v=\"'+P.f+'\"]').click();document.querySelector('.dpb[data-a=dpt][data-v=\"'+t+'\"]').click();document.querySelector('[data-a=dpok]').click();}else if(st.auto){st.cr.forEach(r=>{r.done=true;r.mist=0});hwCheck();}else{(DW.cells||[]).forEach(c=>c.drawn=true);dictDone();dictOK();}})()")
+            pg.wait_for_timeout(1700)
         else: break
     pg.wait_for_timeout(600)
     return kinds

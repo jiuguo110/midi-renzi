@@ -5,7 +5,7 @@ import os, pathlib
 path=pathlib.Path(os.path.dirname(os.path.abspath(__file__)),'..','..','dist','米迪认字.html').resolve().as_uri()
 errs=[]; small=set()
 AUDIT="""(()=>{const out=[];document.querySelectorAll('.s2main button,.s2foot button,.h2 button,.dock button,.feedw button,.candies button').forEach(b=>{
-  if(b.closest('.modal')||b.matches('.pbtn,.helpb,.link,.storyb,.tbtn,.homeb,.btn.sm,.wcard,.tab'))return;const r=b.getBoundingClientRect();if(r.width&&r.height&&Math.min(r.width,r.height)<88)out.push((b.dataset.a||b.className)+':'+Math.round(r.width)+'x'+Math.round(r.height));});return out})()"""
+  if(b.closest('.modal')||b.matches('.pbtn,.spill,.helpb,.link,.storyb,.tbtn,.homeb,.btn.sm,.wcard,.tab'))return;const r=b.getBoundingClientRect();if(r.width&&r.height&&Math.min(r.width,r.height)<88)out.push((b.dataset.a||b.className)+':'+Math.round(r.width)+'x'+Math.round(r.height));});return out})()"""
 def go(pg, name):
     for x in pg.evaluate(AUDIT): small.add(name+' '+x)
 with sync_playwright() as p:

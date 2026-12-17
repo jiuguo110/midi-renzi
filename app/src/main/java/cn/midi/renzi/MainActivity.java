@@ -2,9 +2,17 @@ package cn.midi.renzi;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
+import android.provider.DocumentsContract;
+import android.provider.MediaStore;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -30,9 +38,11 @@ import com.k2fsa.sherpa.onnx.LibraryLoader;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Random;
 import java.io.FileOutputStream;
@@ -69,11 +79,20 @@ public class MainActivity extends Activity {
     private volatile String pendingText = null;
     private volatile float pendingRate = 0.8f;
 
+    /* 公共目录自动备份（Documents/米迪认字/midi-renzi-backup.json，卸载应用后保留） */
+    private static final int REQ_PICK_BACKUP = 19;
+    private static final String BACKUP_NAME = "midi-renzi-backup.json";
+    private final Object backupLock = new Object();
+    private String pendingBackup = null;
+    private boolean backupRunning = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(Color.parseColor("#0D1135"));
         prefs = getSharedPreferences("midi", MODE_PRIVATE);
+        String existing = prefs.getString("state", "");
+        if (existing != null && existing.length() > 2) scheduleAutoBackup(existing);
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0D1135"));
@@ -179,7 +198,151 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void set(String json) {
             prefs.edit().putString("state", json).apply();
+            if (json != null && json.length() > 2) scheduleAutoBackup(json);
         }
+
+        @JavascriptInterface
+        public boolean hasFileBackup() {
+            return Build.VERSION.SDK_INT >= 29;
+        }
+
+        @JavascriptInterface
+        public void pickBackup() {
+            runOnUiThread(new Runnable() {
+                public void run() { openBackupPicker(); }
+            });
+        }
+    }
+
+    private void scheduleAutoBackup(final String json) {
+        if (Build.VERSION.SDK_INT < 29) return;
+        synchronized (backupLock) {
+            pendingBackup = json;
+            if (backupRunning) return;
+            backupRunning = true;
+        }
+        new Thread(new Runnable() {
+            public void run() {
+                while (true) {
+                    String data;
+                    synchronized (backupLock) {
+                        data = pendingBackup;
+                        pendingBackup = null;
+                        if (data == null) { backupRunning = false; return; }
+                    }
+                    writePublicBackup(data);
+                }
+            }
+        }).start();
+    }
+
+    private void writePublicBackup(String json) {
+        if (Build.VERSION.SDK_INT < 29) return;
+        try {
+            ContentResolver cr = getContentResolver();
+            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+            Uri uri = null;
+            String saved = prefs.getString("backup_uri", "");
+            if (saved != null && !saved.isEmpty()) {
+                try {
+                    uri = Uri.parse(saved);
+                    try (OutputStream os = cr.openOutputStream(uri, "wt")) {
+                        if (os != null) { os.write(bytes); os.flush(); return; }
+                    }
+                } catch (Throwable ignore) {
+                    uri = null;
+                }
+            }
+            Uri collection = MediaStore.Files.getContentUri("external");
+            String relDir = Environment.DIRECTORY_DOCUMENTS + "/米迪认字";
+            String[] proj = new String[]{ MediaStore.MediaColumns._ID };
+            String sel = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?";
+            try (Cursor c = cr.query(collection, proj, sel, new String[]{ BACKUP_NAME, relDir + "%" }, null)) {
+                if (c != null && c.moveToFirst()) {
+                    uri = ContentUris.withAppendedId(collection, c.getLong(0));
+                    try (OutputStream os = cr.openOutputStream(uri, "wt")) {
+                        if (os != null) {
+                            os.write(bytes);
+                            os.flush();
+                            prefs.edit().putString("backup_uri", uri.toString()).apply();
+                            return;
+                        }
+                    } catch (Throwable ignore) {
+                        uri = null;
+                    }
+                }
+            }
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.MediaColumns.DISPLAY_NAME, BACKUP_NAME);
+            cv.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+            cv.put(MediaStore.MediaColumns.RELATIVE_PATH, relDir);
+            uri = cr.insert(collection, cv);
+            if (uri != null) {
+                try (OutputStream os = cr.openOutputStream(uri, "wt")) {
+                    if (os != null) {
+                        os.write(bytes);
+                        os.flush();
+                        prefs.edit().putString("backup_uri", uri.toString()).apply();
+                    }
+                }
+            }
+        } catch (Throwable ignore) {
+            /* 自动备份失败不影响主存档 */
+        }
+    }
+
+    private void openBackupPicker() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            if (Build.VERSION.SDK_INT >= 26) {
+                try {
+                    i.putExtra(DocumentsContract.EXTRA_INITIAL_URI,
+                        Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADocuments%2F%E7%B1%B3%E8%BF%AA%E8%AE%A4%E5%AD%97"));
+                } catch (Throwable ignore) { }
+            }
+            startActivityForResult(i, REQ_PICK_BACKUP);
+        } catch (Throwable e) {
+            js("window.onBackupFile&&onBackupFile(null)");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_PICK_BACKUP) return;
+        if (res != RESULT_OK || data == null || data.getData() == null) return;
+        final Uri uri = data.getData();
+        new Thread(new Runnable() {
+            public void run() {
+                try (InputStream is = getContentResolver().openInputStream(uri)) {
+                    if (is == null) { js("window.onBackupFile&&onBackupFile(null)"); return; }
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n, total = 0;
+                    while ((n = is.read(buf)) > 0) {
+                        total += n;
+                        if (total > 4 * 1024 * 1024) { js("window.onBackupFile&&onBackupFile(null)"); return; }
+                        bos.write(buf, 0, n);
+                    }
+                    String text = new String(bos.toByteArray(), StandardCharsets.UTF_8);
+                    if (uri.toString().contains("midi-renzi-backup")) {
+                        try {
+                            getContentResolver().takePersistableUriPermission(uri,
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                            prefs.edit().putString("backup_uri", uri.toString()).apply();
+                        } catch (Throwable ignore) { }
+                    }
+                    js("window.onBackupFile&&onBackupFile(" + JSONObject.quote(text) + ")");
+                } catch (Throwable e) {
+                    js("window.onBackupFile&&onBackupFile(null)");
+                }
+            }
+        }).start();
     }
 
     /* ---------- 语音识别 ---------- */

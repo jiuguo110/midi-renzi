@@ -65,7 +65,7 @@ function kidId() { return 'k' + Date.now().toString(36) + Math.floor(Math.random
 function fresh() {
   return {
     v: 1, name: '', progress: 0, onboarded: false, id: kidId(), color: 0,
-    settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true },
+    settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true, dailyDict: 2 },
     cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {}, paint: '',
     stat: { sessions: 0, bestStreak: 0, bestCombo: 0, perfect: 0, place: 0, early: 0 },
     custom: [], edits: {}

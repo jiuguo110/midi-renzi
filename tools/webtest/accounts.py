@@ -101,6 +101,9 @@ with sync_playwright() as p:
         elif s['t'] == 'read':
             if pg.query_selector('[data-a=help]'): pg.click('[data-a=help]', force=True)
             pg.click('[data-a=rok]', force=True); pg.wait_for_timeout(2200)
+        elif s['k'] == 'dict':
+            ev(pg, "(()=>{const st=cur();if(st.t==='pin'){const P=pyParts(st.ans),t=toneIdx(st.ans);document.querySelector('.dpb[data-a=dpi][data-v=\"'+P.i+'\"]').click();document.querySelector('.dpb[data-a=dpf][data-v=\"'+P.f+'\"]').click();document.querySelector('.dpb[data-a=dpt][data-v=\"'+t+'\"]').click();document.querySelector('[data-a=dpok]').click();}else if(st.auto){st.cr.forEach(r=>{r.done=true;r.mist=0});hwCheck();}else{(DW.cells||[]).forEach(c=>c.drawn=true);dictDone();dictOK();}})()")
+            pg.wait_for_timeout(1700)
         else: break
     pg.wait_for_timeout(500)
     if pg.query_selector('[data-a=chest]'): pg.click('[data-a=chest]'); pg.wait_for_timeout(1500)

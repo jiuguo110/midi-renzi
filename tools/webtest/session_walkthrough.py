@@ -40,6 +40,9 @@ with sync_playwright() as p:
                 pg.evaluate("window.__asr='ok'")
             else:
                 pg.click('#mic',force=True); pg.wait_for_timeout(2300)
+        elif st['k']=='dict':
+            pg.evaluate("""__midi.run("(()=>{const st=cur();if(st.t==='pin'){const P=pyParts(st.ans),t=toneIdx(st.ans);document.querySelector('.dpb[data-a=dpi][data-v=\\\"'+P.i+'\\\"]').click();document.querySelector('.dpb[data-a=dpf][data-v=\\\"'+P.f+'\\\"]').click();document.querySelector('.dpb[data-a=dpt][data-v=\\\"'+t+'\\\"]').click();document.querySelector('[data-a=dpok]').click();}else if(st.auto){st.cr.forEach(r=>{r.done=true;r.mist=0});hwCheck();}else{(DW.cells||[]).forEach(c=>c.drawn=true);dictDone();dictOK();}})()")""")
+            pg.wait_for_timeout(1700)
         pg.wait_for_timeout(150)
     pg.wait_for_timeout(1500); pg.screenshot(path=f'S_{N}_finish.png'); pg.click('[data-a=chest]',force=True); pg.wait_for_timeout(1200); pg.click('[data-a=qreveal]',force=True) if pg.query_selector('[data-a=qreveal]') else None; pg.wait_for_timeout(300); pg.screenshot(path=f'S_{N}_chest.png'); pg.click('[data-a=home]',force=True); pg.wait_for_timeout(800); pg.screenshot(path=f'S_{N}_home2.png')
     said=pg.evaluate("window.__said.slice(0,12)")

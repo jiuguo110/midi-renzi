@@ -230,13 +230,16 @@ function settingsHTML() {
     '<div class="setrow"><label>读音速度</label>' + segBtns('rate', [.65, .8, 1], st.rate < .75 ? .65 : st.rate < .9 ? .8 : 1, ['慢', '适中', '正常']) + '</div>' +
     '<div class="setrow"><label>游戏音效</label>' + segBtns('sfxo', [1, 0], st.sfx ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><label>手指描一描<small class="muted">（认新字后描一遍）</small></label><div class="seg"><button class="' + (S.settings.trace !== false ? 'on' : '') + '" data-a="trc" data-v="1">开</button><button class="' + (S.settings.trace === false ? 'on' : '') + '" data-a="trc" data-v="0">关</button></div></div>' +
+    '<div class="setrow"><label>每日航线带听写<small class="muted">（读一读后顺手写几题）</small></label>' + segBtns('ddict', [0, 2, 4], st.dailyDict == null ? 2 : st.dailyDict, ['关', '2 题', '4 题']) + '</div>' +
     '<div class="setrow"><label>拼音</label>' + segBtns('pym', ['learn', 'all', 'off'], st.pinyin, ['学习时显示', '全部显示', '不显示']) + '</div>' +
     '<p class="small muted">“学习时显示”：新字、星空、星图、组词都标拼音；做题时不显示，等答完再显示，这样孩子是在认字，不是在读拼音。刚开始学、拼音还不熟时可以选“全部显示”。</p>' +
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
     '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
-    '<div class="panel sec"><h3>备份进度</h3><p class="small muted">进度只存在这台设备上。卸载应用、换设备之前，先复制备份码，用微信发给自己保存好。' + (W.kids.length > 1 ? '“全部孩子”的备份码可以一次恢复所有孩子；“' + esc(kidName(S)) + '”的备份码只包含 TA 一个人。' : '') + '</p>' +
-    '<div class="row"><button class="btn" data-a="exp">复制' + (W.kids.length > 1 ? '“' + esc(kidName(S)) + '”的' : '') + '备份码</button>' + (W.kids.length > 1 ? '<button class="btn" data-a="expall">复制全部孩子的备份码</button>' : '') + '</div><textarea id="bk-out" readonly class="hide" aria-label="备份码"></textarea>' +
+    '<div class="panel sec"><h3>备份进度</h3>' +
+    (NSTORE && NSTORE.hasFileBackup && NSTORE.hasFileBackup() ? '<p class="small">已开启自动本地备份：每次保存都会同步一份到平板的「文档 / 米迪认字 / midi-renzi-backup.json」，卸载应用不会删除；重装后点“从备份文件恢复”即可找回。</p>' : '') +
+    '<p class="small muted">进度只存在这台设备上。卸载应用、换设备之前，也可以复制备份码，用微信发给自己保存好。' + (W.kids.length > 1 ? '“全部孩子”的备份码可以一次恢复所有孩子；“' + esc(kidName(S)) + '”的备份码只包含 TA 一个人。' : '') + '</p>' +
+    '<div class="row"><button class="btn" data-a="exp">复制' + (W.kids.length > 1 ? '“' + esc(kidName(S)) + '”的' : '') + '备份码</button>' + (W.kids.length > 1 ? '<button class="btn" data-a="expall">复制全部孩子的备份码</button>' : '') + '<button class="btn" data-a="impf">从备份文件恢复</button></div><input type="file" id="bk-file" accept=".json,application/json,text/plain" class="hide"><textarea id="bk-out" readonly class="hide" aria-label="备份码"></textarea>' +
     '<label class="fld" for="bk-in"><span>恢复进度：把备份码粘贴到这里</span><textarea id="bk-in"></textarea></label>' +
     '<div class="row"><button class="btn" data-a="imp">恢复</button><button class="btn danger" data-a="wipe">清空全部数据</button></div></div>';
 }
@@ -307,7 +310,7 @@ const ACT = {
   pdel: function (el) {
     const i = +el.getAttribute('data-i'), k = W.kids[i];
     confirmBox('删除“' + kidName(k) + '”的账号？TA 的星星、进度和收藏都会删掉，不能撤回。删除前可以先复制 TA 的备份码。', '删除', function () { removeKid(i); showParent('kids'); toast('已删除'); });
-  }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, paint: paintIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
+  }, badges: function () { showBadges('medals'); }, btab: function (el) { showBadges(el.getAttribute('data-t')); }, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, paint: paintIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },
@@ -385,20 +388,18 @@ const ACT = {
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
   aud: function (el) { S.settings.audio = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
   sfxo: function (el) { S.settings.sfx = el.getAttribute('data-v') === '1'; save(); showParent('set'); sfx('ok'); },
+  ddict: function (el) { S.settings.dailyDict = +el.getAttribute('data-v'); save(); showParent('set'); },
   rate: function (el) { S.settings.rate = +el.getAttribute('data-v'); save(); showParent('set'); speak('天，天空的天'); },
   test: function () { if (!audioOn()) { toast(S.settings.audio ? '这台设备读不了中文' : '读音已关闭'); return; } primeSpeech(); speak('天，天空的天'); },
   exp: function () { save(); copyText(JSON.stringify(S), $('#bk-out')); },
   expall: function () { save(); copyText(JSON.stringify(W), $('#bk-out')); },
+  impf: function () {
+    if (NSTORE && NSTORE.pickBackup) { NSTORE.pickBackup(); return; }
+    const f = $('#bk-file'); if (f) { f.value = ''; f.click(); }
+  },
   imp: function () {
     const raw = $('#bk-in').value.trim(); if (!raw) { toast('请先粘贴备份码'); return; }
-    let o; try { o = JSON.parse(raw); } catch (e) { toast('备份码不对，请完整复制'); return; }
-    if (o && Array.isArray(o.kids) && o.kids.length) {
-      confirmBox('这是 ' + o.kids.length + ' 个孩子的备份码。用它替换这台设备上所有孩子的进度？', '恢复', function () { W = { v: 2, cur: 0, kids: o.kids.map(merge) }; W.cur = clamp(+o.cur || 0, 0, W.kids.length - 1); S = W.kids[W.cur]; rebuildCustom(); save(); toast('已恢复'); showParent('kids'); });
-      return;
-    }
-    if (!o || typeof o.cards !== 'object') { toast('备份码不对，请完整复制'); return; }
-    const same = W.kids.findIndex(function (k) { return o.id && k.id === o.id; });
-    confirmBox(W.kids.length > 1 ? '用备份码替换“' + kidName(S) + '”现在的进度？' : '用备份码替换现在的进度？', '恢复', function () { const id = S.id, col = S.color; S = merge(o); if (same < 0 || same !== W.cur) { S.id = id; S.color = col; } W.kids[W.cur] = S; rebuildCustom(); save(); toast('已恢复'); showParent('stats'); });
+    importBackup(raw);
   },
   wipe: function () { confirmBox(W.kids.length > 1 ? '清空这台设备上所有孩子（' + W.kids.length + ' 个）的进度、星星和勋章？这一步不能撤回。' : '清空所有进度、星星和勋章？这一步不能撤回。', '清空', function () { S = fresh(); W = { v: 2, cur: 0, kids: [S] }; rebuildCustom(); save(); showWelcome(); }); }
 };
@@ -415,7 +416,37 @@ document.addEventListener('change', function (e) {
   if (id === 'w-lesson') { const mw = $('#w-mw'); if (mw) mw.innerHTML = priorMasterHTML($('#w-book').value, +e.target.value); }
   if (id === 'p-book') { $('#p-lw').innerHTML = lessonSelect('p-lesson', e.target.value, -1); setProgress(+$('#p-lesson').value); }
   if (id === 'p-lesson') setProgress(+e.target.value);
+  if (id === 'bk-file' && e.target.files && e.target.files[0]) {
+    const rd = new FileReader();
+    rd.onload = function () { importBackup(String(rd.result || '')); };
+    rd.onerror = function () { toast('读取备份文件失败'); };
+    rd.readAsText(e.target.files[0]);
+  }
 });
+function importBackup(raw) {
+  let o; try { o = JSON.parse(String(raw || '').trim()); } catch (e) { toast('备份码不对，请完整复制'); return; }
+  const fromWel = screen === 'welcome';
+  if (o && Array.isArray(o.kids) && o.kids.length) {
+    confirmBox('这是 ' + o.kids.length + ' 个孩子的备份码。用它替换这台设备上所有孩子的进度？', '恢复', function () {
+      W = { v: 2, cur: 0, kids: o.kids.map(merge) }; W.cur = clamp(+o.cur || 0, 0, W.kids.length - 1);
+      S = W.kids[W.cur]; rebuildCustom(); save(); toast('已恢复');
+      if (fromWel) showHome(); else showParent('kids');
+    });
+    return;
+  }
+  if (!o || typeof o.cards !== 'object') { toast('备份码不对，请完整复制'); return; }
+  const same = W.kids.findIndex(function (k) { return o.id && k.id === o.id; });
+  confirmBox(W.kids.length > 1 ? '用备份码替换“' + kidName(S) + '”现在的进度？' : '用备份码替换现在的进度？', '恢复', function () {
+    const id = S.id, col = S.color; S = merge(o);
+    if (same < 0 || same !== W.cur) { S.id = id; S.color = col; }
+    W.kids[W.cur] = S; rebuildCustom(); save(); toast('已恢复');
+    if (fromWel) showHome(); else showParent('stats');
+  });
+}
+window.onBackupFile = function (raw) {
+  if (!raw) { toast('读取备份文件失败'); return; }
+  importBackup(raw);
+};
 document.addEventListener('input', function (e) {
   if (e.target.id === 's-name') { S.name = e.target.value.trim().slice(0, 12); save(); }
   if (e.target.id === 'q-search') { charQ = e.target.value; $('#clist').innerHTML = charList(); }

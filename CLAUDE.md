@@ -81,7 +81,7 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - 一年级孩子不识字也能玩：每一屏米迪都会说话（`buddy()` 加 `speak()`），主按钮大，放在右下角。
 - 答错不扣星、不出现红叉：被点的晃一晃，正确的发光，孩子点对了才继续。
 - 孩子能点的按钮至少 88px（`edge_cases.py` 会检查）。
-- `.tr`、`.s2`、`.tpick`、`.bpick`、`.mcheck`、`.jnote`、`.fpill`、`.rtag`、`.rankcard`、`.achc` 这类短类名、`data-a` 动作名（如 `mprior`、`jmaster`、`jskip`、`jplace`、`catchup`、`paint`），曾经撞过名（`.tr` 宝箱和进度条、`tpick` 测验和“米迪认错了”）。新增前先 `grep` 一下。
+- `.tr`、`.s2`、`.tpick`、`.bpick`、`.mcheck`、`.jnote`、`.fpill`、`.rtag`、`.rankcard`、`.achc`、`.btab`、`.dresscard` 这类短类名、`data-a` 动作名（如 `mprior`、`jmaster`、`jskip`、`jplace`、`catchup`、`paint`、`btab`、`ddict`、`impf`），曾经撞过名（`.tr` 宝箱和进度条、`tpick` 测验和“米迪认错了”、`.center` 和 `.modal.center`）。新增前先 `grep` 一下。
 - 手指描一描：`traceCov()` 返回 `{ cov, cell, done, prog }`，用 8×8 分格 + 2% 手指容差判定（`cov >= 0.85 && cell >= 0.9`），防止漏掉整笔就提前判完成。
 - 流畅度：太空背景限 30 帧、分辨率 1、关抗锯齿；CSS 循环动画只动 `transform` 和 `opacity`，不要用 `box-shadow` 或 `filter` 做循环动画。
 

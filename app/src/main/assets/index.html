@@ -270,8 +270,9 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 /* 弹窗、提示 */
 .mask[hidden]{display:none}
 .mask{position:fixed;inset:0;background:rgba(3,5,20,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal{background:linear-gradient(180deg,#1D2358,#141943);border:1.5px solid rgba(110,124,220,.5);border-radius:24px;padding:22px;max-width:540px;width:100%;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
-.modal.center{align-items:center;text-align:center}
+.modal{background:linear-gradient(180deg,#1D2358,#141943);border:1.5px solid rgba(110,124,220,.5);border-radius:24px;padding:22px;max-width:540px;width:100%;max-height:88vh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;justify-content:flex-start;gap:14px}
+.modal>*{flex-shrink:0}
+.modal.center{justify-content:flex-start;align-items:center;text-align:center}
 .modal h3{font-size:22px}
 .modal .row{justify-content:center}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#F3F5FF;color:#14183A;padding:10px 20px;border-radius:999px;font-weight:800;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
@@ -355,10 +356,12 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .rpath{position:absolute;inset:0;width:100%;height:100%}
 .stn{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translate(-50%,-50%)}
 .stn.p0{left:11%;top:72%}.stn.p1{left:40%;top:46%}.stn.p2{left:66%;top:74%}.stn.p3{left:89%;top:32%}
+.route.five .stn.p0{left:9%;top:72%}.route.five .stn.p1{left:30%;top:38%}.route.five .stn.p2{left:51%;top:74%}.route.five .stn.p3{left:72%;top:38%}.route.five .stn.p4{left:91%;top:26%}
+.route.five .stn .ball{width:clamp(58px,10.5vw,88px);height:clamp(58px,10.5vw,88px)}
 .stn .ball{width:clamp(66px,12vw,96px);height:clamp(66px,12vw,96px);border-radius:50%;background:#2C3488;border:5px solid #5A63B8;display:flex;align-items:center;justify-content:center}
 .stn .ball svg{width:52%;height:52%}
-.stn.p3 .ball{border-radius:24px}
-.stn b{font-size:clamp(16px,2.8vw,22px);color:#C9CFF5}
+.stn.chest-stn .ball{border-radius:24px}
+.stn b{font-size:clamp(15px,2.6vw,22px);color:#C9CFF5;white-space:nowrap}
 .stn.now .ball{background:#FFD23F;border-color:#fff;box-shadow:0 0 0 10px rgba(255,210,63,.3),0 0 40px rgba(255,210,63,.7);animation:stnpulse 1.6s ease-in-out infinite}
 .stn.now b{color:#fff}
 .stn.done .ball{background:#3DDC97;border-color:#fff}
@@ -366,6 +369,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .rk{position:absolute;width:clamp(44px,8vw,64px);transform:translate(-10%,-120%) rotate(30deg)}
 .rk svg{width:100%;height:auto}
 .rk.p0{left:11%;top:72%}.rk.p1{left:40%;top:46%}.rk.p2{left:66%;top:74%}.rk.p3{left:89%;top:32%}
+.route.five .rk.p0{left:9%;top:72%}.route.five .rk.p1{left:30%;top:38%}.route.five .rk.p2{left:51%;top:74%}.route.five .rk.p3{left:72%;top:38%}.route.five .rk.p4{left:91%;top:26%}
 .h2go{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px}
 .gobtn{display:flex;align-items:center;justify-content:center;gap:14px;min-width:260px;height:120px;padding:0 44px;border-radius:60px;border:6px solid #fff;background:#FF6B6B;color:#fff;box-shadow:0 10px 0 #B83E4E,0 0 50px rgba(255,107,107,.45);font-size:52px;font-weight:900}
 .gobtn svg{width:48px;height:48px}
@@ -378,7 +382,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .tile b{font-size:clamp(18px,3.4vw,26px)}
 .tile .fuel{position:absolute;left:18px;right:18px;bottom:-10px;height:12px;border-radius:6px;background:#151A4F;border:2px solid #3B44A0;overflow:hidden}
 .tile .fuel i{display:block;height:100%;background:#FFD23F}
-.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0;width:100%}
 .fr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:18px;background:rgba(255,255,255,.06)}
 .fr svg{width:72px;height:72px}
 .fr.no svg{filter:grayscale(1) brightness(.4)}
@@ -596,12 +600,11 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .tmeter i{display:block;height:100%;width:0;background:#3DDC97;transition:width .3s}
 .nextb.skip{transform:scale(.72);opacity:.75;background:#5A63B8;box-shadow:0 8px 0 #3B44A0}
 @media (orientation:landscape) and (max-height:820px){.trace{width:min(52vh,380px)}}
-.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px;width:100%}
 .tgrid .tr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid transparent;color:#fff;min-height:96px;justify-content:center}
 .tgrid .tr svg{width:56px;height:56px}.tgrid .tr small{font-size:13px;color:#C9CFF5;text-align:center}
 .tgrid .tr.on{border-color:#FFD23F}
 .tgrid .tr.no{color:#5A63B8;font-size:34px;font-weight:900}
-.modal{max-height:88vh;overflow:auto}
 /* ===== 字从图画里变出来 ===== */
 .morph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .morph svg{position:absolute;width:62%;height:62%;opacity:0}
@@ -694,8 +697,23 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .tq2 span{font-size:clamp(96px,18vw,170px)}
 .t-tone .ufo b,.t-poly .ufo b{font-size:clamp(26px,4.4vw,42px)}
 .fillq .fw{display:block;white-space:nowrap}
-/* ---------- 听写 ---------- */
-.dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* ---------- 听写与荣誉页标签 ---------- */
+.dock{grid-template-columns:repeat(4,minmax(0,1fr))}
+.btabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.btab{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px;border-radius:20px;background:#1A2054;border:3px solid #3B44A0;color:#AAB3E0;font-size:18px;font-weight:900}
+.btab svg{width:34px;height:34px;flex:none}
+.btab b{font-size:15px;opacity:.85;margin-left:2px}
+.btab.on{background:#2A3280;border-color:#FFD23F;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media (max-width:520px){.btab{padding:10px 10px;font-size:15px;gap:6px}.btab svg{width:26px;height:26px}.btab b{font-size:13px}}
+.dresscard{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.dresscard .dshow{display:flex;align-items:flex-end;gap:10px;flex:none}
+.dresscard .dmidi .midi{width:84px;height:auto}
+.dresscard .drk{width:46px;display:inline-block}
+.dresscard .drk svg{width:100%;height:auto}
+.dresscard .dinfo{flex:1;display:flex;flex-direction:column;gap:8px}
+.dresscard .dinfo b{font-size:18px}
+@media (max-width:520px){.dresscard{gap:12px;padding:14px}.dresscard .dmidi .midi{width:68px}.dresscard .drk{width:36px}.dresscard .dinfo b{font-size:15px}}
+.bsec{margin:20px 0 10px;font-size:20px}
 .k-dict{display:flex;flex-direction:column;align-items:center;gap:14px}
 .dhead{display:flex;align-items:center;gap:12px;color:#C9CFF5;font-weight:700}
 .dhead .dpeekb{margin-left:18px}
@@ -4950,7 +4968,7 @@ function kidId() { return 'k' + Date.now().toString(36) + Math.floor(Math.random
 function fresh() {
   return {
     v: 1, name: '', progress: 0, onboarded: false, id: kidId(), color: 0,
-    settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true },
+    settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true, dailyDict: 2 },
     cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {}, paint: '',
     stat: { sessions: 0, bestStreak: 0, bestCombo: 0, perfect: 0, place: 0, early: 0 },
     custom: [], edits: {}
@@ -5829,7 +5847,7 @@ function showWelcome() {
     '<div class="fld"><span>学校里已经学到哪一课？</span>' + bookSelect('w-book', cur.book) + '<span id="w-lw">' + lessonSelect('w-lesson', cur.book, cur.idx) + '</span>' +
     '<div id="w-mw">' + priorMasterHTML(cur.book, cur.idx) + '</div>' +
     '<small class="muted">内置统编版小学语文一至五年级共十册识字表（' + TEXT_CHARS + ' 字）。新字会从你选的这一课开始出。</small></div>' +
-    '<div class="row"><button class="btn go big" data-a="wgo">出发</button>' + (W.kids.length > 1 ? '<button class="btn ghost" data-a="wcancel">不添加了</button>' : '') + '</div></section></div>' +
+    '<div class="row"><button class="btn go big" data-a="wgo">出发</button>' + (W.kids.length > 1 ? '<button class="btn ghost" data-a="wcancel">不添加了</button>' : '<button class="btn ghost" data-a="impf">从备份文件恢复</button><input type="file" id="bk-file" accept=".json,application/json,text/plain" class="hide">') + '</div></section></div>' +
     (storageOK ? '' : '<p class="warn">这个浏览器不能自动保存进度。建议换用平板自带浏览器、Chrome 或 QQ 浏览器打开。</p>') + '</main>';
 }
 function welcomeDone() {
@@ -5866,16 +5884,22 @@ const ICO = {
   medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z" fill="#4CC9F0"/><circle cx="12" cy="15" r="6.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z" fill="#fff"/></svg>',
   fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c.7 3.8-1.4 6-3 7.8C7.6 11.8 6.5 13.7 6.5 16a5.5 5.5 0 0011 0c0-3.3-2-5.7-3.2-7.4-.2 1.6-.9 2.6-1.9 3.2.4-2.5 1.1-5.9.1-9.8z" fill="#FF7A3D"/><path d="M12 12.2c-1.5 1.5-2.5 2.6-2.5 4.3a2.5 2.5 0 005 0c0-1.6-1.1-2.8-2.5-4.3z" fill="#FFD23F"/></svg>'
 };
-function stationsHTML(state) {
-  // state: 0..4 已完成的站数；当前站 = state
-  const st = [['认新字', ICO.starW], ['打陨石', ICO.rock], ['读一读', ICO.mic], ['开宝箱', ICO.chest]];
-  return '<div class="route" aria-label="今日航线">' +
-    '<svg class="rpath" viewBox="0 0 720 300" preserveAspectRatio="none" aria-hidden="true"><path d="M70 220 C 170 100, 250 100, 290 170 S 430 270, 490 150 S 610 50, 650 90" fill="none" stroke="#3B44A0" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/></svg>' +
+function stationsHTML(state, five) {
+  // state: 0..tot 已完成的站数；当前站 = state
+  const st = five
+    ? [['认新字', ICO.starW], ['打陨石', ICO.rock], ['读一读', ICO.mic], ['写一写', ICO.pen], ['开宝箱', ICO.chest]]
+    : [['认新字', ICO.starW], ['打陨石', ICO.rock], ['读一读', ICO.mic], ['开宝箱', ICO.chest]];
+  const tot = st.length;
+  const pathD = five
+    ? 'M65 216 C 135 95, 185 95, 216 114 S 315 240, 367 222 S 470 105, 518 114 S 610 65, 655 78'
+    : 'M70 220 C 170 100, 250 100, 290 170 S 430 270, 490 150 S 610 50, 650 90';
+  return '<div class="route' + (five ? ' five' : '') + '" aria-label="今日航线">' +
+    '<svg class="rpath" viewBox="0 0 720 300" preserveAspectRatio="none" aria-hidden="true"><path d="' + pathD + '" fill="none" stroke="#3B44A0" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/></svg>' +
     st.map(function (x, i) {
-      const cls = i < state ? 'done' : i === state ? 'now' : '';
+      const cls = (i < state ? 'done' : i === state ? 'now' : '') + (i === tot - 1 ? ' chest-stn' : '');
       return '<div class="stn p' + i + ' ' + cls + '"><span class="ball">' + (i < state ? ICO.check : x[1]) + '</span><b>' + x[0] + '</b></div>';
     }).join('') +
-    (state < 4 ? '<span class="rk p' + state + '" aria-hidden="true">' + rocketIconSVG(S && S.paint) + '</span>' : '') + '</div>';
+    (state < tot ? '<span class="rk p' + state + '" aria-hidden="true">' + rocketIconSVG(S && S.paint) + '</span>' : '') + '</div>';
 }
 function homeSay() { const b = $('#hsay'); if (b) speak(b.getAttribute('data-say')); }
 function showHome() {
@@ -5883,20 +5907,22 @@ function showHome() {
   if (!S.onboarded) return showWelcome();
   screen = 'home'; engineScene('home');
   const p = plan(), t = today(), done = S.lastDone === t, nq = newQueue().length;
+  const dsteps = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw) : [];
+  const five = dsteps.length > 0, tot = five ? 5 : 4;
   const steps = p.nw.length * 3 + p.due.length;
   const nm = S.name ? esc(S.name) : '';
   let mood = 'happy', say, act, label, sub = '', state = 0;
   if (!done && (p.due.length || p.nw.length)) {
     say = (nm ? nm + '，' : '') + (p.nw.length ? '今天有 ' + p.nw.length + ' 颗新星星等你点亮！' : '今天有 ' + p.due.length + ' 颗星星要去救一救！');
     state = p.nw.length ? 0 : 1;   // 没有新字就从“打陨石”开始
-    act = 'start'; label = '出发'; sub = '大约 ' + Math.max(2, Math.ceil(steps * 22 / 60)) + ' 分钟 · 4 站';
+    act = 'start'; label = '出发'; sub = '大约 ' + Math.max(2, Math.ceil((steps * 22 + dsteps.length * 40) / 60)) + ' 分钟 · ' + tot + ' 站';
   } else if (!done) {
     const xp = extraPlan();
     mood = 'wow';
     if (xp && xp.ahead) { say = '这一课的字都点亮啦！想不想提前去下一课探险？'; act = 'extra'; label = '提前探险'; sub = esc(xp.ahead.name) + ' · ' + xp.nw.length + ' 个新字'; }
     else { say = '学过的字都点亮啦！请爸爸妈妈在家长区把课本进度往后调一调。'; act = learnedList().length ? 'free' : ''; label = '打陨石'; }
   } else {
-    mood = 'joy'; state = 4; say = '今天的航线完成啦！' + (nm ? nm + '，' : '') + '你真棒！明天见！';
+    mood = 'joy'; state = tot; say = '今天的航线完成啦！' + (nm ? nm + '，' : '') + '你真棒！明天见！';
     act = learnedList().length ? 'free' : ''; label = '再玩一会'; sub = nq ? '' : '';
   }
   const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
@@ -5904,21 +5930,21 @@ function showHome() {
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
   const xp0 = done ? extraPlan() : null, sk = streakNow();
   app.innerHTML = '<main class="h2">' +
-    '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><span class="spill">' + ICO.star + '<b>' + S.stars + '</b></span>' +
+    '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><button class="spill" data-a="friends" aria-label="外星朋友与宝箱装扮">' + ICO.star + '<b>' + S.stars + '</b></button>' +
     (sk >= 1 ? '<span class="fpill" aria-label="连续打卡 ' + sk + ' 天">' + ICO.fire + '<b>' + sk + '天</b></span>' : '') + '</div>' +
     '<button class="pbtn" data-a="parent" aria-label="家长区">' + ICO.lock + '家长</button></header>' +
     '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + wearHat(mascotSVG(mood)) + '</button>' +
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
-    stationsHTML(state) +
+    stationsHTML(state, five) +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
     (done && xp0 ? '<div class="h2more"><button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button></div>' : '') +
     '<nav class="dock">' +
     '<button class="tile" data-a="map">' + ICO.sky + '<b>我的星空</b></button>' +
-    '<button class="tile" data-a="friends">' + alienSVG(Math.max(0, got.length - 1)) + '<b>外星朋友</b><span class="fuel"><i style="width:' + fpct + '%"></i></span></button>' +
     '<button class="tile" data-a="testpick">' + ICO.quiz + '<b>小测验</b></button>' +
     '<button class="tile" data-a="dictpick">' + ICO.pen + '<b>听写</b></button>' +
-    '<button class="tile" data-a="badges">' + ICO.medal + '<b>奖章 ' + nb + '</b></button></nav>' +
+    '<button class="tile" data-a="badges">' + ICO.medal + '<b>奖章 ' + nb + '</b><span class="fuel" aria-hidden="true"><i style="width:' + fpct + '%"></i></span></button></nav>' +
     (storageOK ? '' : '<p class="warn">这个浏览器不能自动保存进度，关掉就没了。请家长在“家长 → 设置”里复制备份码。</p>') + '</main>';
+  window.scrollTo(0, 0); app.scrollTop = 0;
   later(homeSay, 600);
 }
 /* ---------- 谁在学习：切换孩子 ---------- */
@@ -5935,34 +5961,25 @@ function pickKid(el) {
   switchKid(i); sfx('ok'); showHome(); toast('你好，' + kidName(S) + '！');
 }
 function newKidFlow() { addKid(); showWelcome(); }
-function wearIt(el) { const h = el.getAttribute('data-h'); S.hat = S.hat === h ? '' : h; save(); showFriends(); if (screen === 'home') { const m = $('.mascot-btn'); if (m) m.innerHTML = wearHat(mascotSVG('happy')); } }
+let badgeTab = 'medals';
+function wearIt(el) {
+  const h = el.getAttribute('data-h'), sy = window.scrollY || 0;
+  S.hat = S.hat === h ? '' : h; save();
+  showBadges('friends'); window.scrollTo(0, sy);
+}
 function paintIt(el) {
-  const p = el.getAttribute('data-p');
+  const p = el.getAttribute('data-p'), sy = window.scrollY || 0;
   S.paint = S.paint === p ? '' : p; save();
   if (typeof rocketPaint === 'function') rocketPaint();
-  showFriends();
-  if (screen === 'home') { const r = $('.rk'); if (r) r.innerHTML = rocketIconSVG(S.paint); }
+  showBadges('friends'); window.scrollTo(0, sy);
 }
 function showFriends() {
-  const got = visitorsFor(S.stars), nv = nextVisitor();
-  modal('<h3>外星朋友</h3><div class="fgrid">' + ALIENS.map(function (a, i) {
-    const ok = S.stars >= a.thr;
-    return '<div class="fr' + (ok ? '' : ' no') + '">' + alienSVG(i) + '<b>' + (ok ? esc(a.name) : '？') + '</b>' + (ok ? '' : '<small>' + a.thr + ' 颗星星</small>') + '</div>';
-  }).join('') + '</div>' + (nv ? '<p class="muted">再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客啦！</p>' : '') +
-    '<h3>宝箱收藏 <small class="muted">' + (S.treasure || []).length + ' / ' + TREASURE.length + '</small></h3><div class="tgrid">' + TREASURE.map(function (t) {
-      const has = (S.treasure || []).indexOf(t.id) >= 0;
-      const isHat = t.k === 'hat', isPaint = t.k === 'paint';
-      const on = (isHat && S.hat === t.id) || (isPaint && S.paint === t.id);
-      const attr = isHat ? ' data-a="wear" data-h="' + t.id + '"' : isPaint ? ' data-a="paint" data-p="' + t.id + '"' : '';
-      const tip = isHat ? (on ? '（戴着）' : '（点我戴上）') : isPaint ? (on ? '（用着）' : '（点我换上）') : '';
-      return has ? '<button class="tr' + (on ? ' on' : '') + '"' + attr + ' aria-label="' + esc(t.name) + '">' + treasureSVG(t) + '<small>' + esc(t.name) + tip + '</small></button>'
-        : '<span class="tr no" aria-label="还没开到">？</span>';
-    }).join('') + '</div><div class="row"><button class="btn go" data-a="mclose">好的</button></div>', true);
+  closeModal(); showBadges('friends');
 }
 
 /* ---------- 任务 ---------- */
 function newSession(mode, steps) {
-  return { mode: mode, steps: steps, i: 0, stars: 0, combo: 0, best: 0, answers: 0, correct: 0, newDone: [], grew: [], wrong: [], conquered: [], t0: Date.now(), startStars: S.stars, startKnown: knownCount(), litL0: litLessonSet(), litU0: litUnitSet(), placeKnown: 0 };
+  return { mode: mode, steps: steps, i: 0, stars: 0, combo: 0, best: 0, answers: 0, correct: 0, newDone: [], grew: [], wrong: [], conquered: [], dres: {}, dpeek: 0, dscope: mode === 'daily' ? 'daily' : '', t0: Date.now(), startStars: S.stars, startKnown: knownCount(), litL0: litLessonSet(), litU0: litUnitSet(), placeKnown: 0 };
 }
 function countdown(cb) {
   const ov = document.createElement('div'); ov.className = 'count3'; document.body.appendChild(ov);
@@ -5988,7 +6005,11 @@ function startDaily() {
     steps.push({ k: 'quiz', c: c, t: pickType(c), g: true });
   });
   shuffle(p.nw).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'read', g: false, fin: true }); });
+  const dsteps = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw) : [];
+  dsteps.forEach(function (s) { steps.push(s); });
   session = newSession('daily', steps);
+  session.five = dsteps.length > 0;
+  if (dsteps.length && typeof loadStrokes === 'function') loadStrokes(function () {});
   primeSpeech(); ac(); screen = 'session'; app.innerHTML = '';
   countdown(function () { engineScene('session'); showStep(); });
 }
@@ -6040,10 +6061,11 @@ function startPlace() {
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); showStep();
 }
 function cur() { return session && session.steps[session.i]; }
-function stationOf(st) { return st.k === 'learn' ? 0 : (st.k === 'quiz' && st.t === 'read' && st.fin) ? 2 : 1; }
+function stationOf(st) { return st.k === 'learn' ? 0 : st.k === 'dict' ? 3 : (st.k === 'quiz' && st.t === 'read' && st.fin) ? 2 : 1; }
 function curStation() {
   if (!session || session.mode !== 'daily') return -1;
-  const st = cur(); if (!st) return 3;
+  const tot = session.five ? 5 : 4;
+  const st = cur(); if (!st) return tot - 1;
   session.maxSt = Math.max(session.maxSt || 0, stationOf(st));
   return session.maxSt;
 }
@@ -6052,11 +6074,14 @@ function hud() {
   const sn = curStation();
   let mid;
   if (sn >= 0) {
-    const names = ['认新字', '打陨石', '读一读', '开宝箱'], icons = [ICO.starW, ICO.rock, ICO.mic, ICO.chest];
+    const five = !!session.five;
+    const names = five ? ['认新字', '打陨石', '读一读', '写一写', '开宝箱'] : ['认新字', '打陨石', '读一读', '开宝箱'];
+    const icons = five ? [ICO.starW, ICO.rock, ICO.mic, ICO.pen, ICO.chest] : [ICO.starW, ICO.rock, ICO.mic, ICO.chest];
+    const last = names.length - 1;
     const same = session.steps.filter(function (x) { return stationOf(x) === sn; });
     const idx = Math.max(0, same.indexOf(cur()));
     mid = '<div class="s2route" aria-label="第 ' + (sn + 1) + ' 站：' + names[sn] + '">' + names.map(function (nm, i) {
-      return '<span class="sb' + (i < sn ? ' done' : i === sn ? ' now' : '') + (i === 3 ? ' sq' : '') + '">' + (i < sn ? ICO.check : icons[i]) + '</span>' +
+      return '<span class="sb' + (i < sn ? ' done' : i === sn ? ' now' : '') + (i === last ? ' sq' : '') + '">' + (i < sn ? ICO.check : icons[i]) + '</span>' +
         (i === sn ? '<span class="dots">' + same.map(function (_, j) { return '<i class="' + (j < idx ? 'on' : j === idx ? 'cur' : '') + '"></i>'; }).join('') + '</span>' : '');
     }).join('<span class="dash"></span>') + '</div>';
   } else {
@@ -6643,7 +6668,8 @@ function finish() {
     if (S.lastDone !== t) { S.streak = (S.lastDone && diffDays(S.lastDone, t) === 1) ? S.streak + 1 : 1; S.lastDone = t; }
     S.stat.bestStreak = Math.max(S.stat.bestStreak, S.streak);
     if (h < 8) S.stat.early++;
-    markDay(4);
+    markDay(session.five ? 5 : 4);
+    if (session.dres && Object.keys(session.dres).length && typeof applyDict === 'function') applyDict();
     session.prize = drawTreasure();
   }
   if (session.mode === 'place') S.stat.place++;
@@ -6739,24 +6765,58 @@ function showMap(bid) {
   later(function () { speak(due ? '有 ' + due + ' 颗星星快熄灭了，去救救它们吧！' : '这是你的星空，点一颗星星听一听。'); }, 400);
   const cur0 = $('.cs.cur'); if (cur0) later(function () { cur0.scrollIntoView({ block: 'center' }); }, 60);
 }
-/* ---------- 勋章 ---------- */
-function showBadges() {
-  clearTimers(); screen = 'badges'; engineScene('badges');
+/* ---------- 勋章与外星装扮 ---------- */
+function showBadges(tab) {
+  clearTimers();
+  badgeTab = (tab === 'friends') ? 'friends' : 'medals';
+  screen = 'badges'; engineScene('badges');
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
-  const kn = knownCount(), r = rankOf(kn), nr = nextRankOf(kn), sk = streakNow();
-  const rpct = nr ? Math.round((kn - r.min) / (nr.min - r.min) * 100) : 100;
-  const rankCard = '<div class="panel rankcard"><div class="rhead"><div><span class="rtag big" style="--rc:' + r.c + '">' + esc(r.name) + '</span>' +
-    '<p class="rsub">已认识 <b>' + kn + '</b> 字 · 连续打卡 <b>' + sk + '</b> 天' + (S.stat.bestStreak > sk ? '（最高 ' + S.stat.bestStreak + ' 天）' : '') + '</p></div>' +
-    '<span class="rnext">' + (nr ? '再认 ' + (nr.min - kn) + ' 字升「' + esc(nr.name) + '」' : '已达最高头衔！') + '</span></div>' +
-    '<span class="tank"><i style="width:' + rpct + '%;background:' + r.c + '"></i></span></div>';
-  app.innerHTML = '<div class="m2" style="padding-bottom:0;min-height:0"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">我的奖章</h2><span class="s2stars">' + ICO.medal + '<b>' + nb + ' / ' + BADGES.length + '</b></span></header></div>' +
-    '<main class="wrap">' + rankCard + '<div class="medals">' + BADGES.map(function (b) {
+  const got = visitorsFor(S.stars), nv = nextVisitor(), prev = got.length ? got[got.length - 1].thr : 0;
+  const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
+  const nt = (S.treasure || []).length;
+  const tabs = '<div class="btabs" role="tablist">' +
+    '<button class="tab btab' + (badgeTab === 'medals' ? ' on' : '') + '" data-a="btab" data-t="medals">' + ICO.medal + '<span>我的奖章 <b>' + nb + '/' + BADGES.length + '</b></span></button>' +
+    '<button class="tab btab' + (badgeTab === 'friends' ? ' on' : '') + '" data-a="btab" data-t="friends">' + alienSVG(Math.max(0, got.length - 1)) + '<span>朋友与装扮 <b>' + nt + '/' + TREASURE.length + '</b></span></button>' +
+    '</div>';
+  let body = '';
+  if (badgeTab === 'medals') {
+    const kn = knownCount(), r = rankOf(kn), nr = nextRankOf(kn), sk = streakNow();
+    const rpct = nr ? Math.round((kn - r.min) / (nr.min - r.min) * 100) : 100;
+    const rankCard = '<div class="panel rankcard"><div class="rhead"><div><span class="rtag big" style="--rc:' + r.c + '">' + esc(r.name) + '</span>' +
+      '<p class="rsub">已认识 <b>' + kn + '</b> 字 · 连续打卡 <b>' + sk + '</b> 天' + (S.stat.bestStreak > sk ? '（最高 ' + S.stat.bestStreak + ' 天）' : '') + '</p></div>' +
+      '<span class="rnext">' + (nr ? '再认 ' + (nr.min - kn) + ' 字升「' + esc(nr.name) + '」' : '已达最高头衔！') + '</span></div>' +
+      '<span class="tank"><i style="width:' + rpct + '%;background:' + r.c + '"></i></span></div>';
+    body = rankCard + '<div class="medals">' + BADGES.map(function (b) {
       const on = !!S.badges[b.id];
       return '<div class="panel medal' + (on ? '' : ' off') + '">' + medalSVG(b, on) + '<b>' + esc(b.name) + '</b><small>' + esc(b.desc) + (on ? '<br>' + esc(S.badges[b.id]) : '') + '</small></div>';
-    }).join('') + '</div><h3 style="margin:24px 0 12px">外星朋友</h3><div class="medals">' + ALIENS.map(function (a, i) {
-      const on = S.stars >= a.thr;
-      return '<div class="panel medal' + (on ? '' : ' off') + '">' + (on ? alienSVG(i) : '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="30" fill="#2A305A"/><text x="50" y="68" text-anchor="middle" font-size="34" font-weight="900" fill="#5A6194">?</text></svg>') + '<b>' + (on ? a.name : '神秘朋友') + '</b><small>' + a.thr + ' 颗星星</small></div>';
-    }).join('') + '</div></main>';
+    }).join('') + '</div>';
+  } else {
+    const hatName = S.hat ? (TREASURE.filter(function (x) { return x.id === S.hat; })[0] || {}).name : '';
+    const paintName = S.paint ? (TREASURE.filter(function (x) { return x.id === S.paint; })[0] || {}).name : '';
+    const dressCard = '<div class="panel dresscard">' +
+      '<div class="dshow"><span class="dmidi">' + wearHat(mascotSVG('joy')) + '</span><span class="drk">' + rocketIconSVG(S.paint) + '</span></div>' +
+      '<div class="dinfo"><b>' + (nv ? '再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客啦！' : '9 位外星朋友全都来做客啦！') + '</b>' +
+      '<span class="tank"><i style="width:' + fpct + '%"></i></span>' +
+      '<small class="muted">当前装扮：' + (hatName ? esc(hatName) : '没戴帽子') + ' · ' + (paintName ? esc(paintName) : '经典红白火箭') + '</small></div></div>';
+    body = dressCard +
+      '<h3 class="bsec">外星朋友 <small class="muted">' + got.length + ' / ' + ALIENS.length + '</small></h3><div class="fgrid">' + ALIENS.map(function (a, i) {
+        const ok = S.stars >= a.thr;
+        return '<div class="fr' + (ok ? '' : ' no') + '">' + alienSVG(i) + '<b>' + (ok ? esc(a.name) : '？') + '</b>' + (ok ? '<small>来做客啦</small>' : '<small>' + a.thr + ' 颗星星</small>') + '</div>';
+      }).join('') + '</div>' +
+      '<h3 class="bsec">宝箱收藏 <small class="muted">' + nt + ' / ' + TREASURE.length + '（点帽子或火箭换装）</small></h3><div class="tgrid">' + TREASURE.map(function (t) {
+        const has = (S.treasure || []).indexOf(t.id) >= 0;
+        const isHat = t.k === 'hat', isPaint = t.k === 'paint';
+        const on = (isHat && S.hat === t.id) || (isPaint && S.paint === t.id);
+        const attr = isHat ? ' data-a="wear" data-h="' + t.id + '"' : isPaint ? ' data-a="paint" data-p="' + t.id + '"' : '';
+        const tip = isHat ? (on ? '（戴着）' : '（点我戴上）') : isPaint ? (on ? '（用着）' : '（点我换上）') : '';
+        return has ? '<button class="tr' + (on ? ' on' : '') + '"' + attr + ' aria-label="' + esc(t.name) + '">' + treasureSVG(t) + '<small>' + esc(t.name) + tip + '</small></button>'
+          : '<span class="tr no" aria-label="还没开到">？</span>';
+      }).join('') + '</div>';
+  }
+  const rightPill = badgeTab === 'friends' ? (ICO.star + '<b>' + S.stars + '</b>') : (ICO.medal + '<b>' + nb + ' / ' + BADGES.length + '</b>');
+  app.innerHTML = '<div class="m2" style="padding-bottom:0;min-height:0"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">' + (badgeTab === 'friends' ? '朋友与装扮' : '我的奖章') + '</h2><span class="s2stars">' + rightPill + '</span></header></div>' +
+    '<main class="wrap">' + tabs + body + '</main>';
+  window.scrollTo(0, 0);
 }
 /* ---------- 看一个字 ---------- */
 function lookModal(c) {
@@ -6811,6 +6871,39 @@ function pinyinPool() {
   return out;
 }
 function dictPeekOK() { return level() <= 1 && curGrade() <= 2; }
+function dailyDictWant() { return !audioOn() ? 0 : (S.settings.dailyDict == null ? 2 : +S.settings.dailyDict); }
+function dailyDictSteps(nw) {
+  const want = dailyDictWant();
+  if (want <= 0) return [];
+  const ex = {}; (nw || []).forEach(function (c) { ex[c] = 1; });
+  const t = today(), L = level(), g = curGrade();
+  const curL = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0], book = curL.book;
+  const ws = writableSet(), wchars = Object.keys(ws), steps = [];
+  // 一年级上册前 20 课（拼音与识字阶段）：还没有写字表生字时出“拼一拼”，已有写字表则先搭 1 题“拼一拼”
+  if (book === '1a' && (wchars.length === 0 || (S.progress < 21 && want >= 2))) {
+    const pp = shuffle(pinyinPool()), np = wchars.length === 0 ? want : 1;
+    pp.slice(0, np).forEach(function (c) { steps.push({ k: 'dict', t: 'pin', c: c, ans: info(c).py }); });
+  }
+  if (steps.length < want) {
+    const due = shuffle(Object.keys(S.wr || {}).filter(function (c) { const k = S.wr[c]; return !ex[c] && ((k.w > 0 && k.l < 3) || (k.d && k.d <= t)); }));
+    const seen = {}; due.forEach(function (c) { seen[c] = 1; });
+    const known = shuffle(wchars.filter(function (c) { return !seen[c] && !ex[c] && lv(c) > 0; })).sort(function (a, b) { return wrLv(a) - wrLv(b); });
+    known.forEach(function (c) { seen[c] = 1; });
+    const rest = shuffle(wchars.filter(function (c) { return !seen[c] && !ex[c]; })).concat(shuffle(wchars.filter(function (c) { return !seen[c] && ex[c]; })));
+    const pool = due.concat(known, rest);
+    const useWord = (g >= 2 && L >= 1) || L >= 2;
+    pool.forEach(function (c) {
+      if (steps.length >= want) return;
+      let w = null;
+      if (useWord) {
+        const cand = info(c).words.filter(function (x) { const a = Array.from(x); return a.length >= 2 && a.length <= 3 && a.indexOf(c) >= 0 && a.every(function (ch) { return ws[ch] || ch === c; }); });
+        if (cand.length) w = pick(cand);
+      }
+      steps.push(w ? { k: 'dict', t: 'wd', c: c, word: w } : { k: 'dict', t: 'ch', c: c });
+    });
+  }
+  return steps;
+}
 function dictPlan(scope) {
   const L = level(), g = curGrade(), book = (LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0]).book;
   const n = g <= 1 ? (L >= 2 ? 8 : 5) : (L >= 2 ? 10 : 8), steps = [];
@@ -7182,7 +7275,7 @@ function applyDict() {
   S.stat.dicts = (S.stat.dicts || 0) + 1;
   return { ok: chars.filter(function (c) { return res[c] !== 'no'; }), wrong: wrong };
 }
-function dictScopeName(s) { return { lesson: '这一课', unit: '这个单元', wrong: '写错过的字' }[s] || '听写'; }
+function dictScopeName(s) { return { lesson: '这一课', unit: '这个单元', wrong: '写错过的字', daily: '每日航线' }[s] || '听写'; }
 
 /* ========== 家长区 ========== */
 let gateAns = 0, pTab = 'stats', charBook = null, charQ = '';
@@ -7416,13 +7509,16 @@ function settingsHTML() {
     '<div class="setrow"><label>读音速度</label>' + segBtns('rate', [.65, .8, 1], st.rate < .75 ? .65 : st.rate < .9 ? .8 : 1, ['慢', '适中', '正常']) + '</div>' +
     '<div class="setrow"><label>游戏音效</label>' + segBtns('sfxo', [1, 0], st.sfx ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><label>手指描一描<small class="muted">（认新字后描一遍）</small></label><div class="seg"><button class="' + (S.settings.trace !== false ? 'on' : '') + '" data-a="trc" data-v="1">开</button><button class="' + (S.settings.trace === false ? 'on' : '') + '" data-a="trc" data-v="0">关</button></div></div>' +
+    '<div class="setrow"><label>每日航线带听写<small class="muted">（读一读后顺手写几题）</small></label>' + segBtns('ddict', [0, 2, 4], st.dailyDict == null ? 2 : st.dailyDict, ['关', '2 题', '4 题']) + '</div>' +
     '<div class="setrow"><label>拼音</label>' + segBtns('pym', ['learn', 'all', 'off'], st.pinyin, ['学习时显示', '全部显示', '不显示']) + '</div>' +
     '<p class="small muted">“学习时显示”：新字、星空、星图、组词都标拼音；做题时不显示，等答完再显示，这样孩子是在认字，不是在读拼音。刚开始学、拼音还不熟时可以选“全部显示”。</p>' +
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
     '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
-    '<div class="panel sec"><h3>备份进度</h3><p class="small muted">进度只存在这台设备上。卸载应用、换设备之前，先复制备份码，用微信发给自己保存好。' + (W.kids.length > 1 ? '“全部孩子”的备份码可以一次恢复所有孩子；“' + esc(kidName(S)) + '”的备份码只包含 TA 一个人。' : '') + '</p>' +
-    '<div class="row"><button class="btn" data-a="exp">复制' + (W.kids.length > 1 ? '“' + esc(kidName(S)) + '”的' : '') + '备份码</button>' + (W.kids.length > 1 ? '<button class="btn" data-a="expall">复制全部孩子的备份码</button>' : '') + '</div><textarea id="bk-out" readonly class="hide" aria-label="备份码"></textarea>' +
+    '<div class="panel sec"><h3>备份进度</h3>' +
+    (NSTORE && NSTORE.hasFileBackup && NSTORE.hasFileBackup() ? '<p class="small">已开启自动本地备份：每次保存都会同步一份到平板的「文档 / 米迪认字 / midi-renzi-backup.json」，卸载应用不会删除；重装后点“从备份文件恢复”即可找回。</p>' : '') +
+    '<p class="small muted">进度只存在这台设备上。卸载应用、换设备之前，也可以复制备份码，用微信发给自己保存好。' + (W.kids.length > 1 ? '“全部孩子”的备份码可以一次恢复所有孩子；“' + esc(kidName(S)) + '”的备份码只包含 TA 一个人。' : '') + '</p>' +
+    '<div class="row"><button class="btn" data-a="exp">复制' + (W.kids.length > 1 ? '“' + esc(kidName(S)) + '”的' : '') + '备份码</button>' + (W.kids.length > 1 ? '<button class="btn" data-a="expall">复制全部孩子的备份码</button>' : '') + '<button class="btn" data-a="impf">从备份文件恢复</button></div><input type="file" id="bk-file" accept=".json,application/json,text/plain" class="hide"><textarea id="bk-out" readonly class="hide" aria-label="备份码"></textarea>' +
     '<label class="fld" for="bk-in"><span>恢复进度：把备份码粘贴到这里</span><textarea id="bk-in"></textarea></label>' +
     '<div class="row"><button class="btn" data-a="imp">恢复</button><button class="btn danger" data-a="wipe">清空全部数据</button></div></div>';
 }
@@ -7493,7 +7589,7 @@ const ACT = {
   pdel: function (el) {
     const i = +el.getAttribute('data-i'), k = W.kids[i];
     confirmBox('删除“' + kidName(k) + '”的账号？TA 的星星、进度和收藏都会删掉，不能撤回。删除前可以先复制 TA 的备份码。', '删除', function () { removeKid(i); showParent('kids'); toast('已删除'); });
-  }, badges: showBadges, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, paint: paintIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
+  }, badges: function () { showBadges('medals'); }, btab: function (el) { showBadges(el.getAttribute('data-t')); }, hsay: homeSay, friends: showFriends, bsay: buddySay, chest: openChest, tyes: teachYes, qreveal: qReveal, remorph: remorph, wear: wearIt, paint: paintIt, lnext: learnNext, tclear: traceClear, tno: teachNo, tpick: teachPick, story: function (el) { speak(el.getAttribute('data-t')); }, help: function () { const j = $('#judge2'); if (j) j.hidden = !j.hidden; }, parent: askGate, wgo: welcomeDone,
   mapbook: function (el) { showMap(el.getAttribute('data-b')); },
   look: function (el) { lookModal(el.getAttribute('data-c')); },
   say: function (el) { primeSpeech(); sayChar(el.getAttribute('data-c')); },
@@ -7571,20 +7667,18 @@ const ACT = {
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
   aud: function (el) { S.settings.audio = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
   sfxo: function (el) { S.settings.sfx = el.getAttribute('data-v') === '1'; save(); showParent('set'); sfx('ok'); },
+  ddict: function (el) { S.settings.dailyDict = +el.getAttribute('data-v'); save(); showParent('set'); },
   rate: function (el) { S.settings.rate = +el.getAttribute('data-v'); save(); showParent('set'); speak('天，天空的天'); },
   test: function () { if (!audioOn()) { toast(S.settings.audio ? '这台设备读不了中文' : '读音已关闭'); return; } primeSpeech(); speak('天，天空的天'); },
   exp: function () { save(); copyText(JSON.stringify(S), $('#bk-out')); },
   expall: function () { save(); copyText(JSON.stringify(W), $('#bk-out')); },
+  impf: function () {
+    if (NSTORE && NSTORE.pickBackup) { NSTORE.pickBackup(); return; }
+    const f = $('#bk-file'); if (f) { f.value = ''; f.click(); }
+  },
   imp: function () {
     const raw = $('#bk-in').value.trim(); if (!raw) { toast('请先粘贴备份码'); return; }
-    let o; try { o = JSON.parse(raw); } catch (e) { toast('备份码不对，请完整复制'); return; }
-    if (o && Array.isArray(o.kids) && o.kids.length) {
-      confirmBox('这是 ' + o.kids.length + ' 个孩子的备份码。用它替换这台设备上所有孩子的进度？', '恢复', function () { W = { v: 2, cur: 0, kids: o.kids.map(merge) }; W.cur = clamp(+o.cur || 0, 0, W.kids.length - 1); S = W.kids[W.cur]; rebuildCustom(); save(); toast('已恢复'); showParent('kids'); });
-      return;
-    }
-    if (!o || typeof o.cards !== 'object') { toast('备份码不对，请完整复制'); return; }
-    const same = W.kids.findIndex(function (k) { return o.id && k.id === o.id; });
-    confirmBox(W.kids.length > 1 ? '用备份码替换“' + kidName(S) + '”现在的进度？' : '用备份码替换现在的进度？', '恢复', function () { const id = S.id, col = S.color; S = merge(o); if (same < 0 || same !== W.cur) { S.id = id; S.color = col; } W.kids[W.cur] = S; rebuildCustom(); save(); toast('已恢复'); showParent('stats'); });
+    importBackup(raw);
   },
   wipe: function () { confirmBox(W.kids.length > 1 ? '清空这台设备上所有孩子（' + W.kids.length + ' 个）的进度、星星和勋章？这一步不能撤回。' : '清空所有进度、星星和勋章？这一步不能撤回。', '清空', function () { S = fresh(); W = { v: 2, cur: 0, kids: [S] }; rebuildCustom(); save(); showWelcome(); }); }
 };
@@ -7601,7 +7695,37 @@ document.addEventListener('change', function (e) {
   if (id === 'w-lesson') { const mw = $('#w-mw'); if (mw) mw.innerHTML = priorMasterHTML($('#w-book').value, +e.target.value); }
   if (id === 'p-book') { $('#p-lw').innerHTML = lessonSelect('p-lesson', e.target.value, -1); setProgress(+$('#p-lesson').value); }
   if (id === 'p-lesson') setProgress(+e.target.value);
+  if (id === 'bk-file' && e.target.files && e.target.files[0]) {
+    const rd = new FileReader();
+    rd.onload = function () { importBackup(String(rd.result || '')); };
+    rd.onerror = function () { toast('读取备份文件失败'); };
+    rd.readAsText(e.target.files[0]);
+  }
 });
+function importBackup(raw) {
+  let o; try { o = JSON.parse(String(raw || '').trim()); } catch (e) { toast('备份码不对，请完整复制'); return; }
+  const fromWel = screen === 'welcome';
+  if (o && Array.isArray(o.kids) && o.kids.length) {
+    confirmBox('这是 ' + o.kids.length + ' 个孩子的备份码。用它替换这台设备上所有孩子的进度？', '恢复', function () {
+      W = { v: 2, cur: 0, kids: o.kids.map(merge) }; W.cur = clamp(+o.cur || 0, 0, W.kids.length - 1);
+      S = W.kids[W.cur]; rebuildCustom(); save(); toast('已恢复');
+      if (fromWel) showHome(); else showParent('kids');
+    });
+    return;
+  }
+  if (!o || typeof o.cards !== 'object') { toast('备份码不对，请完整复制'); return; }
+  const same = W.kids.findIndex(function (k) { return o.id && k.id === o.id; });
+  confirmBox(W.kids.length > 1 ? '用备份码替换“' + kidName(S) + '”现在的进度？' : '用备份码替换现在的进度？', '恢复', function () {
+    const id = S.id, col = S.color; S = merge(o);
+    if (same < 0 || same !== W.cur) { S.id = id; S.color = col; }
+    W.kids[W.cur] = S; rebuildCustom(); save(); toast('已恢复');
+    if (fromWel) showHome(); else showParent('stats');
+  });
+}
+window.onBackupFile = function (raw) {
+  if (!raw) { toast('读取备份文件失败'); return; }
+  importBackup(raw);
+};
 document.addEventListener('input', function (e) {
   if (e.target.id === 's-name') { S.name = e.target.value.trim().slice(0, 12); save(); }
   if (e.target.id === 'q-search') { charQ = e.target.value; $('#clist').innerHTML = charList(); }

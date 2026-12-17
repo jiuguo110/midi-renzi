@@ -25,6 +25,9 @@ def play_new(pg, day):
         elif st['t']=='read':
             if pg.query_selector('[data-a=help]'): pg.click('[data-a=help]',force=True)
             pg.click('[data-a=rok]',force=True); pg.wait_for_timeout(2200)
+        elif st['k']=='dict':
+            pg.evaluate("""__midi.run("(()=>{const st=cur();if(st.t==='pin'){const P=pyParts(st.ans),t=toneIdx(st.ans);document.querySelector('.dpb[data-a=dpi][data-v=\\\"'+P.i+'\\\"]').click();document.querySelector('.dpb[data-a=dpf][data-v=\\\"'+P.f+'\\\"]').click();document.querySelector('.dpb[data-a=dpt][data-v=\\\"'+t+'\\\"]').click();document.querySelector('[data-a=dpok]').click();}else if(st.auto){st.cr.forEach(r=>{r.done=true;r.mist=0});hwCheck();}else{(DW.cells||[]).forEach(c=>c.drawn=true);dictDone();dictOK();}})()")""")
+            pg.wait_for_timeout(1700)
     pg.wait_for_timeout(800); pg.click('[data-a=chest]',force=True); pg.wait_for_timeout(1000)
     pg.screenshot(path=f'D_day{day}_chest.png')
     pg.click('[data-a=home]',force=True); pg.wait_for_timeout(700); pg.screenshot(path=f'D_day{day}_home.png')

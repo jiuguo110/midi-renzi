@@ -35,6 +35,39 @@ function pinyinPool() {
   return out;
 }
 function dictPeekOK() { return level() <= 1 && curGrade() <= 2; }
+function dailyDictWant() { return !audioOn() ? 0 : (S.settings.dailyDict == null ? 2 : +S.settings.dailyDict); }
+function dailyDictSteps(nw) {
+  const want = dailyDictWant();
+  if (want <= 0) return [];
+  const ex = {}; (nw || []).forEach(function (c) { ex[c] = 1; });
+  const t = today(), L = level(), g = curGrade();
+  const curL = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0], book = curL.book;
+  const ws = writableSet(), wchars = Object.keys(ws), steps = [];
+  // 一年级上册前 20 课（拼音与识字阶段）：还没有写字表生字时出“拼一拼”，已有写字表则先搭 1 题“拼一拼”
+  if (book === '1a' && (wchars.length === 0 || (S.progress < 21 && want >= 2))) {
+    const pp = shuffle(pinyinPool()), np = wchars.length === 0 ? want : 1;
+    pp.slice(0, np).forEach(function (c) { steps.push({ k: 'dict', t: 'pin', c: c, ans: info(c).py }); });
+  }
+  if (steps.length < want) {
+    const due = shuffle(Object.keys(S.wr || {}).filter(function (c) { const k = S.wr[c]; return !ex[c] && ((k.w > 0 && k.l < 3) || (k.d && k.d <= t)); }));
+    const seen = {}; due.forEach(function (c) { seen[c] = 1; });
+    const known = shuffle(wchars.filter(function (c) { return !seen[c] && !ex[c] && lv(c) > 0; })).sort(function (a, b) { return wrLv(a) - wrLv(b); });
+    known.forEach(function (c) { seen[c] = 1; });
+    const rest = shuffle(wchars.filter(function (c) { return !seen[c] && !ex[c]; })).concat(shuffle(wchars.filter(function (c) { return !seen[c] && ex[c]; })));
+    const pool = due.concat(known, rest);
+    const useWord = (g >= 2 && L >= 1) || L >= 2;
+    pool.forEach(function (c) {
+      if (steps.length >= want) return;
+      let w = null;
+      if (useWord) {
+        const cand = info(c).words.filter(function (x) { const a = Array.from(x); return a.length >= 2 && a.length <= 3 && a.indexOf(c) >= 0 && a.every(function (ch) { return ws[ch] || ch === c; }); });
+        if (cand.length) w = pick(cand);
+      }
+      steps.push(w ? { k: 'dict', t: 'wd', c: c, word: w } : { k: 'dict', t: 'ch', c: c });
+    });
+  }
+  return steps;
+}
 function dictPlan(scope) {
   const L = level(), g = curGrade(), book = (LESSONS[Math.min(S.progress, BASE_LESSONS - 1)] || LESSONS[0]).book;
   const n = g <= 1 ? (L >= 2 ? 8 : 5) : (L >= 2 ? 10 : 8), steps = [];
@@ -406,4 +439,4 @@ function applyDict() {
   S.stat.dicts = (S.stat.dicts || 0) + 1;
   return { ok: chars.filter(function (c) { return res[c] !== 'no'; }), wrong: wrong };
 }
-function dictScopeName(s) { return { lesson: '这一课', unit: '这个单元', wrong: '写错过的字' }[s] || '听写'; }
+function dictScopeName(s) { return { lesson: '这一课', unit: '这个单元', wrong: '写错过的字', daily: '每日航线' }[s] || '听写'; }
