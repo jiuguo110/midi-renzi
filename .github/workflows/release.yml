@@ -1,0 +1,74 @@
+name: Build and Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '可选：手动指定已存在的标签名（留空则仅验证打包不发 Release）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 设置 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 准备 Android SDK 35
+        run: |
+          if [ ! -d "$ANDROID_HOME/build-tools/35.0.0" ] || [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35" >/dev/null
+          fi
+
+      - name: 编译并签名 APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          trap 'rm -f /tmp/midi.jks' EXIT
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > /tmp/midi.jks
+            export KEYSTORE=/tmp/midi.jks
+          fi
+          TAG="${{ github.event_name == 'push' && github.ref_name || inputs.tag }}"
+          export BT="$ANDROID_HOME/build-tools/35.0.0"
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          if [ -n "$TAG" ]; then
+            VERSION_NAME="${TAG#v}" bash build.sh
+            mv 米迪认字.apk "midi-renzi-${TAG}.apk"
+            echo "APK_NAME=midi-renzi-${TAG}.apk" >> "$GITHUB_ENV"
+            echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          else
+            bash build.sh
+            mv 米迪认字.apk "midi-renzi-dev.apk"
+            echo "APK_NAME=midi-renzi-dev.apk" >> "$GITHUB_ENV"
+            echo "RELEASE_TAG=" >> "$GITHUB_ENV"
+          fi
+
+      - name: 发布到 GitHub Release
+        if: env.RELEASE_TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$APK_NAME" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$APK_NAME" \
+              --title "米迪认字 ${RELEASE_TAG}" \
+              --generate-notes
+          fi
