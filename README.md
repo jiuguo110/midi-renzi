@@ -7,6 +7,21 @@
 - **做法**：界面是一个离线网页（PixiJS 画太空背景），装在安卓 WebView 壳里；读音用平板自带的文字转语音，语音识别用 APK 自带的离线模型。
 - **适用**：Android 5.0 及以上、64 位的平板或手机。纯血鸿蒙（HarmonyOS NEXT）装不了。
 
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" width="230" alt="首页 5 站航线"><br><sub>首页 · 每日 5 站航线</sub></td>
+    <td align="center"><img src="docs/screenshots/learn.png" width="230" alt="认新字"><br><sub>认新字 · 象形字与组词</sub></td>
+    <td align="center"><img src="docs/screenshots/dict.png" width="230" alt="写一写听写"><br><sub>写一写 · 田字格笔顺听写</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/map.png" width="230" alt="我的星空"><br><sub>我的星空 · 课文星座进度</sub></td>
+    <td align="center"><img src="docs/screenshots/badges.png" width="230" alt="我的奖章"><br><sub>我的奖章 · 宇航员军衔</sub></td>
+    <td align="center"><img src="docs/screenshots/friends.png" width="230" alt="朋友与装扮"><br><sub>朋友与装扮 · 实时换装</sub></td>
+  </tr>
+</table>
+
 ## 快速开始
 
 ```bash
