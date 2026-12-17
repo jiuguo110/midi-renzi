@@ -796,3 +796,8 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
   .fpill{font-size:15px;padding:4px 9px 4px 5px;gap:2px;border-width:2px}.fpill svg{width:17px;height:17px}
   .pbtn{padding:6px 10px;font-size:15px;gap:4px;min-height:40px}.pbtn svg{width:15px;height:15px}
 }
+/* 竖屏手机：屏幕长的时候，把多出来的空白平均分到航线、出发按钮和底部按钮之间，不要都堆在底部 */
+@media (max-width:520px) and (orientation:portrait){
+  .h2hero{margin-top:clamp(0px,1.5vh,16px)}
+  .route,.h2go,.dock{margin-top:auto}
+}
