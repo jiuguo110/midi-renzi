@@ -94,7 +94,7 @@ const ICO = {
   medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-2 6h-4z" fill="#4CC9F0"/><circle cx="12" cy="15" r="6.5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.4"/><path d="M12 11.5l1.1 2.3 2.5.3-1.9 1.7.5 2.5-2.2-1.3-2.2 1.3.5-2.5-1.9-1.7 2.5-.3z" fill="#fff"/></svg>',
   fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c.7 3.8-1.4 6-3 7.8C7.6 11.8 6.5 13.7 6.5 16a5.5 5.5 0 0011 0c0-3.3-2-5.7-3.2-7.4-.2 1.6-.9 2.6-1.9 3.2.4-2.5 1.1-5.9.1-9.8z" fill="#FF7A3D"/><path d="M12 12.2c-1.5 1.5-2.5 2.6-2.5 4.3a2.5 2.5 0 005 0c0-1.6-1.1-2.8-2.5-4.3z" fill="#FFD23F"/></svg>'
 };
-function stationsHTML(state, five) {
+function stationsHTML(state, five, off0) {
   // state: 0..tot 已完成的站数；当前站 = state
   const st = five
     ? [['认新字', ICO.starW], ['打陨石', ICO.rock], ['读一读', ICO.mic], ['写一写', ICO.pen], ['开宝箱', ICO.chest]]
@@ -106,8 +106,10 @@ function stationsHTML(state, five) {
   return '<div class="route' + (five ? ' five' : '') + '" aria-label="今日航线">' +
     '<svg class="rpath" viewBox="0 0 720 300" preserveAspectRatio="none" aria-hidden="true"><path d="' + pathD + '" fill="none" stroke="#3B44A0" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/></svg>' +
     st.map(function (x, i) {
-      const cls = (i < state ? 'done' : i === state ? 'now' : '') + (i === tot - 1 ? ' chest-stn' : '');
-      return '<div class="stn p' + i + ' ' + cls + '"><span class="ball">' + (i < state ? ICO.check : x[1]) + '</span><b>' + x[0] + '</b></div>';
+      // 今天没有新字（复习日或新字都学完了）：认新字这一站显示成“休息”，不打勾
+      const off = off0 && i === 0;
+      const cls = (off ? 'off' : i < state ? 'done' : i === state ? 'now' : '') + (i === tot - 1 ? ' chest-stn' : '');
+      return '<div class="stn p' + i + ' ' + cls + '"><span class="ball">' + (!off && i < state ? ICO.check : x[1]) + '</span><b>' + (off ? (off0 === 'rv' ? '复习日' : '没有新字') : x[0]) + '</b></div>';
     }).join('') +
     (state < tot ? '<span class="rk p' + state + '" aria-hidden="true">' + rocketIconSVG(S && S.paint) + '</span>' : '') + '</div>';
 }
@@ -145,7 +147,7 @@ function showHome() {
     '<button class="pbtn' + (syncDue() ? ' dot' : '') + '" data-a="parent" aria-label="家长区">' + ICO.lock + '家长</button></header>' +
     '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + wearHat(mascotSVG(mood)) + '</button>' +
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
-    stationsHTML(state, five) +
+    stationsHTML(state, five, !done && !p.nw.length && work ? (p.review ? 'rv' : 'none') : '') +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
     (done && xp0 ? '<div class="h2more"><button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button></div>' : '') +
     '<nav class="dock">' +
