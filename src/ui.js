@@ -80,6 +80,7 @@ function welcomeDone() {
 /* ---------- 太空基地（首页） ---------- */
 /* ---------- 首页：今日航线（2.0） ---------- */
 const ICO = {
+  rocket2: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 2 5 6 5 10l-2 4H9l-2-4c0-4 2-8 5-10z" fill="#fff" stroke="#151A4F" stroke-width="1"/><circle cx="12" cy="9" r="2.2" fill="#4CC9F0"/><path d="M9 16l-3 3 1-5M15 16l3 3-1-5" fill="#FF6B6B"/><path d="M10 16l2 5 2-5z" fill="#FFD23F"/></svg>',
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.8.7-5.1 4.6 1.5 6.7L12 16.9 5.9 20.3l1.5-6.7L2.3 9l6.8-.7z" fill="#FFD23F" stroke="#E0A800" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   starW: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.8.7-5.1 4.6 1.5 6.7L12 16.9 5.9 20.3l1.5-6.7L2.3 9l6.8-.7z" fill="#fff" stroke="#151A4F" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   rock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="7" fill="#8E7CC3" stroke="#C9BFF0" stroke-width="1.5"/><circle cx="9" cy="11" r="1.6" fill="#6A58A8"/><circle cx="13" cy="15" r="1.2" fill="#6A58A8"/><path d="M16 6l4-3M17 9l4-1" stroke="#FFD23F" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -149,7 +150,8 @@ function showHome() {
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
     stationsHTML(state, five, !done && !p.nw.length && work ? (p.review ? 'rv' : 'none') : '') +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
-    (done && xp0 ? '<div class="h2more"><button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button></div>' : '') +
+    (done && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
+      (levelDue() ? '<button class="btn ghost lvchip" data-a="lvgo">' + ICO.rocket2 + '我认识多少字？</button>' : '') + '</div>' : '') +
     '<nav class="dock">' +
     '<button class="tile" data-a="map">' + ICO.sky + '<b>我的星空</b></button>' +
     '<button class="tile" data-a="testpick">' + ICO.quiz + '<b>小测验</b></button>' +
@@ -244,12 +246,79 @@ function startExtra() {
 /* ---------- 小测验 ---------- */
 function showTestPick() {
   const nL = learnedList().length, cg = curGrade();
-  const opts = [['learned', '学过的字', nL >= 5 ? '从你点亮的 ' + nL + ' 颗星星里抽 ' + Math.min(15, nL) + ' 个' : '先点亮 5 颗星星才能测', nL >= 5]]
+  const opts = [['level', '我认识多少字？', '测 5 分钟，看看火箭能飞多高', true], ['learned', '学过的字', nL >= 5 ? '从你点亮的 ' + nL + ' 颗星星里抽 ' + Math.min(15, nL) + ' 个' : '先点亮 5 颗星星才能测', nL >= 5]]
     .concat(gradesAvail().map(function (g) { return ['g' + g, GRADE_NAMES[g] + '年级的字', '课本里抽 20 个' + (g === cg ? ' · 你现在学的' : g > cg ? ' · 挑战一下' : ''), true]; }));
   modal('<h3>小测验</h3><p class="muted">测一测，米迪看看你记住了多少！答错的字，米迪会让它早点再来找你。</p><div class="tkinds">' +
-    opts.map(function (o) { return '<button class="tkind' + (o[0] === 'learned' ? ' wide' : '') + (o[0] === 'g' + cg ? ' cur' : '') + '" data-a="tstart" data-k="' + o[0] + '"' + (o[3] ? '' : ' disabled') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; }).join('') +
+    opts.map(function (o) { return '<button class="tkind' + (o[0] === 'learned' || o[0] === 'level' ? ' wide' : '') + (o[0] === 'level' ? ' lvk' : '') + (o[0] === 'g' + cg ? ' cur' : '') + '" data-a="tstart" data-k="' + o[0] + '"' + (o[3] ? '' : ' disabled') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; }).join('') +
     '</div><div class="row"><button class="btn ghost" data-a="mclose">下次再测</button></div>', true);
   later(function () { speak('小测验！选一个，米迪看看你记住了多少。'); }, 200);
+}
+/* ========== 识字量测试 ==========
+   按课本 10 册分 10 档，每档抽 6 个字，听音在长得像的字里找；连续两档答对不到一半就停。
+   估算：每档按答对比例扣掉蒙对的机会（4 选 1 是 25%），乘这一册的字数，加起来。 */
+const LV_N = 6;
+const LV_MARKS = [{ n: 50, name: '云朵' }, { n: 300, name: '月亮' }, { n: 800, name: '火星' }, { n: 1600, name: '木星' }, { n: 2900, name: '银河' }];
+function lvBands() { return BOOKS.map(function (b) { return { id: b.id, name: b.name, chars: Object.keys(CH).filter(function (c) { return CH[c].book === b.id; }) }; }).filter(function (b) { return b.chars.length; }); }
+function levelDue() { const H = S.levels || []; if (!H.length) return knownCount() >= 20; return diffDays(H[H.length - 1].d, today()) >= 30; }
+function lvSteps(bi) {
+  const B = session.lv.bands[bi];
+  return shuffle(B.chars.filter(function (c) { return info(c).py; })).slice(0, LV_N).map(function (c) { return { k: 'quiz', c: c, t: audioOn() ? 'listen' : 'py', g: false, r: true, hard: true, v: 'rock', lvb: bi }; });
+}
+function startLevelTest() {
+  const bands = lvBands();
+  session = newSession('level', []);
+  session.lv = { bands: bands, res: bands.map(function () { return [0, 0]; }), bi: 0, low: 0 };
+  session.steps = lvSteps(0);
+  primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
+}
+function levelMore() {
+  const L = session.lv, r = L.res[L.bi];
+  L.low = r[1] && r[0] / r[1] < 0.5 ? L.low + 1 : 0;
+  if (L.low >= 2 || L.bi >= L.bands.length - 1) return;   // 不再加题，showStep 会走到 finish
+  L.bi++;
+  session.steps = session.steps.concat(lvSteps(L.bi));
+}
+function levelEstimate(L) {
+  let n = 0;
+  L.res.forEach(function (r, i) { if (!r[1]) return; const p = Math.max(0, (r[0] / r[1] - 0.25) / 0.75); n += p * L.bands[i].chars.length; });
+  return Math.round(n / 10) * 10;
+}
+function lvRocketSVG(n) {
+  // 高度尺：底部 0 字，顶部 2900 字，按开平方拉开前面的刻度
+  const H = 600, y = function (v) { return 40 + (H - 80) * (1 - Math.sqrt(Math.min(v, 2900) / 2900)); };
+  const marks = LV_MARKS.map(function (m) {
+    const yy = y(m.n), got = n >= m.n;
+    return '<g><circle cx="60" cy="' + yy.toFixed(0) + '" r="' + (got ? 15 : 12) + '" fill="' + (got ? '#FFD23F' : '#2C3488') + '" stroke="' + (got ? '#fff' : '#5A63B8') + '" stroke-width="3"/>' +
+      '<text x="88" y="' + (yy + 2).toFixed(0) + '" fill="' + (got ? '#FFD23F' : '#C9CFF5') + '" font-size="24" font-weight="800">' + m.name + '</text>' +
+      '<text x="88" y="' + (yy + 26).toFixed(0) + '" fill="#9AA3E0" font-size="17">' + m.n + ' 字</text></g>';
+  }).join('');
+  const ry = y(n);
+  return '<svg class="lvsvg" viewBox="0 0 220 ' + H + '" role="img" aria-label="火箭飞到了 ' + n + ' 个字的高度">' +
+    '<line x1="60" y1="40" x2="60" y2="' + (H - 40) + '" stroke="#3B44A0" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 16"/>' +
+    '<line x1="60" y1="' + ry.toFixed(0) + '" x2="60" y2="' + (H - 40) + '" stroke="#FFD23F" stroke-width="8" stroke-linecap="round"/>' + marks +
+    '<g transform="translate(36,' + (ry - 34).toFixed(0) + ')"><path d="M24 0c11 7 16 21 16 34l-6 13H14l-6-13C8 21 13 7 24 0z" fill="#fff" stroke="#151A4F" stroke-width="2"/><circle cx="24" cy="22" r="6.5" fill="#4CC9F0" stroke="#151A4F" stroke-width="2"/><path d="M14 40l-10 10 3-16M34 40l10 10-3-16" fill="#FF6B6B"/><path d="M18 47l6 14 6-14z" fill="#FFD23F"/></g></svg>';
+}
+function finishLevel() {
+  endLog();
+  const L = session.lv, n = levelEstimate(L), H = S.levels || (S.levels = []);
+  const prev = H.length ? H[H.length - 1].n : null;
+  H.push({ d: today(), n: n, q: session.answers }); S.levels = H.slice(-24);
+  session.stars += 2; S.stars += 2; S.stat.sessions++;
+  const badges = checkBadges(); save();
+  const nextM = LV_MARKS.filter(function (m) { return m.n > n; })[0], gotM = LV_MARKS.filter(function (m) { return m.n <= n; }).pop();
+  const mins = Math.max(1, Math.round((Date.now() - session.t0) / 60000));
+  engineScene('done'); fxConfetti(); sfx('win');
+  const line = gotM ? '火箭飞过了' + gotM.name + '！' : '火箭起飞啦！';
+  session.say = '你大约认识' + n + '个字！' + line + (nextM ? '再认识' + (nextM.n - n) + '个字，就能飞到' + nextM.name + '。' : '') ;
+  app.innerHTML = '<div class="s2 fin lvfin"><main class="s2main"><div class="lvwrap">' + lvRocketSVG(n) +
+    '<div class="lvres"><div class="lvcard"><small>你大约认识</small><b>' + n + '<em>个字</em></b>' +
+    (prev != null && n > prev ? '<span class="lvup">比上次多了 ' + (n - prev) + ' 个</span>' : '') + '</div>' +
+    '<div class="lvnote"><b>' + line + '</b>' + (nextM ? '<span>再认识 ' + (nextM.n - n) + ' 个字，就能飞到' + nextM.name + '。</span>' : '<span>你已经飞到银河啦！</span>') + '</div>' +
+    '<div class="lvmini"><div><b>' + session.answers + '</b><small>这次测的字</small></div><div><b>' + mins + ' 分钟</b><small>用了多久</small></div></div>' +
+    badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新奖章：' + esc(b.name) + '</div></div>'; }).join('') +
+    '</div></div></main><footer class="s2foot">' + buddy('你认识 ' + n + ' 个字啦！<br><small>下个月再来测</small>', session.say) +
+    '<button class="nextb homego" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
+  later(function () { speak(session ? session.say : ''); }, 500);
 }
 function testType(c) {
   const t = [];
@@ -511,6 +580,11 @@ function withConfused(st, c) {
 }
 function result(st, ok) {
   if (st.done) return; st.done = true;
+  if (session.mode === 'level') {   // 识字量测试：只记这一档答对几个，不动认字进度
+    session.answers++; const r = session.lv.res[st.lvb]; r[1]++;
+    if (ok) { r[0]++; session.correct++; session.stars++; S.stars++; }
+    save(); updHud(); return;
+  }
   const k = cardOf(st.c);
   session.answers++;
   if (ok) {
@@ -876,9 +950,10 @@ function judgeAnswer(ok) {
   } else { k.p = 1; sfx('click'); }
   save(); updHud(); later(next, ok ? 500 : 250);
 }
-function next() { clearTimers(); if (!session) return; session.i++; if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
+function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
 function endLog() {
   const secs = Math.min(1800, Math.round((Date.now() - session.t0) / 1000));
+  if (session.mode === 'level') { logAdd({ s: secs }); return; }   // 识字量测试考的多是没学过的字，不算进每天的答题记录
   logAdd({ a: session.answers, ok: session.correct, n: session.newDone.length, s: secs, x: 1 });
 }
 function quitSession() {
@@ -956,6 +1031,7 @@ function qReveal(el) {
 }
 function finish() {
   clearTimers(); screen = 'done';
+  if (session.mode === 'level') return finishLevel();
   const t = today(), h = new Date().getHours();
   endLog();
   const daily = session.mode === 'daily';

@@ -105,6 +105,12 @@ function weekHTML() {
   return head + tiles + levelChartHTML() + wrong + tips;
 }
 function writeCount() { return Object.keys(S.wr || {}).filter(function (c) { const k = S.wr[c]; return k && k.r > 0 && k.l >= 1; }).length; }
+function levelRowsHTML() {
+  const H = (S.levels || []).slice().reverse();
+  if (!H.length) return '';
+  return '<div class="panel" style="margin-bottom:14px"><h3>识字量测试</h3><p class="small muted">按课本 10 册分档抽测，听音在长得像的字里找，结果已经扣掉了蒙对的可能，是个大概数。</p><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>大约认识</th><th>测了几个字</th></tr></thead><tbody>' +
+    H.map(function (x) { return '<tr><td>' + x.d + '</td><td>' + x.n + ' 字</td><td>' + (x.q || '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+}
 /* ---------- 统计 ---------- */
 function niceMax(v) { if (v <= 5) return 5; if (v <= 10) return 10; if (v <= 20) return 20; if (v <= 50) return Math.ceil(v / 10) * 10; return Math.ceil(v / 50) * 50; }
 function statsHTML() {
@@ -264,6 +270,7 @@ function testsHTML() {
   const tiles = '<div class="tiles"><div class="tile"><small>测验次数</small><b>' + T.length + '</b><span>' + (last ? '最近一次 ' + last.d.slice(5).replace('-', '月') + '日' : '还没测过') + '</span></div>' +
     '<div class="tile"><small>最近一次正确率</small><b>' + (last ? Math.round(last.ok / Math.max(1, last.n) * 100) + '%' : '—') + '</b><span>' + (last ? esc(testKindName(last.k)) + ' · ' + last.ok + ' / ' + last.n : '') + '</span></div></div>';
   const start = '<div class="panel sec"><h3>开始一次测验</h3><p class="small muted">孩子自己在首页点“小测验”也可以。题目有听音找字、看拼音找字、读组词（有语音识别时）。孩子那边不显示分数，答错时米迪会把正确的字指给他看。<br>测完后：学过但答错的字会提前复习；课本里还没在应用中学过、但孩子认识的字，会直接点亮，以后不用再从头学。</p><div class="row">' +
+    '<button class="btn" data-a="tstart" data-k="level">我认识多少字？（约 5 分钟）</button>' +
     '<button class="btn mint" data-a="tstart" data-k="learned"' + (nL >= 5 ? '' : ' disabled') + '>学过的字（' + Math.min(15, nL) + ' 题）</button>' +
     gradesAvail().map(function (g) { return '<button class="btn" data-a="tstart" data-k="g' + g + '">' + GRADE_NAMES[g] + '年级的字（20 题）</button>'; }).join('') + '</div></div>';
   const rows = T.length ? '<div class="panel"><h3>测验记录</h3><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>测的范围</th><th>答对</th><th>新点亮</th><th>答错的字</th></tr></thead><tbody>' +
@@ -273,7 +280,8 @@ function testsHTML() {
         (r.wrong ? Array.from(r.wrong).map(function (c) { return '<button class="kc l' + lv(c) + '" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '<span class="muted">全对</span>') + '</div></td></tr>';
     }).join('') + '</tbody></table></div><p class="small muted" style="margin-top:8px">点答错的字可以看它现在的等级和下次复习时间。</p></div>'
     : '<div class="panel"><h3>测验记录</h3><p class="muted">还没有测验记录。</p></div>';
-  return tiles + start + '<div class="panel chart" style="margin-top:16px"><h4>各年级课本的字，点亮了多少</h4><p class="sub">包括每天学的、摸底和测验时直接点亮的</p>' + gr + '</div>' + rows;
+  const _lv = levelRowsHTML();
+  return tiles + (_lv ? '<div style="margin-top:14px"></div>' + _lv : '') + start + '<div class="panel chart" style="margin-top:16px"><h4>各年级课本的字，点亮了多少</h4><p class="sub">包括每天学的、摸底和测验时直接点亮的</p>' + gr + '</div>' + rows;
 }
 
 /* ---------- 孩子账号 ---------- */
@@ -383,7 +391,7 @@ const ACT = {
   dictpick: showDictPick, dstart: function (el) { closeModal(); startDict(el.getAttribute('data-k')); },
   dsay: function () { const st = cur(); if (st) speak(dictSay(st)); }, dpeek: dictPeek, tdemo: function () { if (TR.replay) TR.replay(); }, dclear: dictClear, dredo: dictRedo, dgiveup: dictGiveUp, ddone: dictDone, dok: dictOK, dno: dictNo, dmark: dictMarkDone,
   dpi: function (el) { pinSet(el, 'pi'); }, dpf: function (el) { pinSet(el, 'pf'); }, dpt: function (el) { pinSet(el, 'pt'); }, dpok: pinOK,
-  testpick: showTestPick, tstart: function (el) { closeModal(); startTest(el.getAttribute('data-k')); },
+  testpick: showTestPick, tstart: function (el) { closeModal(); const k = el.getAttribute('data-k'); if (k === 'level') startLevelTest(); else startTest(k); }, lvgo: function () { startLevelTest(); },
   start: startDaily, free: startFree, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
   map: function () { showMap(); },
   who: showWho, pickkid: pickKid,

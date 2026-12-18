@@ -848,7 +848,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .wk-dots i{width:30px;height:30px;border-radius:50%;box-sizing:border-box;border:3px dashed #5A63B8}
 .wk-dots .on i{background:#3DDC97;border:0}.wk-dots .td i{border:3px solid #FFD23F}.wk-dots .fut i{border:2px solid #2C3488}
 .parent .wk-tiles{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-.parent .wk-tiles .tile{height:auto;display:block;border:0;border-radius:16px;align-items:stretch;text-align:left}
+.parent .tiles .tile{height:auto;display:block;border:0;border-radius:16px;align-items:stretch;text-align:left}
 .wk-tiles b.y{color:#FFD23F}.wk-tiles b.c{color:#4CC9F0}.wk-tiles b.g{color:#3DDC97}.wk-tiles b.p{color:#FF8FB1}
 .wk-tiles b em{font-style:normal;font-size:15px;font-weight:700;color:var(--muted)}
 .wk-tiles .tile span{display:block;margin-top:2px;line-height:1.45}
@@ -862,3 +862,25 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .parent .panel h4{margin:0 0 6px}.parent .panel .sub{margin:0 0 4px}
 @media (max-width:520px){.wk-w{flex:1 1 calc(50% - 5px);box-sizing:border-box;padding:8px 10px}.wk-w b{font-size:34px}}
 .wk-w span{white-space:nowrap}
+/* ---------- 识字量测试 ---------- */
+.tkind.lvk{background:linear-gradient(#2A2F7A,#2A2F7A);border-color:#FFD23F}
+.tkind.lvk b{color:#FFD23F}
+.h2more{flex-wrap:wrap;gap:10px}
+.lvchip{display:inline-flex;align-items:center;gap:6px}
+.lvchip svg{width:24px;height:24px}
+.lvwrap{display:flex;align-items:center;justify-content:center;gap:24px;width:100%;max-width:720px}
+.lvsvg{width:min(30vw,220px);height:auto;flex:none}
+.lvres{flex:1;display:flex;flex-direction:column;gap:16px;max-width:420px}
+.lvcard{background:#fff;color:#151A4F;border-radius:30px;padding:22px 26px;box-shadow:0 10px 0 #C9CFF5;text-align:left}
+.lvcard small{font-size:18px;font-weight:700;color:#5A63B8}
+.lvcard b{display:flex;align-items:baseline;gap:8px;font:900 clamp(64px,13vw,104px)/1.05 var(--sans)}
+.lvcard b em{font-style:normal;font-size:.36em}
+.lvup{display:inline-block;margin-top:10px;background:#D9F7EA;color:#0D5A3C;border-radius:999px;padding:6px 16px;font-weight:900;font-size:17px}
+.lvnote{background:#232A6E;border:3px solid #3B44A0;border-radius:24px;padding:16px 20px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.lvnote b{font-size:22px;color:#FFD23F}.lvnote span{color:#C9CFF5;font-size:17px;line-height:1.5}
+.lvmini{display:flex;gap:12px}.lvmini div{flex:1;background:#232A6E;border:3px solid #3B44A0;border-radius:20px;padding:10px 12px;text-align:center}
+.lvmini b{display:block;font-size:26px}.lvmini small{color:#9AA3E0;font-size:14px}
+@media (max-width:520px){.lvwrap{gap:10px}.lvsvg{width:34vw}.lvcard{padding:16px 18px}.lvnote b{font-size:19px}.lvnote span{font-size:15px}}
+.lvmini b{white-space:nowrap}
+.lvres .newthing{padding:8px 12px;font-size:16px;gap:10px}.lvres .newthing svg{width:40px;height:40px}
+@media (max-width:520px){.lvmini b{font-size:20px}.lvmini small{font-size:12px}.lvres{gap:10px}.lvres .newthing{font-size:14px}.lvcard small{font-size:15px}.lvup{font-size:14px;padding:4px 12px}}
