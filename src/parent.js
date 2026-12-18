@@ -232,7 +232,7 @@ function settingsHTML() {
     : !WTTS ? '这个浏览器不能朗读。请关闭声音，听音题会换成读字题。' : voicesSeen ? (zhVoice ? '找到中文语音：' + esc(zhVoice.name) : '这台设备没有中文语音，听音题会换成读字题。') : '如果按“试听”没有声音，请关闭声音。';
   return '<div class="panel sec">' +
     '<div class="setrow"><label for="s-name">孩子的名字</label><input id="s-name" maxlength="12" style="max-width:220px" value="' + esc(S.name) + '" autocomplete="off"></div>' +
-    '<div class="setrow"><label>难度</label>' + segBtns('lvl', [-1, 0, 1, 2, 3], levelAuto() ? -1 : S.settings.level, ['按年级', '轻松', '标准', '进阶', '挑战']) + '</div>' +
+    '<div class="setrow"><label>难度</label>' + segBtns('lvl', [-1, 0, 1, 2, 3, 4], levelAuto() ? -1 : S.settings.level, ['按年级', '轻松', '标准', '进阶', '挑战', '大师']) + '</div>' +
     '<p class="small muted">现在是“' + LEVELS[level()] + '”' + (levelAuto() ? '（按课本年级自动选：一二年级标准，三四年级进阶，五年级挑战）' : '') + '：' + LEVEL_TIPS[level()] + '每个孩子单独设置。</p>' +
     '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +

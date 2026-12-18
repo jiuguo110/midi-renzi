@@ -831,3 +831,10 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
   .dpb{min-width:52px;min-height:50px;font-size:22px}.dpb.tone{font-size:22px;min-width:50px}.dpshow{font-size:30px}.dplab{font-size:12px}
   .s2main{gap:12px;padding-top:10px}
 }
+/* 大师难度：同音字选词、第几笔 */
+.homoq small{display:block;margin-top:6px;font-size:clamp(18px,3.4vw,26px);font-weight:700;color:#FFD23F;letter-spacing:1px}
+.nthq{width:min(56vw,36vh,260px);aspect-ratio:1;border-radius:24px;background:#FFF8E7;padding:6%;box-sizing:border-box;box-shadow:0 0 0 6px rgba(255,93,115,.25);
+  background-image:linear-gradient(#E7C98A,#E7C98A),linear-gradient(#E7C98A,#E7C98A);background-size:2px 88%,88% 2px;background-position:center;background-repeat:no-repeat}
+.nthq svg{width:100%;height:100%;display:block}
+.t-strk .opt b,.t-nth .opt b{font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif;font-weight:800}
+.nthq{position:relative}.nthq svg{position:absolute;left:6%;top:6%;width:88%;height:88%}

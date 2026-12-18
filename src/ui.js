@@ -222,6 +222,7 @@ function startDaily() {
   shuffle(p.nw).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'read', g: false, fin: true }); });
   const dsteps = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw) : [];
   dsteps.forEach(function (s) { steps.push(s); });
+  if (level() >= 4 && typeof loadStrokes === 'function') loadStrokes(function () { });
   session = newSession('daily', steps);
   session.five = dsteps.length > 0;
   if (dsteps.length && typeof loadStrokes === 'function') loadStrokes(function () {});
@@ -261,6 +262,7 @@ function testType(c) {
 function startTest(kind) {
   const pool = testPool(kind);
   if (pool.length < 3) { toast('字太少，还不能测'); return; }
+  if (level() >= 4 && typeof loadStrokes === 'function') loadStrokes(function () { });
   session = newSession('test', pool.map(function (c) { return { k: 'quiz', c: c, t: testType(c), g: false, r: true }; }));
   session.tres = {}; session.kind = kind;
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
@@ -454,6 +456,13 @@ function showStep() {
       rocketMode('session');
       if (!st.v || st.v === 'feed') st.v = Math.random() < .5 ? 'rock' : 'ufo';
       if (st.t === 'fill' && !st.word) { const fw = fillWords(c); if (fw.length) st.word = pick(fw); else st.t = 'py'; }
+      if (st.t === 'homo' && !st.opts) { const hp = homoPlan(c); if (hp) { st.word = hp.word; st.opts = shuffle([c].concat(hp.opts)); } else st.t = fillWords(c).length ? 'fill' : 'py'; }
+      if ((st.t === 'strk' || st.t === 'nth') && !st.opts) {
+        const sn = strokeN(c);
+        if (sn >= 3) { if (st.t === 'nth') st.k0 = 1 + Math.floor(Math.random() * (sn - 1)); const a = st.t === 'nth' ? st.k0 + 1 : sn; st.ans = String(a); st.opts = numOpts(a); }
+        else st.t = toneOpts(x.py).length >= 2 ? 'tone' : 'py';
+      }
+      if (st.t === 'fill' && !st.word) { const fw = fillWords(c); if (fw.length) st.word = pick(fw); else st.t = 'py'; }
       if (st.t === 'tone' && !st.opts) { const to = toneOpts(x.py); if (to.length >= 2) { st.ans = x.py; st.opts = shuffle([x.py].concat(shuffle(to).slice(0, 3))); } else st.t = 'py'; }
       if (st.t === 'poly' && !st.opts) {
         const pl = polyList(c);
@@ -461,9 +470,12 @@ function showStep() {
         else st.t = 'py';
       }
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : (level() >= 2 || st.hard) ? hardDistract(c, st.six ? 5 : 3, st.t) : distract(c, st.six ? 5 : 3)));
-      const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly';
+      const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly' || st.t === 'strk' || st.t === 'nth';
       const hlw = function (w, blank) { return Array.from(w).map(function (ch) { return ch === c ? (blank ? '<span class="blank">？</span>' : '<em>' + esc(ch) + '</em>') : esc(ch); }).join(''); };
       const head = st.t === 'fill' ? '<div class="fillq"><span class="fw">' + hlw(st.word, true) + '</span></div>'
+        : st.t === 'homo' ? '<div class="fillq homoq"><span class="fw">' + hlw(st.word, true) + '</span><small>' + esc(wordPy(c, st.word)) + '</small></div>'
+        : st.t === 'strk' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
+        : st.t === 'nth' ? '<div class="nthq">' + nthSVG(c, st.k0) + '</div>'
         : st.t === 'tone' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
         : st.t === 'poly' ? '<div class="fillq polyq"><span class="fw">' + hlw(st.word, false) + '</span></div>'
         : st.t === 'listen'
@@ -478,7 +490,10 @@ function showStep() {
       const Q = { listen: [rock ? '哪块陨石是它？' : '它在哪个飞碟上？', '找一找，' + promptOf(c)], py: ['看拼音，<br>找出这个字！', '看拼音，找出这个字！'],
         fill: ['这个词缺了一个字，<br>是哪个？', '这个词缺了一个字，是哪个？看仔细，长得像的字很多哦！'],
         tone: ['这个字念什么？<br><small>看清声调</small>', '这个字念什么？看清楚声调哦！'],
-        poly: ['在这个词里，<br>它念什么？', '它是多音字！在这个词里念什么？'] }[st.t] || ['雷达发现了它，<br>是哪个字？', '雷达发现了它，是哪个字？'];
+        poly: ['在这个词里，<br>它念什么？', '它是多音字！在这个词里念什么？'],
+        homo: ['读音一样，<br>是哪个字？', '这几个字读音一样！' + st.word + '，要填哪一个？'],
+        strk: ['“' + esc(c) + '”一共<br>有几笔？', promptOf(c).split('，')[0] + '，一共有几笔？在心里数一数。'],
+        nth: ['红色的这一笔，<br>是第几笔？', '红色的这一笔，是第几笔？按笔顺数一数。'] }[st.t] || ['雷达发现了它，<br>是哪个字？', '雷达发现了它，是哪个字？'];
       bud = buddy(Q[0], Q[1]);
       later(function () { speak(session.say); }, 450);
     }
@@ -566,8 +581,8 @@ function chooseOpt(el) {
     el.classList.add('wob'); result(st, false); sfx('no');
     $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === ans) b.classList.add('glow'); });
     buddyMood('wow', (st.t === 'listen' ? '我们再听一次～' : '是发光的这个～') + '<br><small>点发光的那个</small>');
-    later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + (st.t === 'poly' || st.t === 'fill' ? st.word : promptOf(st.c))); }, 400);
-    if (st.t === 'fill' || st.t === 'poly') later(function () { const f = $('.fillq'); if (f) f.innerHTML = '<span class="fw">' + Array.from(st.word).map(function (ch) { return ch === st.c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') + '</span>' + (st.t === 'poly' ? '<small>' + esc(st.ans) + '</small>' : ''); }, 200);
+    later(function () { speak(st.t === 'strk' ? '一共' + st.ans + '笔。' : st.t === 'nth' ? '是第' + st.ans + '笔。' : (st.t === 'listen' ? '我们再听一次。' : '是这个：') + (st.t === 'poly' || st.t === 'fill' || st.t === 'homo' ? st.word : promptOf(st.c))); }, 400);
+    if (st.t === 'fill' || st.t === 'poly' || st.t === 'homo') later(function () { const f = $('.fillq'); if (f) f.innerHTML = '<span class="fw">' + Array.from(st.word).map(function (ch) { return ch === st.c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') + '</span>' + (st.t === 'poly' ? '<small>' + esc(st.ans) + '</small>' : ''); }, 200);
   }
 }
 /* 手指描一描：整字描红，描到字的大部分就算完成 */

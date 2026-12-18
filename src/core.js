@@ -584,13 +584,14 @@ function pickType(c) {
 }
 /* ========== 难度 ==========
    0 轻松 · 1 标准 · 2 进阶 · 3 挑战。没设时按课本年级：一二年级标准，三四年级进阶，五年级挑战 */
-const LEVELS = ['轻松', '标准', '进阶', '挑战'];
+const LEVELS = ['轻松', '标准', '进阶', '挑战', '大师'];
 const LEVEL_TIPS = ['每天最多 3 个新字，做题时一直显示拼音，干扰项不用长得像的字，多出看图题。适合刚开始认字、容易着急的孩子。',
   '一年级默认的玩法：听音找字、读组词、看图找字。',
   '干扰项都是长得像的字；加上“组词补字”“看字选拼音（分声调）”，二年级以上还有“多音字”；读字题读错不再示范。',
-  '和进阶一样，但难题出得更多。'];
-function level() { const v = S && S.settings ? S.settings.level : undefined; if (v >= 0 && v <= 3) return v; const g = curGrade(); return g <= 2 ? 1 : g <= 4 ? 2 : 3; }
-function levelAuto() { return !(S.settings.level >= 0 && S.settings.level <= 3); }
+  '和进阶一样，但难题出得更多。',
+  '在挑战的基础上，再加三种新题：同音字选词（听起来一样，写法不同）、数一数这个字有几笔、红色的是第几笔。适合认字很快、觉得挑战也简单的孩子。只能家长手动选。'];
+function level() { const v = S && S.settings ? S.settings.level : undefined; if (v >= 0 && v <= 4) return v; const g = curGrade(); return g <= 2 ? 1 : g <= 4 ? 2 : 3; }
+function levelAuto() { return !(S.settings.level >= 0 && S.settings.level <= 4); }
 function hardTypes(c) {
   const L = level(), t = [];
   if (L < 2) return t;
@@ -600,7 +601,34 @@ function hardTypes(c) {
     if (toneOpts(info(c).py).length >= 3) t.push('tone');
     if (polyList(c).length > 1 && curGrade() >= 2) t.push('poly');
   }
+  // 大师：同音字选词、数笔画、第几笔（笔画题只出有笔顺数据、至少 3 笔的字）
+  if (L >= 4) {
+    if (homoPlan(c)) t.push('homo', 'homo');
+    if (typeof writeIdx === 'function' && writeIdx(c) != null) t.push('strk', 'nth');
+  }
   return t;
+}
+/* 同音字选词：读音一样（不管声调）、写法不同的字放进同一个词里，只有一个对 */
+function homoChars(c) {
+  const b = plainPy(info(c).py); if (!b) return [];
+  return Object.keys(CH).filter(function (x) { return x !== c && CH[x].py && plainPy(CH[x].py) === b && (lv(x) > 0 || CH[x].book); });
+}
+let ALLW = null;
+function homoPlan(c) {
+  const ws = fillWords(c); if (!ws.length) return null;
+  if (!ALLW) { ALLW = {}; Object.keys(CH).forEach(function (x) { CH[x].words.forEach(function (w) { ALLW[w] = 1; }); }); }
+  const all = ALLW;
+  const w = pick(ws), hs = shuffle(homoChars(c)).filter(function (h) { return !all[w.replace(c, h)]; });
+  // 先挑认识的、同声调的
+  hs.sort(function (a, b) { return (lv(b) > 0) - (lv(a) > 0) || (CH[b].py === CH[c].py) - (CH[a].py === CH[c].py); });
+  return hs.length >= 2 ? { word: w, opts: hs.slice(0, 3) } : null;
+}
+function strokeN(c) { const d = window.MIDI_STROKES && MIDI_STROKES[c]; return d ? d.strokes.length : 0; }
+function numOpts(n) { const o = [n]; [1, -1, 2, -2, 3].forEach(function (d) { if (o.length < 4 && n + d > 0) o.push(n + d); }); return shuffle(o).map(String); }
+/* 第几笔：整个字画成灰白色，第 k 笔画成红色 */
+function nthSVG(c, k) {
+  const d = MIDI_STROKES[c];
+  return '<svg viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0,900) scale(1,-1)">' + d.strokes.map(function (p, i) { return '<path d="' + p + '" fill="' + (i === k ? '#FF5D73' : '#3B4290') + '"/>'; }).join('') + '</g></svg>';
 }
 /* 组词补字：含这个字的两到四个字的词 */
 function fillWords(c) { return info(c).words.filter(function (w) { const a = Array.from(w); return a.length >= 2 && a.length <= 4 && a.indexOf(c) >= 0 && a.filter(function (x) { return x === c; }).length === 1; }); }

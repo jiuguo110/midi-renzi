@@ -839,6 +839,13 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
   .dpb{min-width:52px;min-height:50px;font-size:22px}.dpb.tone{font-size:22px;min-width:50px}.dpshow{font-size:30px}.dplab{font-size:12px}
   .s2main{gap:12px;padding-top:10px}
 }
+/* 大师难度：同音字选词、第几笔 */
+.homoq small{display:block;margin-top:6px;font-size:clamp(18px,3.4vw,26px);font-weight:700;color:#FFD23F;letter-spacing:1px}
+.nthq{width:min(56vw,36vh,260px);aspect-ratio:1;border-radius:24px;background:#FFF8E7;padding:6%;box-sizing:border-box;box-shadow:0 0 0 6px rgba(255,93,115,.25);
+  background-image:linear-gradient(#E7C98A,#E7C98A),linear-gradient(#E7C98A,#E7C98A);background-size:2px 88%,88% 2px;background-position:center;background-repeat:no-repeat}
+.nthq svg{width:100%;height:100%;display:block}
+.t-strk .opt b,.t-nth .opt b{font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif;font-weight:800}
+.nthq{position:relative}.nthq svg{position:absolute;left:6%;top:6%;width:88%;height:88%}
 
 </style>
 </head>
@@ -5578,13 +5585,14 @@ function pickType(c) {
 }
 /* ========== 难度 ==========
    0 轻松 · 1 标准 · 2 进阶 · 3 挑战。没设时按课本年级：一二年级标准，三四年级进阶，五年级挑战 */
-const LEVELS = ['轻松', '标准', '进阶', '挑战'];
+const LEVELS = ['轻松', '标准', '进阶', '挑战', '大师'];
 const LEVEL_TIPS = ['每天最多 3 个新字，做题时一直显示拼音，干扰项不用长得像的字，多出看图题。适合刚开始认字、容易着急的孩子。',
   '一年级默认的玩法：听音找字、读组词、看图找字。',
   '干扰项都是长得像的字；加上“组词补字”“看字选拼音（分声调）”，二年级以上还有“多音字”；读字题读错不再示范。',
-  '和进阶一样，但难题出得更多。'];
-function level() { const v = S && S.settings ? S.settings.level : undefined; if (v >= 0 && v <= 3) return v; const g = curGrade(); return g <= 2 ? 1 : g <= 4 ? 2 : 3; }
-function levelAuto() { return !(S.settings.level >= 0 && S.settings.level <= 3); }
+  '和进阶一样，但难题出得更多。',
+  '在挑战的基础上，再加三种新题：同音字选词（听起来一样，写法不同）、数一数这个字有几笔、红色的是第几笔。适合认字很快、觉得挑战也简单的孩子。只能家长手动选。'];
+function level() { const v = S && S.settings ? S.settings.level : undefined; if (v >= 0 && v <= 4) return v; const g = curGrade(); return g <= 2 ? 1 : g <= 4 ? 2 : 3; }
+function levelAuto() { return !(S.settings.level >= 0 && S.settings.level <= 4); }
 function hardTypes(c) {
   const L = level(), t = [];
   if (L < 2) return t;
@@ -5594,7 +5602,34 @@ function hardTypes(c) {
     if (toneOpts(info(c).py).length >= 3) t.push('tone');
     if (polyList(c).length > 1 && curGrade() >= 2) t.push('poly');
   }
+  // 大师：同音字选词、数笔画、第几笔（笔画题只出有笔顺数据、至少 3 笔的字）
+  if (L >= 4) {
+    if (homoPlan(c)) t.push('homo', 'homo');
+    if (typeof writeIdx === 'function' && writeIdx(c) != null) t.push('strk', 'nth');
+  }
   return t;
+}
+/* 同音字选词：读音一样（不管声调）、写法不同的字放进同一个词里，只有一个对 */
+function homoChars(c) {
+  const b = plainPy(info(c).py); if (!b) return [];
+  return Object.keys(CH).filter(function (x) { return x !== c && CH[x].py && plainPy(CH[x].py) === b && (lv(x) > 0 || CH[x].book); });
+}
+let ALLW = null;
+function homoPlan(c) {
+  const ws = fillWords(c); if (!ws.length) return null;
+  if (!ALLW) { ALLW = {}; Object.keys(CH).forEach(function (x) { CH[x].words.forEach(function (w) { ALLW[w] = 1; }); }); }
+  const all = ALLW;
+  const w = pick(ws), hs = shuffle(homoChars(c)).filter(function (h) { return !all[w.replace(c, h)]; });
+  // 先挑认识的、同声调的
+  hs.sort(function (a, b) { return (lv(b) > 0) - (lv(a) > 0) || (CH[b].py === CH[c].py) - (CH[a].py === CH[c].py); });
+  return hs.length >= 2 ? { word: w, opts: hs.slice(0, 3) } : null;
+}
+function strokeN(c) { const d = window.MIDI_STROKES && MIDI_STROKES[c]; return d ? d.strokes.length : 0; }
+function numOpts(n) { const o = [n]; [1, -1, 2, -2, 3].forEach(function (d) { if (o.length < 4 && n + d > 0) o.push(n + d); }); return shuffle(o).map(String); }
+/* 第几笔：整个字画成灰白色，第 k 笔画成红色 */
+function nthSVG(c, k) {
+  const d = MIDI_STROKES[c];
+  return '<svg viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0,900) scale(1,-1)">' + d.strokes.map(function (p, i) { return '<path d="' + p + '" fill="' + (i === k ? '#FF5D73' : '#3B4290') + '"/>'; }).join('') + '</g></svg>';
 }
 /* 组词补字：含这个字的两到四个字的词 */
 function fillWords(c) { return info(c).words.filter(function (w) { const a = Array.from(w); return a.length >= 2 && a.length <= 4 && a.indexOf(c) >= 0 && a.filter(function (x) { return x === c; }).length === 1; }); }
@@ -6133,6 +6168,7 @@ function startDaily() {
   shuffle(p.nw).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'read', g: false, fin: true }); });
   const dsteps = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw) : [];
   dsteps.forEach(function (s) { steps.push(s); });
+  if (level() >= 4 && typeof loadStrokes === 'function') loadStrokes(function () { });
   session = newSession('daily', steps);
   session.five = dsteps.length > 0;
   if (dsteps.length && typeof loadStrokes === 'function') loadStrokes(function () {});
@@ -6172,6 +6208,7 @@ function testType(c) {
 function startTest(kind) {
   const pool = testPool(kind);
   if (pool.length < 3) { toast('字太少，还不能测'); return; }
+  if (level() >= 4 && typeof loadStrokes === 'function') loadStrokes(function () { });
   session = newSession('test', pool.map(function (c) { return { k: 'quiz', c: c, t: testType(c), g: false, r: true }; }));
   session.tres = {}; session.kind = kind;
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
@@ -6365,6 +6402,13 @@ function showStep() {
       rocketMode('session');
       if (!st.v || st.v === 'feed') st.v = Math.random() < .5 ? 'rock' : 'ufo';
       if (st.t === 'fill' && !st.word) { const fw = fillWords(c); if (fw.length) st.word = pick(fw); else st.t = 'py'; }
+      if (st.t === 'homo' && !st.opts) { const hp = homoPlan(c); if (hp) { st.word = hp.word; st.opts = shuffle([c].concat(hp.opts)); } else st.t = fillWords(c).length ? 'fill' : 'py'; }
+      if ((st.t === 'strk' || st.t === 'nth') && !st.opts) {
+        const sn = strokeN(c);
+        if (sn >= 3) { if (st.t === 'nth') st.k0 = 1 + Math.floor(Math.random() * (sn - 1)); const a = st.t === 'nth' ? st.k0 + 1 : sn; st.ans = String(a); st.opts = numOpts(a); }
+        else st.t = toneOpts(x.py).length >= 2 ? 'tone' : 'py';
+      }
+      if (st.t === 'fill' && !st.word) { const fw = fillWords(c); if (fw.length) st.word = pick(fw); else st.t = 'py'; }
       if (st.t === 'tone' && !st.opts) { const to = toneOpts(x.py); if (to.length >= 2) { st.ans = x.py; st.opts = shuffle([x.py].concat(shuffle(to).slice(0, 3))); } else st.t = 'py'; }
       if (st.t === 'poly' && !st.opts) {
         const pl = polyList(c);
@@ -6372,9 +6416,12 @@ function showStep() {
         else st.t = 'py';
       }
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : (level() >= 2 || st.hard) ? hardDistract(c, st.six ? 5 : 3, st.t) : distract(c, st.six ? 5 : 3)));
-      const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly';
+      const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly' || st.t === 'strk' || st.t === 'nth';
       const hlw = function (w, blank) { return Array.from(w).map(function (ch) { return ch === c ? (blank ? '<span class="blank">？</span>' : '<em>' + esc(ch) + '</em>') : esc(ch); }).join(''); };
       const head = st.t === 'fill' ? '<div class="fillq"><span class="fw">' + hlw(st.word, true) + '</span></div>'
+        : st.t === 'homo' ? '<div class="fillq homoq"><span class="fw">' + hlw(st.word, true) + '</span><small>' + esc(wordPy(c, st.word)) + '</small></div>'
+        : st.t === 'strk' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
+        : st.t === 'nth' ? '<div class="nthq">' + nthSVG(c, st.k0) + '</div>'
         : st.t === 'tone' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
         : st.t === 'poly' ? '<div class="fillq polyq"><span class="fw">' + hlw(st.word, false) + '</span></div>'
         : st.t === 'listen'
@@ -6389,7 +6436,10 @@ function showStep() {
       const Q = { listen: [rock ? '哪块陨石是它？' : '它在哪个飞碟上？', '找一找，' + promptOf(c)], py: ['看拼音，<br>找出这个字！', '看拼音，找出这个字！'],
         fill: ['这个词缺了一个字，<br>是哪个？', '这个词缺了一个字，是哪个？看仔细，长得像的字很多哦！'],
         tone: ['这个字念什么？<br><small>看清声调</small>', '这个字念什么？看清楚声调哦！'],
-        poly: ['在这个词里，<br>它念什么？', '它是多音字！在这个词里念什么？'] }[st.t] || ['雷达发现了它，<br>是哪个字？', '雷达发现了它，是哪个字？'];
+        poly: ['在这个词里，<br>它念什么？', '它是多音字！在这个词里念什么？'],
+        homo: ['读音一样，<br>是哪个字？', '这几个字读音一样！' + st.word + '，要填哪一个？'],
+        strk: ['“' + esc(c) + '”一共<br>有几笔？', promptOf(c).split('，')[0] + '，一共有几笔？在心里数一数。'],
+        nth: ['红色的这一笔，<br>是第几笔？', '红色的这一笔，是第几笔？按笔顺数一数。'] }[st.t] || ['雷达发现了它，<br>是哪个字？', '雷达发现了它，是哪个字？'];
       bud = buddy(Q[0], Q[1]);
       later(function () { speak(session.say); }, 450);
     }
@@ -6477,8 +6527,8 @@ function chooseOpt(el) {
     el.classList.add('wob'); result(st, false); sfx('no');
     $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === ans) b.classList.add('glow'); });
     buddyMood('wow', (st.t === 'listen' ? '我们再听一次～' : '是发光的这个～') + '<br><small>点发光的那个</small>');
-    later(function () { speak((st.t === 'listen' ? '我们再听一次。' : '是这个：') + (st.t === 'poly' || st.t === 'fill' ? st.word : promptOf(st.c))); }, 400);
-    if (st.t === 'fill' || st.t === 'poly') later(function () { const f = $('.fillq'); if (f) f.innerHTML = '<span class="fw">' + Array.from(st.word).map(function (ch) { return ch === st.c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') + '</span>' + (st.t === 'poly' ? '<small>' + esc(st.ans) + '</small>' : ''); }, 200);
+    later(function () { speak(st.t === 'strk' ? '一共' + st.ans + '笔。' : st.t === 'nth' ? '是第' + st.ans + '笔。' : (st.t === 'listen' ? '我们再听一次。' : '是这个：') + (st.t === 'poly' || st.t === 'fill' || st.t === 'homo' ? st.word : promptOf(st.c))); }, 400);
+    if (st.t === 'fill' || st.t === 'poly' || st.t === 'homo') later(function () { const f = $('.fillq'); if (f) f.innerHTML = '<span class="fw">' + Array.from(st.word).map(function (ch) { return ch === st.c ? '<em>' + esc(ch) + '</em>' : esc(ch); }).join('') + '</span>' + (st.t === 'poly' ? '<small>' + esc(st.ans) + '</small>' : ''); }, 200);
   }
 }
 /* 手指描一描：整字描红，描到字的大部分就算完成 */
@@ -7757,7 +7807,7 @@ function settingsHTML() {
     : !WTTS ? '这个浏览器不能朗读。请关闭声音，听音题会换成读字题。' : voicesSeen ? (zhVoice ? '找到中文语音：' + esc(zhVoice.name) : '这台设备没有中文语音，听音题会换成读字题。') : '如果按“试听”没有声音，请关闭声音。';
   return '<div class="panel sec">' +
     '<div class="setrow"><label for="s-name">孩子的名字</label><input id="s-name" maxlength="12" style="max-width:220px" value="' + esc(S.name) + '" autocomplete="off"></div>' +
-    '<div class="setrow"><label>难度</label>' + segBtns('lvl', [-1, 0, 1, 2, 3], levelAuto() ? -1 : S.settings.level, ['按年级', '轻松', '标准', '进阶', '挑战']) + '</div>' +
+    '<div class="setrow"><label>难度</label>' + segBtns('lvl', [-1, 0, 1, 2, 3, 4], levelAuto() ? -1 : S.settings.level, ['按年级', '轻松', '标准', '进阶', '挑战', '大师']) + '</div>' +
     '<p class="small muted">现在是“' + LEVELS[level()] + '”' + (levelAuto() ? '（按课本年级自动选：一二年级标准，三四年级进阶，五年级挑战）' : '') + '：' + LEVEL_TIPS[level()] + '每个孩子单独设置。</p>' +
     '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
