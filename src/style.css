@@ -801,3 +801,33 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
   .h2hero{margin-top:clamp(0px,1.5vh,16px)}
   .route,.h2go,.dock{margin-top:auto}
 }
+/* 平板横屏：底栏（米迪和箭头）本身就占位置，不用再给内容留 150px，免得整页能上下拖 */
+@media (orientation:landscape) and (max-height:820px){
+  .s2main{padding-bottom:0}
+  .dcell{max-width:calc(100vh - 500px)}
+  .dact .btn{min-height:80px;font-size:24px}
+  .k-dict{gap:10px}
+  .dpin{gap:4px}.dpshow{font-size:44px;padding:4px 26px}.dplab{margin:2px 0 0;font-size:14px}
+  .dpb{min-height:62px;min-width:80px;font-size:28px}.dpb.tone{font-size:30px}
+}
+/* 手机竖屏：拼一拼的键盘收紧，声调 5 个放一行，“拼好了”不被米迪挡住 */
+@media (max-width:520px){
+  .dpin{gap:4px}.dpshow{font-size:36px;padding:4px 22px;min-width:180px}.dplab{margin:2px 0 0;font-size:14px}
+  .dprow{gap:8px}.dpb{min-width:58px;min-height:58px;font-size:24px;padding:4px 10px;border-radius:16px}.dpb.tone{font-size:26px;min-width:56px}
+}
+@media (max-width:520px) and (max-height:700px){
+  .dcell{max-width:calc(100vh - 400px)}
+}
+@media (orientation:landscape) and (max-height:820px){.dcell{max-width:calc(100vh - 515px)}}
+@media (orientation:landscape) and (max-height:760px){
+  .bigchar{width:min(38vh,320px)}.bigchar .bc{font-size:min(25vh,190px)}
+  .dpb{min-height:52px;min-width:72px;font-size:24px}.dpb.tone{font-size:26px}.dpshow{font-size:38px}
+}
+/* 小屏手机（高度 700 以下） */
+@media (max-width:520px) and (max-height:700px){
+  .dcell{max-width:calc(100vh - 430px)}
+  .bigchar{width:min(56vw,44vh)}.bigchar .bc{font-size:min(34vw,26vh)}
+  .rock{width:min(30vw,120px);height:min(27vw,110px)}.ufo{width:min(32vw,124px);height:min(25vw,100px)}
+  .dpb{min-width:52px;min-height:50px;font-size:22px}.dpb.tone{font-size:22px;min-width:50px}.dpshow{font-size:30px}.dplab{font-size:12px}
+  .s2main{gap:12px;padding-top:10px}
+}
