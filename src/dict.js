@@ -9,7 +9,7 @@ function writeGrade(c, res) {          // res: ok 写对 · peek 偷看后写对
   const k = wrOf(c), t = today();
   if (res === 'ok') { k.r++; k.l = Math.min(5, k.l + 1); k.d = addDays(t, WGAP[k.l]); }
   else if (res === 'peek') { k.r++; k.d = addDays(t, 2); }
-  else { k.w++; k.l = Math.max(0, k.l - 1); k.d = addDays(t, 1); if (S.cards[c] && S.cards[c].l > 0) S.cards[c].ws = t; }   // 写错的字，明天在打陨石里辨一辨长得像的字
+  else { k.w++; logWrong(c, 'write'); k.l = Math.max(0, k.l - 1); k.d = addDays(t, 1); if (S.cards[c] && S.cards[c].l > 0) S.cards[c].ws = t; }   // 写错的字，明天在打陨石里辨一辨长得像的字
 }
 function lessonWrite(L) { return L && !L.custom && typeof WRITE_LESSONS !== 'undefined' ? (WRITE_LESSONS[L.idx] || '') : ''; }
 /* 学校学到的课（含这一课）为止，所有要会写的字 */

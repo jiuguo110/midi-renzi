@@ -445,6 +445,7 @@ function showStep() {
     } else if ((st.t === 'listen') && (st.v === 'feed' || (!st.v && session.mode === 'daily' && (st.v = gameVariant()) === 'feed'))) {
       rocketMode('hide');
       if (!st.opts) st.opts = shuffle([c].concat(level() >= 2 ? hardDistract(c, 3, 'listen') : distract(c, 3)));
+      withConfused(st, c);
       const ci = ['#4CC9F0', '#3DDC97', '#FFD23F', '#B28DFF'];
       body = '<div class="feedw"><button class="earb small" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button>' +
         '<div class="feeder" id="mouth">' + MOUTH_ALIEN(true) + '</div></div>' +
@@ -470,6 +471,7 @@ function showStep() {
         else st.t = 'py';
       }
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : (level() >= 2 || st.hard) ? hardDistract(c, st.six ? 5 : 3, st.t) : distract(c, st.six ? 5 : 3)));
+      if (st.t !== 'pic') withConfused(st, c);
       const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly' || st.t === 'strk' || st.t === 'nth';
       const hlw = function (w, blank) { return Array.from(w).map(function (ch) { return ch === c ? (blank ? '<span class="blank">？</span>' : '<em>' + esc(ch) + '</em>') : esc(ch); }).join(''); };
       const head = st.t === 'fill' ? '<div class="fillq"><span class="fw">' + hlw(st.word, true) + '</span></div>'
@@ -500,16 +502,27 @@ function showStep() {
   }
   app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-' + st.k + (st.t ? ' t-' + st.t : '') + '">' + body + '</main><footer class="s2foot">' + bud + foot + '</footer></div>';
 }
+/* 上次和哪个字分不清，这次把那个字放进选项里一起考（只换一个干扰项） */
+function withConfused(st, c) {
+  const k = S.cards[c], cf = k && k.cf;
+  if (!cf || cf === c || !st.opts || st.opts.indexOf(cf) >= 0) return;
+  const i = st.opts.findIndex(function (o) { return o !== c; });
+  if (i >= 0) st.opts[i] = cf;
+}
 function result(st, ok) {
   if (st.done) return; st.done = true;
   const k = cardOf(st.c);
   session.answers++;
   if (ok) {
+    if (k.cf && st.opts && st.opts.indexOf(k.cf) >= 0) delete k.cf;   // 放在一起也认对了，就不再特意考
     k.r++; session.correct++; session.stars++; S.stars++; session.combo++;
     session.best = Math.max(session.best, session.combo);
     if ([3, 5, 8, 12, 16, 20].indexOf(session.combo) >= 0) { session.stars++; S.stars++; session.comboMsg = '连击 ×' + session.combo + ' 多给 1 颗星'; sfx('combo'); } else session.comboMsg = '';
   } else {
     k.w++; session.combo = 0; session.comboMsg = '';
+    if (session.mode !== 'place') logWrong(st.c, wrongKind(st.t), st.t === 'teach' ? st.wrongC : st.wo);
+    const cf = st.t === 'teach' ? st.wrongC : st.wo;
+    if (cf && cf !== st.c && CH[cf] && wrongKind(st.t) === 'see') k.cf = cf;   // 记下和哪个字分不清，下次把它放进选项里
     if (session.wrong.indexOf(st.c) < 0) session.wrong.push(st.c);
   }
   if (st.g) {
@@ -562,7 +575,7 @@ function chooseOpt(el) {
       later(function () { speak('啊呜，好吃！' + pick(VOICE_PRAISE)); }, 500);
       later(next, 1700);
     } else {
-      result(st, false); sfx('no'); el.classList.add('wob');
+      st.wo = el.getAttribute('data-o'); result(st, false); sfx('no'); el.classList.add('wob');
       const m = $('#mouth'); if (m) { m.classList.remove('nope'); void m.offsetWidth; m.classList.add('nope'); }
       $$('.candy').forEach(function (b) { if (b.getAttribute('data-o') === st.c) b.classList.add('glow'); });
       buddyMood('wow', '这是“' + esc(el.getAttribute('data-o')) + '”，<br>它想吃发光的那个');
@@ -578,7 +591,7 @@ function chooseOpt(el) {
     later(next, 1450);
   } else {
     // 不出现红叉、不扣星：被点的陨石晃一晃，正确的那块发光，米迪再读一遍
-    el.classList.add('wob'); result(st, false); sfx('no');
+    st.wo = el.getAttribute('data-o'); el.classList.add('wob'); result(st, false); sfx('no');
     $$('.opt').forEach(function (b) { if (b.getAttribute('data-o') === ans) b.classList.add('glow'); });
     buddyMood('wow', (st.t === 'listen' ? '我们再听一次～' : '是发光的这个～') + '<br><small>点发光的那个</small>');
     later(function () { speak(st.t === 'strk' ? '一共' + st.ans + '笔。' : st.t === 'nth' ? '是第' + st.ans + '笔。' : (st.t === 'listen' ? '我们再听一次。' : '是这个：') + (st.t === 'poly' || st.t === 'fill' || st.t === 'homo' ? st.word : promptOf(st.c))); }, 400);

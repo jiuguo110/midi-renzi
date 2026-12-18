@@ -367,6 +367,15 @@ function logAdd(f) {
   for (const k in f) L[k] = (L[k] || 0) + f[k];
 }
 
+/* 记下答错的字（家长周报“反复出错的字”用）：[次数, 错在哪, 和哪个字分不清] */
+function logWrong(c, kind, o) {
+  if (!c) return;
+  const t = today(), L = S.log[t] || (S.log[t] = { a: 0, ok: 0, n: 0, s: 0, x: 0 });
+  const w = L.wc || (L.wc = {}), e = w[c] || (w[c] = [0, kind, '']);
+  e[0]++; e[1] = kind; if (o && o !== c) e[2] = o;
+}
+function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', strk: 'shape', nth: 'shape' }[t] || 'see'; }
+
 /* ========== 勋章 ========== */
 function bookDone(bid) {
   const b = BOOKS.filter(function (x) { return x.id === bid; })[0]; if (!b) return false;
