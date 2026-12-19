@@ -78,7 +78,8 @@ javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath
 cp "$OUT/base.apk" "$OUT/unsigned.apk"
 (cd "$OUT" && zip -q -j unsigned.apk classes.dex)
 # 离线语音识别的运行库（sherpa-onnx + onnxruntime，arm64）
-if [ -d "$SRC/jniLibs" ]; then
+# 调试包（模拟器测试用）不放 arm64 识别库：电脑上的模拟器是 x86_64，放了装不上；识别不可用时 App 会自动改成大人判断
+if [ -d "$SRC/jniLibs" ] && [ "${MIDI_DEBUG:-}" != "1" ]; then
   mkdir -p "$OUT/native" && cp -r "$SRC/jniLibs" "$OUT/native/lib"
   (cd "$OUT/native" && zip -q -r ../unsigned.apk lib)
 fi
