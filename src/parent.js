@@ -345,7 +345,7 @@ function settingsHTML() {
     '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
     '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
     '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">都放在原来的航线里按天轮换，不加新的站，每天的题量和时间不变。不想要哪个就关掉。</p>' +
-    onOff('wgame', '词语小游戏', '找朋友、连一连、排句子，和拼字隔天轮换，在“打陨石”里玩一关，顶替 2 道复习题') +
+    onOff('wgame', '词语小游戏', '找朋友、连一连、排句子，和拼字隔天轮换，在“打陨石”里玩一关，顶替 2 道复习题；认识 20 个字以后才出') +
     onOff('pin', '拼字', '把 1～2 道复习题换成拼字：偏旁加声旁拼成字') +
     onOff('sent', '读一读带一句话', '用当天新字的短句，顶替 2 道复习题；现在有一年级上下册') +
     onOff('poems', '古诗和儿歌', '星空里每册的古诗、儿歌，米迪读一句孩子跟一句') +
