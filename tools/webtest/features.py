@@ -1,6 +1,7 @@
 # 再学几颗 / 提前探险 / 小测验（学过的字、年级的字）/ 家长区测验记录
 import os, pathlib, json, sys, re
 from playwright.sync_api import sync_playwright
+from newsteps import is_new, finish
 path = pathlib.Path(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'dist', '米迪认字.html').resolve().as_uri()
 VW, VH = (int(sys.argv[1]), int(sys.argv[2])) if len(sys.argv) > 2 else (800, 1280)
 tag = sys.argv[3] if len(sys.argv) > 3 else 'P'
@@ -10,7 +11,7 @@ def check(ok, what):
     if not ok: bad.append(what)
 INIT = ("window.AndroidStore={get:()=>sessionStorage.getItem('s')||'',set:j=>sessionStorage.setItem('s',j)};"
         "window.AndroidTTS={status:()=>'ok',engine:()=>'x',speak:()=>{},stop:()=>{}};"
-        "window.__asr='ok';window.AndroidASR={available:()=>true,kind:()=>'offline',stop:()=>{},start:()=>{setTimeout(()=>asrState('listening'),30);setTimeout(()=>{const c=__midi.cur().c;const w=__midi.readWord(c)||c;asrResult(JSON.stringify(window.__asr==='ok'?[w]:['苹果']))},300)}};")
+        "window.__asr='ok';window.AndroidASR={available:()=>true,kind:()=>'offline',stop:()=>{},start:()=>{setTimeout(()=>asrState('listening'),30);setTimeout(()=>{const w=(()=>{const s=__midi.cur();return s.k==='sent'?s.line:(__midi.readWord(s.c)||s.c)})();asrResult(JSON.stringify(window.__asr==='ok'?[w]:['苹果']))},300)}};")
 def ev(pg, code): return pg.evaluate('c=>__midi.run(c)', code)
 def gate(pg):
     pg.wait_for_selector('#gate'); a, b2 = map(int, re.search(r'(\d+) × (\d+)', pg.inner_text('.modal')).groups()); pg.fill('#gate', str(a * b2)); pg.click('[data-a=gateok]'); pg.wait_for_timeout(400)
@@ -21,6 +22,7 @@ def run(pg, wrong_every=0):
         s = pg.evaluate("(()=>{const s=__midi.cur();return s?{k:s.k,t:s.t||'',c:s.c,done:!!s.done}:null})()")
         if not s: break
         kinds.add(s['k'] + ':' + s['t'])
+        if is_new(s): finish(pg); continue
         if s['k'] == 'learn':
             pg.click('[data-a=lnext]' if pg.query_selector('[data-a=lnext]') else '[data-a=next]', force=True); pg.wait_for_timeout(250); continue
         q += 1; miss = wrong_every and q % wrong_every == 0

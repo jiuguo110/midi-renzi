@@ -217,7 +217,7 @@ function hwInit(st, word) {
     w.quiz({
       leniency: L <= 1 ? 1.4 : 1.0, showHintAfterMisses: hintN, highlightOnComplete: true,
       onMistake: function (d) { r.mist++; if (d.mistakesOnStroke >= hintN) r.hint = true; if (d.mistakesOnStroke === 1) buddyMood('wow', '这一笔不对哦～<br><small>想一想笔顺</small>'); },
-      onCorrectStroke: function () { buddyMood('happy'); },
+      onCorrectStroke: function (d) { buddyMood('happy'); const pp = d && d.drawnPath && d.drawnPath.points; if (pp) (r.pts || (r.pts = [])).push.apply(r.pts, pp); },
       onComplete: function (d) { r.done = true; r.mist = d.totalMistakes; hwCheck(); }
     });
   });
@@ -233,13 +233,16 @@ function hwCheck() {
   sfx('ok');
   const a = $('.dact'); if (a) a.innerHTML = '';
   const onlyPeek = st.peeked && st.cr.every(function (r) { return r.mist <= 1 && !r.hint; });
-  buddyMood('joy', allOk ? esc(pick(PRAISE)) : onlyPeek ? '写对啦！<br><small>下次不偷看试试</small>' : '写出来啦！<br><small>有几笔要再练练</small>');
-  speak(allOk ? pick(VOICE_PRAISE) : onlyPeek ? '写对啦！下次不偷看试试。' : '写出来啦！有几笔要再练练，过两天再写一次。');
-  later(next, allOk ? 1500 : 2300);
+  const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
+  const pos = posWorst(word, st.cr);   // 占格和大小：挑最需要提醒的一个字
+  if (pos && a) a.innerHTML = '<p class="dpos' + (pos.ok ? ' ok' : '') + '">' + (pos.ok ? ICO.check : '') + esc(pos.txt) + '</p>';
+  buddyMood('joy', (allOk ? esc(pick(PRAISE)) : onlyPeek ? '写对啦！<br><small>下次不偷看试试</small>' : '写出来啦！<br><small>有几笔要再练练</small>') + (pos && !pos.ok ? '<br><small>' + esc(pos.txt) + '</small>' : ''));
+  speak((allOk ? pick(VOICE_PRAISE) : onlyPeek ? '写对啦！下次不偷看试试。' : '写出来啦！有几笔要再练练，过两天再写一次。') + (pos ? (pos.ok ? '' : pos.txt) : ''));
+  later(next, (allOk ? 1500 : 2300) + (pos && !pos.ok ? 1800 : 0));
 }
 function dictRedo() {
   const st = cur(); if (!st || !st.auto || st.phase) return;
-  st.cr.forEach(function (r) { if (!r.done) { r.mist = 0; r.hint = false; } });
+  st.cr.forEach(function (r) { if (!r.done) { r.mist = 0; r.hint = false; r.pts = []; } });
   showDictStep(st);
 }
 function dictGiveUp() {
@@ -506,4 +509,41 @@ function showCopyStep(st) {
         later(next, 2000);
       } });
   }, 60);
+}
+
+/* ---------- 占格和大小提示 ----------
+   Hanzi Writer 每写对一笔会给出这一笔的坐标（和笔画数据同一个 1024 方格，y 轴向上）。
+   把孩子写的所有点框起来，和这个字标准写法的中线框比：中心偏了多少、整个字大了还是小了。
+   只提醒一件最要紧的事（先说大小，再说位置），差得不多就夸“写得正”。坐标看起来不对（比如这个字没有笔画数据）就不说。 */
+const POS_TOL = 0.12, SIZE_SMALL = 0.72, SIZE_BIG = 1.28;
+function bbox(pts) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  pts.forEach(function (p) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; });
+  return { x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+function posHint(c, pts) {
+  const d = window.MIDI_STROKES && MIDI_STROKES[c];
+  if (!d || !d.medians || !pts || pts.length < 2) return null;
+  const ref = bbox([].concat.apply([], d.medians).map(function (p) { return { x: p[0], y: p[1] }; })), me = bbox(pts);
+  if (!(me.w >= 0) || me.x0 < -400 || me.x1 > 1450 || me.y0 < -600 || me.y1 > 1400) return null;
+  const big = Math.max(ref.w, ref.h, 200), size = Math.max(me.w, me.h) / big;
+  if (size < 0.3 || size > 3) return null;   // 差太多，多半是坐标没对上，不乱说
+  const dx = (me.cx - ref.cx) / 1024, dy = (me.cy - ref.cy) / 1024;   // dy > 0：写得偏上（坐标 y 轴向上）
+  if (size < SIZE_SMALL) return { k: 'small', txt: '字写小了，写大一点，把格子占满一些。' };
+  if (size > SIZE_BIG) return { k: 'big', txt: '字写大了，写小一点，别碰到格子边。' };
+  const h = Math.abs(dx) > POS_TOL ? (dx > 0 ? '往左一点' : '往右一点') : '', v = Math.abs(dy) > POS_TOL ? (dy > 0 ? '往下一点' : '往上一点') : '';
+  if (h || v) return { k: 'pos', txt: '写得有点偏，' + (h && v ? h + '、' + v : h || v) + '，写在格子中间。' };
+  return { k: 'ok', ok: true, txt: '写在格子中间，大小也合适。' };
+}
+function posWorst(word, cr) {
+  if (S.settings.pos === false) return null;
+  let best = null;
+  const rank = { small: 3, big: 3, pos: 2, ok: 1 };
+  (cr || []).forEach(function (r, i) {
+    const h = posHint(word[i], r.pts); if (!h) return;
+    if (h.k !== 'ok') { const k = S.wr && S.wr[word[i]]; if (k) k.pos = h.k; }
+    if (!best || rank[h.k] > rank[best.k]) best = h;
+  });
+  if (best && best.k !== 'ok') logAdd({ pos: 1 });
+  return best;
 }

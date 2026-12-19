@@ -2,7 +2,7 @@
 import os, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = lambda *p: open(os.path.join(ROOT, *p), encoding='utf-8').read()
-app = '\n'.join(S('src', f) for f in ['data.js', 'write.js', 'stories.js', 'poems.js', 'art.js', 'core.js', 'engine.js', 'ui.js', 'dict.js', 'story.js', 'rest.js', 'reward.js', 'print.js', 'parent.js'])
+app = '\n'.join(S('src', f) for f in ['data.js', 'write.js', 'stories.js', 'poems.js', 'sentences.js', 'art.js', 'core.js', 'engine.js', 'ui.js', 'dict.js', 'story.js', 'rest.js', 'sent.js', 'words.js', 'reward.js', 'print.js', 'parent.js'])
 pixi = S('vendor', 'pixi.min.js') + '\n' + S('vendor', 'hanzi-writer.min.js')
 html = S('src', 'shell.html').replace('/*__CSS__*/', S('src', 'style.css')).replace('/*__PIXI__*/', pixi).replace('/*__APP__*/', app)
 out = os.path.join(ROOT, 'dist', '米迪认字.html')

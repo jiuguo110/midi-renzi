@@ -144,6 +144,7 @@ function showHome() {
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
   if (graced && say) say = '昨天没来也没关系，火苗还在！' + say;
+  if (typeof tiredHome !== 'undefined' && tiredHome) { tiredHome = false; if (!done && say) say = '刚才累了吧？休息好了，再来接着飞！'; }
   const xp0 = done ? extraPlan() : null, sk = streakNow();
   app.innerHTML = '<main class="h2">' +
     '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><button class="spill" data-a="friends" aria-label="外星朋友与宝箱装扮">' + ICO.star + '<b>' + starsLeft() + '</b></button>' +
@@ -224,7 +225,21 @@ function startDaily() {
   // 昨天听写写错的字：用长得像的字来辨一辨；复习日再把不牢的字擦亮一遍
   p.slip.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: fillWords(c).length ? 'fill' : audioOn() ? 'listen' : 'py', g: false, slip: true, hard: true }); });
   p.weak.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: pickType(c), g: false, weak: true }); });
+  // 打陨石这一站按天轮换：拼字（把 1～2 道复习题换成拼字题型）或者词语小游戏一关（plan 里已经让出 2 道复习题的时间）
+  if (p.game === 'pin') {
+    // 先换要算分的复习题；没有能拼的，再换“不牢的字”（今天的新字、昨天写错要辨一辨的字不换）
+    let k = 0;
+    const pzc = function (want) { steps.forEach(function (s) { if (k < 2 && s.k === 'quiz' && want(s) && s.t !== 'teach' && s.t !== 'pz' && pzOK(s.c)) { s.t = 'pz'; k++; } }); };
+    pzc(function (s) { return s.g; });
+    pzc(function (s) { return s.weak; });
+  } else if (p.game === 'word') {
+    const q = steps.map(function (s, i) { return s.k === 'quiz' && !s.fin ? i : -1; }).filter(function (i) { return i >= 0; });
+    const at = q.length ? q[Math.min(q.length - 1, Math.floor(q.length / 2))] + 1 : steps.length;
+    steps.splice(at, 0, { k: 'word', w: wordRound() });
+  }
   shuffle(p.nw).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'read', g: false, fin: true }); });
+  const sst = typeof sentFor === 'function' && S.settings.sent !== false ? sentFor(p.nw) : null;   // 读一读的最后：用今天的新字读一句话
+  if (sst) steps.push(sst);
   const dsteps = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw) : [];
   dsteps.forEach(function (s) { steps.push(s); });
   if (level() >= 4 && typeof loadStrokes === 'function') loadStrokes(function () { });
@@ -354,7 +369,7 @@ function startPlace() {
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); showStep();
 }
 function cur() { return session && session.steps[session.i]; }
-function stationOf(st) { return st.k === 'learn' ? 0 : st.k === 'dict' ? 3 : (st.k === 'quiz' && st.t === 'read' && st.fin) ? 2 : 1; }
+function stationOf(st) { return st.k === 'learn' ? 0 : st.k === 'dict' ? 3 : st.k === 'sent' || (st.k === 'quiz' && st.t === 'read' && st.fin) ? 2 : 1; }
 function curStation() {
   if (!session || session.mode !== 'daily') return -1;
   const tot = session.five ? 5 : 4;
@@ -490,9 +505,13 @@ const MOUTH_ALIEN = function (open) {
 function showStep() {
   clearTimers();
   const st = cur(); if (!st) return finish();
+  session.shownAt = Date.now();
   if (st.k === 'dict') return showDictStep(st);
+  if (st.k === 'sent') { const sn0 = curStation(); if (sn0 >= 0) markDay(sn0); session.shownAt = Date.now(); return showSentStep(st); }
   const c = st.c, x = info(c), sn = curStation();
   if (sn >= 0) markDay(sn);
+  if (st.k === 'word') return showWordStep(st);
+  if (st.k === 'quiz' && st.t === 'pz') return showPinStep(st);
   let body = '', foot = '', bud = '';
   if (st.k === 'learn') {
     rocketMode('hide');
@@ -662,6 +681,7 @@ function result(st, ok) {
   if (st.weak && !ok) grade(st.c, false);
   if (st.fin && learnNew(st.c)) { session.newDone.push(st.c); session.stars++; S.stars++; }
   if (session.mode === 'test' && !(st.c in session.tres)) session.tres[st.c] = ok;
+  if (typeof tiredNote === 'function') tiredNote(ok);
   if (!ok && !st.r) {
     const pos = Math.min(session.steps.length, session.i + 3);
     session.steps.splice(pos, 0, { k: 'quiz', c: st.c, t: audioOn() ? 'listen' : (info(st.c).emoji ? 'pic' : 'py'), g: false, r: true });
@@ -1003,7 +1023,7 @@ function judgeAnswer(ok) {
   } else { k.p = 1; sfx('click'); }
   save(); updHud(); later(next, ok ? 500 : 250);
 }
-function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && restGate(showStep)) return; if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
+function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && restGate(showStep)) return; if (session.i < session.steps.length && typeof tiredGate === 'function' && tiredGate()) return; if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
 function endLog() {
   const secs = Math.min(1800, Math.round((Date.now() - session.t0) / 1000));
   if (session.mode === 'level') { logAdd({ s: secs }); return; }   // 识字量测试考的多是没学过的字，不算进每天的答题记录

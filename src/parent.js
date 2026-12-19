@@ -92,6 +92,8 @@ function weekInfo() {
   if (wr.length) plan.push('写错的' + wr.map(function (c) { return '“' + c + '”'; }).join('') + '，第二天在写一写里再写，打陨石里也会辨一辨。');
   if (reviewDayName()) plan.push(reviewDayName() + '是复习日，不学新字，把不牢的字擦亮。');
   if (cur.studied && cur.studied < 4 && !cur.days[6].fut) plan.push('这周只学了 ' + cur.studied + ' 天。每天学 10 分钟，比隔几天学一次记得牢。');
+  const trN = cur.days.reduce(function (n, x) { return n + ((S.log[x.d] || {}).tr || 0); }, 0);
+  if (trN) plan.push('这周有 ' + trN + ' 次米迪看孩子连着答错，请孩子先休息了。如果常这样，可以在设置里少学几个新字。');
   if (!plan.length) plan.push('照常就好。');
   const accTip = acc == null ? '这周还没答题' : acc >= 80 ? '80% 以上，节奏合适' : acc >= 65 ? '有点吃力，答错的字会更快再出现' : '比较吃力，可以在设置里少学几个新字';
   return { t: t, ws: ws, we: addDays(ws, 6), cur: cur, prev: prev, hasPrev: prev.studied > 0, missed: missed, acc: acc, pacc: pacc, accTip: accTip, mins: mins, L: L, wl: wl, plan: plan };
@@ -342,8 +344,13 @@ function settingsHTML() {
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
     '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
-    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">不想要可以关掉。</p>' +
-    onOff('poems', '古诗和儿歌', '星空里每册的古诗、儿歌，米迪读一句孩子跟一句') + '</div>' +
+    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">都放在原来的航线里按天轮换，不加新的站，每天的题量和时间不变。不想要哪个就关掉。</p>' +
+    onOff('wgame', '词语小游戏', '找朋友、连一连、排句子，和拼字隔天轮换，在“打陨石”里玩一关，顶替 2 道复习题；认识 20 个字以后才出') +
+    onOff('pin', '拼字', '把 1～2 道复习题换成拼字：偏旁加声旁拼成字') +
+    onOff('sent', '读一读带一句话', '用当天新字的短句，顶替 2 道复习题；现在有一年级上下册') +
+    onOff('poems', '古诗和儿歌', '星空里每册的古诗、儿歌，米迪读一句孩子跟一句') +
+    onOff('pos', '写字的占格提示', '听写写完后，米迪说字写大了、小了还是偏了') +
+    onOff('tired', '累了就停', '连着答错、乱点时，米迪请孩子先休息，做完的都保存') + '</div>' +
     '<div class="panel sec"><h3>备份进度</h3>' +
     (NSTORE && NSTORE.hasFileBackup && NSTORE.hasFileBackup() ? '<p class="small">已开启自动本地备份：每次保存都会同步一份到平板的「文档 / 米迪认字 / midi-renzi-backup.json」，卸载应用不会删除；重装后点“从备份文件恢复”即可找回。</p>' : '') +
     '<p class="small muted">进度只存在这台设备上。卸载应用、换设备之前，也可以复制备份码，用微信发给自己保存好。' + (W.kids.length > 1 ? '“全部孩子”的备份码可以一次恢复所有孩子；“' + esc(kidName(S)) + '”的备份码只包含 TA 一个人。' : '') + '</p>' +
@@ -512,6 +519,9 @@ const ACT = {
   stmic: function () { storyMic(); },
   stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
   sthome: function () { storyHome(); },
+  wgtap: wgTap, wgl: wgLeft, wgr: wgRight, wgc: wgCard, pza: function (el) { pzSet(el, 'a'); }, pzb: function (el) { pzSet(el, 'b'); },
+  sntsay: function () { const st = cur(); if (st && st.k === 'sent' && !st.listening) speak(st.line); }, sntmic: function () { sentMic(); },
+  sntok: function () { const st = cur(); if (st && st.k === 'sent' && !st.listening) { const g = {}; Array.from(st.line).filter(isHan).forEach(function (c, i) { g[i] = true; }); if (!asrOn()) st.gold = g; showSentStep(st, '读得真好！'); sentDone(st); } },
   poemopen: function (el) { if (!maskEl.hidden) closeModal(); openPoem(el.getAttribute('data-id'), 'map'); },
   poemall: function () { if (STY && STY.poem) speak(STY.s.title + '。' + STY.s.lines.join('')); },
   fch: function (el) { findTap(el); }, cpredo: function () { const st = cur(); if (st && st.t === 'copy') { st.done = false; showCopyStep(st); } },

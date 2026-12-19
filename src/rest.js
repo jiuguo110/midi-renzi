@@ -29,7 +29,7 @@ function useTick() {
   const mx = useMax() * 60;
   if (mx > 0 && !REST.warned && S.useAcc >= mx - 60 && S.useAcc < mx) { REST.warned = true; toast('再玩一分钟，米迪就要休息啦'); }
   // 不在做题、不在读故事的画面（首页、星空、奖章……）：到点直接休息，休息完回首页
-  if (restDue() && screen !== 'session' && screen !== 'story') showRest(showHome);
+  if (restDue() && ['session', 'story', 'wgame'].indexOf(screen) < 0) showRest(showHome);
 }
 function restLeft() { return Math.max(0, Math.ceil(((S.restUntil || 0) - Date.now()) / 1000)); }
 function mmss(t) { return Math.floor(t / 60) + ':' + pad(t % 60); }
@@ -64,3 +64,35 @@ function endRest() {
   if (c) c(); else showHome();
 }
 setInterval(useTick, 5000);
+
+/* ========== 累了就停 ==========
+   孩子连着答错、或者题刚出来就乱点答错，多半是累了或者烦了。这时米迪说“我们休息一下吧”，提前结束这一次（做完的都保存了），
+   不硬做。只看打陨石、读一读这类认字题；识字量测试、摸底、听写不管。家长可以在设置里关掉。
+   判断：最近 5 题里错 4 题，或者连错 3 题，或者最近 5 题里有 3 题是题目出来不到 1.5 秒就点错的。一次航线最多提醒一次。 */
+const TIRED_MODES = ['daily', 'free', 'extra', 'test'];
+function tiredNote(ok) {
+  if (!session || S.settings.tired === false || TIRED_MODES.indexOf(session.mode) < 0) return;
+  const R = session.recent || (session.recent = []);
+  R.push({ ok: ok, fast: !ok && session.shownAt && Date.now() - session.shownAt < 1500 });
+  if (R.length > 5) R.shift();
+  if (session.tiredAsked) return;
+  const wrong = R.filter(function (x) { return !x.ok; }).length, fast = R.filter(function (x) { return x.fast; }).length;
+  const run3 = R.length >= 3 && R.slice(-3).every(function (x) { return !x.ok; });
+  if ((R.length >= 5 && wrong >= 4) || run3 || fast >= 3) session.tired = true;
+}
+/* next() 里：该停了，就在这一题的画面上让米迪说“休息一下吧”，过几秒回到首页（不加新画面）。做完的都已经保存。 */
+let tiredHome = false;
+function tiredGate() {
+  if (!session) return false;
+  if (session.ending) return true;
+  if (!session.tired || session.tiredAsked) return false;
+  if (session.i >= session.steps.length - 2) return false;   // 只剩一两题，做完就好
+  session.tiredAsked = true; session.tired = false; session.ending = true;
+  logAdd({ tr: 1 }); save();
+  const say = '米迪有点累了，你是不是也累了？我们休息一下吧，做完的都记住了，等会儿再来。';
+  buddyMood('happy', '我们休息一下吧！<br><small>做完的都记住啦</small>');
+  $$('.opt,.nextb,[data-a]').forEach(function (b) { if (!b.closest('.s2top') && !b.closest('.hud')) b.disabled = true; });
+  speak(say);
+  later(function () { tiredHome = true; quitSession(); }, 4500);
+  return true;
+}
