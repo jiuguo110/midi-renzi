@@ -151,7 +151,7 @@ function storyHome() { asrStop(); const s = STY && STY.s, from = STY && STY.from
 function poemList(book) { return typeof POEMS === 'undefined' ? [] : POEMS.filter(function (p) { return p.book === book; }); }
 function poemById(id) { return typeof POEMS === 'undefined' ? null : POEMS.filter(function (p) { return p.id === id; })[0] || null; }
 function poemShelfHTML(book) {
-  const L = poemList(book); if (!L.length) return '';
+  const L = poemList(book); if (!L.length || S.settings.poems === false) return '';
   return '<section class="pshelf"><div class="psh">' + ICO_BOOK + '<b>古诗和儿歌</b><small>米迪读一句，你跟着读一句</small></div><div class="pbtns">' +
     L.map(function (p) { const r = S.poems && S.poems[p.id]; return '<button class="pbtn2' + (r ? ' read' : '') + '" data-a="poemopen" data-id="' + esc(p.id) + '"><b>' + esc(p.title) + '</b><small>' + esc(p.kind === '古诗' ? p.author : p.kind) + (r ? ' · 读过 ' + r.n + ' 次' : '') + '</small></button>'; }).join('') + '</div></section>';
 }

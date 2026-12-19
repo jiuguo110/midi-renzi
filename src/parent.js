@@ -309,6 +309,7 @@ function kidsHTML() {
 }
 
 /* ---------- 设置 ---------- */
+function onOff(k, label, note) { const on = S.settings[k] !== false; return '<div class="setrow"><label>' + label + '<small class="muted">（' + note + '）</small></label><div class="seg"><button class="' + (on ? 'on' : '') + '" data-a="onoff" data-k="' + k + '" data-v="1">开</button><button class="' + (on ? '' : 'on') + '" data-a="onoff" data-k="' + k + '" data-v="0">关</button></div></div>'; }
 function segBtns(act, vals, cur, labels) { return '<div class="seg">' + vals.map(function (v, i) { return '<button class="' + (v === cur ? 'on' : '') + '" data-a="' + act + '" data-v="' + v + '">' + (labels ? labels[i] : v) + '</button>'; }).join('') + '</div>'; }
 function todayPlanText() {
   const p = plan(), dn = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw).length : 0;
@@ -341,6 +342,8 @@ function settingsHTML() {
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
     '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
+    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">不想要可以关掉。</p>' +
+    onOff('poems', '古诗和儿歌', '星空里每册的古诗、儿歌，米迪读一句孩子跟一句') + '</div>' +
     '<div class="panel sec"><h3>备份进度</h3>' +
     (NSTORE && NSTORE.hasFileBackup && NSTORE.hasFileBackup() ? '<p class="small">已开启自动本地备份：每次保存都会同步一份到平板的「文档 / 米迪认字 / midi-renzi-backup.json」，卸载应用不会删除；重装后点“从备份文件恢复”即可找回。</p>' : '') +
     '<p class="small muted">进度只存在这台设备上。卸载应用、换设备之前，也可以复制备份码，用微信发给自己保存好。' + (W.kids.length > 1 ? '“全部孩子”的备份码可以一次恢复所有孩子；“' + esc(kidName(S)) + '”的备份码只包含 TA 一个人。' : '') + '</p>' +
@@ -495,6 +498,7 @@ const ACT = {
   edreset: function (el) { const c = el.getAttribute('data-c'); confirmBox('把“' + c + '”变回星尘，重新学？', '重新学', function () { delete S.cards[c]; save(); showParent(); }); },
   lvl: function (el) { const v = +el.getAttribute('data-v'); if (v < 0) delete S.settings.level; else S.settings.level = v; save(); showParent('set'); toast('难度：' + LEVELS[level()]); },
   dcap: function (el) { const v = +el.getAttribute('data-v'); if (v > 0) S.settings.dailyCap = v; else delete S.settings.dailyCap; save(); showParent('set'); },
+  onoff: function (el) { S.settings[el.getAttribute('data-k')] = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
   usemax: function (el) { S.settings.useMax = +el.getAttribute('data-v'); save(); showParent('set'); },
   restmin: function (el) { S.settings.restMin = +el.getAttribute('data-v'); save(); showParent('set'); },
   restgo: function () { endRest(); },
