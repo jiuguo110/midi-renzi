@@ -39,6 +39,8 @@ async function step(name, fn) {
   T = { name, ok: true, secs: 0, checks: [], problems: [], log: '', shots: [] }; tests.push(T);
   const t0 = Date.now(), n0 = logs.length;
   console.log('== ' + name);
+  // 上一步没走完停在别的画面，就先回首页，免得一步出错连着后面都错（回去了会记在日志里）
+  try { const sc = page && await page.evaluate(() => window.__midi && window.__midi.run("screen")); if (sc && ['home', 'welcome'].indexOf(sc) < 0) { logs.push('note 上一步停在 ' + sc + '，先回首页'); await page.evaluate(() => window.__midi.run("(typeof session!=='undefined'&&session&&typeof quitSession==='function')?quitSession():showHome()")); await sleep(800); } } catch (e) { }
   try {
     try { await fn(); } catch (e) {
       if (!/has been closed/.test(String(e && e.message))) throw e;
@@ -154,8 +156,10 @@ async function playDaily() {
     check(await ev("!!(S.poems&&S.poems.p0)"), '记下读过了');
     await shot('古诗读完');
     await click('[data-a=sthome]'); await sleep(600);
-    await shell('input keyevent 4'); await sleep(800);
-    check(await ev("screen==='home'"), '按返回键回到首页');
+    const sc0 = await ev('screen');
+    await shell('input keyevent 4');
+    for (let w = 0; w < 10 && await ev("screen!=='home'"); w++) await sleep(300);
+    if (!check(await ev("screen==='home'"), '按返回键回到首页')) T.log += '按返回键之前在 ' + sc0 + '，之后在 ' + (await ev('screen')) + '\n';
   });
   await step('小测验、奖章、心愿', async () => {
     await click('[data-a=testpick]'); await sleep(600); check(await page.$('.tkinds'), '小测验选项'); await shot('小测验');
