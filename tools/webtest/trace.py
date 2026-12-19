@@ -27,9 +27,13 @@ def trace_char(pg, scribble=False):
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_page(viewport={'width':W,'height':H}); pg.on('pageerror',lambda e:errs.append(str(e)))
+    # 2.4 起要会写的字用笔顺描红；这里挡掉笔画数据，测没有笔画数据时退回的手指描红
+    pg.route('**/strokes.js', lambda r: r.abort())
     pg.add_init_script(mock); pg.goto(path); pg.wait_for_timeout(400)
     pg.fill('#w-name','迪迪'); pg.click('[data-a=wgo]'); pg.wait_for_timeout(500)
     if pg.query_selector('[data-a=mclose]'): pg.click('[data-a=mclose]')
+    # 第一课的字只要求认（找一找），换到有写字表的课（日月水火）
+    pg.evaluate("__midi.run(\"S.progress=LESSONS.findIndex(L=>L.chars.indexOf('日')>=0);save();showHome()\")")
     pg.click('[data-a=start]'); pg.wait_for_timeout(3600)
     pg.click('[data-a=lnext]',force=True); pg.wait_for_timeout(600); pg.screenshot(path=f'T_{N}_0.png')
     trace_char(pg,True); pg.wait_for_timeout(300); pg.screenshot(path=f'T_{N}_messy.png')

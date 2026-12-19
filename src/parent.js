@@ -1,22 +1,25 @@
 /* ========== 家长区 ========== */
-let gateAns = 0, pTab = 'stats', charBook = null, charQ = '';
+let gateAns = 0, pTab = 'week', charBook = null, charQ = '';
 const RAMP = ['#1757ac', '#2370cd', '#338ced', '#6aabf1', '#b6d5f8'];   // 星尘 → 星球（同一色相，由暗到亮）
 const STAGE_NAMES = ['星尘（还没点亮）', '小星星', '亮星星', '大星星', '星球'];
 function stageIdx(l) { return l <= 0 ? 0 : l <= 2 ? 1 : l <= 4 ? 2 : l === 5 ? 3 : 4; }
 
 let gateNext = null;
-function askGate(next) {
+function askGate(next, note) {
+  if (typeof note !== 'string') note = '';   // 从按钮点进来时第二个参数是点击事件
   gateNext = typeof next === 'function' ? next : null;
   const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4); gateAns = a * b;
-  modal('<h3>家长区</h3><p>请大人回答：' + a + ' × ' + b + ' = ?</p><input id="gate" inputmode="numeric" autocomplete="off" aria-label="答案"><div class="row"><button class="btn go" data-a="gateok">进入</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
+  modal('<h3>' + (note ? '请大人确认' : '家长区') + '</h3>' + (note ? '<p class="small">' + esc(note) + '</p>' : '') + '<p>请大人回答：' + a + ' × ' + b + ' = ?</p><input id="gate" inputmode="numeric" autocomplete="off" aria-label="答案"><div class="row"><button class="btn go" data-a="gateok">' + (note ? '确认' : '进入') + '</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
   later(function () { const i = $('#gate'); if (i) i.focus(); }, 60);
 }
 function showParent(tab) {
   clearTimers(); screen = 'parent'; engineScene('parent');
   pTab = tab || pTab;
-  const tabs = [['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['dicts', '听写本'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
+  const tabs = [['week', '本周'], ['wish', '心愿单'], ['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['dicts', '听写本'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
   let body = '';
-  if (pTab === 'stats') body = statsHTML();
+  if (pTab === 'week') body = weekHTML();
+  else if (pTab === 'wish') body = wishHTML();
+  else if (pTab === 'stats') body = statsHTML();
   else if (pTab === 'progress') body = progressHTML();
   else if (pTab === 'chars') body = charsHTML();
   else if (pTab === 'set') body = settingsHTML();
@@ -34,6 +37,82 @@ function syncCardHTML() {
   const L = LESSONS[S.progress];
   return '<div class="panel sec synccard"><h3>学校学到哪一课了？</h3><p class="small">米迪现在教到 <b>' + esc(L.bookName + ' · ' + L.unit + ' · ' + L.name) + '</b>。和学校差不多就点“一样”；学校快了或慢了，去“课本进度”里调一下。每两周问一次。</p>' +
     '<div class="row"><button class="btn mint" data-a="syncok">一样，不用改</button><button class="btn ghost" data-a="syncgo">去调整</button></div></div>';
+}
+/* ---------- 本周（家长周报） ---------- */
+function weekStartOf(d) { const a = d.split('-').map(Number), dow = (new Date(a[0], a[1] - 1, a[2]).getDay() + 6) % 7; return addDays(d, -dow); }
+function weekData(ws) {
+  const t = today(), r = { days: [], studied: 0, a: 0, ok: 0, s: 0, nw: 0, dn: 0, dok: 0, wc: {} };
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i), L = S.log[d] || {};
+    r.days.push({ d: d, on: !!L.x, fut: d > t, today: d === t });
+    if (L.x) r.studied++;
+    r.a += L.a || 0; r.ok += L.ok || 0; r.s += L.s || 0; r.nw += L.n || 0;   // 新字按每天学习记录算（设满级星球、摸底点亮的不算）
+    const wc = L.wc || {};
+    Object.keys(wc).forEach(function (c) { const e = wc[c], m = r.wc[c] || (r.wc[c] = [0, e[1], '']); m[0] += e[0]; m[1] = e[1]; if (e[2]) m[2] = e[2]; });
+  }
+  const we = addDays(ws, 6);
+  (S.dicts || []).forEach(function (x) { if (x.d >= ws && x.d <= we) { r.dn += x.n || 0; r.dok += x.ok || 0; } });
+  return r;
+}
+function wrongWhy(e) {
+  const n = e[0], o = e[2];
+  return { see: o ? '和“' + esc(o) + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词时用错了字', write: '听写写错了', shape: '笔画数错了' }[e[1]] + '<br>' + n + ' 次';
+}
+function trendTxt(a, b, unit) { if (b == null) return ''; const d = a - b; return d > 0 ? '比上周多 ' + d + unit : d < 0 ? '比上周少 ' + (-d) + unit : '和上周一样'; }
+function levelChartHTML() {
+  const H = (S.levels || []).slice(-6);
+  if (!H.length) return '<div class="panel wk-level"><h4>识字量</h4><p class="muted small">还没测过。孩子可以在首页“小测验”里点“我认识多少字？”，大约 5 分钟，每月测一次就能画出曲线。</p></div>';
+  const mx = niceMax(Math.max.apply(null, H.map(function (x) { return x.n; }).concat([50]))), W = window.innerWidth < 600 ? 340 : 560, Ht = 150, x0 = 46, y0 = 16, ph = 110;
+  const xs = function (i) { return H.length === 1 ? x0 + (W - x0) / 2 : x0 + 30 + i * ((W - x0 - 70) / (H.length - 1)); };
+  const ys = function (v) { return y0 + ph - v / mx * ph; };
+  const pts = H.map(function (x, i) { return xs(i).toFixed(1) + ',' + ys(x.n).toFixed(1); }).join(' ');
+  const last = H[H.length - 1], prev = H.length > 1 ? H[H.length - 2] : null;
+  return '<div class="panel wk-level"><h4>识字量（每月测一次）</h4><p class="sub">最近一次：' + last.d + '，大约 <b>' + last.n + '</b> 个字' + (prev ? '，比上次' + (last.n >= prev.n ? '多 ' + (last.n - prev.n) : '少 ' + (prev.n - last.n)) + ' 个' : '') + '</p>' +
+    '<svg viewBox="0 0 ' + W + ' ' + Ht + '" role="img" aria-label="识字量曲线：' + H.map(function (x) { return x.d + ' 约 ' + x.n + ' 字'; }).join('，') + '">' +
+    [0, .5, 1].map(function (f) { const y = (y0 + ph - f * ph).toFixed(1); return '<line x1="' + x0 + '" y1="' + y + '" x2="' + W + '" y2="' + y + '" stroke="rgba(110,124,220,.3)"/><text x="' + (x0 - 6) + '" y="' + (+y + 4) + '" fill="#9AA3E0" font-size="12" text-anchor="end">' + Math.round(mx * f) + '</text>'; }).join('') +
+    (H.length > 1 ? '<polyline points="' + pts + '" fill="none" stroke="#FFD23F" stroke-width="3" stroke-linejoin="round"/>' : '') +
+    H.map(function (x, i) { return '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(x.n).toFixed(1) + '" r="5" fill="#FFD23F" stroke="#151A4F" stroke-width="2"/><text x="' + xs(i).toFixed(1) + '" y="' + (Ht - 4) + '" fill="#9AA3E0" font-size="12" text-anchor="middle">' + (+x.d.slice(5, 7)) + '月' + (+x.d.slice(8)) + '日</text>'; }).join('') +
+    '</svg></div>';
+}
+function weekHTML() {
+  const t = today(), ws = weekStartOf(t), cur = weekData(ws), prev = weekData(addDays(ws, -7));
+  const hasPrev = prev.studied > 0;
+  const first = Object.keys(S.log || {}).sort()[0] || today();   // 第一次用之前的日子不算“没学”
+  cur.days.forEach(function (x) { if (x.d < first) x.pre = true; });
+  const missed = cur.days.filter(function (x) { return !x.on && !x.fut && !x.today && !x.pre; }).map(function (x) { return '周' + '一二三四五六日'.charAt(cur.days.indexOf(x)); });
+  const head = '<div class="panel wk-head"><div><small class="muted">' + (+ws.slice(5, 7)) + '月' + (+ws.slice(8)) + '日 – ' + (+addDays(ws, 6).slice(5, 7)) + '月' + (+addDays(ws, 6).slice(8)) + '日</small>' +
+    '<b>这周学了 ' + cur.studied + ' 天</b><span class="muted small">' + (missed.length ? missed.join('、') + '没学' : (cur.studied ? '到今天为止每天都学了' : '这周还没开始')) + '</span></div>' +
+    '<div class="wk-dots">' + cur.days.map(function (x, i) { return '<span class="' + (x.on ? 'on' : x.fut || x.pre ? 'fut' : x.today ? 'td' : 'off') + '"><i></i>' + '一二三四五六日'.charAt(i) + '</span>'; }).join('') + '</div></div>';
+  const acc = cur.a ? Math.round(cur.ok / cur.a * 100) : null, pacc = prev.a ? Math.round(prev.ok / prev.a * 100) : null;
+  const mins = cur.studied ? Math.round(cur.s / cur.studied / 60) : 0;
+  const L = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)];
+  const tiles = '<div class="tiles wk-tiles">' +
+    '<div class="tile"><small>新认识的字</small><b class="y">' + cur.nw + '</b><span>' + (hasPrev ? trendTxt(cur.nw, prev.nw, ' 个') + '<br>' : '') + '学到' + esc(L.bookName) + '“' + esc(L.name) + '”</span></div>' +
+    '<div class="tile"><small>会写的字</small><b class="c">' + writeCount() + '</b><span>' + (cur.dn ? '这周听写 ' + cur.dn + ' 个，写对 ' + cur.dok + ' 个' : '这周还没听写') + '</span></div>' +
+    '<div class="tile"><small>答题答对</small><b class="g">' + (acc == null ? '—' : acc + '%') + '</b><span>' + (acc == null ? '这周还没答题' : (pacc != null ? '上周 ' + pacc + '%<br>' : '') + (acc >= 80 ? '80% 以上，节奏合适' : acc >= 65 ? '有点吃力，答错的字会更快再出现' : '比较吃力，可以在设置里少学几个新字')) + '</span></div>' +
+    '<div class="tile"><small>每天用时</small><b class="p">' + mins + '<em> 分钟</em></b><span>' + (cur.studied ? '学了的日子平均' : '这周还没学') + '</span></div></div>';
+  const wl = Object.keys(cur.wc).sort(function (a, b) { return cur.wc[b][0] - cur.wc[a][0]; }).slice(0, 6);
+  const wrong = '<div class="panel"><h4>这周反复出错的字</h4>' + (wl.length
+    ? '<div class="wk-wrong">' + wl.map(function (c) { return '<button class="wk-w" data-a="say" data-c="' + esc(c) + '"><b>' + esc(c) + '</b><span>' + wrongWhy(cur.wc[c]) + '</span></button>'; }).join('') + '</div>'
+    : '<p class="muted small">' + (!cur.a ? '这周还没有答题记录。' : cur.days.some(function (x) { return S.wcSince && x.d < S.wcSince && S.log[x.d] && S.log[x.d].a; }) ? '从 ' + (+S.wcSince.slice(5, 7)) + ' 月 ' + (+S.wcSince.slice(8)) + ' 日起记录答错的字（更新到这个版本的那天），之后答错的字会列在这里。' : '这周没有答错的字，真棒。') + '</p>') + '</div>';
+  // 下周米迪会怎么安排：只写 App 真的会做的事
+  const plan = [];
+  const see = wl.filter(function (c) { return cur.wc[c][1] === 'see' && cur.wc[c][2]; }), wr = wl.filter(function (c) { return cur.wc[c][1] === 'write'; });
+  if (wl.length) plan.push('答错的字第二天会再出现。');
+  if (see.length) plan.push(see.map(function (c) { return '“' + esc(c) + '”和“' + esc(cur.wc[c][2]) + '”'; }).join('、') + '这几对容易混，打陨石时会把它们放在一起考。');
+  if (wr.length) plan.push('写错的' + wr.map(function (c) { return '“' + esc(c) + '”'; }).join('') + '，第二天在写一写里再写，打陨石里也会辨一辨。');
+  if (reviewDayName()) plan.push(reviewDayName() + '是复习日，不学新字，把不牢的字擦亮。');
+  if (cur.studied && cur.studied < 4 && !cur.days[6].fut) plan.push('这周只学了 ' + cur.studied + ' 天。每天学 10 分钟，比隔几天学一次记得牢。');
+  if (!plan.length) plan.push('照常就好。');
+  const tips = '<div class="panel wk-plan"><h4>下周米迪会这样安排</h4><ul>' + plan.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p class="small">不用您做什么。想多练可以在“听写本”里选写错过的字。</p></div>';
+  return head + tiles + levelChartHTML() + wishWeekHTML(ws) + wrong + tips + certPanelHTML();
+}
+function writeCount() { return Object.keys(S.wr || {}).filter(function (c) { const k = S.wr[c]; return k && k.r > 0 && k.l >= 1; }).length; }
+function levelRowsHTML() {
+  const H = (S.levels || []).slice().reverse();
+  if (!H.length) return '';
+  return '<div class="panel" style="margin-bottom:14px"><h3>识字量测试</h3><p class="small muted">按课本 10 册分档抽测，听音在长得像的字里找，结果已经扣掉了蒙对的可能，是个大概数。</p><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>大约认识</th><th>测了几个字</th></tr></thead><tbody>' +
+    H.map(function (x) { return '<tr><td>' + x.d + '</td><td>' + x.n + ' 字</td><td>' + (x.q || '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
 }
 /* ---------- 统计 ---------- */
 function niceMax(v) { if (v <= 5) return 5; if (v <= 10) return 10; if (v <= 20) return 20; if (v <= 50) return Math.ceil(v / 10) * 10; return Math.ceil(v / 50) * 50; }
@@ -194,6 +273,7 @@ function testsHTML() {
   const tiles = '<div class="tiles"><div class="tile"><small>测验次数</small><b>' + T.length + '</b><span>' + (last ? '最近一次 ' + last.d.slice(5).replace('-', '月') + '日' : '还没测过') + '</span></div>' +
     '<div class="tile"><small>最近一次正确率</small><b>' + (last ? Math.round(last.ok / Math.max(1, last.n) * 100) + '%' : '—') + '</b><span>' + (last ? esc(testKindName(last.k)) + ' · ' + last.ok + ' / ' + last.n : '') + '</span></div></div>';
   const start = '<div class="panel sec"><h3>开始一次测验</h3><p class="small muted">孩子自己在首页点“小测验”也可以。题目有听音找字、看拼音找字、读组词（有语音识别时）。孩子那边不显示分数，答错时米迪会把正确的字指给他看。<br>测完后：学过但答错的字会提前复习；课本里还没在应用中学过、但孩子认识的字，会直接点亮，以后不用再从头学。</p><div class="row">' +
+    '<button class="btn" data-a="tstart" data-k="level">我认识多少字？（约 5 分钟）</button>' +
     '<button class="btn mint" data-a="tstart" data-k="learned"' + (nL >= 5 ? '' : ' disabled') + '>学过的字（' + Math.min(15, nL) + ' 题）</button>' +
     gradesAvail().map(function (g) { return '<button class="btn" data-a="tstart" data-k="g' + g + '">' + GRADE_NAMES[g] + '年级的字（20 题）</button>'; }).join('') + '</div></div>';
   const rows = T.length ? '<div class="panel"><h3>测验记录</h3><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>测的范围</th><th>答对</th><th>新点亮</th><th>答错的字</th></tr></thead><tbody>' +
@@ -203,7 +283,8 @@ function testsHTML() {
         (r.wrong ? Array.from(r.wrong).map(function (c) { return '<button class="kc l' + lv(c) + '" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '<span class="muted">全对</span>') + '</div></td></tr>';
     }).join('') + '</tbody></table></div><p class="small muted" style="margin-top:8px">点答错的字可以看它现在的等级和下次复习时间。</p></div>'
     : '<div class="panel"><h3>测验记录</h3><p class="muted">还没有测验记录。</p></div>';
-  return tiles + start + '<div class="panel chart" style="margin-top:16px"><h4>各年级课本的字，点亮了多少</h4><p class="sub">包括每天学的、摸底和测验时直接点亮的</p>' + gr + '</div>' + rows;
+  const _lv = levelRowsHTML();
+  return tiles + (_lv ? '<div style="margin-top:14px"></div>' + _lv : '') + start + '<div class="panel chart" style="margin-top:16px"><h4>各年级课本的字，点亮了多少</h4><p class="sub">包括每天学的、摸底和测验时直接点亮的</p>' + gr + '</div>' + rows;
 }
 
 /* ---------- 孩子账号 ---------- */
@@ -211,7 +292,7 @@ function kidsHTML() {
   return '<div class="panel sec"><h3>孩子账号</h3><p class="small muted">每个孩子的课本进度、星星、宝箱收藏和复习安排都是分开的。孩子在首页点自己的头像就能切换。读音、语音识别这些设置，新添加的孩子会照着现在这个孩子的来。</p>' +
     W.kids.map(function (k, i) {
       const cur = i === W.cur, known = Object.keys(k.cards || {}).filter(function (c) { return k.cards[c].l > 0; }).length;
-      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">' + LEVELS[(function () { const sv = S; S = k; const l = level(); S = sv; return l; })()] + ' · 认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星 · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
+      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">' + LEVELS[(function () { const sv = S; S = k; const l = level(); S = sv; return l; })()] + ' · 认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星' + (k.spent ? '（可用 ' + starsLeft(k) + '）' : '') + ' · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
         (cur ? '' : '<button class="btn sm" data-a="pswitch" data-i="' + i + '">切换到 TA</button>') +
         (W.kids.length > 1 ? '<button class="btn sm danger" data-a="pdel" data-i="' + i + '">删除</button>' : '') + '</div>';
     }).join('') +
@@ -313,7 +394,7 @@ const ACT = {
   dictpick: showDictPick, dstart: function (el) { closeModal(); startDict(el.getAttribute('data-k')); },
   dsay: function () { const st = cur(); if (st) speak(dictSay(st)); }, dpeek: dictPeek, tdemo: function () { if (TR.replay) TR.replay(); }, dclear: dictClear, dredo: dictRedo, dgiveup: dictGiveUp, ddone: dictDone, dok: dictOK, dno: dictNo, dmark: dictMarkDone,
   dpi: function (el) { pinSet(el, 'pi'); }, dpf: function (el) { pinSet(el, 'pf'); }, dpt: function (el) { pinSet(el, 'pt'); }, dpok: pinOK,
-  testpick: showTestPick, tstart: function (el) { closeModal(); startTest(el.getAttribute('data-k')); },
+  testpick: showTestPick, tstart: function (el) { closeModal(); const k = el.getAttribute('data-k'); if (k === 'level') startLevelTest(); else startTest(k); }, lvgo: function () { startLevelTest(); },
   start: startDaily, free: startFree, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
   map: function () { showMap(); },
   who: showWho, pickkid: pickKid,
@@ -349,6 +430,9 @@ const ACT = {
   nosound: function () { modal('<h3>听不到声音？</h3><p>先看看平板是不是静音了、音量有没有开。还是没有声音，可能是平板读不了中文。</p><p>请家长在“家长 → 设置”里按“试听”检查，或者关掉读音，听音题会换成“读给爸爸妈妈听”。</p><div class="row"><button class="btn go" data-a="mclose">知道了</button></div>', true); },
   mok: function () { const f = pendingOk; pendingOk = null; closeModal(); if (f) f(); },
   mclose: function () { pendingOk = null; closeModal(); },
+  wish: showWishes, wpick: wishPick, wsay: function () { speak(wishSay()); }, wredeem: wishRedeem,
+  wedit: function (el) { wishEdit(el.getAttribute('data-id')); }, wicpick: wishIcPick, wsave: wishSave, wpre: wishPreset, wdel: wishDel, wdone: wishDone,
+  cert: function (el) { showCert(el.getAttribute('data-k'), el.getAttribute('data-b')); }, certsave: certSave,
   gateok: function () { const i = $('#gate'); if (i && parseInt(i.value, 10) === gateAns) { closeModal(); const n = gateNext; gateNext = null; if (n) n(); else showParent(); } else toast('答案不对哦'); },
   ptab: function (el) { showParent(el.getAttribute('data-t')); },
   ctip: showTip, htip: showTip,
@@ -402,6 +486,12 @@ const ACT = {
   rday: function (el) { S.settings.reviewDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   syncok: function () { S.syncAt = today(); save(); showParent(); toast('好的，两周后再问'); },
   syncgo: function () { S.syncAt = today(); save(); showParent('progress'); },
+  storyopen: function (el) { if (!maskEl.hidden) closeModal(); openStory(el.getAttribute('data-id'), screen === 'done' ? 'home' : 'map'); },
+  stline: function (el) { if (!STY) return; const k = +el.getAttribute('data-k'); if (!STY.done[k]) { STY.i = k; STY.tries = 0; renderStory(); } speak(STY.s.lines[k]); },
+  stsay: function () { if (STY && !STY.listening) speak(STY.s.lines[STY.i] || STY.s.title); },
+  stmic: function () { storyMic(); },
+  stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
+  sthome: function () { storyHome(); },
   fch: function (el) { findTap(el); }, cpredo: function () { const st = cur(); if (st && st.t === 'copy') { st.done = false; showCopyStep(st); } },
   npd: function (el) { S.settings.newPerDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
@@ -479,6 +569,7 @@ document.addEventListener('pointerdown', function () { ac(); }, { once: true });
 window.appBack = function () {
   if (!maskEl.hidden) { ACT.mclose(); return 'handled'; }
   if (session && screen === 'session') { ACT.quit(); return 'handled'; }
+  if (screen === 'story') { storyHome(); return 'handled'; }
   if (screen !== 'home' && screen !== 'welcome') { showHome(); return 'handled'; }
   return 'exit';
 };

@@ -44,6 +44,8 @@ with sync_playwright() as p:
             pg.wait_for_timeout(1500); feedN+=1
         elif st['t'] in ('listen','pic'):
             pg.click(f'.opt[data-o="{st["c"]}"]',force=True); pg.wait_for_timeout(1700)
+        elif st['k']=='dict':
+            pg.evaluate("__midi.run('next()')"); pg.wait_for_timeout(300)
         elif st['t']=='read':
             if pg.query_selector('[data-a=help]'): pg.click('[data-a=help]')
             pg.click('[data-a=rok]',force=True); pg.wait_for_timeout(2200)

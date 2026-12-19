@@ -206,6 +206,28 @@ public class MainActivity extends Activity {
             return Build.VERSION.SDK_INT >= 29;
         }
 
+        /** 奖状图片（PNG 的 base64）存进相册：图片/米迪认字。成功返回 "ok"，安卓 10 以下返回 "" */
+        @JavascriptInterface
+        public String saveImage(String b64, String name) {
+            if (Build.VERSION.SDK_INT < 29 || b64 == null) return "";
+            try {
+                byte[] bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name == null || name.isEmpty() ? "米迪认字奖状.png" : name);
+                cv.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+                cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/米迪认字");
+                Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                if (uri == null) return "";
+                try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                    if (os == null) return "";
+                    os.write(bytes); os.flush();
+                }
+                return "ok";
+            } catch (Throwable e) {
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public void pickBackup() {
             runOnUiThread(new Runnable() {

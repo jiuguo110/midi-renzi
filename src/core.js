@@ -68,7 +68,7 @@ function fresh() {
     settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true, dailyDict: 2, reviewDay: 0 },
     cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {}, paint: '',
     stat: { sessions: 0, bestStreak: 0, bestCombo: 0, perfect: 0, place: 0, early: 0 },
-    custom: [], edits: {}
+    custom: [], edits: {}, wishes: [], redeems: [], spent: 0
   };
 }
 function merge(o) {
@@ -82,6 +82,10 @@ function merge(o) {
   if (!b.id) b.id = kidId();
   if (!(b.color >= 0)) b.color = 0;
   if (!b.syncAt) b.syncAt = today();
+  if (!b.wcSince) b.wcSince = today();   // 2.5 起记录答错的字
+  if (!Array.isArray(b.wishes)) b.wishes = [];   // 2.5 心愿单
+  if (!Array.isArray(b.redeems)) b.redeems = [];
+  b.spent = Math.max(0, +b.spent || 0);
   return b;
 }
 function load() {
@@ -352,7 +356,8 @@ function masterPrior(bid) {
 }
 function knownCount() { return learnedList().length; }
 function planetCount() { return learnedList().filter(function (c) { return S.cards[c].l >= MAX_LEVEL; }).length; }
-function streakNow() { if (!S.lastDone) return 0; return diffDays(S.lastDone, today()) <= 1 ? S.streak : 0; }
+/* 连续天数：每 7 天可以漏一天（graceOK 在 reward.js），漏的那天之后火苗还在 */
+function streakNow() { if (!S.lastDone) return 0; const g = diffDays(S.lastDone, today()); return g <= 1 || (g === 2 && graceOK()) ? S.streak : 0; }
 function nextLabel(c) {
   const k = S.cards[c];
   if (!k || k.l === 0) return '还没点亮';
@@ -366,6 +371,15 @@ function logAdd(f) {
   const t = today(), L = S.log[t] || (S.log[t] = { a: 0, ok: 0, n: 0, s: 0, x: 0 });
   for (const k in f) L[k] = (L[k] || 0) + f[k];
 }
+
+/* 记下答错的字（家长周报“反复出错的字”用）：[次数, 错在哪, 和哪个字分不清] */
+function logWrong(c, kind, o) {
+  if (!c) return;
+  const t = today(), L = S.log[t] || (S.log[t] = { a: 0, ok: 0, n: 0, s: 0, x: 0 });
+  const w = L.wc || (L.wc = {}), e = w[c] || (w[c] = [0, kind, '']);
+  e[0]++; e[1] = kind; if (o && o !== c) e[2] = o;
+}
+function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', strk: 'shape', nth: 'shape' }[t] || 'see'; }
 
 /* ========== 勋章 ========== */
 function bookDone(bid) {
@@ -397,6 +411,9 @@ const BADGES = [
   { id: 'dict10', name: '小小书法家', desc: '完成 10 次听写', tier: 'silver', glyph: '书', test: function (x) { return x.dicts >= 10; } },
   { id: 'test1', name: '测验小勇士', desc: '完成一次小测验', tier: 'bronze', glyph: '测', test: function (x) { return x.tests >= 1; } },
   { id: 'test10', name: '闯关高手', desc: '完成 10 次小测验', tier: 'silver', glyph: '闯', test: function (x) { return x.tests >= 10; } },
+  { id: 'lvt1', name: '火箭测高', desc: '测一次“我认识多少字”', tier: 'bronze', glyph: '高', test: function (x) { return x.lvt >= 1; } },
+  { id: 'story1', name: '小读者', desc: '自己读完一个小故事', tier: 'bronze', glyph: '读', test: function (x) { return x.stories >= 1; } },
+  { id: 'story8', name: '故事大王', desc: '读完 8 个不同的小故事', tier: 'gold', glyph: '书', test: function (x) { return x.stories >= 8; } },
   { id: 'early', name: '早起的鸟儿', desc: '早上 8 点前完成任务', tier: 'silver', glyph: '早', test: function (x) { return x.early >= 1; } },
   { id: 'b1a', name: '一年级上册通关', desc: '一年级上册的字全部点亮', tier: 'gold', glyph: '一上', test: function () { return bookDone('1a'); } },
   { id: 'b1b', name: '一年级下册通关', desc: '一年级下册的字全部点亮', tier: 'gold', glyph: '一下', test: function () { return bookDone('1b'); } },
@@ -410,7 +427,7 @@ const BADGES = [
   { id: 'b5b', name: '五年级下册通关', desc: '五年级下册的字全部点亮', tier: 'gold', glyph: '五下', test: function () { return bookDone('5b'); } }
 ];
 function checkBadges() {
-  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0, dicts: S.stat.dicts || 0 };
+  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0, dicts: S.stat.dicts || 0, lvt: (S.levels || []).length, stories: Object.keys(S.stories || {}).length };
   const got = [];
   BADGES.forEach(function (b) { if (!S.badges[b.id] && b.test(x)) { S.badges[b.id] = today(); got.push(b); } });
   return got;
@@ -589,7 +606,7 @@ const LEVEL_TIPS = ['每天最多 3 个新字，做题时一直显示拼音，�
   '一年级默认的玩法：听音找字、读组词、看图找字。',
   '干扰项都是长得像的字；加上“组词补字”“看字选拼音（分声调）”，二年级以上还有“多音字”；读字题读错不再示范。',
   '和进阶一样，但难题出得更多。',
-  '在挑战的基础上，再加三种新题：同音字选词（听起来一样，写法不同）、数一数这个字有几笔、红色的是第几笔。适合认字很快、觉得挑战也简单的孩子。只能家长手动选。'];
+  '在挑战的基础上，再加四种新题：同音字选词（听起来一样，写法不同）、字族辨字（清晴请情里找一个）、数一数这个字有几笔、红色的是第几笔。适合认字很快、觉得挑战也简单的孩子。只能家长手动选。'];
 function level() { const v = S && S.settings ? S.settings.level : undefined; if (v >= 0 && v <= 4) return v; const g = curGrade(); return g <= 2 ? 1 : g <= 4 ? 2 : 3; }
 function levelAuto() { return !(S.settings.level >= 0 && S.settings.level <= 4); }
 function hardTypes(c) {
@@ -605,6 +622,7 @@ function hardTypes(c) {
   if (L >= 4) {
     if (homoPlan(c)) t.push('homo', 'homo');
     if (typeof writeIdx === 'function' && writeIdx(c) != null) t.push('strk', 'nth');
+    if (audioOn() && typeof famOf === 'function' && famOf(c)) t.push('fam', 'fam');
   }
   return t;
 }
