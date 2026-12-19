@@ -1067,3 +1067,9 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 /* 听写的占格提示 */
 .dpos{margin:6px 0 0;padding:8px 16px;border-radius:14px;background:#FFF4E0;color:#8A5A00;font-size:18px;font-weight:700;display:inline-flex;align-items:center;gap:6px}.dpos.ok{background:#E3F8EE;color:#1A8F55}.dpos svg{width:22px;height:22px}
 @media (max-width:520px){.wg-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wg-t{min-width:0;min-height:88px;padding:6px}.wg-t b{font-size:40px}.tgames{grid-template-columns:1fr}.pz-row>small{width:100%;text-align:center}}
+/* 拼字页：矮的横屏和手机上也一屏放下，不用上下拖 */
+.t-pz .pz-slot,.t-pz .pz-ans{width:clamp(72px,min(18vw,14vh),140px);height:clamp(72px,min(18vw,14vh),140px);font-size:clamp(48px,min(12vw,10vh),96px)}
+.t-pz .wg-t.pz{min-height:clamp(88px,12vh,104px)}
+.t-pz .pz-rows{gap:10px}
+.t-pz .earw{margin-top:4px}
+@media (max-width:520px){.t-pz .pz-eq{flex-wrap:nowrap;gap:6px}.t-pz .pz-eq i{font-size:30px}.t-pz .pz-slot,.t-pz .pz-ans{width:76px;height:76px;font-size:52px;border-radius:18px}.t-pz .pz-row>small{width:auto}.t-pz .pz-row{flex-wrap:nowrap;gap:8px}.t-pz .pz-row .wg-t.pz{flex:1}}

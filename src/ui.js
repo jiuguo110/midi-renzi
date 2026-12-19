@@ -227,7 +227,7 @@ function startDaily() {
   p.weak.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: pickType(c), g: false, weak: true }); });
   // 打陨石这一站按天轮换：拼字（把 1～2 道复习题换成拼字题型）或者词语小游戏一关（plan 里已经让出 2 道复习题的时间）
   if (p.game === 'pin') {
-    let k = 0; steps.forEach(function (s) { if (k < 2 && s.g && s.t !== 'teach' && pzOK(s.c)) { s.t = 'pin'; k++; } });
+    let k = 0; steps.forEach(function (s) { if (k < 2 && s.g && s.t !== 'teach' && pzOK(s.c)) { s.t = 'pz'; k++; } });
   } else if (p.game === 'word') {
     const q = steps.map(function (s, i) { return s.k === 'quiz' && !s.fin ? i : -1; }).filter(function (i) { return i >= 0; });
     const at = q.length ? q[Math.min(q.length - 1, Math.floor(q.length / 2))] + 1 : steps.length;
@@ -507,7 +507,7 @@ function showStep() {
   const c = st.c, x = info(c), sn = curStation();
   if (sn >= 0) markDay(sn);
   if (st.k === 'word') return showWordStep(st);
-  if (st.k === 'quiz' && st.t === 'pin') return showPinStep(st);
+  if (st.k === 'quiz' && st.t === 'pz') return showPinStep(st);
   let body = '', foot = '', bud = '';
   if (st.k === 'learn') {
     rocketMode('hide');

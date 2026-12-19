@@ -12,7 +12,7 @@ const SENT_CARDS = ['小鸟/在/树上/唱歌', '我/爱/我的/家', '小鱼/�
 function localDay() { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); }
 /* 今天“打陨石”里玩哪一种：'pin' 拼字 / 'word' 词语小游戏 / '' 都不玩 */
 function todayGame() {
-  const pinOK = S.settings.pin !== false && pzReady(), wOK = S.settings.wgame !== false;
+  const pinOK = S.settings.pin !== false && pzReady(), wOK = S.settings.wgame !== false && knownCount() >= 20;   // 认识 20 个字以后才玩词语小游戏，不然一个字都不认识没法玩
   return localDay() % 2 ? (pinOK ? 'pin' : wOK ? 'word' : '') : (wOK ? 'word' : pinOK ? 'pin' : '');
 }
 function wgKnownRatio(s) { const cs = Array.from(s).filter(isHan); return cs.length ? cs.filter(function (c) { return lv(c) > 0; }).length / cs.length : 0; }
@@ -114,11 +114,11 @@ function showPinStep(st) {
     '<div class="pz-rows"><div class="pz-row"><small>管意思</small>' + x.so.map(function (v) { return btn(v, 'pza', x.a === v); }).join('') + '</div>' +
     '<div class="pz-row"><small>管读音</small>' + x.po.map(function (v) { return btn(v, 'pzb', x.b === v); }).join('') + '</div></div>' +
     '<div class="earw"><button class="earb small" data-a="say" data-c="' + esc(st.c) + '" aria-label="再听一遍">' + EAR_SVG + '</button><span>再听一遍</span></div>';
-  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-quiz t-pin">' + body + '</main><footer class="s2foot">' + buddy(ok ? '拼出来啦！' : '拼一拼，<br><small>米迪说的是哪个字？</small>', '拼一拼：' + promptOf(st.c) + '。它和什么有关？怎么读？') + '</footer></div>';
+  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-quiz t-pz">' + body + '</main><footer class="s2foot">' + buddy(ok ? '拼出来啦！' : '拼一拼，<br><small>米迪说的是哪个字？</small>', '拼一拼：' + promptOf(st.c) + '。它和什么有关？怎么读？') + '</footer></div>';
   if (!st.said) { st.said = 1; later(function () { speak(session.say); }, 400); }
 }
 function pzSet(el, k) {
-  const st = cur(); if (!st || st.t !== 'pin' || !st.pz) return;
+  const st = cur(); if (!st || st.k !== 'quiz' || st.t !== 'pz' || !st.pz) return;
   const x = st.pz; if (x.a === x.sem && x.b === x.ph) return;
   const v = el.getAttribute('data-v'), want = k === 'a' ? x.sem : x.ph;
   if (v !== want) {

@@ -383,7 +383,7 @@ function logWrong(c, kind, o) {
   const w = L.wc || (L.wc = {}), e = w[c] || (w[c] = [0, kind, '']);
   e[0]++; e[1] = kind; if (o && o !== c) e[2] = o;
 }
-function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', strk: 'shape', nth: 'shape' }[t] || 'see'; }
+function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', pz: 'shape', strk: 'shape', nth: 'shape' }[t] || 'see'; }
 
 /* ========== 勋章 ========== */
 function bookDone(bid) {

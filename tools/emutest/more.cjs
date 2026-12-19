@@ -20,7 +20,7 @@ module.exports = async function (t) {
       await ev('quitSession()'); await sleep(500);
     }
     await ev("todayGame=()=>'pin'"); await ev('startDaily()'); await sleep(4500);
-    check(await jump("s.t==='pin'"), '拼字题');
+    check(await jump("s.k==='quiz'&&s.t==='pz'"), '拼字题');
     await shot('拼字', true);
     const sem = await ev('cur().pz.sem'), ph = await ev('cur().pz.ph');
     await click('[data-a=pza][data-v="' + sem + '"]'); await click('[data-a=pzb][data-v="' + ph + '"]'); await sleep(700);

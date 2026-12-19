@@ -70,6 +70,9 @@ async function playDaily() {
     else if (st.t === 'read') { await click('[data-a=rok]'); await sleep(1900); }
     else if (st.k === 'judge') { await click('[data-a=jok]'); await sleep(500); }
     else if (st.t === 'teach') { await ev('result(cur(),true);next()'); await sleep(300); }
+    else if (st.k === 'sent') { if (await page.$('[data-a=sntok]')) await click('[data-a=sntok]'); else await ev('sentDone(cur())'); await sleep(1900); }
+    else if (st.k === 'word') { await ev('wordWin(cur())'); await sleep(2600); }
+    else if (st.k === 'quiz' && st.t === 'pz') { const x = await ev('cur().pz'); await click('[data-a=pza][data-v="' + x.sem + '"]'); await click('[data-a=pzb][data-v="' + x.ph + '"]'); await sleep(2600); }
     else {
       const a = st.ans || st.c, sel = '.opt[data-o="' + a + '"]';
       if (await page.$(sel)) { await click(sel); await sleep(1800); } else { await ev('next()'); await sleep(300); }
