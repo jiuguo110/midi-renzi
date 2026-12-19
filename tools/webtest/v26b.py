@@ -20,6 +20,8 @@ with sync_playwright() as p:
     pg.fill('#w-name', '迪迪'); pg.click('[data-a=wgo]'); pg.wait_for_timeout(400)
     ev = lambda c: pg.evaluate('c=>__midi.run(c)', c)
     scroll = lambda: pg.evaluate('document.documentElement.scrollHeight-innerHeight')
+    # 孩子要点的按钮，最短的一边不小于 88（和原来走查用的标准一样）
+    small = lambda: pg.evaluate("[...document.querySelectorAll('.s2main button,.s2foot button')].filter(b=>!b.disabled&&!b.closest('.modal')&&!b.matches('.homeb,.link,.btn.sm')).map(b=>{const r=b.getBoundingClientRect();return [(b.dataset.a||b.className)+(b.textContent||'').trim().slice(0,4),Math.round(Math.min(r.width,r.height))]}).filter(x=>x[1]&&x[1]<88)")
     def jump(k):   # 跳到某一种题（前面的题直接算过，不改进度）
         i = ev("session.steps.findIndex(s=>%s)" % k)
         if i < 0: return False
@@ -28,6 +30,7 @@ with sync_playwright() as p:
     ev("startDaily()"); pg.wait_for_timeout(3800)
     check(jump("s.k==='sent'"), '一上第一课的航线里有一句话')
     pg.screenshot(path=f'B_{N}_sent.png')
+    sm = small(); check(not sm, '短句页按钮都够大%s' % (sm or ''))
     check(ev('stationOf(cur())') == 2, '短句在“读一读”这一站，不是新站')
     check(pg.evaluate("document.querySelectorAll('.sentp .nwc').length") >= 2, '今天学的字标出来了')
     check(scroll() <= 2, '短句页不用上下拖')
@@ -54,6 +57,7 @@ with sync_playwright() as p:
         check(jump("s.k==='word'"), '词语小游戏（%s）在航线里' % kind)
         check(ev('stationOf(cur())') == 1, '在“打陨石”这一站')
         pg.screenshot(path=f'B_{N}_word_{kind}.png')
+        sm = small(); check(not sm, '按钮都够大（%s）%s' % (kind, sm or ''))
         check(scroll() <= 2, '不用上下拖（%s）' % kind)
         i0 = ev('session.i')
         if kind == 'anti':
@@ -94,6 +98,7 @@ with sync_playwright() as p:
     check(1 <= npin <= 2, '1～2 道复习题换成拼字：%d 道' % npin)
     check(jump("s.k==='quiz'&&s.t==='pz'"), '跳到拼字题')
     pg.screenshot(path=f'B_{N}_pin.png'); check(scroll() <= 2, '拼字页不用上下拖')
+    sm = small(); check(not sm, '拼字页按钮都够大%s' % (sm or ''))
     c, sem, ph = ev('cur().c'), ev('cur().pz.sem'), ev('cur().pz.ph')
     w0 = ev("S.cards['%s'].w" % c)
     so = ev('cur().pz.so'); wrong = [v for v in so if v != sem][0]

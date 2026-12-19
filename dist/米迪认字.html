@@ -1085,6 +1085,12 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
   .s2main.t-pz{display:grid;grid-template-columns:auto auto;grid-template-areas:"tag tag" "eq rows" "ear rows";align-content:center;justify-content:center;column-gap:56px;row-gap:16px}
   .t-pz .dtag{grid-area:tag;justify-self:center}.t-pz .pz-eq{grid-area:eq;flex-wrap:nowrap}.t-pz .pz-rows{grid-area:rows;width:auto;align-self:center}.t-pz .earw{grid-area:ear}
 }
+/* 手机上孩子要点的按钮也不小于 88 */
+@media (max-width:520px){
+  .k-word .wg-tiles:not(.cards){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .k-word .wg-t.card{min-width:88px;padding:6px 12px}
+  .s2main.k-sent+.s2foot .stear{width:88px;height:88px}
+}
 
 </style>
 </head>
