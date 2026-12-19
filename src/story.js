@@ -61,7 +61,18 @@ function renderStory(msg) {
     '<div class="stbtns">' + (asr && STY.tries >= 1 ? '' : '<button class="stear" data-a="stsay" aria-label="听米迪读这一句">' + EAR_SVG + '</button>') +
     (asr ? '<button class="stmic' + (STY.listening ? ' on' : '') + '" data-a="stmic" aria-label="读给米迪听"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5 11a7 7 0 0014 0M12 18v3.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>' : '') +
     (!asr || STY.tries >= 1 ? '<button class="stok" data-a="stok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>读好了</span></button>' : '') + '</div></footer></div>';
+  storyFit();
   const now = $('.stl.now'); if (now) now.scrollIntoView({ block: 'nearest' });
+}
+/* 句子多、屏幕矮时把字调小一点，整篇故事一屏放下（最小 26px） */
+function storyFit() {
+  const p = $('.stpage'), c = p && p.querySelector('.sc'); if (!c) return;
+  const over = function () { return document.documentElement.scrollHeight - innerHeight > 2; };
+  let f = parseFloat(getComputedStyle(c).fontSize), n = 0;
+  while (over() && f > 26 && n++ < 14) { f = Math.max(26, f - 2); p.style.setProperty('--stf', f + 'px'); }
+  // 还放不下（手机矮屏）：只让故事纸里面滚动，按钮一直在下面
+  const d = document.documentElement.scrollHeight - innerHeight;
+  if (d > 2) { p.style.maxHeight = Math.max(160, p.offsetHeight - d - 4) + 'px'; p.classList.add('scr'); }
 }
 function storyBud(text) { return '<div class="buddy"><button class="bmidi" data-a="stsay" aria-label="听米迪读这一句">' + wearHat(mascotSVG('happy')) + '</button><p class="bbub" id="bbub">' + text + '</p></div>'; }
 function storyLineDone(k, gold) {
