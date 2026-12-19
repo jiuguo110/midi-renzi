@@ -40,7 +40,7 @@ async function step(name, fn) {
   const t0 = Date.now(), n0 = logs.length;
   console.log('== ' + name);
   // 上一步没走完停在别的画面，就先回首页，免得一步出错连着后面都错（回去了会记在日志里）
-  try { const sc = page && await page.evaluate(() => window.__midi && window.__midi.run("screen")); if (sc && ['home', 'welcome'].indexOf(sc) < 0) { logs.push('note 上一步停在 ' + sc + '，先回首页'); await page.evaluate(() => window.__midi.run("(typeof session!=='undefined'&&session&&typeof quitSession==='function')?quitSession():showHome()")); await sleep(800); } } catch (e) { }
+  try { const sc = page && await page.evaluate(() => window.__midi && window.__midi.run("screen")); if (sc && ['home', 'welcome', 'parent'].indexOf(sc) < 0) { logs.push('note 上一步停在 ' + sc + '，先回首页'); await page.evaluate(() => window.__midi.run("(typeof session!=='undefined'&&session&&typeof quitSession==='function')?quitSession():showHome()")); await sleep(800); } } catch (e) { }
   try {
     try { await fn(); } catch (e) {
       if (!/has been closed/.test(String(e && e.message))) throw e;
