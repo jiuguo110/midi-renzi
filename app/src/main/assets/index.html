@@ -902,7 +902,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .fsem small{color:#FFE2A6;font-weight:700;font-size:14px}.fph small{color:#BDEBFF;font-weight:700;font-size:14px}
 .frow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:rgba(35,42,110,.7);border:2px solid #3B44A0;border-radius:22px;padding:8px 12px}
 .fname{font-size:16px;font-weight:800;color:#C9CFF5;margin-right:4px;white-space:nowrap}.fname b{font:400 22px var(--kai);color:#4CC9F0}
-.fm{width:58px;height:58px;border-radius:14px;border:0;font:400 38px/1 var(--kai);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fm{width:66px;height:66px;border-radius:14px;border:0;font:400 38px/1 var(--kai);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .fm.got{background:#FFF8E7;color:#151A4F;box-shadow:0 4px 0 #C9B98E}
 .fm.cur{background:#FFD23F;color:#151A4F;box-shadow:0 0 0 4px rgba(255,210,63,.35),0 4px 0 #C99A00}
 .fm.new{background:#1E2566;color:rgba(201,207,245,.55);border:2px dashed #5A63B8}
@@ -913,7 +913,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
   .hasfam .bigchar{width:min(50vw,30vh,260px)}.hasfam .bigchar .bc{font-size:min(30vw,18vh,170px)}.hasfam .bigchar .bpy{font-size:26px}
   .hasfam .bigchar .spk{width:60px;height:60px;right:-12px;bottom:-12px}.hasfam .bigchar .spk svg{width:30px;height:30px}
   .hasfam .wcard{min-height:76px;padding:6px 14px}.hasfam .storyb{min-height:44px;padding:6px 16px}
-  .frow{flex-direction:column;gap:4px}.frow .fms{display:flex;gap:6px}.fm{width:44px;height:44px;font-size:30px}
+  .frow{flex-direction:column;gap:4px}.frow .fms{display:flex;gap:6px}.fm{width:50px;height:50px;font-size:32px}
 }
 @media (orientation:landscape) and (max-height:820px){
   .s2main.hasfam{display:grid;grid-template-columns:auto minmax(0,520px);column-gap:44px;row-gap:14px;align-content:center;justify-content:center;justify-items:center}
@@ -924,6 +924,44 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .fms{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 @media (max-width:520px) and (max-height:700px){.famw{display:none}}
 .ftag{margin:0 0 -6px;font-size:20px;font-weight:800;color:#C9CFF5}.ftag b{font:400 30px var(--kai);color:#4CC9F0;margin-right:2px}
+/* ---------- 小故事阅读 ---------- */
+.stcard{display:flex;align-items:center;gap:14px;padding:14px 18px!important;border:2px solid #FFD23F!important;background:rgba(255,210,63,.08)!important}
+.stcard.locked{border:2px dashed #5A63B8!important;background:transparent!important;opacity:.85}
+.stcard>div{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}
+.stcard b{font-size:19px}.stcard small{color:#C9CFF5;font-size:14px}
+.stbook svg{width:48px;height:48px;display:block}
+.stcard .btn{min-height:56px}
+.achc.stry{align-items:center}.achc.stry svg{width:44px;height:44px}.achc.stry .btn{margin-left:auto;min-height:52px}
+.stry .s2top{gap:14px}
+.stt{flex:1;display:flex;flex-direction:column;min-width:0}.stt b{font-size:clamp(20px,4.6vw,28px);font-weight:900}.stt small{color:#9AA3E0;font-size:14px}
+.stdots{display:flex;gap:6px;flex:none}.stdots i{width:14px;height:14px;border-radius:50%;background:#3B44A0}.stdots i.ok{background:#3DDC97}.stdots i.now{background:#FFD23F;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
+.stpage{width:100%;max-width:720px;background:#FFF8E7;color:#151A4F;border-radius:30px;padding:18px 16px;box-shadow:0 10px 0 #C9B98E;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.stl{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:16px;padding:6px 10px;text-align:left;color:inherit;cursor:pointer}
+.stl.now{background:#FFF1C2;box-shadow:0 0 0 4px #FFD23F}
+.stm{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.stm.ok{background:#3DDC97}.stm.now{background:#FFD23F}.stm svg{width:20px;height:20px}
+.stx{display:flex;flex-wrap:wrap;align-items:flex-end}
+.sc{display:inline-flex;flex-direction:column;align-items:center;min-width:1.15em;font-size:clamp(32px,7vw,52px)}
+.sc small{height:20px;line-height:20px;font-size:15px;font-weight:700;color:#5A63B8;white-space:nowrap}
+.sc b{font:400 1em/1.05 var(--kai)}
+.sc.unk b{color:#7F86B5}.sc.gold b{color:#E0A800}
+.sp{font:400 clamp(28px,6vw,46px)/1 var(--kai);padding-bottom:2px}
+.stl.done .sc:not(.gold):not(.unk) b{color:#151A4F}
+.stleg{display:flex;gap:18px;justify-content:center;margin:2px 0 0;color:#C9CFF5;font-size:14px;font-weight:700}
+.stleg span{display:flex;align-items:center;gap:6px}.stleg i{width:12px;height:12px;border-radius:50%}.stleg i.g{background:#E0A800}.stleg i.u{background:#7F86B5}
+.stbtns{display:flex;align-items:flex-end;gap:14px;pointer-events:auto}
+.stear{width:92px;height:92px;border-radius:50%;background:#FFD23F;border:5px solid #fff;box-shadow:0 7px 0 #C99A00;display:flex;align-items:center;justify-content:center}
+.stear svg{width:42px;height:42px}
+.stmic{width:128px;height:128px;border-radius:50%;background:#3DDC97;border:6px solid #fff;box-shadow:0 9px 0 #1E9E68;display:flex;align-items:center;justify-content:center}
+.stmic svg{width:60px;height:60px}.stmic.on{animation:pulse 1s ease-in-out infinite}
+.stok{width:112px;height:112px;border-radius:50%;background:#FF6B6B;border:6px solid #fff;box-shadow:0 9px 0 #B83E4E;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-weight:900;font-size:18px}.stok svg{width:46px;height:46px}
+.stpage.small .sc{font-size:clamp(24px,5vw,36px)}.stpage.small .sc small{height:16px;line-height:16px;font-size:12px}
+@media (max-width:520px){.stpage{padding:10px 8px;border-radius:22px}.stl{padding:4px 6px;gap:6px}.stm{width:22px;height:22px}.stear{width:76px;height:76px}.stmic{width:104px;height:104px}.stmic svg{width:48px;height:48px}.sc small{font-size:12px;height:16px;line-height:16px}.stok{width:96px;height:96px;font-size:15px}.stok svg{width:38px;height:38px}}
+@media (orientation:landscape) and (max-height:820px){.sc{font-size:min(5.6vh,48px)}.stpage{gap:2px;padding:12px 16px}}
+.stry .buddy .bbub{max-width:240px}
+@media (max-width:520px){.stry .buddy .bbub{max-width:130px;font-size:15px;padding:8px 10px}.stry .bmidi svg{width:70px}}
+@media (orientation:landscape) and (max-height:820px){.stry .stpage{max-width:900px}.stry .s2main{gap:10px}}
+.achc.stry .btn,.stcard .btn{white-space:nowrap;padding:0 22px}
 
 </style>
 </head>
@@ -4967,6 +5005,9 @@ const CHAR_RAW = `
 /* 自动生成：python3 tools/build_write.py。每课要会写的字（写字表），顺序和 LESSONS 一致 */
 const WRITE_LESSONS = ["","一二三上","口耳目手","日火田禾","六七八十","","","九王","","","","","","午下","","","","","","个去","了子大人","可叶东西","竹马牙用几","四小鸟是天","女开关先","云雨虫山水","力男土木心","尺本刀不少","中五风立正","工厂门卫","月儿头里见","在我左右","和也又才","爸妈","比巴长公","只多办石出","来半你有","牛羊爪白","春冬吹花飞入","什么古胡双言","青清睛苗请生","字红动万无明","文卡片合","共产党太阳光","井主江住方后","告的会北京广","写认","走河说让自己","从好们叫他回","快乐当书画毛","止斤寸丁千元","思床前地故乡","色把讲样笑再","节米间分吃肉","册支电衣","物造运欢房网","对今雪细夕语","打皮跑足沙包","近习远学玉义","饱抱","首池采尖角早","玩眼泪它贝气","机台唱伞朵美","这看鱼面问加","豆斗","笔知道放平安","灯车站课坐老师","国都百听时点林","高兴着往瓜兔进","巾洗","她空还干身星久","吓为怕家象没到","向边行草赶过找","页户交父","两条哪宽那短","孩成升连起海洋许作办法如已经别轻发胆","肚更识","转夹处","块座园群队领树","之杨松柏化金桂","拍世界彩丛休朋友","保护季肥农事谷体虽辛苦","初丑诚丽","提吗圆哥秋挂啊","宝活些总给诉曲名香数晚","奶您爷很变勺张汉","图泥铁环","依尽穷层照炉烟川","直银仙顶巨位闪狗形状湖区","胜岛弯现就外份枝客","城市孔钉味号","丰","观呀答话抬能信阵做冻","第像冰冷亮","种棵以次想邻居吧奇怪","货科","楼代穿视利路通知军","敌常非每战","士戴难忘民因理串裤令","反村由于员被声岁消","息抄炒","绝灭舟独阴","似野低论船猫切该散步失要伙伴","歌得闭忙谁","汽饥饿宁库拿","仔极送椅怎拉收接","纸抓线吵但受句哭游戏","爱呢跳咱","狼蛇","诗童趁碧妆绿丝剪冲寻姑","娘仔吐柳荡桃杏鲜邮","递员原叔局堆认礼","邓指格引","注满休息锋","昨冒留弯背洒温","暖能桌味买具甘甜菜","劳匹妹波","纹像景恋","舍求州华岛各民族谊齐奋","贴街舟艾敬转团热","闹贝壳甲骨钱币与财购","烧茄烤鸭肉鸡蛋炒","饭","彩梦森拉结苹般精","灵伞","姨弟便教","游戏母周","围补充药合死记屁股净总幸使劲亡牢钻劝丢告筋疲图课","摆座室交哈页抢嘻愿意","麦该伯刻突","掉湖莲穷","荷绝含岭吴雷","乌黑压垂户","新迎扑针帮助导永碰特","积杯失洗澡容易浴桶","","扇慢遇兔安根痛","最店决定商夫终完","换期蛙卖搬倒籽泉","破应整抽纺织编怎布","消祖啊浓望蓝摘","掏赛忆觉值类艰弓炎害","此帝传忽启由理段","通","","坡球招呼飘扬读热闹","粗壮洁轰湿润笛狂功罚互","碰黄","急庭相未寒径斜枫霜挑深落","朗晶珠粘印案展列规则凌乱凉","杏枚邮票爽挤争菊频匀挖","油屋板准备","等暴哦","钻爬","漂晒","恒圣萌妥轴阁培厘葫芦","错普宫肯冒式","怜旅另晴及卷救命尾齿胃管","刚","咬申介绍宗旨占乏搭亲祖","披摇停羽翠蓝静","悄吞捕蒲英盛耍使劲脸欠朝钓察拢喜","景优淡浅底岩鹿划布茂密厚","料滨棕帆灰跟渔壳","院亚透除踩抽封严挡坛显苍药材","软刮","捉返望断楚至岸孤饮亦欲抹宜","妙奏琴柔感充威器汇鸣塘虾","昆仅序荣枯姿态刺梨部奥秘","螺螃蟹鲤鲫鲨","司登跌皆弃持","击念差考试均退努单","留度奋棒伤陆血取盘匆医迅速夺秒","","睁眨瞪瞅怒眶呆睹","融燕鸳鸯惠崇芦芽梅溪泛","减凑拂集聚形掠偶尔沾倦闲纤痕","瓣蓬胀裂姿","势仿佛","随止守株待","宋耕触颈释其骄傲虚","弱提尘讶捧代价鹿","塘映欣赏匀致配","哎狮","追","叹","符欲","魂借酒何牧兄独异佳世界伟","录保存约验捞阿欧洲社赵","省县匠设计史创举且智慧历芬芳内醒寿强示昆修建组蜜蜂辨阻","跨括检查确误途陌宇宙秘密栋梯铃乘篇","越状","狐狸","腰零巧克肠继续","抬烦墨染竿腾碎拨浪葫爽蘑菇表胆夺","骂差付倍虽式鬼泡件皂剩碗悠若透娇扯仰串婴","","","希","","","呈幻诱润芒翔冰剑普模型宁官汪参攻推迅速退轮煤铁必","灿骑秒腿凶猛接庙威武镇性卷货算夹夸务衬衫负责艺漏","喂胖驴贼狼莫厉抱架胶","粘偏","","潮据堤阔盼滚顿逐渐堵犹崩震霎余淘牵","鹅卵坑洼填","庄稼俗跃葡萄","稻熟豌按舒适暗恐僵硬枪耐探愉曾沟溢蚊弄科","横竖绳系蝇证复研究达驾驶唤","纪技改程","超亿核奥","益联质哲","任善暮吟题侧峰庐缘降费须逊输虎操占","嫩顺均隙茎柄萎瞧","固宅临慎选择址良穴厅卧专","即较睁翻斧劈缓浊丈撑竭累液奔","茂滋曰溺返","衔悲惨兽佩坚违抗环锁既狠著愤","获","","嗅呆奈巢齿躯掩护幼搏庞量愣","级链颤攀猴念辫呵","摸","","甚","跪","捶绕顽脖脱概惹昏握摔凭掐班","鼓殷俩练套裤逃亏挖撤堂砸锅否旋","况败椅尤恨帅预溃品丑豪","","","","","","塞秦征词催醉杰亦雄项肃默晰振胸怀赞效凡顾训斥戎尝诸竞唯派妇淹逼浮旱扔饶灌","杂稀蜻蜓蝶宿徐疏茅翁笼剥","构饰蹲凤序投例率耸踏倘绘谐寄","眠慰藉卜锐滩","烁蝙蝠霸鹰","怒吼脂拭餐划晌辣渗挣番埋刷测","详笨钝鸽毫凌末描隧态吨颅膨肢翼辟","纳拥箱臭蔬碳钢隐健康胞疾防灶","需","繁","漫灭萝涛躲","瓶挤叉挥桦","涂茸绣潇穗朦胧","寂霞","抹","忧虑职屏蹭稿腔解闷蛇遭殃盆勃讨","厌忠毒绩孵戒歪咕汤掘伏啼","调促颇剧苟譬侍馆附","敏捷昂","供添扩范努刹烂替镶紫","仅浙罗杜鹃窄郁肩臀移额陆乳","笋端源萤恭勤博贫","逢晋扭炕铅晃哩栓胳膊劫绸扒敌尸","慌","","芙蓉洛壶雁","营射弹荣爆炸","伦腹剖窟窿混嘶维秩岗宰措遣","践","介绍","妖矩乖撵烫丫拽福葵瘦棒","罢硕允砌牌禁惩踪啸私颊拆","","宜鹤嫌朱嵌框","匣嗜哨恩韵亩播浇吩咐亭榨慕谈懂","兰箩婆糕饼浸茶","捡洪访鞋隔懒稳","免绰召臣议缺宫献诺典承抄罪怯拒荆冠俯喷枚","箭浩筒束赤圈置","侵略筑堡党丘妨","蔽陷拐酬珍叮嘱塌焦誓延灾","悔扶郎爹嫂辆歹罕纱妻趟","托溜婚辈","挨祭乃熏杭亥恃哀拘","泻潜试胎皇履纵疆","毁估损拱辉","煌殿陵览境宏唐闯","销奉氏殖粮炭区杀菌疗鼠秀玲珑帽","尾窝滑拾狭勉","梳辞抑碌酷暑噪脊罩竟哇忍械酸权蚕考疼","席糖屑迪钉陪毕煮孙泊愁寺榕纠耀涨","塔梢眉抛耻诲谓诵岂舅津斩凯","","","","","","","述贾衰统刊琐朴某","","昼耘桑晓","蝴蚱嗡樱拔瞎铲锄割拴逛","","","忌督委鲁遮漆疑惑寨擂呐插冈","饥碟斤俺榜杖申勿拖","悉坠","膛截","篱仞岳摩遗涕","彭拟谋瑞炼眷赴搞殊尊签踌躇革庆","诊沃龄匪绷审施吭崭衷晕慈","祥搂仗鞭","欺挠扳腕剃腮疤监侄浆","傅袱障芝圣犯馅轰堪诈捏怔","誉吾赢拳","擦策荐","航肆桅撕逗唬钩龇咧舱瞄","尼斯艇艄翘垫姆祷雇簇哗码","仪眺驰辽绵属凳吆恢踢牲畜","梁聪","诣禽","拇搔痒秽轧拧螺纽扣貌仓渺享庸憎",""];
 
+/* 自动生成：python3 tools/build_stories.py（内容在 tools/stories_raw.py）。小故事阅读：每个单元一篇原创短文 */
+const STORIES = [{"id":"1a-0","book":"1a","unit":"第一单元","title":"一二三，上山","lines":["一二三，我上山。","四五六，你下山。","山上有日，山下有水。","他坐在田上，手指天上：七八九十！"],"py":{}},{"id":"1a-1","book":"1a","unit":"第二单元","title":"上学路上","lines":["我上学，爸爸妈妈下田。","大马路上，人山人海。","学校门口，站着王大山。","我大口说：“你好，王大山！”"],"py":{"着":"zhe"}},{"id":"1a-2","book":"1a","unit":"第三单元","title":"星期天","lines":["星期天，哥哥弟弟都在家。","哥哥读书，弟弟画画。","弟弟画了一只鸭子。","哥哥写字，写了一个“大”。","妈妈说：“你们都会读书写字！”"],"py":{"了":"le","都":"dōu","只":"zhī"}},{"id":"1a-3","book":"1a","unit":"第四单元","title":"小桥边","lines":["今天，蓝天上有白云。","我和爸爸去小桥边。","桥下水流，桥边有柳。","晚上，月色真美。"],"py":{}},{"id":"1a-4","book":"1a","unit":"第五单元","title":"秋天来了","lines":["秋天来了，树叶黄了。","一片一片的叶子，从树上飞下来。","小鸟说：“秋天是黄的。”","小青蛙说：“我要回家了，春天见！”"],"py":{"了":"le"}},{"id":"1a-5","book":"1a","unit":"第六单元","title":"下雨了","lines":["风来了，雨也来了。","小虫子在叶子下面。","雨不下了，天上有一条彩虹。","老师说：“多么美的天空！”"],"py":{"了":"le"}},{"id":"1a-6","book":"1a","unit":"第七单元","title":"好朋友","lines":["小黑狗和小花猫是好朋友。","它们常在一起玩。","小黑狗说：“我能看见你的影子。”","小花猫说：“你的影子在我前面！”"],"py":{}},{"id":"1a-7","book":"1a","unit":"第八单元","title":"谁的尾巴长","lines":["小兔问：“谁的尾巴最长？”","牛说：“我的尾巴长。”","羊说：“我的尾巴短。”","小鸟回答：“我没有长尾巴，可是我能飞上天空！”"],"py":{"长":"cháng"}},{"id":"1b-8","book":"1b","unit":"第一单元","title":"晴天","lines":["今天是晴天，河边很凉快。","小鱼在河里游来游去。","我请好朋友来河边玩。","我们一起唱歌，真开心！"],"py":{}},{"id":"1b-9","book":"1b","unit":"第二单元","title":"去北京","lines":["爸爸告诉我，我们要去北京。","北京有大大的广场，非常宽，非常美丽。","太阳出来了，阳光照在广场上。","我在心里说：我爱北京！"],"py":{"了":"le"}},{"id":"1b-10","book":"1b","unit":"第三单元","title":"跳绳","lines":["每天下午，邻居家的小朋友都来跳绳。","小明跳得很快，小红跳得很高。","我一个人有点孤单，就跟他们打招呼。","他们说：“快来一起玩！”"],"py":{"得":"de","都":"dōu"}},{"id":"1b-11","book":"1b","unit":"第四单元","title":"端午节","lines":["端午节到了，妈妈煮粽子。","粽子里有米，有枣，还有肉。","我吃了一个，又甜又香。","晚上睡觉的时候，我还想着粽子。"],"py":{"了":"le","还":"hái","觉":"jiào","着":"zhe"}},{"id":"1b-12","book":"1b","unit":"第五单元","title":"捉迷藏","lines":["早晨，小蚂蚁们在树下捉迷藏。","一只蚂蚁藏在花里，一只藏在草里。","找的蚂蚁跑来跑去，真着急。","最后大家都找到了，一起回家吃饭。"],"py":{"着":"zháo","了":"le","都":"dōu","只":"zhī"}},{"id":"1b-13","book":"1b","unit":"第六单元","title":"荷叶","lines":["池里的荷叶，像一把把绿伞。","小青蛙坐在荷叶上，晒太阳。","露珠在荷叶上滚来滚去，亮晶晶的。","小鱼游过来问：“荷叶，你在想什么呢？”"],"py":{}},{"id":"1b-14","book":"1b","unit":"第七单元","title":"小猴子","lines":["小猴子下山了。","它看见一棵桃树，结满了大桃子。","小猴子摘了一个，又摘了一个。","最后，它一个也没有拿回家。"],"py":{"了":"le","结":"jiē"}},{"id":"1b-15","book":"1b","unit":"第八单元","title":"小燕子","lines":["小燕子生病了，不能飞。","她的好朋友小鹿来看她。","小鹿说：“别怕，我帮你找医生。”","没过几天，小燕子又在天上飞了。"],"py":{"了":"le"}}];
+
 /* ========== 美术：米迪、外星朋友、勋章、星球（全部是矢量图） ========== */
 let svgUid = 0;
 
@@ -5486,6 +5527,9 @@ const BADGES = [
   { id: 'dict10', name: '小小书法家', desc: '完成 10 次听写', tier: 'silver', glyph: '书', test: function (x) { return x.dicts >= 10; } },
   { id: 'test1', name: '测验小勇士', desc: '完成一次小测验', tier: 'bronze', glyph: '测', test: function (x) { return x.tests >= 1; } },
   { id: 'test10', name: '闯关高手', desc: '完成 10 次小测验', tier: 'silver', glyph: '闯', test: function (x) { return x.tests >= 10; } },
+  { id: 'lvt1', name: '火箭测高', desc: '测一次“我认识多少字”', tier: 'bronze', glyph: '高', test: function (x) { return x.lvt >= 1; } },
+  { id: 'story1', name: '小读者', desc: '自己读完一个小故事', tier: 'bronze', glyph: '读', test: function (x) { return x.stories >= 1; } },
+  { id: 'story8', name: '故事大王', desc: '读完 8 个不同的小故事', tier: 'gold', glyph: '书', test: function (x) { return x.stories >= 8; } },
   { id: 'early', name: '早起的鸟儿', desc: '早上 8 点前完成任务', tier: 'silver', glyph: '早', test: function (x) { return x.early >= 1; } },
   { id: 'b1a', name: '一年级上册通关', desc: '一年级上册的字全部点亮', tier: 'gold', glyph: '一上', test: function () { return bookDone('1a'); } },
   { id: 'b1b', name: '一年级下册通关', desc: '一年级下册的字全部点亮', tier: 'gold', glyph: '一下', test: function () { return bookDone('1b'); } },
@@ -5499,7 +5543,7 @@ const BADGES = [
   { id: 'b5b', name: '五年级下册通关', desc: '五年级下册的字全部点亮', tier: 'gold', glyph: '五下', test: function () { return bookDone('5b'); } }
 ];
 function checkBadges() {
-  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0, dicts: S.stat.dicts || 0 };
+  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0, dicts: S.stat.dicts || 0, lvt: (S.levels || []).length, stories: Object.keys(S.stories || {}).length };
   const got = [];
   BADGES.forEach(function (b) { if (!S.badges[b.id] && b.test(x)) { S.badges[b.id] = today(); got.push(b); } });
   return got;
@@ -7145,6 +7189,10 @@ function finish() {
   const conq = (session.conquered || []).slice(0, 4);
   const ach = [];
   if (rankUp) ach.push('<div class="achc gold">' + ICO.medal + '<div><b>恭喜晋升「' + esc(rankUp.name) + '」！</b><small>已经认识 ' + knownCount() + ' 个汉字啦</small></div></div>');
+  newUnits.forEach(function (u) {
+    const so = typeof storyOf === 'function' ? storyOf(u.ls[0].book, u.unit) : null;
+    if (so) ach.push('<div class="achc stry">' + ICO_BOOK + '<div><b>新故事：《' + esc(so.title) + '》</b><small>' + esc(u.unit) + '的字都认识了，自己读一读！</small></div><button class="btn go" data-a="storyopen" data-id="' + esc(so.id) + '">去读</button></div>');
+  });
   newUnits.forEach(function (u) { ach.push('<div class="achc unit">' + ICO.sky + '<div><b>' + esc(u.bookName + ' · ' + u.unit) + ' 通关！</b><small>这一整个单元的星星全都点亮啦</small></div></div>'); });
   if (!newUnits.length) newLessons.forEach(function (L) { ach.push('<div class="achc star">' + ICO.sky + '<div><b>点亮新星座：' + esc(L.bookName + ' · ' + L.name) + '</b><small>这一课的字全都认识啦</small></div></div>'); });
   if (conq.length) ach.push('<div class="achc mint">' + ICO.check + '<div><b>收服难字：' + conq.map(function (c) { return '「' + esc(c) + '」'; }).join('') + '</b><small>以前难住过你，今天一下就认出来啦！</small></div></div>');
@@ -7209,11 +7257,11 @@ function showMap(bid) {
     '<main class="m2list">' + lessonsOf(mapBook).map(function (L) {
       const open = lessonOpen(L), litN = L.chars.filter(function (c) { return lv(c) > 0; }).length;
       if (!open && litN) {   // 提前探险学过的课：显示学过的星星，没学的还是锁着
-        const h2 = '<section class="cs ahead"><div class="csh"><b>' + esc(L.name) + '</b><small>提前探险 · ' + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, false, n) + '</section>';
+        const h2 = '<section class="cs ahead"><div class="csh"><b>' + esc(L.name) + '</b><small>提前探险 · ' + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, false, n) + '</section>' + storyCardHTML(L);
         n += L.chars.length; return h2;
       }
       if (!open) return '<section class="cs locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="#3B44A0"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="#3B44A0" stroke-width="2.4"/></svg><div><b>' + esc(L.name) + '</b><small>火箭飞到这里，就能看见这片星空</small></div></section>';
-      const h = '<section class="cs' + (L.idx === S.progress ? ' cur' : '') + '"><div class="csh"><b>' + esc(L.name) + '</b><small>' + (L.idx === S.progress ? '正在学 · ' : '') + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, open, n) + '</section>';
+      const h = '<section class="cs' + (L.idx === S.progress ? ' cur' : '') + '"><div class="csh"><b>' + esc(L.name) + '</b><small>' + (L.idx === S.progress ? '正在学 · ' : '') + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, open, n) + '</section>' + storyCardHTML(L);
       n += L.chars.length; return h;
     }).join('') + '</main>' + '<footer class="m2leg">' + stageLegend() + '<p><span class="st l2 fading" style="--z:30px">字</span>一闪一闪变暗 = 快熄灭了，该复习啦</p></footer></div>';
   later(function () { speak(due ? '有 ' + due + ' 颗星星快熄灭了，去救救它们吧！' : '这是你的星空，点一颗星星听一听。'); }, 400);
@@ -7798,6 +7846,127 @@ function showCopyStep(st) {
   }, 60);
 }
 
+/* ========== 小故事阅读 ==========
+   每个单元一篇只用学过的字写的短故事（内容在 stories.js，由 tools/build_stories.py 生成）。
+   这个单元的星星全部点亮就能读：一句一句读给米迪听，读对的字变金色；没学过的字头上有拼音。
+   没有语音识别时，孩子读完点“读好了”。读故事不算对错，只说进步。 */
+let STY = null;
+function storyOf(book, unit) { return typeof STORIES === 'undefined' ? null : STORIES.filter(function (s) { return s.book === book && s.unit === unit; })[0] || null; }
+function storyById(id) { return typeof STORIES === 'undefined' ? null : STORIES.filter(function (s) { return s.id === id; })[0] || null; }
+function unitChars(book, unit) { const o = []; LESSONS.forEach(function (L) { if (!L.custom && L.book === book && L.unit === unit) L.chars.forEach(function (c) { if (o.indexOf(c) < 0) o.push(c); }); }); return o; }
+function storyLit(s) { const cs = unitChars(s.book, s.unit); return { n: cs.filter(function (c) { return lv(c) > 0; }).length, all: cs.length }; }
+function storyOpen(s) { const r = storyLit(s); return r.all > 0 && r.n === r.all; }
+function storyRead(s) { return !!(S.stories && S.stories[s.id]); }
+function isHan(ch) { return /[\u3400-\u9fff]/.test(ch); }
+function storyPy(s, ch) { return (s.py && s.py[ch]) || info(ch).py || ''; }
+/* 星空里每个单元最后一课的下面放一张故事卡 */
+function storyCardHTML(L) {
+  if (L.custom) return '';
+  const last = LESSONS.filter(function (x) { return !x.custom && x.book === L.book && x.unit === L.unit; }).pop();
+  if (!last || last.idx !== L.idx) return '';
+  const s = storyOf(L.book, L.unit); if (!s) return '';
+  const r = storyLit(s), open = r.n === r.all, read = storyRead(s);
+  if (!open) return '<section class="cs stcard locked"><span class="stbook" aria-hidden="true">' + ICO_BOOK + '</span><div><b>' + esc(L.unit) + '的小故事</b><small>把这个单元的星星全点亮，就能读（' + r.n + ' / ' + r.all + '）</small></div></section>';
+  return '<section class="cs stcard"><span class="stbook" aria-hidden="true">' + ICO_BOOK + '</span><div><b>小故事《' + esc(s.title) + '》</b><small>' + (read ? '读过 ' + S.stories[s.id].n + ' 次，再读一遍吧' : '新故事！读给米迪听') + '</small></div><button class="btn go" data-a="storyopen" data-id="' + esc(s.id) + '">' + (read ? '再读' : '去读') + '</button></section>';
+}
+const ICO_BOOK = '<svg viewBox="0 0 24 24"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z" fill="#FFF8E7" stroke="#151A4F" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="#151A4F" stroke-width="1.4"/><path d="M5.5 9h4M5.5 12h4M14.5 9h4M14.5 12h4" stroke="#E0A800" stroke-width="1.4" stroke-linecap="round"/></svg>';
+function openStory(id, from) {
+  const s = storyById(id); if (!s) return;
+  STY = { s: s, i: 0, done: s.lines.map(function () { return false; }), gold: s.lines.map(function () { return {}; }), tries: 0, from: from || 'map', listening: false };
+  clearTimers(); screen = 'story'; engineScene('session'); rocketMode('hide'); primeSpeech(); ac();
+  renderStory();
+  later(function () { speak('小故事，' + s.title + '。' + (asrOn() ? '一句一句读给米迪听吧！先读第一句。' : '一句一句读出来，读完一句点一下“读好了”。')); }, 400);
+}
+function storyLineHTML(k) {
+  const s = STY.s, line = s.lines[k], st = STY.done[k] ? 'done' : k === STY.i ? 'now' : 'todo';
+  let hi = 0;
+  const cells = Array.from(line).map(function (ch) {
+    if (!isHan(ch)) return '<span class="sp">' + esc(ch) + '</span>';
+    const idx = hi++, known = lv(ch) > 0, gold = STY.gold[k][idx];
+    return '<span class="sc' + (gold ? ' gold' : '') + (known ? '' : ' unk') + '"><small>' + (known ? '' : esc(storyPy(s, ch))) + '</small><b>' + esc(ch) + '</b></span>';
+  }).join('');
+  const mark = st === 'done' ? '<i class="stm ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'
+    : st === 'now' ? '<i class="stm now" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z" fill="#151A4F"/></svg></i>' : '<i class="stm" aria-hidden="true"></i>';
+  return '<button class="stl ' + st + '" data-a="stline" data-k="' + k + '" aria-label="第' + (k + 1) + '句：' + esc(line) + '">' + mark + '<span class="stx">' + cells + '</span></button>';
+}
+function renderStory(msg) {
+  const s = STY.s, asr = asrOn(), all = STY.done.every(Boolean);
+  const dots = STY.done.map(function (d, k) { return '<i class="' + (d ? 'ok' : k === STY.i ? 'now' : '') + '"></i>'; }).join('');
+  app.innerHTML = '<div class="s2 stry"><header class="s2top"><button class="homeb" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button>' +
+    '<div class="stt"><b>小故事 · ' + esc(s.title) + '</b><small>' + esc((BOOKS.filter(function (b) { return b.id === s.book; })[0] || {}).name || '') + ' · ' + esc(s.unit) + '</small></div><span class="stdots" aria-label="读了 ' + STY.done.filter(Boolean).length + ' 句，共 ' + s.lines.length + ' 句">' + dots + '</span></header>' +
+    '<main class="s2main"><div class="stpage">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
+    '<p class="stleg"><span><i class="g"></i>读对的字</span><span><i class="u"></i>没学过，看拼音</span></p><p class="asr" id="asrmsg">' + (msg || '') + '</p></main>' +
+    '<footer class="s2foot">' + storyBud(all ? '故事读完啦！' : STY.listening ? '米迪在听……' : '读这一句：<br><small>' + (asr ? '按麦克风读给我听' : '读完点“读好了”') + '</small>') +
+    '<div class="stbtns">' + (asr && STY.tries >= 1 ? '' : '<button class="stear" data-a="stsay" aria-label="听米迪读这一句">' + EAR_SVG + '</button>') +
+    (asr ? '<button class="stmic' + (STY.listening ? ' on' : '') + '" data-a="stmic" aria-label="读给米迪听"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5 11a7 7 0 0014 0M12 18v3.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>' : '') +
+    (!asr || STY.tries >= 1 ? '<button class="stok" data-a="stok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>读好了</span></button>' : '') + '</div></footer></div>';
+  const now = $('.stl.now'); if (now) now.scrollIntoView({ block: 'nearest' });
+}
+function storyBud(text) { return '<div class="buddy"><button class="bmidi" data-a="stsay" aria-label="听米迪读这一句">' + wearHat(mascotSVG('happy')) + '</button><p class="bbub" id="bbub">' + text + '</p></div>'; }
+function storyLineDone(k, gold) {
+  STY.done[k] = true; if (gold) STY.gold[k] = gold;
+  STY.tries = 0;
+  const nx = STY.done.indexOf(false);
+  if (nx < 0) return storyFinish();
+  STY.i = nx; renderStory();
+}
+/* 识别出的话和这一句比：每个字，听到了这个字或者同音字就算读对 */
+function storyMatch(line, texts) {
+  const cs = Array.from(line).filter(isHan), gold = {}, heard = [];
+  texts.forEach(function (t) { hanOnly(String(t || '')).forEach(function (h) { heard.push(h); }); });
+  const hset = {}, rset = {};
+  heard.forEach(function (h) { hset[h] = 1; if (CH[h]) readingsOf(h).forEach(function (r) { rset[r] = 1; }); });
+  let n = 0;
+  cs.forEach(function (c, i) { if (hset[c] || (CH[c] && readingsOf(c).some(function (r) { return rset[r]; }))) { gold[i] = true; n++; } });
+  return { ratio: cs.length ? n / cs.length : 0, gold: gold, heard: String(texts[0] || '') };
+}
+function storyMic() {
+  if (!STY || STY.listening) return;
+  const k = STY.i, line = STY.s.lines[k];
+  STY.listening = true; renderStory('米迪在听，读完停一下……');
+  asrStart(function (ev) {
+    if (!STY) return;
+    if (ev.state === 'listening' || ev.state === 'processing') return;
+    STY.listening = false;
+    if (ev.state === 'error') { STY.tries++; renderStory(asrErrText(ev.err)); return; }
+    const m = storyMatch(line, ev.texts || []);
+    if (m.ratio >= 0.6) {
+      sfx('ok'); speak(pick(VOICE_PRAISE));
+      STY.gold[k] = m.gold; STY.done[k] = true; renderStory('读得真好！');
+      later(function () { if (STY) storyLineDone(k, m.gold); }, 1100);
+    } else {
+      STY.tries++;
+      if (STY.tries >= 2) {   // 读了两次还没听清，不为难孩子：读对的字点亮，接着读下一句
+        STY.gold[k] = m.gold; renderStory('读得很认真！我们读下一句。');
+        speak('读得很认真！我们读下一句。');
+        later(function () { if (STY) storyLineDone(k, m.gold); }, 1400);
+      } else {
+        STY.gold[k] = m.gold; renderStory('米迪没听清，听米迪读一遍，再读一次吧。');
+        speak('米迪没听清。听我读一遍：' + line + '你再读一次吧。');
+      }
+    }
+  });
+}
+function storyFinish() {
+  const s = STY.s, first = !storyRead(s);
+  if (!S.stories) S.stories = {};
+  const r = S.stories[s.id] || (S.stories[s.id] = { d: today(), n: 0 });
+  r.n++; r.last = today();
+  const add = first ? 3 : 1; S.stars += add;
+  S.stat.stories = (S.stat.stories || 0) + 1;
+  const badges = checkBadges(); save();
+  engineScene('done'); fxConfetti(); sfx('win');
+  const say = '故事读完啦！' + (first ? '你自己读完了一个故事，真了不起！' : '又读了一遍，读得越来越好了！');
+  app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + '+' + add + '</p>' +
+    '<div class="stpage small">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
+    badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新奖章：' + esc(b.name) + '</div></div>'; }).join('') +
+    '<div class="row center"><button class="btn mint" data-a="storyopen" data-id="' + esc(s.id) + '">再读一遍</button></div></main>' +
+    '<footer class="s2foot">' + storyBud(first ? '你自己读完了<br>一个故事！' : '读得越来越好了！') +
+    '<button class="nextb homego" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
+  later(function () { speak(say); }, 400);
+}
+function storyHome() { asrStop(); const s = STY && STY.s, from = STY && STY.from; STY = null; if (from === 'home' || !s) showHome(); else showMap(s.book); }
+
 /* ========== 家长区 ========== */
 let gateAns = 0, pTab = 'week', charBook = null, charQ = '';
 const RAMP = ['#1757ac', '#2370cd', '#338ced', '#6aabf1', '#b6d5f8'];   // 星尘 → 星球（同一色相，由暗到亮）
@@ -8280,6 +8449,12 @@ const ACT = {
   rday: function (el) { S.settings.reviewDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   syncok: function () { S.syncAt = today(); save(); showParent(); toast('好的，两周后再问'); },
   syncgo: function () { S.syncAt = today(); save(); showParent('progress'); },
+  storyopen: function (el) { if (!maskEl.hidden) closeModal(); openStory(el.getAttribute('data-id'), screen === 'done' ? 'home' : 'map'); },
+  stline: function (el) { if (!STY) return; const k = +el.getAttribute('data-k'); if (!STY.done[k]) { STY.i = k; STY.tries = 0; renderStory(); } speak(STY.s.lines[k]); },
+  stsay: function () { if (STY && !STY.listening) speak(STY.s.lines[STY.i] || STY.s.title); },
+  stmic: function () { storyMic(); },
+  stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
+  sthome: function () { storyHome(); },
   fch: function (el) { findTap(el); }, cpredo: function () { const st = cur(); if (st && st.t === 'copy') { st.done = false; showCopyStep(st); } },
   npd: function (el) { S.settings.newPerDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
@@ -8357,6 +8532,7 @@ document.addEventListener('pointerdown', function () { ac(); }, { once: true });
 window.appBack = function () {
   if (!maskEl.hidden) { ACT.mclose(); return 'handled'; }
   if (session && screen === 'session') { ACT.quit(); return 'handled'; }
+  if (screen === 'story') { storyHome(); return 'handled'; }
   if (screen !== 'home' && screen !== 'welcome') { showHome(); return 'handled'; }
   return 'exit';
 };

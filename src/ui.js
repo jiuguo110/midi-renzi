@@ -1110,6 +1110,10 @@ function finish() {
   const conq = (session.conquered || []).slice(0, 4);
   const ach = [];
   if (rankUp) ach.push('<div class="achc gold">' + ICO.medal + '<div><b>恭喜晋升「' + esc(rankUp.name) + '」！</b><small>已经认识 ' + knownCount() + ' 个汉字啦</small></div></div>');
+  newUnits.forEach(function (u) {
+    const so = typeof storyOf === 'function' ? storyOf(u.ls[0].book, u.unit) : null;
+    if (so) ach.push('<div class="achc stry">' + ICO_BOOK + '<div><b>新故事：《' + esc(so.title) + '》</b><small>' + esc(u.unit) + '的字都认识了，自己读一读！</small></div><button class="btn go" data-a="storyopen" data-id="' + esc(so.id) + '">去读</button></div>');
+  });
   newUnits.forEach(function (u) { ach.push('<div class="achc unit">' + ICO.sky + '<div><b>' + esc(u.bookName + ' · ' + u.unit) + ' 通关！</b><small>这一整个单元的星星全都点亮啦</small></div></div>'); });
   if (!newUnits.length) newLessons.forEach(function (L) { ach.push('<div class="achc star">' + ICO.sky + '<div><b>点亮新星座：' + esc(L.bookName + ' · ' + L.name) + '</b><small>这一课的字全都认识啦</small></div></div>'); });
   if (conq.length) ach.push('<div class="achc mint">' + ICO.check + '<div><b>收服难字：' + conq.map(function (c) { return '「' + esc(c) + '」'; }).join('') + '</b><small>以前难住过你，今天一下就认出来啦！</small></div></div>');
@@ -1174,11 +1178,11 @@ function showMap(bid) {
     '<main class="m2list">' + lessonsOf(mapBook).map(function (L) {
       const open = lessonOpen(L), litN = L.chars.filter(function (c) { return lv(c) > 0; }).length;
       if (!open && litN) {   // 提前探险学过的课：显示学过的星星，没学的还是锁着
-        const h2 = '<section class="cs ahead"><div class="csh"><b>' + esc(L.name) + '</b><small>提前探险 · ' + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, false, n) + '</section>';
+        const h2 = '<section class="cs ahead"><div class="csh"><b>' + esc(L.name) + '</b><small>提前探险 · ' + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, false, n) + '</section>' + storyCardHTML(L);
         n += L.chars.length; return h2;
       }
       if (!open) return '<section class="cs locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="#3B44A0"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="#3B44A0" stroke-width="2.4"/></svg><div><b>' + esc(L.name) + '</b><small>火箭飞到这里，就能看见这片星空</small></div></section>';
-      const h = '<section class="cs' + (L.idx === S.progress ? ' cur' : '') + '"><div class="csh"><b>' + esc(L.name) + '</b><small>' + (L.idx === S.progress ? '正在学 · ' : '') + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, open, n) + '</section>';
+      const h = '<section class="cs' + (L.idx === S.progress ? ' cur' : '') + '"><div class="csh"><b>' + esc(L.name) + '</b><small>' + (L.idx === S.progress ? '正在学 · ' : '') + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, open, n) + '</section>' + storyCardHTML(L);
       n += L.chars.length; return h;
     }).join('') + '</main>' + '<footer class="m2leg">' + stageLegend() + '<p><span class="st l2 fading" style="--z:30px">字</span>一闪一闪变暗 = 快熄灭了，该复习啦</p></footer></div>';
   later(function () { speak(due ? '有 ' + due + ' 颗星星快熄灭了，去救救它们吧！' : '这是你的星空，点一颗星星听一听。'); }, 400);

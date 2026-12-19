@@ -894,7 +894,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .fsem small{color:#FFE2A6;font-weight:700;font-size:14px}.fph small{color:#BDEBFF;font-weight:700;font-size:14px}
 .frow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:rgba(35,42,110,.7);border:2px solid #3B44A0;border-radius:22px;padding:8px 12px}
 .fname{font-size:16px;font-weight:800;color:#C9CFF5;margin-right:4px;white-space:nowrap}.fname b{font:400 22px var(--kai);color:#4CC9F0}
-.fm{width:58px;height:58px;border-radius:14px;border:0;font:400 38px/1 var(--kai);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fm{width:66px;height:66px;border-radius:14px;border:0;font:400 38px/1 var(--kai);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .fm.got{background:#FFF8E7;color:#151A4F;box-shadow:0 4px 0 #C9B98E}
 .fm.cur{background:#FFD23F;color:#151A4F;box-shadow:0 0 0 4px rgba(255,210,63,.35),0 4px 0 #C99A00}
 .fm.new{background:#1E2566;color:rgba(201,207,245,.55);border:2px dashed #5A63B8}
@@ -905,7 +905,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
   .hasfam .bigchar{width:min(50vw,30vh,260px)}.hasfam .bigchar .bc{font-size:min(30vw,18vh,170px)}.hasfam .bigchar .bpy{font-size:26px}
   .hasfam .bigchar .spk{width:60px;height:60px;right:-12px;bottom:-12px}.hasfam .bigchar .spk svg{width:30px;height:30px}
   .hasfam .wcard{min-height:76px;padding:6px 14px}.hasfam .storyb{min-height:44px;padding:6px 16px}
-  .frow{flex-direction:column;gap:4px}.frow .fms{display:flex;gap:6px}.fm{width:44px;height:44px;font-size:30px}
+  .frow{flex-direction:column;gap:4px}.frow .fms{display:flex;gap:6px}.fm{width:50px;height:50px;font-size:32px}
 }
 @media (orientation:landscape) and (max-height:820px){
   .s2main.hasfam{display:grid;grid-template-columns:auto minmax(0,520px);column-gap:44px;row-gap:14px;align-content:center;justify-content:center;justify-items:center}
@@ -916,3 +916,41 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .fms{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 @media (max-width:520px) and (max-height:700px){.famw{display:none}}
 .ftag{margin:0 0 -6px;font-size:20px;font-weight:800;color:#C9CFF5}.ftag b{font:400 30px var(--kai);color:#4CC9F0;margin-right:2px}
+/* ---------- 小故事阅读 ---------- */
+.stcard{display:flex;align-items:center;gap:14px;padding:14px 18px!important;border:2px solid #FFD23F!important;background:rgba(255,210,63,.08)!important}
+.stcard.locked{border:2px dashed #5A63B8!important;background:transparent!important;opacity:.85}
+.stcard>div{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}
+.stcard b{font-size:19px}.stcard small{color:#C9CFF5;font-size:14px}
+.stbook svg{width:48px;height:48px;display:block}
+.stcard .btn{min-height:56px}
+.achc.stry{align-items:center}.achc.stry svg{width:44px;height:44px}.achc.stry .btn{margin-left:auto;min-height:52px}
+.stry .s2top{gap:14px}
+.stt{flex:1;display:flex;flex-direction:column;min-width:0}.stt b{font-size:clamp(20px,4.6vw,28px);font-weight:900}.stt small{color:#9AA3E0;font-size:14px}
+.stdots{display:flex;gap:6px;flex:none}.stdots i{width:14px;height:14px;border-radius:50%;background:#3B44A0}.stdots i.ok{background:#3DDC97}.stdots i.now{background:#FFD23F;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
+.stpage{width:100%;max-width:720px;background:#FFF8E7;color:#151A4F;border-radius:30px;padding:18px 16px;box-shadow:0 10px 0 #C9B98E;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.stl{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:16px;padding:6px 10px;text-align:left;color:inherit;cursor:pointer}
+.stl.now{background:#FFF1C2;box-shadow:0 0 0 4px #FFD23F}
+.stm{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.stm.ok{background:#3DDC97}.stm.now{background:#FFD23F}.stm svg{width:20px;height:20px}
+.stx{display:flex;flex-wrap:wrap;align-items:flex-end}
+.sc{display:inline-flex;flex-direction:column;align-items:center;min-width:1.15em;font-size:clamp(32px,7vw,52px)}
+.sc small{height:20px;line-height:20px;font-size:15px;font-weight:700;color:#5A63B8;white-space:nowrap}
+.sc b{font:400 1em/1.05 var(--kai)}
+.sc.unk b{color:#7F86B5}.sc.gold b{color:#E0A800}
+.sp{font:400 clamp(28px,6vw,46px)/1 var(--kai);padding-bottom:2px}
+.stl.done .sc:not(.gold):not(.unk) b{color:#151A4F}
+.stleg{display:flex;gap:18px;justify-content:center;margin:2px 0 0;color:#C9CFF5;font-size:14px;font-weight:700}
+.stleg span{display:flex;align-items:center;gap:6px}.stleg i{width:12px;height:12px;border-radius:50%}.stleg i.g{background:#E0A800}.stleg i.u{background:#7F86B5}
+.stbtns{display:flex;align-items:flex-end;gap:14px;pointer-events:auto}
+.stear{width:92px;height:92px;border-radius:50%;background:#FFD23F;border:5px solid #fff;box-shadow:0 7px 0 #C99A00;display:flex;align-items:center;justify-content:center}
+.stear svg{width:42px;height:42px}
+.stmic{width:128px;height:128px;border-radius:50%;background:#3DDC97;border:6px solid #fff;box-shadow:0 9px 0 #1E9E68;display:flex;align-items:center;justify-content:center}
+.stmic svg{width:60px;height:60px}.stmic.on{animation:pulse 1s ease-in-out infinite}
+.stok{width:112px;height:112px;border-radius:50%;background:#FF6B6B;border:6px solid #fff;box-shadow:0 9px 0 #B83E4E;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-weight:900;font-size:18px}.stok svg{width:46px;height:46px}
+.stpage.small .sc{font-size:clamp(24px,5vw,36px)}.stpage.small .sc small{height:16px;line-height:16px;font-size:12px}
+@media (max-width:520px){.stpage{padding:10px 8px;border-radius:22px}.stl{padding:4px 6px;gap:6px}.stm{width:22px;height:22px}.stear{width:76px;height:76px}.stmic{width:104px;height:104px}.stmic svg{width:48px;height:48px}.sc small{font-size:12px;height:16px;line-height:16px}.stok{width:96px;height:96px;font-size:15px}.stok svg{width:38px;height:38px}}
+@media (orientation:landscape) and (max-height:820px){.sc{font-size:min(5.6vh,48px)}.stpage{gap:2px;padding:12px 16px}}
+.stry .buddy .bbub{max-width:240px}
+@media (max-width:520px){.stry .buddy .bbub{max-width:130px;font-size:15px;padding:8px 10px}.stry .bmidi svg{width:70px}}
+@media (orientation:landscape) and (max-height:820px){.stry .stpage{max-width:900px}.stry .s2main{gap:10px}}
+.achc.stry .btn,.stcard .btn{white-space:nowrap;padding:0 22px}

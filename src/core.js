@@ -406,6 +406,9 @@ const BADGES = [
   { id: 'dict10', name: '小小书法家', desc: '完成 10 次听写', tier: 'silver', glyph: '书', test: function (x) { return x.dicts >= 10; } },
   { id: 'test1', name: '测验小勇士', desc: '完成一次小测验', tier: 'bronze', glyph: '测', test: function (x) { return x.tests >= 1; } },
   { id: 'test10', name: '闯关高手', desc: '完成 10 次小测验', tier: 'silver', glyph: '闯', test: function (x) { return x.tests >= 10; } },
+  { id: 'lvt1', name: '火箭测高', desc: '测一次“我认识多少字”', tier: 'bronze', glyph: '高', test: function (x) { return x.lvt >= 1; } },
+  { id: 'story1', name: '小读者', desc: '自己读完一个小故事', tier: 'bronze', glyph: '读', test: function (x) { return x.stories >= 1; } },
+  { id: 'story8', name: '故事大王', desc: '读完 8 个不同的小故事', tier: 'gold', glyph: '书', test: function (x) { return x.stories >= 8; } },
   { id: 'early', name: '早起的鸟儿', desc: '早上 8 点前完成任务', tier: 'silver', glyph: '早', test: function (x) { return x.early >= 1; } },
   { id: 'b1a', name: '一年级上册通关', desc: '一年级上册的字全部点亮', tier: 'gold', glyph: '一上', test: function () { return bookDone('1a'); } },
   { id: 'b1b', name: '一年级下册通关', desc: '一年级下册的字全部点亮', tier: 'gold', glyph: '一下', test: function () { return bookDone('1b'); } },
@@ -419,7 +422,7 @@ const BADGES = [
   { id: 'b5b', name: '五年级下册通关', desc: '五年级下册的字全部点亮', tier: 'gold', glyph: '五下', test: function () { return bookDone('5b'); } }
 ];
 function checkBadges() {
-  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0, dicts: S.stat.dicts || 0 };
+  const x = { sessions: S.stat.sessions, best: Math.max(S.stat.bestStreak, streakNow()), known: knownCount(), planets: planetCount(), combo: S.stat.bestCombo, perfect: S.stat.perfect, lessons: lessonsLit(), place: S.stat.place, early: S.stat.early, tests: S.stat.tests || 0, dicts: S.stat.dicts || 0, lvt: (S.levels || []).length, stories: Object.keys(S.stories || {}).length };
   const got = [];
   BADGES.forEach(function (b) { if (!S.badges[b.id] && b.test(x)) { S.badges[b.id] = today(); got.push(b); } });
   return got;

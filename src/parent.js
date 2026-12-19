@@ -480,6 +480,12 @@ const ACT = {
   rday: function (el) { S.settings.reviewDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   syncok: function () { S.syncAt = today(); save(); showParent(); toast('好的，两周后再问'); },
   syncgo: function () { S.syncAt = today(); save(); showParent('progress'); },
+  storyopen: function (el) { if (!maskEl.hidden) closeModal(); openStory(el.getAttribute('data-id'), screen === 'done' ? 'home' : 'map'); },
+  stline: function (el) { if (!STY) return; const k = +el.getAttribute('data-k'); if (!STY.done[k]) { STY.i = k; STY.tries = 0; renderStory(); } speak(STY.s.lines[k]); },
+  stsay: function () { if (STY && !STY.listening) speak(STY.s.lines[STY.i] || STY.s.title); },
+  stmic: function () { storyMic(); },
+  stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
+  sthome: function () { storyHome(); },
   fch: function (el) { findTap(el); }, cpredo: function () { const st = cur(); if (st && st.t === 'copy') { st.done = false; showCopyStep(st); } },
   npd: function (el) { S.settings.newPerDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },
@@ -557,6 +563,7 @@ document.addEventListener('pointerdown', function () { ac(); }, { once: true });
 window.appBack = function () {
   if (!maskEl.hidden) { ACT.mclose(); return 'handled'; }
   if (session && screen === 'session') { ACT.quit(); return 'handled'; }
+  if (screen === 'story') { storyHome(); return 'handled'; }
   if (screen !== 'home' && screen !== 'welcome') { showHome(); return 'handled'; }
   return 'exit';
 };
