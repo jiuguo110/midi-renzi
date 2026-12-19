@@ -225,6 +225,8 @@ function startDaily() {
   p.slip.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: fillWords(c).length ? 'fill' : audioOn() ? 'listen' : 'py', g: false, slip: true, hard: true }); });
   p.weak.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: pickType(c), g: false, weak: true }); });
   shuffle(p.nw).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'read', g: false, fin: true }); });
+  const sst = typeof sentFor === 'function' && S.settings.sent !== false ? sentFor(p.nw) : null;   // 读一读的最后：用今天的新字读一句话
+  if (sst) steps.push(sst);
   const dsteps = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw) : [];
   dsteps.forEach(function (s) { steps.push(s); });
   if (level() >= 4 && typeof loadStrokes === 'function') loadStrokes(function () { });
@@ -253,7 +255,9 @@ function showTestPick() {
     .concat(gradesAvail().map(function (g) { return ['g' + g, GRADE_NAMES[g] + '年级的字', '课本里抽 20 个' + (g === cg ? ' · 你现在学的' : g > cg ? ' · 挑战一下' : ''), true]; }));
   modal('<h3>小测验</h3><p class="muted">测一测，米迪看看你记住了多少！答错的字，米迪会让它早点再来找你。</p><div class="tkinds">' +
     opts.map(function (o) { return '<button class="tkind' + (o[0] === 'learned' || o[0] === 'level' ? ' wide' : '') + (o[0] === 'level' ? ' lvk' : '') + (o[0] === 'g' + cg ? ' cur' : '') + '" data-a="tstart" data-k="' + o[0] + '"' + (o[3] ? '' : ' disabled') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; }).join('') +
-    '</div><div class="row"><button class="btn ghost" data-a="mclose">下次再测</button></div>', true);
+    '</div><p class="tgames">' + '<button class="tkind gm" data-a="wgame"><b>词语小游戏</b><small>找朋友、连一连、排句子</small></button>' +
+    '<button class="tkind gm" data-a="pzgame"' + (typeof pzReady === 'function' && pzReady() ? '' : ' disabled') + '><b>拼字游戏</b><small>' + (typeof pzReady === 'function' && pzReady() ? '偏旁加声旁，拼成一个字' : '再多认识几个字就能玩') + '</small></button></p>' +
+    '<div class="row"><button class="btn ghost" data-a="mclose">下次再测</button></div>', true);
   later(function () { speak('小测验！选一个，米迪看看你记住了多少。'); }, 200);
 }
 /* ========== 识字量测试 ==========
@@ -354,7 +358,7 @@ function startPlace() {
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); showStep();
 }
 function cur() { return session && session.steps[session.i]; }
-function stationOf(st) { return st.k === 'learn' ? 0 : st.k === 'dict' ? 3 : (st.k === 'quiz' && st.t === 'read' && st.fin) ? 2 : 1; }
+function stationOf(st) { return st.k === 'learn' ? 0 : st.k === 'dict' ? 3 : st.k === 'sent' || (st.k === 'quiz' && st.t === 'read' && st.fin) ? 2 : 1; }
 function curStation() {
   if (!session || session.mode !== 'daily') return -1;
   const tot = session.five ? 5 : 4;
@@ -490,7 +494,9 @@ const MOUTH_ALIEN = function (open) {
 function showStep() {
   clearTimers();
   const st = cur(); if (!st) return finish();
+  session.shownAt = Date.now();
   if (st.k === 'dict') return showDictStep(st);
+  if (st.k === 'sent') { const sn0 = curStation(); if (sn0 >= 0) markDay(sn0); session.shownAt = Date.now(); return showSentStep(st); }
   const c = st.c, x = info(c), sn = curStation();
   if (sn >= 0) markDay(sn);
   let body = '', foot = '', bud = '';
@@ -662,6 +668,7 @@ function result(st, ok) {
   if (st.weak && !ok) grade(st.c, false);
   if (st.fin && learnNew(st.c)) { session.newDone.push(st.c); session.stars++; S.stars++; }
   if (session.mode === 'test' && !(st.c in session.tres)) session.tres[st.c] = ok;
+  if (typeof tiredNote === 'function') tiredNote(ok);
   if (!ok && !st.r) {
     const pos = Math.min(session.steps.length, session.i + 3);
     session.steps.splice(pos, 0, { k: 'quiz', c: st.c, t: audioOn() ? 'listen' : (info(st.c).emoji ? 'pic' : 'py'), g: false, r: true });
@@ -1003,7 +1010,7 @@ function judgeAnswer(ok) {
   } else { k.p = 1; sfx('click'); }
   save(); updHud(); later(next, ok ? 500 : 250);
 }
-function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && restGate(showStep)) return; if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
+function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && restGate(showStep)) return; if (session.i < session.steps.length && typeof tiredGate === 'function' && tiredGate()) return; if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
 function endLog() {
   const secs = Math.min(1800, Math.round((Date.now() - session.t0) / 1000));
   if (session.mode === 'level') { logAdd({ s: secs }); return; }   // 识字量测试考的多是没学过的字，不算进每天的答题记录

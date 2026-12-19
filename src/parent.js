@@ -92,6 +92,8 @@ function weekInfo() {
   if (wr.length) plan.push('写错的' + wr.map(function (c) { return '“' + c + '”'; }).join('') + '，第二天在写一写里再写，打陨石里也会辨一辨。');
   if (reviewDayName()) plan.push(reviewDayName() + '是复习日，不学新字，把不牢的字擦亮。');
   if (cur.studied && cur.studied < 4 && !cur.days[6].fut) plan.push('这周只学了 ' + cur.studied + ' 天。每天学 10 分钟，比隔几天学一次记得牢。');
+  const trN = cur.days.reduce(function (n, x) { return n + ((S.log[x.d] || {}).tr || 0); }, 0);
+  if (trN) plan.push('这周有 ' + trN + ' 次米迪看孩子连着答错，请孩子先休息了。如果常这样，可以在设置里少学几个新字。');
   if (!plan.length) plan.push('照常就好。');
   const accTip = acc == null ? '这周还没答题' : acc >= 80 ? '80% 以上，节奏合适' : acc >= 65 ? '有点吃力，答错的字会更快再出现' : '比较吃力，可以在设置里少学几个新字';
   return { t: t, ws: ws, we: addDays(ws, 6), cur: cur, prev: prev, hasPrev: prev.studied > 0, missed: missed, acc: acc, pacc: pacc, accTip: accTip, mins: mins, L: L, wl: wl, plan: plan };
@@ -330,6 +332,8 @@ function settingsHTML() {
     '<div class="setrow"><label>每次最多用<small class="muted">（只算孩子用的时间，家长区不算）</small></label>' + segBtns('usemax', [0, 15, 20, 30], useMax(), ['不限', '15 分钟', '20 分钟', '30 分钟']) + '</div>' +
     '<div class="setrow"><label>到点休息几分钟</label>' + segBtns('restmin', [5, 10, 15], restMin(), ['5 分钟', '10 分钟', '15 分钟']) + '</div>' +
     '<p class="small muted">' + (useMax() > 0 ? '用满 ' + useMax() + ' 分钟，米迪会等这一题做完，请孩子休息 ' + restMin() + ' 分钟，休息完接着做。放下平板超过 ' + restMin() + ' 分钟也算休息过。大人答一道乘法题可以提前结束休息。' + (S.useAcc ? '这一次已经用了 ' + Math.round(S.useAcc / 60) + ' 分钟。' : '') : '不限时间，只按上面的题量。') + '</p>' +
+    '<div class="setrow"><label>累了就停<small class="muted">（连着答错、乱点时，米迪请孩子先休息，做完的都保存）</small></label><div class="seg"><button class="' + (S.settings.tired !== false ? 'on' : '') + '" data-a="tiredo" data-v="1">开</button><button class="' + (S.settings.tired === false ? 'on' : '') + '" data-a="tiredo" data-v="0">关</button></div></div>' +
+    '<div class="setrow"><label>读一读带一句话<small class="muted">（用当天新字的短句，现在有一年级上下册）</small></label><div class="seg"><button class="' + (S.settings.sent !== false ? 'on' : '') + '" data-a="sento" data-v="1">开</button><button class="' + (S.settings.sent === false ? 'on' : '') + '" data-a="sento" data-v="0">关</button></div></div>' +
     '<div class="setrow"><label>复习日<small class="muted">（这一天不学新字，只复习、多写几个、把不牢的字擦亮）</small></label>' + segBtns('rday', [-1, 6, 0], st.reviewDay == null ? 0 : +st.reviewDay, ['关', '周六', '周日']) + '</div>' +
     '<div class="setrow"><label>读音</label>' + segBtns('aud', [1, 0], st.audio ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><label>读音速度</label>' + segBtns('rate', [.65, .8, 1], st.rate < .75 ? .65 : st.rate < .9 ? .8 : 1, ['慢', '适中', '正常']) + '</div>' +
@@ -495,9 +499,12 @@ const ACT = {
   edreset: function (el) { const c = el.getAttribute('data-c'); confirmBox('把“' + c + '”变回星尘，重新学？', '重新学', function () { delete S.cards[c]; save(); showParent(); }); },
   lvl: function (el) { const v = +el.getAttribute('data-v'); if (v < 0) delete S.settings.level; else S.settings.level = v; save(); showParent('set'); toast('难度：' + LEVELS[level()]); },
   dcap: function (el) { const v = +el.getAttribute('data-v'); if (v > 0) S.settings.dailyCap = v; else delete S.settings.dailyCap; save(); showParent('set'); },
+  tiredo: function (el) { S.settings.tired = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
+  sento: function (el) { S.settings.sent = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
   usemax: function (el) { S.settings.useMax = +el.getAttribute('data-v'); save(); showParent('set'); },
   restmin: function (el) { S.settings.restMin = +el.getAttribute('data-v'); save(); showParent('set'); },
   restgo: function () { endRest(); },
+  tiredgo: function () { if (session) { session.recent = []; showStep(); } }, tiredstop: function () { quitSession(); },
   restkey: function () { askGate(function () { endRest(); }, '提前结束休息，让孩子接着用'); },
   rday: function (el) { S.settings.reviewDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   syncok: function () { S.syncAt = today(); save(); showParent(); toast('好的，两周后再问'); },
@@ -508,6 +515,11 @@ const ACT = {
   stmic: function () { storyMic(); },
   stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
   sthome: function () { storyHome(); },
+  wgame: function () { startWordGame(); }, pzgame: function () { startPinGame(); }, wghome: wgHome,
+  wgtap: wgTap, wgl: wgLeft, wgr: wgRight, wgc: wgCard, wgsay: function () { if (WG && WG.levels) speak(wgSay(WG.levels[WG.lv] || {})); else if (WG && WG.items[WG.i]) speak('拼一拼：' + promptOf(WG.items[WG.i].c)); },
+  pza: function (el) { pzSet(el, 'a'); }, pzb: function (el) { pzSet(el, 'b'); }, pzsay: function () { if (WG && WG.items && WG.items[WG.i]) speak(promptOf(WG.items[WG.i].c)); },
+  sntsay: function () { const st = cur(); if (st && st.k === 'sent' && !st.listening) speak(st.line); }, sntmic: function () { sentMic(); },
+  sntok: function () { const st = cur(); if (st && st.k === 'sent' && !st.listening) { const g = {}; Array.from(st.line).filter(isHan).forEach(function (c, i) { g[i] = true; }); if (!asrOn()) st.gold = g; showSentStep(st, '读得真好！'); sentDone(st); } },
   poemopen: function (el) { if (!maskEl.hidden) closeModal(); openPoem(el.getAttribute('data-id'), 'map'); },
   poemall: function () { if (STY && STY.poem) speak(STY.s.title + '。' + STY.s.lines.join('')); },
   fch: function (el) { findTap(el); }, cpredo: function () { const st = cur(); if (st && st.t === 'copy') { st.done = false; showCopyStep(st); } },
