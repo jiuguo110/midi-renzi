@@ -82,6 +82,7 @@ function merge(o) {
   if (!b.id) b.id = kidId();
   if (!(b.color >= 0)) b.color = 0;
   if (!b.syncAt) b.syncAt = today();
+  if (!b.wcSince) b.wcSince = today();   // 2.5 起记录答错的字
   return b;
 }
 function load() {

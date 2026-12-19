@@ -44,12 +44,11 @@ function weekData(ws) {
     const d = addDays(ws, i), L = S.log[d] || {};
     r.days.push({ d: d, on: !!L.x, fut: d > t, today: d === t });
     if (L.x) r.studied++;
-    r.a += L.a || 0; r.ok += L.ok || 0; r.s += L.s || 0;
+    r.a += L.a || 0; r.ok += L.ok || 0; r.s += L.s || 0; r.nw += L.n || 0;   // 新字按每天学习记录算（设满级星球、摸底点亮的不算）
     const wc = L.wc || {};
     Object.keys(wc).forEach(function (c) { const e = wc[c], m = r.wc[c] || (r.wc[c] = [0, e[1], '']); m[0] += e[0]; m[1] = e[1]; if (e[2]) m[2] = e[2]; });
   }
   const we = addDays(ws, 6);
-  Object.keys(S.cards).forEach(function (c) { const s = S.cards[c].s; if (s && s >= ws && s <= we) r.nw++; });
   (S.dicts || []).forEach(function (x) { if (x.d >= ws && x.d <= we) { r.dn += x.n || 0; r.dok += x.ok || 0; } });
   return r;
 }
@@ -86,14 +85,14 @@ function weekHTML() {
   const mins = cur.studied ? Math.round(cur.s / cur.studied / 60) : 0;
   const L = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)];
   const tiles = '<div class="tiles wk-tiles">' +
-    '<div class="tile"><small>新认识的字</small><b class="y">' + cur.nw + '</b><span>' + (hasPrev ? trendTxt(cur.nw, prev.nw, ' 个') + '<br>' : '') + '学到“' + esc(L.name) + '”</span></div>' +
+    '<div class="tile"><small>新认识的字</small><b class="y">' + cur.nw + '</b><span>' + (hasPrev ? trendTxt(cur.nw, prev.nw, ' 个') + '<br>' : '') + '学到' + esc(L.bookName) + '“' + esc(L.name) + '”</span></div>' +
     '<div class="tile"><small>会写的字</small><b class="c">' + writeCount() + '</b><span>' + (cur.dn ? '这周听写 ' + cur.dn + ' 个，写对 ' + cur.dok + ' 个' : '这周还没听写') + '</span></div>' +
     '<div class="tile"><small>答题答对</small><b class="g">' + (acc == null ? '—' : acc + '%') + '</b><span>' + (acc == null ? '这周还没答题' : (pacc != null ? '上周 ' + pacc + '%<br>' : '') + (acc >= 80 ? '80% 以上，节奏合适' : acc >= 65 ? '有点吃力，答错的字会更快再出现' : '比较吃力，可以在设置里少学几个新字')) + '</span></div>' +
     '<div class="tile"><small>每天用时</small><b class="p">' + mins + '<em> 分钟</em></b><span>' + (cur.studied ? '学了的日子平均' : '这周还没学') + '</span></div></div>';
   const wl = Object.keys(cur.wc).sort(function (a, b) { return cur.wc[b][0] - cur.wc[a][0]; }).slice(0, 6);
   const wrong = '<div class="panel"><h4>这周反复出错的字</h4>' + (wl.length
     ? '<div class="wk-wrong">' + wl.map(function (c) { return '<button class="wk-w" data-a="say" data-c="' + esc(c) + '"><b>' + esc(c) + '</b><span>' + wrongWhy(cur.wc[c]) + '</span></button>'; }).join('') + '</div>'
-    : '<p class="muted small">' + (cur.a ? '这周没有答错的字，真棒。' : '这周还没有答题记录。') + '</p>') + '</div>';
+    : '<p class="muted small">' + (!cur.a ? '这周还没有答题记录。' : cur.days.some(function (x) { return S.wcSince && x.d < S.wcSince && S.log[x.d] && S.log[x.d].a; }) ? '从 ' + (+S.wcSince.slice(5, 7)) + ' 月 ' + (+S.wcSince.slice(8)) + ' 日起记录答错的字（更新到这个版本的那天），之后答错的字会列在这里。' : '这周没有答错的字，真棒。') + '</p>') + '</div>';
   // 下周米迪会怎么安排：只写 App 真的会做的事
   const plan = [];
   const see = wl.filter(function (c) { return cur.wc[c][1] === 'see' && cur.wc[c][2]; }), wr = wl.filter(function (c) { return cur.wc[c][1] === 'write'; });
