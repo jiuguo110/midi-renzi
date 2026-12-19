@@ -118,6 +118,7 @@ function homeSay() { const b = $('#hsay'); if (b) speak(b.getAttribute('data-say
 function showHome() {
   clearTimers(); session = null;
   if (!S.onboarded) return showWelcome();
+  if (restGate(showHome)) return;
   screen = 'home'; engineScene('home');
   const p = plan(), t = today(), done = S.lastDone === t, nq = newQueue().length;
   const dsteps = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw) : [];
@@ -1002,7 +1003,7 @@ function judgeAnswer(ok) {
   } else { k.p = 1; sfx('click'); }
   save(); updHud(); later(next, ok ? 500 : 250);
 }
-function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
+function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && restGate(showStep)) return; if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
 function endLog() {
   const secs = Math.min(1800, Math.round((Date.now() - session.t0) / 1000));
   if (session.mode === 'level') { logAdd({ s: secs }); return; }   // 识字量测试考的多是没学过的字，不算进每天的答题记录
@@ -1184,7 +1185,7 @@ function showMap(bid) {
   app.innerHTML = '<div class="m2"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">我的星空</h2><span class="s2stars">' + ICO.star + '<b>点亮 ' + lit + ' 颗</b></span></header>' +
     (due ? '<div class="rescue"><span class="fadedemo st l2 fading" aria-hidden="true">字</span><p><b>' + due + ' 颗星星快熄灭了！</b><br><small>复习一下，它们就会重新亮起来</small></p>' + (S.lastDone === today() ? '<button class="btn go" data-a="free">去救它们</button>' : '<button class="btn go" data-a="start">去救它们</button>') + '</div>' : '') +
     bookPickerHTML(mapBook, 'mapbook', 'm2tabs') +
-    '<main class="m2list">' + lessonsOf(mapBook).map(function (L) {
+    '<main class="m2list">' + (typeof poemShelfHTML === 'function' ? poemShelfHTML(mapBook) : '') + lessonsOf(mapBook).map(function (L) {
       const open = lessonOpen(L), litN = L.chars.filter(function (c) { return lv(c) > 0; }).length;
       if (!open && litN) {   // 提前探险学过的课：显示学过的星星，没学的还是锁着
         const h2 = '<section class="cs ahead"><div class="csh"><b>' + esc(L.name) + '</b><small>提前探险 · ' + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, false, n) + '</section>' + storyCardHTML(L);
