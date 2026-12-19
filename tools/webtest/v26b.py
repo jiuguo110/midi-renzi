@@ -20,8 +20,8 @@ with sync_playwright() as p:
     pg.fill('#w-name', '迪迪'); pg.click('[data-a=wgo]'); pg.wait_for_timeout(400)
     ev = lambda c: pg.evaluate('c=>__midi.run(c)', c)
     scroll = lambda: pg.evaluate('document.documentElement.scrollHeight-innerHeight')
-    # 孩子要点的按钮，最短的一边不小于 88（和原来走查用的标准一样；“再听一遍”是每道题都有的老按钮，不算在这里）
-    small = lambda: pg.evaluate("[...document.querySelectorAll('.s2main button,.s2foot button')].filter(b=>!b.disabled&&!b.closest('.modal')&&!b.matches('.homeb,.link,.btn.sm,.earb')).map(b=>{const r=b.getBoundingClientRect();return [(b.dataset.a||b.className)+(b.textContent||'').trim().slice(0,4),Math.round(Math.min(r.width,r.height))]}).filter(x=>x[1]&&x[1]<88)")
+    # 孩子要点的按钮，最短的一边不小于 88（和原来走查用的标准一样；“再听一遍”和点米迪是每道题都有的老按钮，不算在这里）
+    small = lambda: pg.evaluate("[...document.querySelectorAll('.s2main button,.s2foot button')].filter(b=>!b.disabled&&!b.closest('.modal')&&!b.matches('.homeb,.link,.btn.sm,.earb,.bmidi')).map(b=>{const r=b.getBoundingClientRect();return [(b.dataset.a||b.className)+(b.textContent||'').trim().slice(0,4),Math.round(Math.min(r.width,r.height))]}).filter(x=>x[1]&&x[1]<88)")
     def jump(k):   # 跳到某一种题（前面的题直接算过，不改进度）
         i = ev("session.steps.findIndex(s=>%s)" % k)
         if i < 0: return False
