@@ -32,11 +32,20 @@ function openStory(id, from) {
 function storyLineHTML(k) {
   const s = STY.s, line = s.lines[k], st = STY.done[k] ? 'done' : k === STY.i ? 'now' : 'todo';
   let hi = 0;
-  const cells = Array.from(line).map(function (ch) {
+  const chars = Array.from(line), cells0 = chars.map(function (ch) {
     if (!isHan(ch)) return '<span class="sp">' + esc(ch) + '</span>';
     const idx = hi++, known = lv(ch) > 0, gold = STY.gold[k][idx];
     return '<span class="sc' + (gold ? ' gold' : '') + (known ? '' : ' unk') + '"><small>' + (known ? '' : esc(storyPy(s, ch))) + '</small><b>' + esc(ch) + '</b></span>';
-  }).join('');
+  });
+  // 标点不单独换行：和前一个字（后引号还带上后面的标点）放在一起；前引号和后一个字放在一起
+  const groups = [];
+  chars.forEach(function (ch, i) {
+    const opener = /[“‘（《]/.test(ch), prevOpen = i > 0 && /[“‘（《]/.test(chars[i - 1]);
+    if (!isHan(ch) && !opener && groups.length) groups[groups.length - 1] += cells0[i];
+    else if (prevOpen && groups.length) groups[groups.length - 1] += cells0[i];
+    else groups.push(cells0[i]);
+  });
+  const cells = groups.map(function (g) { return '<span class="sg">' + g + '</span>'; }).join('');
   const mark = st === 'done' ? '<i class="stm ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'
     : st === 'now' ? '<i class="stm now" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z" fill="#151A4F"/></svg></i>' : '<i class="stm" aria-hidden="true"></i>';
   return '<button class="stl ' + st + '" data-a="stline" data-k="' + k + '" aria-label="第' + (k + 1) + '句：' + esc(line) + '">' + mark + '<span class="stx">' + cells + '</span></button>';

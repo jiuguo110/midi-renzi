@@ -76,10 +76,12 @@ function levelChartHTML() {
 function weekHTML() {
   const t = today(), ws = weekStartOf(t), cur = weekData(ws), prev = weekData(addDays(ws, -7));
   const hasPrev = prev.studied > 0;
-  const missed = cur.days.filter(function (x) { return !x.on && !x.fut && !x.today; }).map(function (x) { return '周' + '一二三四五六日'.charAt(cur.days.indexOf(x)); });
+  const first = Object.keys(S.log || {}).sort()[0] || today();   // 第一次用之前的日子不算“没学”
+  cur.days.forEach(function (x) { if (x.d < first) x.pre = true; });
+  const missed = cur.days.filter(function (x) { return !x.on && !x.fut && !x.today && !x.pre; }).map(function (x) { return '周' + '一二三四五六日'.charAt(cur.days.indexOf(x)); });
   const head = '<div class="panel wk-head"><div><small class="muted">' + (+ws.slice(5, 7)) + '月' + (+ws.slice(8)) + '日 – ' + (+addDays(ws, 6).slice(5, 7)) + '月' + (+addDays(ws, 6).slice(8)) + '日</small>' +
     '<b>这周学了 ' + cur.studied + ' 天</b><span class="muted small">' + (missed.length ? missed.join('、') + '没学' : (cur.studied ? '到今天为止每天都学了' : '这周还没开始')) + '</span></div>' +
-    '<div class="wk-dots">' + cur.days.map(function (x, i) { return '<span class="' + (x.on ? 'on' : x.fut ? 'fut' : x.today ? 'td' : 'off') + '"><i></i>' + '一二三四五六日'.charAt(i) + '</span>'; }).join('') + '</div></div>';
+    '<div class="wk-dots">' + cur.days.map(function (x, i) { return '<span class="' + (x.on ? 'on' : x.fut || x.pre ? 'fut' : x.today ? 'td' : 'off') + '"><i></i>' + '一二三四五六日'.charAt(i) + '</span>'; }).join('') + '</div></div>';
   const acc = cur.a ? Math.round(cur.ok / cur.a * 100) : null, pacc = prev.a ? Math.round(prev.ok / prev.a * 100) : null;
   const mins = cur.studied ? Math.round(cur.s / cur.studied / 60) : 0;
   const L = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)];

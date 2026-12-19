@@ -964,6 +964,9 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .achc.stry .btn,.stcard .btn{white-space:nowrap;padding:0 22px}
 @media (orientation:landscape) and (max-height:820px){.lvsvg{width:auto;height:min(60vh,520px)}.lvcard b{font-size:min(13vh,96px)}}
 @media (max-width:520px) and (max-height:700px){.sc{font-size:28px}.sp{font-size:26px}.stpage{gap:0;padding:8px 6px}.stl{padding:2px 6px}.stear{width:64px;height:64px}.stmic{width:88px;height:88px}.stok{width:84px;height:84px}.lvsvg{width:auto;height:44vh}.lvres{gap:8px}.lvcard b{font-size:56px}.lvnote{padding:10px 14px}}
+.sg{display:inline-flex;align-items:flex-end;white-space:nowrap}
+.stry .s2foot .buddy{flex:1 1 0;min-width:0}.stry .stbtns{flex:none;margin-right:6px}
+.stry .s2foot .bbub{min-width:0}
 
 </style>
 </head>
@@ -6536,6 +6539,7 @@ function famOf(c) {
   }
   const phPy = info(ph).py || (F.p[c] ? '' : info(c).py), fin = phPy ? pyFinal(phPy) : '';
   const alike = fin ? all.filter(function (x) { return pyFinal(info(x).py) === fin; }).length >= Math.ceil(all.length * .6) : false;
+  if (!alike) return null;   // 只显示读音真的像的字族（如 青 清 晴 请），“天 蚕 吞”这种只是长得像的不显示
   const sem = pc ? pc[0] : '';
   return { ph: ph, sem: sem, mean: sem && F.m ? (F.m[sem] || '') : '', all: all, alike: alike };
 }
@@ -7882,11 +7886,20 @@ function openStory(id, from) {
 function storyLineHTML(k) {
   const s = STY.s, line = s.lines[k], st = STY.done[k] ? 'done' : k === STY.i ? 'now' : 'todo';
   let hi = 0;
-  const cells = Array.from(line).map(function (ch) {
+  const chars = Array.from(line), cells0 = chars.map(function (ch) {
     if (!isHan(ch)) return '<span class="sp">' + esc(ch) + '</span>';
     const idx = hi++, known = lv(ch) > 0, gold = STY.gold[k][idx];
     return '<span class="sc' + (gold ? ' gold' : '') + (known ? '' : ' unk') + '"><small>' + (known ? '' : esc(storyPy(s, ch))) + '</small><b>' + esc(ch) + '</b></span>';
-  }).join('');
+  });
+  // 标点不单独换行：和前一个字（后引号还带上后面的标点）放在一起；前引号和后一个字放在一起
+  const groups = [];
+  chars.forEach(function (ch, i) {
+    const opener = /[“‘（《]/.test(ch), prevOpen = i > 0 && /[“‘（《]/.test(chars[i - 1]);
+    if (!isHan(ch) && !opener && groups.length) groups[groups.length - 1] += cells0[i];
+    else if (prevOpen && groups.length) groups[groups.length - 1] += cells0[i];
+    else groups.push(cells0[i]);
+  });
+  const cells = groups.map(function (g) { return '<span class="sg">' + g + '</span>'; }).join('');
   const mark = st === 'done' ? '<i class="stm ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'
     : st === 'now' ? '<i class="stm now" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z" fill="#151A4F"/></svg></i>' : '<i class="stm" aria-hidden="true"></i>';
   return '<button class="stl ' + st + '" data-a="stline" data-k="' + k + '" aria-label="第' + (k + 1) + '句：' + esc(line) + '">' + mark + '<span class="stx">' + cells + '</span></button>';
@@ -8047,10 +8060,12 @@ function levelChartHTML() {
 function weekHTML() {
   const t = today(), ws = weekStartOf(t), cur = weekData(ws), prev = weekData(addDays(ws, -7));
   const hasPrev = prev.studied > 0;
-  const missed = cur.days.filter(function (x) { return !x.on && !x.fut && !x.today; }).map(function (x) { return '周' + '一二三四五六日'.charAt(cur.days.indexOf(x)); });
+  const first = Object.keys(S.log || {}).sort()[0] || today();   // 第一次用之前的日子不算“没学”
+  cur.days.forEach(function (x) { if (x.d < first) x.pre = true; });
+  const missed = cur.days.filter(function (x) { return !x.on && !x.fut && !x.today && !x.pre; }).map(function (x) { return '周' + '一二三四五六日'.charAt(cur.days.indexOf(x)); });
   const head = '<div class="panel wk-head"><div><small class="muted">' + (+ws.slice(5, 7)) + '月' + (+ws.slice(8)) + '日 – ' + (+addDays(ws, 6).slice(5, 7)) + '月' + (+addDays(ws, 6).slice(8)) + '日</small>' +
     '<b>这周学了 ' + cur.studied + ' 天</b><span class="muted small">' + (missed.length ? missed.join('、') + '没学' : (cur.studied ? '到今天为止每天都学了' : '这周还没开始')) + '</span></div>' +
-    '<div class="wk-dots">' + cur.days.map(function (x, i) { return '<span class="' + (x.on ? 'on' : x.fut ? 'fut' : x.today ? 'td' : 'off') + '"><i></i>' + '一二三四五六日'.charAt(i) + '</span>'; }).join('') + '</div></div>';
+    '<div class="wk-dots">' + cur.days.map(function (x, i) { return '<span class="' + (x.on ? 'on' : x.fut || x.pre ? 'fut' : x.today ? 'td' : 'off') + '"><i></i>' + '一二三四五六日'.charAt(i) + '</span>'; }).join('') + '</div></div>';
   const acc = cur.a ? Math.round(cur.ok / cur.a * 100) : null, pacc = prev.a ? Math.round(prev.ok / prev.a * 100) : null;
   const mins = cur.studied ? Math.round(cur.s / cur.studied / 60) : 0;
   const L = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)];

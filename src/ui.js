@@ -455,6 +455,7 @@ function famOf(c) {
   }
   const phPy = info(ph).py || (F.p[c] ? '' : info(c).py), fin = phPy ? pyFinal(phPy) : '';
   const alike = fin ? all.filter(function (x) { return pyFinal(info(x).py) === fin; }).length >= Math.ceil(all.length * .6) : false;
+  if (!alike) return null;   // 只显示读音真的像的字族（如 青 清 晴 请），“天 蚕 吞”这种只是长得像的不显示
   const sem = pc ? pc[0] : '';
   return { ph: ph, sem: sem, mean: sem && F.m ? (F.m[sem] || '') : '', all: all, alike: alike };
 }

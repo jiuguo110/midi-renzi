@@ -956,3 +956,6 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .achc.stry .btn,.stcard .btn{white-space:nowrap;padding:0 22px}
 @media (orientation:landscape) and (max-height:820px){.lvsvg{width:auto;height:min(60vh,520px)}.lvcard b{font-size:min(13vh,96px)}}
 @media (max-width:520px) and (max-height:700px){.sc{font-size:28px}.sp{font-size:26px}.stpage{gap:0;padding:8px 6px}.stl{padding:2px 6px}.stear{width:64px;height:64px}.stmic{width:88px;height:88px}.stok{width:84px;height:84px}.lvsvg{width:auto;height:44vh}.lvres{gap:8px}.lvcard b{font-size:56px}.lvnote{padding:10px 14px}}
+.sg{display:inline-flex;align-items:flex-end;white-space:nowrap}
+.stry .s2foot .buddy{flex:1 1 0;min-width:0}.stry .stbtns{flex:none;margin-right:6px}
+.stry .s2foot .bbub{min-width:0}
