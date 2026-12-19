@@ -19,7 +19,12 @@ module.exports = async function (t) {
       await shot('词语游戏_' + kind, kind === 'anti');
       await ev('quitSession()'); await sleep(500);
     }
-    await ev("todayGame=()=>'pin'"); await ev('startDaily()'); await sleep(4500);
+    await ev("todayGame=()=>'pin'");
+    for (let t = 0; t < 6; t++) {   // 要复习的字是随机挑的，碰巧没有能拼的就再开一次
+      await ev('startDaily()'); await sleep(4500);
+      if (await ev("session.steps.some(s=>s.k==='quiz'&&s.t==='pz')")) break;
+      await ev('quitSession()'); await sleep(500);
+    }
     check(await jump("s.k==='quiz'&&s.t==='pz'"), '拼字题');
     await shot('拼字', true);
     const sem = await ev('cur().pz.sem'), ph = await ev('cur().pz.ph');
