@@ -1044,7 +1044,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .pbtn2{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:88px;min-width:150px;padding:10px 18px;border-radius:18px;border:2px solid rgba(170,179,224,.35);background:rgba(255,255,255,.08);color:#fff;text-align:left}
 .pbtn2 b{font:400 26px/1.2 var(--kai)}.pbtn2 small{font-size:13px;color:#9AA3E0}
 .pbtn2.read{border-color:rgba(61,220,151,.6)}.pbtn2.read b::after{content:" ✓";color:#3DDC97;font-family:system-ui,sans-serif;font-size:18px}
-.stpage.poem .stl{justify-content:center}.stpage.poem .stx{justify-content:center}
+.stpage.poem .stl{justify-content:center}.stpage.poem .sc{min-width:1.5em}.stpage.poem .stx{justify-content:center}
 /* 2.6：读一读的短句 */
 .sentw{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
 .sentp{max-width:860px}.sentp .stl{justify-content:center;cursor:default}.sentp .stx{justify-content:center}
@@ -8261,6 +8261,7 @@ function mmss(t) { return Math.floor(t / 60) + ':' + pad(t % 60); }
 function showRest(cont) {
   if (REST.on) return;
   REST.on = true; REST.cont = cont || null; REST.warned = false;
+  const tt = $('#toast'); if (tt) tt.classList.remove('on');
   clearTimers();
   if (!S.restUntil || Date.now() >= S.restUntil) S.restUntil = Date.now() + restMin() * 60000;
   S.useAcc = 0; save();

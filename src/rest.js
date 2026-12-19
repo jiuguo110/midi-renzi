@@ -36,6 +36,7 @@ function mmss(t) { return Math.floor(t / 60) + ':' + pad(t % 60); }
 function showRest(cont) {
   if (REST.on) return;
   REST.on = true; REST.cont = cont || null; REST.warned = false;
+  const tt = $('#toast'); if (tt) tt.classList.remove('on');
   clearTimers();
   if (!S.restUntil || Date.now() >= S.restUntil) S.restUntil = Date.now() + restMin() * 60000;
   S.useAcc = 0; save();
