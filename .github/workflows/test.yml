@@ -34,7 +34,9 @@ jobs:
           python3 tools/build_html.py
           git diff --stat --exit-code -- dist src/poems.js || echo "::warning::dist 或 poems.js 没有重新生成，请本地跑 build_html.py 后提交"
       - name: 老版本存档（升级测试用）
-        run: git show v1.4:dist/米迪认字.html > tools/webtest/old14.html || echo "没有 v1.4 标签，跳过"
+        run: |
+          git show v1.4:dist/米迪认字.html > tools/webtest/old14.html || echo "没有 v1.4 标签，跳过"
+          git show v2.5.0:dist/米迪认字.html > tools/webtest/old25.html || git show origin/main:dist/米迪认字.html > tools/webtest/old25.html || echo "没有 2.5.0，跳过"
       - name: 跑全部网页走查
         run: python3 tools/webtest/run_all.py web-out
       - uses: actions/upload-artifact@v4
@@ -64,6 +66,15 @@ jobs:
           export BT="$ANDROID_HOME/build-tools/35.0.0" ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
           MIDI_DEBUG=1 bash build.sh
           mv 米迪认字.apk midi-debug.apk
+      - name: 安装包大小（和 main 比）
+        run: |
+          export BT="$ANDROID_HOME/build-tools/35.0.0" ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          bash build.sh >/dev/null && cp 米迪认字.apk /tmp/new.apk
+          git fetch -q --depth=1 origin main && git worktree add -q /tmp/mainwt FETCH_HEAD && (cd /tmp/mainwt && bash build.sh >/dev/null) && cp /tmp/mainwt/米迪认字.apk /tmp/old.apk || true
+          mkdir -p emu-out
+          MIN=$("$BT/aapt2" dump badging /tmp/new.apk | grep -o "sdkVersion:'[0-9]*'" | grep -o "[0-9]*")
+          python3 -c "import os,json,sys;g=lambda f:os.path.getsize(f) if os.path.exists(f) else 0;json.dump({'new':g('/tmp/new.apk'),'old':g('/tmp/old.apk'),'minSdk':sys.argv[1]},open('emu-out/apksize.json','w'))" "$MIN"
+          cat emu-out/apksize.json
       - uses: actions/setup-node@v4
         with:
           node-version: '20'

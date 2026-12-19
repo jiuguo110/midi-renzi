@@ -8491,8 +8491,9 @@ const KAI = '"KaiTi","STKaiti","Kaiti SC","楷体","AR PL UKai CN","Noto Serif C
 function saveImg(url, name) {
   if (!url) return 'fail';
   if (window.AndroidStore && AndroidStore.saveImage) {
-    let ok = false; try { ok = AndroidStore.saveImage(url.split(',')[1], name) === 'ok'; } catch (e) { }
-    return ok ? 'ok' : 'fail';
+    let r = ''; try { r = AndroidStore.saveImage(url.split(',')[1], name); } catch (e) { }
+    if (r === 'ok') return 'ok';
+    return window.AndroidStore.hasFileBackup && !AndroidStore.hasFileBackup() ? 'old' : 'fail';   // 安卓 10 以下存不了相册
   }
   if (window.AndroidStore) return 'old';
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -8507,7 +8508,7 @@ function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x 
 function wrongWhyTxt(e) { return ({ see: e[2] ? '和“' + e[2] + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词用错了字', write: '听写写错了', shape: '笔画数错了' }[e[1]] || '认错了') + ' ' + e[0] + ' 次'; }
 function drawWeekImg() {
   const w = weekInfo(), cur = w.cur, W0 = 1080, P = 60, CW = W0 - P * 2;
-  const cv = document.createElement('canvas'); cv.width = W0; cv.height = 2400;
+  const cv = document.createElement('canvas'); cv.width = W0; cv.height = 4000;
   let g = cv.getContext('2d');
   // 先用一块大画布画，最后按实际高度裁出来
   g.fillStyle = '#F4F6FF'; g.fillRect(0, 0, W0, cv.height);
@@ -8607,6 +8608,7 @@ function weekSave() {
   const r = saveImg(weekURL, '米迪认字周报-' + kidName(S) + '-' + today() + '.png');
   if (r === 'ok') { toast('保存好了：相册 → 米迪认字'); closeModal(); }
   else if (r === 'fail') toast('没保存成功，请截图');
+  else if (r === 'old') toast('这台平板的系统太老，存不了相册，请截图');
   else closeModal();
 }
 
@@ -8708,6 +8710,7 @@ function sheetSave() {
   sheetURLs.forEach(function (u, i) { last = saveImg(u, '米迪认字练字纸-' + kidName(S) + '-' + today() + (sheetURLs.length > 1 ? '-' + (i + 1) : '') + '.png'); if (last === 'ok') ok++; });
   if (last === 'ok' || ok) { toast('保存好了 ' + ok + ' 张：相册 → 米迪认字'); closeModal(); }
   else if (last === 'fail') toast('没保存成功，请截图');
+  else if (last === 'old') toast('这台平板的系统太老，存不了相册，请截图');
   else closeModal();
 }
 

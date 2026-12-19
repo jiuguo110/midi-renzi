@@ -1,6 +1,6 @@
 # 网页自动走查（Playwright）：2.6 新功能——周报存成图片、练字纸、使用时长和休息提醒、古诗和儿歌跟读
 # 用法：python3 v26.py 800 1280 P   （也跑 1280 800 L、390 844 M）
-import sys, os, pathlib
+import sys, os, pathlib, base64
 from playwright.sync_api import sync_playwright
 path = pathlib.Path(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'dist', '米迪认字.html').resolve().as_uri()
 W, H, N = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
@@ -32,6 +32,7 @@ with sync_playwright() as p:
     pg.click('[data-a=weekimg]'); pg.wait_for_timeout(800); pg.screenshot(path=f'N_{N}_weekimg.png')
     src = pg.evaluate("(document.querySelector('.weekimg')||{}).src||''")
     check(src.startswith('data:image/png'), '画出了周报图片')
+    if src.startswith('data:image/png'): open(f'N_{N}_weekimg_raw.png', 'wb').write(base64.b64decode(src.split(',')[1]))
     sz = pg.evaluate("(()=>{const i=document.querySelector('.weekimg');return i?[i.naturalWidth,i.naturalHeight]:[0,0]})()")
     check(sz[0] == 1080 and 1200 < sz[1] < 2400, '图片大小合适：%s' % sz)
     pg.click('[data-a=weeksave]'); pg.wait_for_timeout(300)
@@ -49,6 +50,8 @@ with sync_playwright() as p:
     check(n == 1, '错字本做出 1 张练字纸')
     sz = pg.evaluate("(()=>{const i=document.querySelector('.sheetprev img');return i?[i.naturalWidth,i.naturalHeight]:[0,0]})()")
     check(sz == [1654, 2339], 'A4 大小：%s' % sz)
+    s0 = pg.evaluate("(document.querySelector('.sheetprev img')||{}).src||''")
+    if s0.startswith('data:image/png'): open(f'N_{N}_sheet_raw.png', 'wb').write(base64.b64decode(s0.split(',')[1]))
     pg.click('[data-a=sheetsave]'); pg.wait_for_timeout(300)
     imgs = pg.evaluate('window.__imgs')
     check(len(imgs) == 2 and '练字纸' in imgs[1][0], '练字纸存进相册')
