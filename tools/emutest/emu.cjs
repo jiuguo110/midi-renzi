@@ -20,7 +20,10 @@ async function rotate(o) {
     const land = await page.evaluate(() => innerWidth > innerHeight);
     rotMap = land ? { L: 0, P: 1 } : { L: 1, P: 0 };
   }
-  await shell('settings put system user_rotation ' + rotMap[o]); await sleep(1800);
+  await shell('settings put system user_rotation ' + rotMap[o]);
+  // 等 App 真的转过来、重新排好版再截图
+  for (let i = 0; i < 20; i++) { await sleep(400); if (await page.evaluate(() => innerWidth > innerHeight) === (o === 'L')) break; }
+  await sleep(1200);
 }
 let shotN = 0;
 async function shot(name, both) {
