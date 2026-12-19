@@ -39,7 +39,15 @@ async function step(name, fn) {
   T = { name, ok: true, secs: 0, checks: [], problems: [], log: '', shots: [] }; tests.push(T);
   const t0 = Date.now(), n0 = logs.length;
   console.log('== ' + name);
-  try { await fn(); } catch (e) {
+  try {
+    try { await fn(); } catch (e) {
+      if (!/has been closed/.test(String(e && e.message))) throw e;
+      T.log += '网页连接断了（' + String(e.message).split('\n')[0] + '），重新连上再做一次\n';
+      logs.push('note 网页连接断了，重新连接');
+      await sleep(3000); await attach(60000); T.checks = [];
+      await fn();
+    }
+  } catch (e) {
     T.problems.push('出错：' + String(e && e.message || e).split('\n')[0]);
     T.log += String(e && e.stack || e) + '\n';
     try { const f = String(++shotN).padStart(2, '0') + '_出错时.png'; await device.screenshot({ path: path.join(OUT, f) }); T.shots.push(f); } catch (e2) { }
@@ -50,6 +58,13 @@ async function step(name, fn) {
   T.ok = !T.problems.length && T.checks.every((c) => c.ok);
   T.secs = Math.round((Date.now() - t0) / 1000);
   console.log(T.ok ? 'PASS' : 'FAIL', name, T.problems.join(' | '));
+}
+/* 连上 App 里的网页。模拟器刚开机时 App 偶尔会把网页重建一次，原来的连接就断了，这时重新连一次 */
+async function attach(ms) {
+  const wv = await device.webView({ pkg: PKG }, { timeout: ms || 60000 });
+  page = await wv.page();
+  page.on('console', (m) => logs.push((m.type() === 'error' ? 'error ' : m.type() + ' ') + m.text()));
+  page.on('pageerror', (e) => logs.push('pageerror ' + e.message));
 }
 async function waitSel(sel, ms) { await page.waitForSelector(sel, { timeout: ms || 15000 }); }
 async function click(sel) { await page.click(sel, { force: true, timeout: 10000 }); await sleep(350); }
@@ -91,10 +106,7 @@ async function playDaily() {
   await shell('am force-stop ' + PKG); await shell('pm clear ' + PKG);
   await shell('pm grant ' + PKG + ' android.permission.RECORD_AUDIO');
   await shell('am start -W -n ' + PKG + '/.MainActivity');
-  const wv = await device.webView({ pkg: PKG }, { timeout: 90000 });
-  page = await wv.page();
-  page.on('console', (m) => logs.push((m.type() === 'error' ? 'error ' : m.type() + ' ') + m.text()));
-  page.on('pageerror', (e) => logs.push('pageerror ' + e.message));
+  await attach(90000);
   const info = { model: (await shell('getprop ro.product.model')).trim(), sdk: (await shell('getprop ro.build.version.sdk')).trim(), size: (await shell('wm size')).trim().replace('Physical size: ', '') };
   console.log('设备', info);
 
@@ -181,18 +193,14 @@ async function playDaily() {
     await ev("showMap('1a')"); await sleep(600); await click('.pshelf [data-a=poemopen][data-id=p1]'); await sleep(900);
     await click('[data-a=stok]'); await sleep(900);
     await shell('am force-stop ' + PKG); await shell('am start -W -n ' + PKG + '/.MainActivity');
-    const wv3 = await device.webView({ pkg: PKG }, { timeout: 60000 }); page = await wv3.page();
-    page.on('console', (m) => logs.push((m.type() === 'error' ? 'error ' : m.type() + ' ') + m.text()));
-    page.on('pageerror', (e) => logs.push('pageerror ' + e.message));
+    await attach(60000);
     await waitSel('.h2', 30000);
     check(await ev("screen==='home'"), '读到一半关掉，再打开回到首页，不卡住');
     await shot('中断后重开');
   });
   await step('退出再打开，进度还在', async () => {
     await shell('am force-stop ' + PKG); await shell('am start -W -n ' + PKG + '/.MainActivity');
-    const wv2 = await device.webView({ pkg: PKG }, { timeout: 60000 }); page = await wv2.page();
-    page.on('console', (m) => logs.push((m.type() === 'error' ? 'error ' : m.type() + ' ') + m.text()));
-    page.on('pageerror', (e) => logs.push('pageerror ' + e.message));
+    await attach(60000);
     await waitSel('.h2', 30000);
     check(await ev("S.name==='测试'&&S.lastDone===today()&&!!(S.poems&&S.poems.p0)"), '名字、打卡、读过的诗都还在');
     await shot('重新打开');

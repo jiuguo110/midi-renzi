@@ -38,7 +38,8 @@ mark = lambda ok: '✓' if ok else '✗'
 dev = (emu or {}).get('device') or {}
 apk = json.load(open(os.path.join(a.emu, 'apksize.json'))) if a.emu and os.path.exists(os.path.join(a.emu, 'apksize.json')) else None
 MB = lambda n: '%.1f MB' % (n / 1048576)
-apktxt = ('安装包 %s（main 上是 %s，%s%s），最低安卓 API %s（安卓 5.0）' % (MB(apk['new']), MB(apk['old']), '多了' if apk['new'] >= apk['old'] else '少了', MB(abs(apk['new'] - apk['old'])), apk.get('minSdk', '?'))) if apk and apk.get('old') else (('安装包 %s' % MB(apk['new'])) if apk else '')
+SZ = lambda b: ('%.1f MB' % (b / 1048576)) if b >= 104858 else ('%d KB' % round(b / 1024))
+apktxt = ('安装包 %s（main 上是 %s，%s%s），最低安卓 API %s（安卓 5.0）' % (MB(apk['new']), MB(apk['old']), '多了 ' if apk['new'] >= apk['old'] else '少了 ', SZ(abs(apk['new'] - apk['old'])), apk.get('minSdk', '?'))) if apk and apk.get('old') else (('安装包 %s' % MB(apk['new'])) if apk else '')
 devtxt = ('%s，%s，安卓 API %s' % (dev.get('model', ''), dev.get('size', ''), dev.get('sdk', ''))) if dev else ''
 # ---------- 截图缩小 ----------
 for t in (emu or {}).get('tests', []): t['img'] = [small(emud, f, 720) for f in t['shots']]
@@ -116,4 +117,5 @@ if emu:
 cm += ['', '完整报告（全部步骤、截图和日志）：' + ('[在手机上看](%s)' % a.full if a.full else '') + ('　[下载 HTML 版](%s)' % a.run if a.run else ''), '',
        '模拟器上的语音识别和读音测不准，最后还要在 MatePad 上实测。']
 open(os.path.join(OUT, 'comment.md'), 'w', encoding='utf-8').write('\n'.join(cm))
+open(os.path.join(OUT, 'allok'), 'w').write('1' if allok else '0')
 print('\n'.join(cm[:6]))
