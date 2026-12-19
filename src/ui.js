@@ -305,7 +305,7 @@ function finishLevel() {
   const L = session.lv, n = levelEstimate(L), H = S.levels || (S.levels = []);
   const prev = H.length ? H[H.length - 1].n : null;
   H.push({ d: today(), n: n, q: session.answers }); S.levels = H.slice(-24);
-  session.stars += 2; S.stars += 2; S.stat.sessions++;
+  giveStars(2); S.stat.sessions++;
   const badges = checkBadges(); save();
   const nextM = LV_MARKS.filter(function (m) { return m.n > n; })[0], gotM = LV_MARKS.filter(function (m) { return m.n <= n; }).pop();
   const mins = Math.max(1, Math.round((Date.now() - session.t0) / 60000));
@@ -342,6 +342,7 @@ function startTest(kind) {
 function startFree() {
   const pool = shuffle(learnedList()).slice(0, 10);
   if (!pool.length) { toast('还没有点亮的星星'); return; }
+  if (!practiceLeft()) later(function () { toast('今天练习的星星拿满啦，还可以接着练'); }, 900);
   session = newSession('free', pool.map(function (c) { return { k: 'quiz', c: c, t: audioOn() ? pick(['listen', 'listen', 'read']) : pickType(c), g: false, six: true }; }));
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
 }
@@ -633,16 +634,16 @@ function result(st, ok) {
   if (st.done) return; st.done = true;
   if (session.mode === 'level') {   // 识字量测试：只记这一档答对几个，不动认字进度
     session.answers++; const r = session.lv.res[st.lvb]; r[1]++;
-    if (ok) { r[0]++; session.correct++; session.stars++; S.stars++; }
+    if (ok) { r[0]++; session.correct++; session.gave = giveStars(1); }
     save(); updHud(); return;
   }
   const k = cardOf(st.c);
   session.answers++;
   if (ok) {
     if (k.cf && st.opts && st.opts.indexOf(k.cf) >= 0) delete k.cf;   // 放在一起也认对了，就不再特意考
-    k.r++; session.correct++; session.stars++; S.stars++; session.combo++;
+    k.r++; session.correct++; session.gave = giveStars(1); session.combo++;
     session.best = Math.max(session.best, session.combo);
-    if ([3, 5, 8, 12, 16, 20].indexOf(session.combo) >= 0) { session.stars++; S.stars++; session.comboMsg = '连击 ×' + session.combo + ' 多给 1 颗星'; sfx('combo'); } else session.comboMsg = '';
+    if ([3, 5, 8, 12, 16, 20].indexOf(session.combo) >= 0 && giveStars(1)) { session.comboMsg = '连击 ×' + session.combo + ' 多给 1 颗星'; sfx('combo'); } else session.comboMsg = '';
   } else {
     k.w++; session.combo = 0; session.comboMsg = '';
     if (session.mode !== 'place') logWrong(st.c, wrongKind(st.t), st.t === 'teach' ? st.wrongC : st.wo);
@@ -695,7 +696,7 @@ function chooseOpt(el) {
   if (feed) {
     if (st.done) { if (ok) { feedEat(el, false); buddyMood('joy', '啊呜！好吃！'); later(next, 1100); } else { el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); } return; }
     if (ok) {
-      result(st, true); feedEat(el, true); sfx('ok');
+      result(st, true); feedEat(el, session.gave > 0); sfx('ok');
       buddyMood('joy', '啊呜！好吃！' + (session.comboMsg ? '<br><small>' + esc(session.comboMsg) + '</small>' : ''));
       later(function () { speak('啊呜，好吃！' + pick(VOICE_PRAISE)); }, 500);
       later(next, 1700);
@@ -710,7 +711,7 @@ function chooseOpt(el) {
   }
   if (st.done) { if (ok) { hitOpt(el, false); buddyMood('joy', '打中啦！'); later(next, 800); } else { el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); } return; }
   if (ok) {
-    el.classList.add('ok'); result(st, true); hitOpt(el, true); sfx('ok');
+    el.classList.add('ok'); result(st, true); hitOpt(el, session.gave > 0); sfx('ok');
     buddyMood('joy', esc(pick(PRAISE)) + (session.comboMsg ? '<br><small>' + esc(session.comboMsg) + '</small>' : ''));
     later(function () { speak(pick(VOICE_PRAISE)); }, 300);
     later(next, 1450);
@@ -1039,6 +1040,7 @@ function hatSVG(id) {
   return '';
 }
 function treasureSVG(t) {
+  if (t.k === 'stars') return ICO.star;
   if (t.k === 'hat') return hatSVG(t.id);
   if (t.k === 'paint') return '<svg viewBox="0 0 24 30"><path d="M12 1c3.5 2.5 5.5 7 5.5 11.5L15 18H9l-2.5-5.5C6.5 8 8.5 3.5 12 1z" fill="' + t.c + '" stroke="#fff" stroke-width="1"/><circle cx="12" cy="9" r="2.4" fill="#4CC9F0" stroke="#fff" stroke-width=".8"/><path d="M9 18l-4 4 1.5-7M15 18l4 4-1.5-7" fill="#FF6B6B"/><path d="M10 18l2 7 2-7z" fill="#FFD23F"/></svg>';
   const sh = { 'stk-heart': '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>', 'stk-moon': '<path d="M15 3A9 9 0 1 0 21 15A7 7 0 0 1 15 3z"/>', 'stk-comet': '<circle cx="15" cy="9" r="5"/><path d="M11 12L3 20M12 14l-5 7M9 10l-6 5" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
@@ -1051,8 +1053,9 @@ function treasureSVG(t) {
 function drawTreasure() {
   S.treasure = S.treasure || [];
   const left = TREASURE.filter(function (t) { return S.treasure.indexOf(t.id) < 0; });
-  const t = left.length ? pick(left) : pick(TREASURE);
-  if (S.treasure.indexOf(t.id) < 0) S.treasure.push(t.id);
+  if (!left.length) return { k: 'stars', id: 'stars5', name: '5 颗星星', n: 5 };   // 全收齐了：宝箱里换成星星，攒着换心愿
+  const t = pick(left);
+  S.treasure.push(t.id);
   return t;
 }
 function wearHat(svg) { return S.hat ? '<span class="hatw">' + svg + '<span class="hat">' + hatSVG(S.hat) + '</span></span>' : svg; }
@@ -1065,7 +1068,7 @@ function openChest() {
   if (t.k === 'hat') { S.hat = t.id; save(); const m = $('.bmidi'); if (m) m.innerHTML = wearHat(mascotSVG('joy')); }
   if (t.k === 'paint') { S.paint = t.id; save(); if (typeof rocketPaint === 'function') rocketPaint(); }
   const r = $('#prize');
-  const note = t.k === 'hat' ? '米迪戴上啦！' : t.k === 'paint' ? '火箭换上新涂装啦！' : '收进宝箱收藏';
+  const note = t.k === 'hat' ? '米迪戴上啦！' : t.k === 'paint' ? '火箭换上新涂装啦！' : t.k === 'stars' ? '宝贝都收齐啦，送你星星攒着换心愿' : '收进宝箱收藏';
   if (r) r.innerHTML = '<div class="prize">' + treasureSVG(t) + '<b>' + esc(t.name) + '</b><small>' + note + '</small></div>';
   buddyMood('joy', '哇！是' + esc(t.name) + '！<br><small>明天还有新惊喜</small>');
   speak('哇！是' + t.name + '！');
@@ -1094,11 +1097,12 @@ function finish() {
     markDay(session.five ? 5 : 4);
     if (session.dres && Object.keys(session.dres).length && typeof applyDict === 'function') applyDict();
     session.prize = drawTreasure();
+    if (session.prize.k === 'stars') { S.stars += session.prize.n; session.stars += session.prize.n; }
   }
   if (session.mode === 'place') S.stat.place++;
   if (session.mode === 'extra') { extraUsed(); session.stars += 1; S.stars += 1; }
   let tr = null;
-  if (session.mode === 'test') { tr = applyTest(session.tres, session.kind); session.stars += 2; S.stars += 2; }
+  if (session.mode === 'test') { tr = applyTest(session.tres, session.kind); giveStars(2); }
   let dr = null;
   if (session.mode === 'dict') { dr = applyDict(); session.stars += 2; S.stars += 2; }
   S.stat.sessions++;

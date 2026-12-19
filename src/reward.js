@@ -116,7 +116,7 @@ function wishHTML() {
       return '<div class="wrow"><span class="wic">' + wishIc(x.r.ic) + '</span><div><b>' + esc(x.r.name) + '</b><small>' + (+x.r.d.slice(5, 7)) + '月' + (+x.r.d.slice(8)) + '日换的 · ' + x.r.cost + ' 颗星</small></div><button class="btn sm go" data-a="wdone" data-i="' + x.i + '">已兑现</button></div>';
     }).join('') + '</div></div>' : '') +
     (done.length ? '<div class="panel sec"><h3>兑现过的</h3><p class="small">' + done.map(function (r) { return (+r.done.slice(5, 7)) + '月' + (+r.done.slice(8)) + '日 ' + esc(r.name); }).join('　') + '</p></div>' : '') +
-    '<div class="panel sec"><h4>小建议</h4><ul class="small wtips"><li>星星主要来自每天完成任务，所以心愿奖励的是“坚持”，不是哪道题答对。</li><li>价格别定太低，一周能换一两次比较合适；换了就尽快兑现，孩子才会相信。</li><li>不要因为没学就扣星星，也不要拿心愿当惩罚。</li></ul></div>';
+    '<div class="panel sec"><h4>小建议</h4><ul class="small wtips"><li>星星主要来自每天完成任务，所以心愿奖励的是“坚持”，不是哪道题答对。</li><li>价格别定太低，一周能换一两次比较合适；换了就尽快兑现，孩子才会相信。</li><li>不要因为没学就扣星星，也不要拿心愿当惩罚。</li><li>“再玩一会”、小测验、重读故事这些练习，每天合起来最多得 ' + PRACTICE_CAP + ' 颗星，免得为了星星反复刷；每天的任务和听写不受限制。</li></ul></div>';
 }
 function wishEdit(id) {
   const w = id ? wishById(id) : null;
@@ -168,6 +168,25 @@ function wishWeekHTML(ws) {
   return '<div class="panel"><h4>心愿单</h4><p class="small">' + (wk.length ? '这周用星星换了：' + wk.map(function (r) { return esc(r.name); }).join('、') + '。' : '') +
     (pend.length ? '还有 <b>' + pend.length + '</b> 个没兑现：' + pend.map(function (r) { return esc(r.name); }).join('、') + '。' : '都兑现了。') + '</p>' +
     (pend.length ? '<div class="row"><button class="btn sm ghost" data-a="ptab" data-t="wish">去兑现</button></div>' : '') + '</div>';
+}
+
+/* ---------- 练习星星每天有上限 ----------
+   星星能换心愿以后，“再玩一会”、小测验、识字量测试、重读故事不能无限刷星星：这些每天合起来最多 PRACTICE_CAP 颗，
+   拿满了照样能练，只是不再加星星。每天的航线、听写、第一次读故事不受限制。 */
+const PRACTICE_CAP = 30;
+function practiceMode() { return !!session && ['free', 'test', 'level'].indexOf(session.mode) >= 0; }
+function practiceLeft() { const L = S.log[today()]; return Math.max(0, PRACTICE_CAP - ((L && L.ps) || 0)); }
+/* 发 n 颗星星（练习时受每天上限限制），返回真正发了几颗 */
+function giveStars(n, practice) {
+  if (practice === undefined) practice = practiceMode();
+  let g = n;
+  if (practice) {
+    g = Math.min(n, practiceLeft());
+    if (g > 0) logAdd({ ps: g });
+    if (g < n && !(S.log[today()] || {}).psTold) { logAdd({ psTold: 1 }); toast('今天练习的星星拿满啦，明天再来拿！'); }
+  }
+  S.stars += g; if (session) session.stars += g;
+  return g;
 }
 
 /* ---------- 连续天数：每 7 天可以漏一天 ---------- */

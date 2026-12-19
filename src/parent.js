@@ -292,7 +292,7 @@ function kidsHTML() {
   return '<div class="panel sec"><h3>孩子账号</h3><p class="small muted">每个孩子的课本进度、星星、宝箱收藏和复习安排都是分开的。孩子在首页点自己的头像就能切换。读音、语音识别这些设置，新添加的孩子会照着现在这个孩子的来。</p>' +
     W.kids.map(function (k, i) {
       const cur = i === W.cur, known = Object.keys(k.cards || {}).filter(function (c) { return k.cards[c].l > 0; }).length;
-      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">' + LEVELS[(function () { const sv = S; S = k; const l = level(); S = sv; return l; })()] + ' · 认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星 · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
+      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">' + LEVELS[(function () { const sv = S; S = k; const l = level(); S = sv; return l; })()] + ' · 认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星' + (k.spent ? '（可用 ' + starsLeft(k) + '）' : '') + ' · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
         (cur ? '' : '<button class="btn sm" data-a="pswitch" data-i="' + i + '">切换到 TA</button>') +
         (W.kids.length > 1 ? '<button class="btn sm danger" data-a="pdel" data-i="' + i + '">删除</button>' : '') + '</div>';
     }).join('') +

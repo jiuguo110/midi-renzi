@@ -1019,6 +1019,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .wrapr{flex-wrap:wrap;gap:8px}
 .lvcert{align-self:center;display:inline-flex;align-items:center;gap:6px}.lvcert svg{width:22px;height:22px}
 @media (max-width:520px){.wishs .bbub{font-size:15px;line-height:1.35}}
+.wpill{position:relative}.wpill::after{content:'';position:absolute;inset:-16px -5px}   /* 点的范围比看到的大，孩子好点 */
 
 </style>
 </head>
@@ -6446,7 +6447,7 @@ function finishLevel() {
   const L = session.lv, n = levelEstimate(L), H = S.levels || (S.levels = []);
   const prev = H.length ? H[H.length - 1].n : null;
   H.push({ d: today(), n: n, q: session.answers }); S.levels = H.slice(-24);
-  session.stars += 2; S.stars += 2; S.stat.sessions++;
+  giveStars(2); S.stat.sessions++;
   const badges = checkBadges(); save();
   const nextM = LV_MARKS.filter(function (m) { return m.n > n; })[0], gotM = LV_MARKS.filter(function (m) { return m.n <= n; }).pop();
   const mins = Math.max(1, Math.round((Date.now() - session.t0) / 60000));
@@ -6483,6 +6484,7 @@ function startTest(kind) {
 function startFree() {
   const pool = shuffle(learnedList()).slice(0, 10);
   if (!pool.length) { toast('还没有点亮的星星'); return; }
+  if (!practiceLeft()) later(function () { toast('今天练习的星星拿满啦，还可以接着练'); }, 900);
   session = newSession('free', pool.map(function (c) { return { k: 'quiz', c: c, t: audioOn() ? pick(['listen', 'listen', 'read']) : pickType(c), g: false, six: true }; }));
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
 }
@@ -6774,16 +6776,16 @@ function result(st, ok) {
   if (st.done) return; st.done = true;
   if (session.mode === 'level') {   // 识字量测试：只记这一档答对几个，不动认字进度
     session.answers++; const r = session.lv.res[st.lvb]; r[1]++;
-    if (ok) { r[0]++; session.correct++; session.stars++; S.stars++; }
+    if (ok) { r[0]++; session.correct++; session.gave = giveStars(1); }
     save(); updHud(); return;
   }
   const k = cardOf(st.c);
   session.answers++;
   if (ok) {
     if (k.cf && st.opts && st.opts.indexOf(k.cf) >= 0) delete k.cf;   // 放在一起也认对了，就不再特意考
-    k.r++; session.correct++; session.stars++; S.stars++; session.combo++;
+    k.r++; session.correct++; session.gave = giveStars(1); session.combo++;
     session.best = Math.max(session.best, session.combo);
-    if ([3, 5, 8, 12, 16, 20].indexOf(session.combo) >= 0) { session.stars++; S.stars++; session.comboMsg = '连击 ×' + session.combo + ' 多给 1 颗星'; sfx('combo'); } else session.comboMsg = '';
+    if ([3, 5, 8, 12, 16, 20].indexOf(session.combo) >= 0 && giveStars(1)) { session.comboMsg = '连击 ×' + session.combo + ' 多给 1 颗星'; sfx('combo'); } else session.comboMsg = '';
   } else {
     k.w++; session.combo = 0; session.comboMsg = '';
     if (session.mode !== 'place') logWrong(st.c, wrongKind(st.t), st.t === 'teach' ? st.wrongC : st.wo);
@@ -6836,7 +6838,7 @@ function chooseOpt(el) {
   if (feed) {
     if (st.done) { if (ok) { feedEat(el, false); buddyMood('joy', '啊呜！好吃！'); later(next, 1100); } else { el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); } return; }
     if (ok) {
-      result(st, true); feedEat(el, true); sfx('ok');
+      result(st, true); feedEat(el, session.gave > 0); sfx('ok');
       buddyMood('joy', '啊呜！好吃！' + (session.comboMsg ? '<br><small>' + esc(session.comboMsg) + '</small>' : ''));
       later(function () { speak('啊呜，好吃！' + pick(VOICE_PRAISE)); }, 500);
       later(next, 1700);
@@ -6851,7 +6853,7 @@ function chooseOpt(el) {
   }
   if (st.done) { if (ok) { hitOpt(el, false); buddyMood('joy', '打中啦！'); later(next, 800); } else { el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); } return; }
   if (ok) {
-    el.classList.add('ok'); result(st, true); hitOpt(el, true); sfx('ok');
+    el.classList.add('ok'); result(st, true); hitOpt(el, session.gave > 0); sfx('ok');
     buddyMood('joy', esc(pick(PRAISE)) + (session.comboMsg ? '<br><small>' + esc(session.comboMsg) + '</small>' : ''));
     later(function () { speak(pick(VOICE_PRAISE)); }, 300);
     later(next, 1450);
@@ -7180,6 +7182,7 @@ function hatSVG(id) {
   return '';
 }
 function treasureSVG(t) {
+  if (t.k === 'stars') return ICO.star;
   if (t.k === 'hat') return hatSVG(t.id);
   if (t.k === 'paint') return '<svg viewBox="0 0 24 30"><path d="M12 1c3.5 2.5 5.5 7 5.5 11.5L15 18H9l-2.5-5.5C6.5 8 8.5 3.5 12 1z" fill="' + t.c + '" stroke="#fff" stroke-width="1"/><circle cx="12" cy="9" r="2.4" fill="#4CC9F0" stroke="#fff" stroke-width=".8"/><path d="M9 18l-4 4 1.5-7M15 18l4 4-1.5-7" fill="#FF6B6B"/><path d="M10 18l2 7 2-7z" fill="#FFD23F"/></svg>';
   const sh = { 'stk-heart': '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/>', 'stk-moon': '<path d="M15 3A9 9 0 1 0 21 15A7 7 0 0 1 15 3z"/>', 'stk-comet': '<circle cx="15" cy="9" r="5"/><path d="M11 12L3 20M12 14l-5 7M9 10l-6 5" stroke="' + t.c + '" stroke-width="2" stroke-linecap="round"/>',
@@ -7192,8 +7195,9 @@ function treasureSVG(t) {
 function drawTreasure() {
   S.treasure = S.treasure || [];
   const left = TREASURE.filter(function (t) { return S.treasure.indexOf(t.id) < 0; });
-  const t = left.length ? pick(left) : pick(TREASURE);
-  if (S.treasure.indexOf(t.id) < 0) S.treasure.push(t.id);
+  if (!left.length) return { k: 'stars', id: 'stars5', name: '5 颗星星', n: 5 };   // 全收齐了：宝箱里换成星星，攒着换心愿
+  const t = pick(left);
+  S.treasure.push(t.id);
   return t;
 }
 function wearHat(svg) { return S.hat ? '<span class="hatw">' + svg + '<span class="hat">' + hatSVG(S.hat) + '</span></span>' : svg; }
@@ -7206,7 +7210,7 @@ function openChest() {
   if (t.k === 'hat') { S.hat = t.id; save(); const m = $('.bmidi'); if (m) m.innerHTML = wearHat(mascotSVG('joy')); }
   if (t.k === 'paint') { S.paint = t.id; save(); if (typeof rocketPaint === 'function') rocketPaint(); }
   const r = $('#prize');
-  const note = t.k === 'hat' ? '米迪戴上啦！' : t.k === 'paint' ? '火箭换上新涂装啦！' : '收进宝箱收藏';
+  const note = t.k === 'hat' ? '米迪戴上啦！' : t.k === 'paint' ? '火箭换上新涂装啦！' : t.k === 'stars' ? '宝贝都收齐啦，送你星星攒着换心愿' : '收进宝箱收藏';
   if (r) r.innerHTML = '<div class="prize">' + treasureSVG(t) + '<b>' + esc(t.name) + '</b><small>' + note + '</small></div>';
   buddyMood('joy', '哇！是' + esc(t.name) + '！<br><small>明天还有新惊喜</small>');
   speak('哇！是' + t.name + '！');
@@ -7235,11 +7239,12 @@ function finish() {
     markDay(session.five ? 5 : 4);
     if (session.dres && Object.keys(session.dres).length && typeof applyDict === 'function') applyDict();
     session.prize = drawTreasure();
+    if (session.prize.k === 'stars') { S.stars += session.prize.n; session.stars += session.prize.n; }
   }
   if (session.mode === 'place') S.stat.place++;
   if (session.mode === 'extra') { extraUsed(); session.stars += 1; S.stars += 1; }
   let tr = null;
-  if (session.mode === 'test') { tr = applyTest(session.tres, session.kind); session.stars += 2; S.stars += 2; }
+  if (session.mode === 'test') { tr = applyTest(session.tres, session.kind); giveStars(2); }
   let dr = null;
   if (session.mode === 'dict') { dr = applyDict(); session.stars += 2; S.stars += 2; }
   S.stat.sessions++;
@@ -8039,12 +8044,12 @@ function storyFinish() {
   if (!S.stories) S.stories = {};
   const r = S.stories[s.id] || (S.stories[s.id] = { d: today(), n: 0 });
   r.n++; r.last = today();
-  const add = first ? 3 : 1; S.stars += add;
+  const add = first ? giveStars(3, false) : giveStars(1, true);   // 重读算练习，受每天上限限制
   S.stat.stories = (S.stat.stories || 0) + 1;
   const badges = checkBadges(); save();
   engineScene('done'); fxConfetti(); sfx('win');
   const say = '故事读完啦！' + (first ? '你自己读完了一个故事，真了不起！' : '又读了一遍，读得越来越好了！');
-  app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + '+' + add + '</p>' +
+  app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + (add ? '+' + add : '<small>今天练习的星星拿满啦</small>') + '</p>' +
     '<div class="stpage small">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
     (badges.length ? '<div class="newthing">' + medalSVG(badges[0], true) + '<div>获得新奖章：' + badges.map(function (b) { return esc(b.name); }).join('、') + '</div></div>' : '') +
     '<div class="row center"><button class="btn mint" data-a="storyopen" data-id="' + esc(s.id) + '">再读一遍</button></div></main>' +
@@ -8172,7 +8177,7 @@ function wishHTML() {
       return '<div class="wrow"><span class="wic">' + wishIc(x.r.ic) + '</span><div><b>' + esc(x.r.name) + '</b><small>' + (+x.r.d.slice(5, 7)) + '月' + (+x.r.d.slice(8)) + '日换的 · ' + x.r.cost + ' 颗星</small></div><button class="btn sm go" data-a="wdone" data-i="' + x.i + '">已兑现</button></div>';
     }).join('') + '</div></div>' : '') +
     (done.length ? '<div class="panel sec"><h3>兑现过的</h3><p class="small">' + done.map(function (r) { return (+r.done.slice(5, 7)) + '月' + (+r.done.slice(8)) + '日 ' + esc(r.name); }).join('　') + '</p></div>' : '') +
-    '<div class="panel sec"><h4>小建议</h4><ul class="small wtips"><li>星星主要来自每天完成任务，所以心愿奖励的是“坚持”，不是哪道题答对。</li><li>价格别定太低，一周能换一两次比较合适；换了就尽快兑现，孩子才会相信。</li><li>不要因为没学就扣星星，也不要拿心愿当惩罚。</li></ul></div>';
+    '<div class="panel sec"><h4>小建议</h4><ul class="small wtips"><li>星星主要来自每天完成任务，所以心愿奖励的是“坚持”，不是哪道题答对。</li><li>价格别定太低，一周能换一两次比较合适；换了就尽快兑现，孩子才会相信。</li><li>不要因为没学就扣星星，也不要拿心愿当惩罚。</li><li>“再玩一会”、小测验、重读故事这些练习，每天合起来最多得 ' + PRACTICE_CAP + ' 颗星，免得为了星星反复刷；每天的任务和听写不受限制。</li></ul></div>';
 }
 function wishEdit(id) {
   const w = id ? wishById(id) : null;
@@ -8224,6 +8229,25 @@ function wishWeekHTML(ws) {
   return '<div class="panel"><h4>心愿单</h4><p class="small">' + (wk.length ? '这周用星星换了：' + wk.map(function (r) { return esc(r.name); }).join('、') + '。' : '') +
     (pend.length ? '还有 <b>' + pend.length + '</b> 个没兑现：' + pend.map(function (r) { return esc(r.name); }).join('、') + '。' : '都兑现了。') + '</p>' +
     (pend.length ? '<div class="row"><button class="btn sm ghost" data-a="ptab" data-t="wish">去兑现</button></div>' : '') + '</div>';
+}
+
+/* ---------- 练习星星每天有上限 ----------
+   星星能换心愿以后，“再玩一会”、小测验、识字量测试、重读故事不能无限刷星星：这些每天合起来最多 PRACTICE_CAP 颗，
+   拿满了照样能练，只是不再加星星。每天的航线、听写、第一次读故事不受限制。 */
+const PRACTICE_CAP = 30;
+function practiceMode() { return !!session && ['free', 'test', 'level'].indexOf(session.mode) >= 0; }
+function practiceLeft() { const L = S.log[today()]; return Math.max(0, PRACTICE_CAP - ((L && L.ps) || 0)); }
+/* 发 n 颗星星（练习时受每天上限限制），返回真正发了几颗 */
+function giveStars(n, practice) {
+  if (practice === undefined) practice = practiceMode();
+  let g = n;
+  if (practice) {
+    g = Math.min(n, practiceLeft());
+    if (g > 0) logAdd({ ps: g });
+    if (g < n && !(S.log[today()] || {}).psTold) { logAdd({ psTold: 1 }); toast('今天练习的星星拿满啦，明天再来拿！'); }
+  }
+  S.stars += g; if (session) session.stars += g;
+  return g;
 }
 
 /* ---------- 连续天数：每 7 天可以漏一天 ---------- */
@@ -8615,7 +8639,7 @@ function kidsHTML() {
   return '<div class="panel sec"><h3>孩子账号</h3><p class="small muted">每个孩子的课本进度、星星、宝箱收藏和复习安排都是分开的。孩子在首页点自己的头像就能切换。读音、语音识别这些设置，新添加的孩子会照着现在这个孩子的来。</p>' +
     W.kids.map(function (k, i) {
       const cur = i === W.cur, known = Object.keys(k.cards || {}).filter(function (c) { return k.cards[c].l > 0; }).length;
-      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">' + LEVELS[(function () { const sv = S; S = k; const l = level(); S = sv; return l; })()] + ' · 认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星 · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
+      return '<div class="setrow kidrow">' + kidAva(k) + '<label class="kidl">' + esc(kidName(k)) + (cur ? ' <small class="muted">（正在学习）</small>' : '') + '<br><small class="muted">' + LEVELS[(function () { const sv = S; S = k; const l = level(); S = sv; return l; })()] + ' · 认识 ' + known + ' 字 · ' + (k.stars || 0) + ' 颗星星' + (k.spent ? '（可用 ' + starsLeft(k) + '）' : '') + ' · ' + esc(lessonLabel(k.progress)) + '</small></label>' +
         (cur ? '' : '<button class="btn sm" data-a="pswitch" data-i="' + i + '">切换到 TA</button>') +
         (W.kids.length > 1 ? '<button class="btn sm danger" data-a="pdel" data-i="' + i + '">删除</button>' : '') + '</div>';
     }).join('') +

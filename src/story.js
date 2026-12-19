@@ -124,12 +124,12 @@ function storyFinish() {
   if (!S.stories) S.stories = {};
   const r = S.stories[s.id] || (S.stories[s.id] = { d: today(), n: 0 });
   r.n++; r.last = today();
-  const add = first ? 3 : 1; S.stars += add;
+  const add = first ? giveStars(3, false) : giveStars(1, true);   // 重读算练习，受每天上限限制
   S.stat.stories = (S.stat.stories || 0) + 1;
   const badges = checkBadges(); save();
   engineScene('done'); fxConfetti(); sfx('win');
   const say = '故事读完啦！' + (first ? '你自己读完了一个故事，真了不起！' : '又读了一遍，读得越来越好了！');
-  app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + '+' + add + '</p>' +
+  app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + (add ? '+' + add : '<small>今天练习的星星拿满啦</small>') + '</p>' +
     '<div class="stpage small">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
     (badges.length ? '<div class="newthing">' + medalSVG(badges[0], true) + '<div>获得新奖章：' + badges.map(function (b) { return esc(b.name); }).join('、') + '</div></div>' : '') +
     '<div class="row center"><button class="btn mint" data-a="storyopen" data-id="' + esc(s.id) + '">再读一遍</button></div></main>' +
