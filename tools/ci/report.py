@@ -36,13 +36,17 @@ def count(s): return (sum(1 for t in s['tests'] if t['ok']), len(s['tests'])) if
 ce, cw = count(emu), count(web)
 mark = lambda ok: '✓' if ok else '✗'
 dev = (emu or {}).get('device') or {}
+apk = json.load(open(os.path.join(a.emu, 'apksize.json'))) if a.emu and os.path.exists(os.path.join(a.emu, 'apksize.json')) else None
+MB = lambda n: '%.1f MB' % (n / 1048576)
+apktxt = ('安装包 %s（main 上是 %s，%s%s），最低安卓 API %s（安卓 5.0）' % (MB(apk['new']), MB(apk['old']), '多了' if apk['new'] >= apk['old'] else '少了', MB(abs(apk['new'] - apk['old'])), apk.get('minSdk', '?'))) if apk and apk.get('old') else (('安装包 %s' % MB(apk['new'])) if apk else '')
 devtxt = ('%s，%s，安卓 API %s' % (dev.get('model', ''), dev.get('size', ''), dev.get('sdk', ''))) if dev else ''
 # ---------- 截图缩小 ----------
 for t in (emu or {}).get('tests', []): t['img'] = [small(emud, f, 720) for f in t['shots']]
-for t in (web or {}).get('tests', []): t['img'] = [small(webd, f, 480) for f in t['shots']]
+for t in (web or {}).get('tests', []): t['img'] = [small(webd, f, 1080 if f.endswith('_raw.png') else 480) for f in t['shots']]
 # ---------- 完整报告（markdown，推到分支，手机上看） ----------
 md = ['# 米迪认字 自动测试完整报告', '', '提交 `%s`%s' % (a.sha[:7], ('　[这次运行](%s)' % a.run) if a.run else ''), '']
 md.append('**平板模拟器**：%s / %s 通过%s　**网页走查**：%s / %s 通过' % (ce[0], ce[1], ('（' + devtxt + '）') if devtxt else '', cw[0], cw[1]))
+md.append(''); md.append(apktxt) if apktxt else None
 md.append(''); md.append('> 模拟器上的语音识别（arm64 库）和读音（模拟器自带语音）测不准，测试里改成大人判断；最后还要在 MatePad 上实测。'); md.append('')
 if emu and emu.get('fatal'): md += ['## 模拟器测试没跑完', '', '```', emu['fatal'][-3000:], '```', '']
 for title, s in (('平板模拟器', emu), ('网页走查（电脑浏览器模拟平板和手机）', web)):
@@ -83,6 +87,7 @@ cm = ['<!-- midi-ci-report -->', '## 自动测试报告 · `%s`' % a.sha[:7], ''
 allok = emu and web and ce[0] == ce[1] and cw[0] == cw[1] and not emu.get('fatal')
 cm.append(('**全部通过** ✓' if allok else '**有没通过的** ✗') + '　平板模拟器 %d/%d · 网页走查 %d/%d' % (ce[0], ce[1], cw[0], cw[1]))
 if devtxt: cm.append(''); cm.append('模拟器：' + devtxt)
+if apktxt: cm.append(''); cm.append(apktxt)
 cm += ['', '| 平板模拟器 | 结果 |', '|---|---|']
 for t in (emu or {}).get('tests', []): cm.append('| %s | %s |' % (t['name'], mark(t['ok'])))
 if not emu: cm.append('| 没跑起来 | ✗ |')

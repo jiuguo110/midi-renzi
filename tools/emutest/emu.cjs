@@ -164,6 +164,24 @@ async function playDaily() {
     await click('[data-a=restkey]'); await gate(); await sleep(600);
     check(!(await page.$('#restov')) && await ev("screen==='home'"), '大人提前结束休息');
   });
+  await step('中断和返回：休息时按返回键、读诗读到一半关掉 App', async () => {
+    await ev('S.useAcc=0;S.restUntil=0;save();showHome()'); await sleep(600);
+    await ev("S.useAcc=20*60+5;save()"); await click('[data-a=map]'); await sleep(7000);   // 星空页上到点，计时器 5 秒看一次
+    check(await page.$('#restov'), '在星空页到时间也会休息');
+    await shell('input keyevent 4'); await sleep(800);
+    check(await page.$('#restov'), '休息时按返回键，休息画面还在');
+    await click('[data-a=restkey]'); await gate(); await sleep(600);
+    check(!(await page.$('#restov')), '大人结束休息');
+    await ev("showMap('1a')"); await sleep(600); await click('.pshelf [data-a=poemopen][data-id=p1]'); await sleep(900);
+    await click('[data-a=stok]'); await sleep(900);
+    await shell('am force-stop ' + PKG); await shell('am start -W -n ' + PKG + '/.MainActivity');
+    const wv3 = await device.webView({ pkg: PKG }, { timeout: 60000 }); page = await wv3.page();
+    page.on('console', (m) => logs.push((m.type() === 'error' ? 'error ' : m.type() + ' ') + m.text()));
+    page.on('pageerror', (e) => logs.push('pageerror ' + e.message));
+    await waitSel('.h2', 30000);
+    check(await ev("screen==='home'"), '读到一半关掉，再打开回到首页，不卡住');
+    await shot('中断后重开');
+  });
   await step('退出再打开，进度还在', async () => {
     await shell('am force-stop ' + PKG); await shell('am start -W -n ' + PKG + '/.MainActivity');
     const wv2 = await device.webView({ pkg: PKG }, { timeout: 60000 }); page = await wv2.page();
