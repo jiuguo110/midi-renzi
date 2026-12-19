@@ -1095,6 +1095,8 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .s2main.k-sent+.s2foot .buddy{flex:1 1 0;min-width:0}.s2main.k-sent+.s2foot .stbtns{flex:none;margin-right:6px}
 .t-pz .earw{justify-self:center}
 @media (max-width:520px){.t-pz .pz-row{flex-wrap:wrap;gap:6px 8px}.t-pz .pz-row>small{width:100%;text-align:center}.t-pz .pz-row .wg-t.pz{flex:1 1 0;min-width:0;min-height:88px}}
+/* 手机上短句页底栏放不下话框：米迪的话会读出来，页面上方也写着要做什么 */
+@media (max-width:520px){.s2main.k-sent+.s2foot .bbub{display:none}}
 
 </style>
 </head>
@@ -6454,7 +6456,11 @@ function startDaily() {
   p.weak.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: pickType(c), g: false, weak: true }); });
   // 打陨石这一站按天轮换：拼字（把 1～2 道复习题换成拼字题型）或者词语小游戏一关（plan 里已经让出 2 道复习题的时间）
   if (p.game === 'pin') {
-    let k = 0; steps.forEach(function (s) { if (k < 2 && s.g && s.t !== 'teach' && pzOK(s.c)) { s.t = 'pz'; k++; } });
+    // 先换要算分的复习题；没有能拼的，再换“不牢的字”（今天的新字、昨天写错要辨一辨的字不换）
+    let k = 0;
+    const pzc = function (want) { steps.forEach(function (s) { if (k < 2 && s.k === 'quiz' && want(s) && s.t !== 'teach' && s.t !== 'pz' && pzOK(s.c)) { s.t = 'pz'; k++; } }); };
+    pzc(function (s) { return s.g; });
+    pzc(function (s) { return s.weak; });
   } else if (p.game === 'word') {
     const q = steps.map(function (s, i) { return s.k === 'quiz' && !s.fin ? i : -1; }).filter(function (i) { return i >= 0; });
     const at = q.length ? q[Math.min(q.length - 1, Math.floor(q.length / 2))] + 1 : steps.length;

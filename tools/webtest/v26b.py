@@ -93,8 +93,11 @@ with sync_playwright() as p:
     print('4) 拼字（复习题换题型）')
     ev("todayGame=()=>'pin'")
     check(ev('pzReady()'), '认识一上的字以后拼字能用：%d 个字' % ev('pzPool().length'))
-    ev("startDaily()"); pg.wait_for_timeout(3800)
-    npin = ev("session.steps.filter(s=>s.k==='quiz'&&s.t==='pz').length")
+    for t in range(6):   # 今天要复习的字是随机挑的，碰巧一个能拼的都没有就再开一次
+        ev("startDaily()"); pg.wait_for_timeout(3800)
+        npin = ev("session.steps.filter(s=>s.k==='quiz'&&s.t==='pz').length")
+        if npin: break
+        ev("quitSession()"); pg.wait_for_timeout(300)
     check(1 <= npin <= 2, '1～2 道复习题换成拼字：%d 道' % npin)
     check(jump("s.k==='quiz'&&s.t==='pz'"), '跳到拼字题')
     pg.screenshot(path=f'B_{N}_pin.png'); check(scroll() <= 2, '拼字页不用上下拖')

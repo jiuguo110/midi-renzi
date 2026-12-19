@@ -227,7 +227,11 @@ function startDaily() {
   p.weak.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: pickType(c), g: false, weak: true }); });
   // 打陨石这一站按天轮换：拼字（把 1～2 道复习题换成拼字题型）或者词语小游戏一关（plan 里已经让出 2 道复习题的时间）
   if (p.game === 'pin') {
-    let k = 0; steps.forEach(function (s) { if (k < 2 && s.g && s.t !== 'teach' && pzOK(s.c)) { s.t = 'pz'; k++; } });
+    // 先换要算分的复习题；没有能拼的，再换“不牢的字”（今天的新字、昨天写错要辨一辨的字不换）
+    let k = 0;
+    const pzc = function (want) { steps.forEach(function (s) { if (k < 2 && s.k === 'quiz' && want(s) && s.t !== 'teach' && s.t !== 'pz' && pzOK(s.c)) { s.t = 'pz'; k++; } }); };
+    pzc(function (s) { return s.g; });
+    pzc(function (s) { return s.weak; });
   } else if (p.game === 'word') {
     const q = steps.map(function (s, i) { return s.k === 'quiz' && !s.fin ? i : -1; }).filter(function (i) { return i >= 0; });
     const at = q.length ? q[Math.min(q.length - 1, Math.floor(q.length / 2))] + 1 : steps.length;
