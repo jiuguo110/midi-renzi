@@ -79,16 +79,19 @@ function tiredNote(ok) {
   const run3 = R.length >= 3 && R.slice(-3).every(function (x) { return !x.ok; });
   if ((R.length >= 5 && wrong >= 4) || run3 || fast >= 3) session.tired = true;
 }
-/* next() 里：该停了就先问一下，不直接进下一题 */
+/* next() 里：该停了，就在这一题的画面上让米迪说“休息一下吧”，过几秒回到首页（不加新画面）。做完的都已经保存。 */
+let tiredHome = false;
 function tiredGate() {
-  if (!session || !session.tired || session.tiredAsked) return false;
+  if (!session) return false;
+  if (session.ending) return true;
+  if (!session.tired || session.tiredAsked) return false;
   if (session.i >= session.steps.length - 2) return false;   // 只剩一两题，做完就好
-  session.tiredAsked = true; session.tired = false;
+  session.tiredAsked = true; session.tired = false; session.ending = true;
   logAdd({ tr: 1 }); save();
-  rocketMode('hide');
-  const say = '米迪有点累了，你是不是也累了？我们休息一下吧，做完的都记住了。';
-  app.innerHTML = '<div class="s2 tiredw">' + hud() + '<main class="s2main"><div class="tiredc">' + wearHat(mascotSVG('happy')) + '<h2>休息一下吧</h2><p>做完的都记住啦，<br>等一会儿再来，会更顺。</p></div></main>' +
-    '<footer class="s2foot">' + buddy('我们休息一下吧！', say) + '<div class="tbtns2"><button class="btn ghost" data-a="tiredgo">再做几题</button><button class="nextb homego" data-a="tiredstop" aria-label="休息，回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></div></footer></div>';
-  later(function () { speak(say); }, 300);
+  const say = '米迪有点累了，你是不是也累了？我们休息一下吧，做完的都记住了，等会儿再来。';
+  buddyMood('happy', '我们休息一下吧！<br><small>做完的都记住啦</small>');
+  $$('.opt,.nextb,[data-a]').forEach(function (b) { if (!b.closest('.s2top') && !b.closest('.hud')) b.disabled = true; });
+  speak(say);
+  later(function () { tiredHome = true; quitSession(); }, 4500);
   return true;
 }

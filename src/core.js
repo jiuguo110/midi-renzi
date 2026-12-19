@@ -232,13 +232,17 @@ function plan() {
   // 先保证至少 8 个复习字（不够 8 个就全留），剩下的给新字；超出上限的复习字顺延到明天
   n = Math.max(0, Math.min(n, Math.floor((room - Math.min(due.length, 8)) / 4)));
   if (!rd && n === 0 && S.settings.newPerDay > 0 && due.length < room) n = 1;
-  due = due.slice(0, Math.max(0, room - n * 4));
+  // 2.6 的新题顶替旧题，总量不变：词语小游戏、读一读的短句各占 2 道复习题的位置（拼字只是换题型，不占）
+  const game = !rd && typeof todayGame === 'function' ? todayGame() : '';
+  const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof SENTENCES !== 'undefined' && newQueue().slice(0, n).some(function (c) { const L = LESSONS[CH[c] ? CH[c].lesson : -1]; return L && SENTENCES[L.book + '|' + L.name]; });
+  const xtra = (game === 'word' ? 2 : 0) + (sentOn ? 2 : 0);
+  due = due.slice(0, Math.max(0, room - n * 4 - xtra));
   let weak = [];
   if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - due.length))); }
-  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
+  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
 }
 /* 今天的航线大约几分钟：每题约 22 秒，听写一题约 40 秒 */
-function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length) * 22 + (dn || 0) * 40) / 60)); }
+function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length + (p.xtra || 0)) * 22 + (dn || 0) * 40) / 60)); }
 /* 孩子自己选择多学：每天最多 EXTRA_MAX 次，每次 EXTRA_N 个字；
    这一课的新字学完了，就从后面最近的一课里取（提前探险），课本进度不变 */
 const EXTRA_MAX = 2, EXTRA_N = 3;

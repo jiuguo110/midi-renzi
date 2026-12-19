@@ -144,6 +144,7 @@ function showHome() {
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
   if (graced && say) say = '昨天没来也没关系，火苗还在！' + say;
+  if (typeof tiredHome !== 'undefined' && tiredHome) { tiredHome = false; if (!done && say) say = '刚才累了吧？休息好了，再来接着飞！'; }
   const xp0 = done ? extraPlan() : null, sk = streakNow();
   app.innerHTML = '<main class="h2">' +
     '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><button class="spill" data-a="friends" aria-label="外星朋友与宝箱装扮">' + ICO.star + '<b>' + starsLeft() + '</b></button>' +
@@ -224,6 +225,14 @@ function startDaily() {
   // 昨天听写写错的字：用长得像的字来辨一辨；复习日再把不牢的字擦亮一遍
   p.slip.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: fillWords(c).length ? 'fill' : audioOn() ? 'listen' : 'py', g: false, slip: true, hard: true }); });
   p.weak.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: pickType(c), g: false, weak: true }); });
+  // 打陨石这一站按天轮换：拼字（把 1～2 道复习题换成拼字题型）或者词语小游戏一关（plan 里已经让出 2 道复习题的时间）
+  if (p.game === 'pin') {
+    let k = 0; steps.forEach(function (s) { if (k < 2 && s.g && s.t !== 'teach' && pzOK(s.c)) { s.t = 'pin'; k++; } });
+  } else if (p.game === 'word') {
+    const q = steps.map(function (s, i) { return s.k === 'quiz' && !s.fin ? i : -1; }).filter(function (i) { return i >= 0; });
+    const at = q.length ? q[Math.min(q.length - 1, Math.floor(q.length / 2))] + 1 : steps.length;
+    steps.splice(at, 0, { k: 'word', w: wordRound() });
+  }
   shuffle(p.nw).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'read', g: false, fin: true }); });
   const sst = typeof sentFor === 'function' && S.settings.sent !== false ? sentFor(p.nw) : null;   // 读一读的最后：用今天的新字读一句话
   if (sst) steps.push(sst);
@@ -255,9 +264,7 @@ function showTestPick() {
     .concat(gradesAvail().map(function (g) { return ['g' + g, GRADE_NAMES[g] + '年级的字', '课本里抽 20 个' + (g === cg ? ' · 你现在学的' : g > cg ? ' · 挑战一下' : ''), true]; }));
   modal('<h3>小测验</h3><p class="muted">测一测，米迪看看你记住了多少！答错的字，米迪会让它早点再来找你。</p><div class="tkinds">' +
     opts.map(function (o) { return '<button class="tkind' + (o[0] === 'learned' || o[0] === 'level' ? ' wide' : '') + (o[0] === 'level' ? ' lvk' : '') + (o[0] === 'g' + cg ? ' cur' : '') + '" data-a="tstart" data-k="' + o[0] + '"' + (o[3] ? '' : ' disabled') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; }).join('') +
-    '</div><p class="tgames">' + '<button class="tkind gm" data-a="wgame"><b>词语小游戏</b><small>找朋友、连一连、排句子</small></button>' +
-    '<button class="tkind gm" data-a="pzgame"' + (typeof pzReady === 'function' && pzReady() ? '' : ' disabled') + '><b>拼字游戏</b><small>' + (typeof pzReady === 'function' && pzReady() ? '偏旁加声旁，拼成一个字' : '再多认识几个字就能玩') + '</small></button></p>' +
-    '<div class="row"><button class="btn ghost" data-a="mclose">下次再测</button></div>', true);
+    '</div><div class="row"><button class="btn ghost" data-a="mclose">下次再测</button></div>', true);
   later(function () { speak('小测验！选一个，米迪看看你记住了多少。'); }, 200);
 }
 /* ========== 识字量测试 ==========
@@ -499,6 +506,8 @@ function showStep() {
   if (st.k === 'sent') { const sn0 = curStation(); if (sn0 >= 0) markDay(sn0); session.shownAt = Date.now(); return showSentStep(st); }
   const c = st.c, x = info(c), sn = curStation();
   if (sn >= 0) markDay(sn);
+  if (st.k === 'word') return showWordStep(st);
+  if (st.k === 'quiz' && st.t === 'pin') return showPinStep(st);
   let body = '', foot = '', bud = '';
   if (st.k === 'learn') {
     rocketMode('hide');

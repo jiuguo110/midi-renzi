@@ -536,6 +536,7 @@ function posHint(c, pts) {
   return { k: 'ok', ok: true, txt: '写在格子中间，大小也合适。' };
 }
 function posWorst(word, cr) {
+  if (S.settings.pos === false) return null;
   let best = null;
   const rank = { small: 3, big: 3, pos: 2, ok: 1 };
   (cr || []).forEach(function (r, i) {
