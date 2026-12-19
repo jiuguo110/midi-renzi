@@ -72,7 +72,7 @@ jobs:
           bash build.sh >/dev/null && cp 米迪认字.apk /tmp/new.apk
           git fetch -q --depth=1 origin main && git worktree add -q /tmp/mainwt FETCH_HEAD && (cd /tmp/mainwt && bash build.sh >/dev/null) && cp /tmp/mainwt/米迪认字.apk /tmp/old.apk || true
           mkdir -p emu-out
-          MIN=$("$BT/aapt2" dump badging /tmp/new.apk | grep -o "sdkVersion:'[0-9]*'" | grep -o "[0-9]*")
+          MIN=$("$BT/aapt2" dump badging /tmp/new.apk | grep -oE "(minSdkVersion|sdkVersion):'[0-9]+'" | head -n 1 | grep -oE "[0-9]+" || true)
           python3 -c "import os,json,sys;g=lambda f:os.path.getsize(f) if os.path.exists(f) else 0;json.dump({'new':g('/tmp/new.apk'),'old':g('/tmp/old.apk'),'minSdk':sys.argv[1]},open('emu-out/apksize.json','w'))" "$MIN"
           cat emu-out/apksize.json
       - uses: actions/setup-node@v4
