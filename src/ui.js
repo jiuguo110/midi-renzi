@@ -315,7 +315,7 @@ function finishLevel() {
     (prev != null && n > prev ? '<span class="lvup">比上次多了 ' + (n - prev) + ' 个</span>' : '') + '</div>' +
     '<div class="lvnote"><b>' + line + '</b>' + (nextM ? '<span>再认识 ' + (nextM.n - n) + ' 个字，就能飞到' + nextM.name + '。</span>' : '<span>你已经飞到银河啦！</span>') + '</div>' +
     '<div class="lvmini"><div><b>' + session.answers + '</b><small>这次测的字</small></div><div><b>' + mins + ' 分钟</b><small>用了多久</small></div></div>' +
-    badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新奖章：' + esc(b.name) + '</div></div>'; }).join('') +
+    (badges.length ? '<div class="newthing">' + medalSVG(badges[0], true) + '<div>获得新奖章：' + badges.map(function (b) { return esc(b.name); }).join('、') + '</div></div>' : '') +
     '</div></div></main><footer class="s2foot">' + buddy('你认识 ' + n + ' 个字啦！<br><small>下个月再来测</small>', session.say) +
     '<button class="nextb homego" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
   later(function () { speak(session ? session.say : ''); }, 500);

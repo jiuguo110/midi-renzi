@@ -962,6 +962,8 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @media (max-width:520px){.stry .buddy .bbub{max-width:130px;font-size:15px;padding:8px 10px}.stry .bmidi svg{width:70px}}
 @media (orientation:landscape) and (max-height:820px){.stry .stpage{max-width:900px}.stry .s2main{gap:10px}}
 .achc.stry .btn,.stcard .btn{white-space:nowrap;padding:0 22px}
+@media (orientation:landscape) and (max-height:820px){.lvsvg{width:auto;height:min(60vh,520px)}.lvcard b{font-size:min(13vh,96px)}}
+@media (max-width:520px) and (max-height:700px){.sc{font-size:28px}.sp{font-size:26px}.stpage{gap:0;padding:8px 6px}.stl{padding:2px 6px}.stear{width:64px;height:64px}.stmic{width:88px;height:88px}.stok{width:84px;height:84px}.lvsvg{width:auto;height:44vh}.lvres{gap:8px}.lvcard b{font-size:56px}.lvnote{padding:10px 14px}}
 
 </style>
 </head>
@@ -6394,7 +6396,7 @@ function finishLevel() {
     (prev != null && n > prev ? '<span class="lvup">比上次多了 ' + (n - prev) + ' 个</span>' : '') + '</div>' +
     '<div class="lvnote"><b>' + line + '</b>' + (nextM ? '<span>再认识 ' + (nextM.n - n) + ' 个字，就能飞到' + nextM.name + '。</span>' : '<span>你已经飞到银河啦！</span>') + '</div>' +
     '<div class="lvmini"><div><b>' + session.answers + '</b><small>这次测的字</small></div><div><b>' + mins + ' 分钟</b><small>用了多久</small></div></div>' +
-    badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新奖章：' + esc(b.name) + '</div></div>'; }).join('') +
+    (badges.length ? '<div class="newthing">' + medalSVG(badges[0], true) + '<div>获得新奖章：' + badges.map(function (b) { return esc(b.name); }).join('、') + '</div></div>' : '') +
     '</div></div></main><footer class="s2foot">' + buddy('你认识 ' + n + ' 个字啦！<br><small>下个月再来测</small>', session.say) +
     '<button class="nextb homego" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
   later(function () { speak(session ? session.say : ''); }, 500);
@@ -7959,7 +7961,7 @@ function storyFinish() {
   const say = '故事读完啦！' + (first ? '你自己读完了一个故事，真了不起！' : '又读了一遍，读得越来越好了！');
   app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + '+' + add + '</p>' +
     '<div class="stpage small">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
-    badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新奖章：' + esc(b.name) + '</div></div>'; }).join('') +
+    (badges.length ? '<div class="newthing">' + medalSVG(badges[0], true) + '<div>获得新奖章：' + badges.map(function (b) { return esc(b.name); }).join('、') + '</div></div>' : '') +
     '<div class="row center"><button class="btn mint" data-a="storyopen" data-id="' + esc(s.id) + '">再读一遍</button></div></main>' +
     '<footer class="s2foot">' + storyBud(first ? '你自己读完了<br>一个故事！' : '读得越来越好了！') +
     '<button class="nextb homego" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
