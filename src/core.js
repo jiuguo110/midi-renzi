@@ -68,7 +68,7 @@ function fresh() {
     settings: { newPerDay: 5, maxReview: 20, audio: true, rate: 0.8, sfx: true, preview: false, pinyin: 'learn', asr: true, dailyDict: 2, reviewDay: 0 },
     cards: {}, stars: 0, streak: 0, lastDone: '', log: {}, badges: {}, paint: '',
     stat: { sessions: 0, bestStreak: 0, bestCombo: 0, perfect: 0, place: 0, early: 0 },
-    custom: [], edits: {}
+    custom: [], edits: {}, wishes: [], redeems: [], spent: 0
   };
 }
 function merge(o) {
@@ -83,6 +83,9 @@ function merge(o) {
   if (!(b.color >= 0)) b.color = 0;
   if (!b.syncAt) b.syncAt = today();
   if (!b.wcSince) b.wcSince = today();   // 2.5 起记录答错的字
+  if (!Array.isArray(b.wishes)) b.wishes = [];   // 2.5 心愿单
+  if (!Array.isArray(b.redeems)) b.redeems = [];
+  b.spent = Math.max(0, +b.spent || 0);
   return b;
 }
 function load() {
@@ -353,7 +356,8 @@ function masterPrior(bid) {
 }
 function knownCount() { return learnedList().length; }
 function planetCount() { return learnedList().filter(function (c) { return S.cards[c].l >= MAX_LEVEL; }).length; }
-function streakNow() { if (!S.lastDone) return 0; return diffDays(S.lastDone, today()) <= 1 ? S.streak : 0; }
+/* 连续天数：每 7 天可以漏一天（graceOK 在 reward.js），漏的那天之后火苗还在 */
+function streakNow() { if (!S.lastDone) return 0; const g = diffDays(S.lastDone, today()); return g <= 1 || (g === 2 && graceOK()) ? S.streak : 0; }
 function nextLabel(c) {
   const k = S.cards[c];
   if (!k || k.l === 0) return '还没点亮';

@@ -5,18 +5,19 @@ const STAGE_NAMES = ['星尘（还没点亮）', '小星星', '亮星星', '大�
 function stageIdx(l) { return l <= 0 ? 0 : l <= 2 ? 1 : l <= 4 ? 2 : l === 5 ? 3 : 4; }
 
 let gateNext = null;
-function askGate(next) {
+function askGate(next, note) {
   gateNext = typeof next === 'function' ? next : null;
   const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4); gateAns = a * b;
-  modal('<h3>家长区</h3><p>请大人回答：' + a + ' × ' + b + ' = ?</p><input id="gate" inputmode="numeric" autocomplete="off" aria-label="答案"><div class="row"><button class="btn go" data-a="gateok">进入</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
+  modal('<h3>' + (note ? '请大人确认' : '家长区') + '</h3>' + (note ? '<p class="small">' + esc(note) + '</p>' : '') + '<p>请大人回答：' + a + ' × ' + b + ' = ?</p><input id="gate" inputmode="numeric" autocomplete="off" aria-label="答案"><div class="row"><button class="btn go" data-a="gateok">进入</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
   later(function () { const i = $('#gate'); if (i) i.focus(); }, 60);
 }
 function showParent(tab) {
   clearTimers(); screen = 'parent'; engineScene('parent');
   pTab = tab || pTab;
-  const tabs = [['week', '本周'], ['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['dicts', '听写本'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
+  const tabs = [['week', '本周'], ['wish', '心愿单'], ['stats', '学习统计'], ['progress', '课本进度'], ['chars', '字表'], ['tests', '测验记录'], ['dicts', '听写本'], ['kids', '孩子账号'], ['set', '设置'], ['help', '使用建议']];
   let body = '';
   if (pTab === 'week') body = weekHTML();
+  else if (pTab === 'wish') body = wishHTML();
   else if (pTab === 'stats') body = statsHTML();
   else if (pTab === 'progress') body = progressHTML();
   else if (pTab === 'chars') body = charsHTML();
@@ -103,7 +104,7 @@ function weekHTML() {
   if (cur.studied && cur.studied < 4 && !cur.days[6].fut) plan.push('这周只学了 ' + cur.studied + ' 天。每天学 10 分钟，比隔几天学一次记得牢。');
   if (!plan.length) plan.push('照常就好。');
   const tips = '<div class="panel wk-plan"><h4>下周米迪会这样安排</h4><ul>' + plan.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p class="small">不用您做什么。想多练可以在“听写本”里选写错过的字。</p></div>';
-  return head + tiles + levelChartHTML() + wrong + tips;
+  return head + tiles + levelChartHTML() + wishWeekHTML(ws) + wrong + tips + certPanelHTML();
 }
 function writeCount() { return Object.keys(S.wr || {}).filter(function (c) { const k = S.wr[c]; return k && k.r > 0 && k.l >= 1; }).length; }
 function levelRowsHTML() {
@@ -428,6 +429,9 @@ const ACT = {
   nosound: function () { modal('<h3>听不到声音？</h3><p>先看看平板是不是静音了、音量有没有开。还是没有声音，可能是平板读不了中文。</p><p>请家长在“家长 → 设置”里按“试听”检查，或者关掉读音，听音题会换成“读给爸爸妈妈听”。</p><div class="row"><button class="btn go" data-a="mclose">知道了</button></div>', true); },
   mok: function () { const f = pendingOk; pendingOk = null; closeModal(); if (f) f(); },
   mclose: function () { pendingOk = null; closeModal(); },
+  wish: showWishes, wpick: wishPick, wsay: function () { speak(wishSay()); }, wredeem: wishRedeem,
+  wedit: function (el) { wishEdit(el.getAttribute('data-id')); }, wicpick: wishIcPick, wsave: wishSave, wpre: wishPreset, wdel: wishDel, wdone: wishDone,
+  cert: function (el) { showCert(el.getAttribute('data-k'), el.getAttribute('data-b')); }, certsave: certSave,
   gateok: function () { const i = $('#gate'); if (i && parseInt(i.value, 10) === gateAns) { closeModal(); const n = gateNext; gateNext = null; if (n) n(); else showParent(); } else toast('答案不对哦'); },
   ptab: function (el) { showParent(el.getAttribute('data-t')); },
   ctip: showTip, htip: showTip,

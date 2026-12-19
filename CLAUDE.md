@@ -14,6 +14,7 @@
 | --- | --- |
 | `src/core.js` | 工具函数、字库和课本、存档（多个孩子）、复习算法、多学、小测验、勋章、读音、语音识别 |
 | `src/ui.js` | 孩子的画面：首页“今日航线”、做题、学字、描红、宝箱、星空、奖章、谁在学习 |
+| `src/reward.js` | 心愿单（`starsLeft()` 可用星星、孩子“我的心愿”画面、家长区心愿单标签）、连续天数每周可漏一天（`graceOK`/`nextStreak`）、奖状（canvas 画图，安卓 `AndroidStore.saveImage` 存相册） |
 | `src/story.js` | 小故事阅读：解锁、逐句读给米迪听（语音识别比对）、读完奖励，存档 `S.stories` |
 | `src/stories.js` | 小故事内容，自动生成：`python3 tools/build_stories.py`（原文在 `tools/stories_raw.py`，脚本会报每篇学过的字占比和要标拼音的字） |
 | `app/src/main/assets/family.js` | 字族数据（形旁 + 声旁），自动生成：`python3 tools/build_family.py dictionary.txt`（Make Me A Hanzi，LGPL-3.0，单独文件，不并进 index.html） |
@@ -65,6 +66,7 @@ python3 features.py 800 1280 P              # 再学几颗、提前探险、小�
 python3 edge_cases.py                       # 没声音、自由练习、摸底、返回键、按钮大小
 python3 games.py 1280 800 L; python3 trace.py 390 844 M; python3 starmap.py; python3 morph.py; python3 asr_ui.py; python3 home_sizes.py
 python3 v25.py 800 1280 P                   # 2.5：识字量测试、家长周报、字族、小故事（也跑 L、M 尺寸）
+python3 wish.py 800 1280 P                  # 2.5：心愿单、连续天数漏一天、奖状（也跑 L、M 尺寸）
 git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # 老存档升级 + 连续 3 天
 ```
 
@@ -96,7 +98,7 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - 老格式（只有一个孩子）在 `load()` 里自动升级成第一个孩子，**改存档结构时必须保证老存档能升级**，并用 `accounts.py`、`three_days.py` 验证。
 - 2.1 的存档装回 2.0 或更早的版本会读不出进度。
 - 难度 `level()`：0 轻松 / 1 标准 / 2 进阶 / 3 挑战 / 4 大师（只能手动选），没设（`S.settings.level` 为空）时按 `curGrade()` 自动选。听写的会写进度在 `S.wr`（和认字的 `S.cards` 分开），记录在 `S.dicts`。
-- 2.5 新增存档字段（老存档没有时都按空处理）：`S.log[日期].wc` 这天答错的字 `{字: [次数, 错在哪, 混淆的字]}`（家长周报用）；`S.cards[字].cf` 和哪个字分不清（下次放进选项）；`S.levels` 识字量测试记录 `[{d, n, q}]`；`S.stories` 读过的故事 `{id: {d, n, last}}`。识字量测试（`session.mode === 'level'`）不改 `S.cards`、不记每天答题数。
+- 2.5 新增存档字段（老存档没有时都按空处理）：`S.log[日期].wc` 这天答错的字 `{字: [次数, 错在哪, 混淆的字]}`（家长周报用）；`S.cards[字].cf` 和哪个字分不清（下次放进选项）；`S.levels` 识字量测试记录 `[{d, n, q}]`；`S.stories` 读过的故事 `{id: {d, n, last}}`；心愿单 `S.wishes [{id, name, ic, cost}]`、`S.goal`、`S.spent`（换掉的星星）、`S.redeems [{id, wid, name, ic, cost, d, done}]`；`S.graceAt` 上次用“漏一天”的日期。**`S.stars` 是累计星星**（外星朋友、奖章按它算），孩子看到的星星数一律用 `starsLeft()`。识字量测试（`session.mode === 'level'`）不改 `S.cards`、不记每天答题数。
 - 复习等级 0–6，间隔 `[0,1,2,4,7,15,30]` 天。新字优先从当前选定的课 `S.progress`（含预习下一课）+ 摸底标“不认识”的字（`k.l===0 && k.p`）+ 自定义字组出；往后跳课时弹窗三选一（设满级星球 / 先跳过 / 快速摸底），往回调到已全部点亮的课会自动暂停 `autoAdvance`；“多学”和“提前探险”不改课本进度。
 - **高年级一键设满级星球**：选定较高册次时，可把前面册次未点亮的字设为 `{ l: 6, d: '' }`（`d` 为空，不进每日 `dueList()`，`nextLabel()` 显示“已掌握”；小测验答错会自动降 1 级并排进明天复习）。后续修改复习或统计逻辑时必须保留对 `!k.d` 的兼容。
 - **字表顺序不可前插**：`S.progress` 存的是 `LESSONS` 下标，`tools/books_raw.py` 里 `1a`～`5b` 的顺序和课数不要往前插改，新增册次只能追加在末尾，否则老存档课本进度会错位。

@@ -960,3 +960,52 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .sg{display:inline-flex;align-items:flex-end;white-space:nowrap}
 .stry .s2foot .buddy{flex:1 1 0;min-width:0}.stry .stbtns{flex:none;margin-right:6px}
 .stry .s2foot .bbub{min-width:0}
+
+/* ===== 2.5 心愿单 ===== */
+.wpill{display:flex;align-items:center;gap:6px;background:#232A6E;border:3px solid #3B44A0;border-radius:999px;padding:4px 14px 4px 6px;color:#FFD23F;white-space:nowrap;flex:none;cursor:pointer;min-height:48px}
+.wpill svg{width:34px;height:34px}
+.wpill b{font-size:16px;font-weight:900}
+.wpill .wbar{width:56px}
+.wpill.pick b{color:#fff}
+.wpill.ok{border-color:#3DDC97;color:#3DDC97;animation:pulse 1.6s ease-in-out infinite}
+.wbar{display:block;height:10px;border-radius:999px;background:#151A4F;overflow:hidden}
+.wbar i{display:block;height:100%;border-radius:999px;background:#FFD23F}
+.ok .wbar i{background:#3DDC97}
+@media (max-width:520px){.wpill{padding:3px 8px 3px 4px;gap:4px;border-width:2px;min-height:40px}.wpill svg{width:24px;height:24px}.wpill .wbar{width:30px;height:8px}.wpill b{font-size:12px}}
+@media (max-width:400px){.wpill b{display:none}}
+.wishs .s2main{justify-content:flex-start;gap:14px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;width:100%;max-width:980px;padding-top:12px}
+.wishc{position:relative;background:#fff;color:#151A4F;border:4px solid transparent;border-radius:26px;padding:16px 14px 18px;box-shadow:0 7px 0 #C9CFF5;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;min-height:200px}
+.wishc .wic svg{width:84px;height:84px}
+.wishc b{font-size:21px;font-weight:900;line-height:1.25;text-align:center}
+.wishc .wcost{display:flex;align-items:center;gap:4px;font-size:20px;font-weight:900;color:#D99B00}
+.wishc .wcost svg{width:22px;height:22px}
+.wishc .wbar{width:82%;height:12px;background:#E6E9FF}
+.wishc.on{border-color:#FFD23F;box-shadow:0 7px 0 #D99B00}
+.wishc.ok.on .wic{animation:bob 1.4s ease-in-out infinite}
+.wtag{position:absolute;top:-14px;right:12px;background:#FFD23F;color:#151A4F;border-radius:999px;padding:4px 12px;font:900 14px/1.2 var(--sans);font-style:normal}
+.wishc.ok .wtag{background:#3DDC97;color:#fff}
+.wpend{display:flex;align-items:center;gap:8px;color:#C9CFF5;font-size:17px;font-weight:700}
+.wpend svg{width:22px;height:22px;flex:none}
+.wnone{font-size:20px;color:#C9CFF5;text-align:center;max-width:520px;line-height:1.6}
+.wishs .s2foot .buddy{flex:1 1 0;min-width:0}
+.wbuy{flex:none;width:128px;height:128px;border-radius:50%;border:0;background:#3DDC97;box-shadow:0 8px 0 #1FA971;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:24px;font-weight:900;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
+.wbuy svg{width:52px;height:52px}
+@media (max-width:520px){.wgrid{grid-template-columns:repeat(2,1fr);gap:12px}.wishc{min-height:160px;padding:12px 8px 14px;border-radius:20px}.wishc .wic svg{width:58px;height:58px}.wishc b{font-size:16px}.wishc .wcost{font-size:16px}.wbuy{width:100px;height:100px;font-size:19px}.wbuy svg{width:40px;height:40px}}
+.wrows{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.wrow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.04)}
+.wrow>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.wrow small{color:#9AA3E0;font-size:13px}
+.wrow .wic svg{width:42px;height:42px;display:block}
+.wpres{display:flex;flex-wrap:wrap;gap:8px}
+.wpre{display:flex;align-items:center;gap:6px;background:#232A6E;border:2px solid #3B44A0;border-radius:14px;color:#fff;padding:6px 12px 6px 8px;font-size:15px;cursor:pointer}
+.wpre svg{width:28px;height:28px}.wpre small{color:#FFD23F;font-weight:800}
+.wics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wicb{width:62px;height:62px;border-radius:16px;border:3px solid #3B44A0;background:#232A6E;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.wicb svg{width:42px;height:42px}.wicb.on{border-color:#FFD23F;background:#3B44A0}
+.wgot{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.wgot .wic.big svg{width:130px;height:130px}.wgot b{font-size:26px}
+.certimg{width:100%;max-height:58vh;object-fit:contain;border-radius:8px;margin:8px 0;background:#FFF8E7}
+.wrapr{flex-wrap:wrap;gap:8px}
+.lvcert{align-self:center;display:inline-flex;align-items:center;gap:6px}.lvcert svg{width:22px;height:22px}
+@media (max-width:520px){.wishs .bbub{font-size:15px;line-height:1.35}}
