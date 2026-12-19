@@ -1,0 +1,66 @@
+/* ========== 使用时长和休息提醒 ==========
+   家长设“每次最多用几分钟”（默认 20 分钟，可以关）。孩子在孩子的画面里（不算家长区）用满时间，
+   米迪就请孩子休息（默认 10 分钟）：做题时等这一题做完、读故事时等这一句读完，再盖上休息画面，不打断正在做的事。
+   休息完点“继续”，接着刚才的地方做；大人答一道乘法题可以提前结束休息。
+   关掉应用、放下平板超过休息时长，也算休息过了，重新计时。
+   存档：S.useAcc 这一次用了几秒，S.useAt 上次计时的时间，S.restUntil 休息到什么时候（毫秒，0 表示没在休息）。 */
+const REST = { on: false, cont: null, iv: 0, last: 0, warned: false };
+function useMax() { const v = S && S.settings ? S.settings.useMax : undefined; return v == null ? 20 : +v; }
+function restMin() { const v = S && S.settings ? S.settings.restMin : undefined; return v == null ? 10 : +v; }
+function restDue() {
+  if (!S || !S.onboarded) return false;
+  if (S.restUntil && Date.now() < S.restUntil) return true;
+  return useMax() > 0 && (S.useAcc || 0) >= useMax() * 60;
+}
+/* 在这一步之前，该休息了就先盖上休息画面，休息完再 cont()。返回 true 表示已经拦下 */
+function restGate(cont) {
+  if (REST.on) { REST.cont = cont || REST.cont; return true; }
+  if (!restDue()) return false;
+  showRest(cont); return true;
+}
+function useTick() {
+  const now = Date.now(), gap = REST.last ? (now - REST.last) / 1000 : 0; REST.last = now;
+  if (!S || REST.on) return;
+  if (S.useAt && now - S.useAt >= restMin() * 60000) { S.useAcc = 0; REST.warned = false; }   // 离开得够久，算休息过了
+  if (S.restUntil && now >= S.restUntil) S.restUntil = 0;
+  // 只算孩子的画面；切到后台、锁屏时定时器会停，两次计时隔太久就不算
+  if (document.hidden || screen === 'parent' || screen === 'welcome' || gap <= 0 || gap > 20) return;
+  S.useAcc = (S.useAcc || 0) + gap; S.useAt = now;
+  const mx = useMax() * 60;
+  if (mx > 0 && !REST.warned && S.useAcc >= mx - 60 && S.useAcc < mx) { REST.warned = true; toast('再玩一分钟，米迪就要休息啦'); }
+  // 不在做题、不在读故事的画面（首页、星空、奖章……）：到点直接休息，休息完回首页
+  if (restDue() && screen !== 'session' && screen !== 'story') showRest(showHome);
+}
+function restLeft() { return Math.max(0, Math.ceil(((S.restUntil || 0) - Date.now()) / 1000)); }
+function mmss(t) { return Math.floor(t / 60) + ':' + pad(t % 60); }
+function showRest(cont) {
+  if (REST.on) return;
+  REST.on = true; REST.cont = cont || null; REST.warned = false;
+  const tt = $('#toast'); if (tt) tt.classList.remove('on');
+  clearTimers();
+  if (!S.restUntil || Date.now() >= S.restUntil) S.restUntil = Date.now() + restMin() * 60000;
+  S.useAcc = 0; save();
+  let ov = $('#restov');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'restov'; ov.className = 'restov'; document.body.appendChild(ov); }
+  restRender();
+  const mins = Math.max(1, Math.round(restLeft() / 60));
+  speak('玩了好一会儿啦！眼睛累了，我们休息 ' + mins + ' 分钟。站起来动一动，看看窗外远处。');
+  clearInterval(REST.iv);
+  REST.iv = setInterval(function () { if (!REST.on) return clearInterval(REST.iv); const left = restLeft(), el = $('#restt'); if (el) el.textContent = mmss(left); if (left <= 0) { clearInterval(REST.iv); restRender(); speak('休息好啦！我们继续吧。'); } }, 1000);
+}
+function restRender() {
+  const ov = $('#restov'); if (!ov) return;
+  const left = restLeft(), done = left <= 0;
+  ov.innerHTML = '<div class="restbox">' + '<div class="restmidi' + (done ? '' : ' zz') + '">' + wearHat(mascotSVG(done ? 'joy' : 'happy')) + (done ? '' : '<span class="zzz" aria-hidden="true">Z<i>z</i><b>z</b></span>') + '</div>' +
+    (done ? '<h2>休息好啦！</h2><p>眼睛舒服多了，我们继续吧。</p><button class="gobtn restgo" data-a="restgo">' + ICO.play + '<span>继续</span></button>'
+      : '<h2>休息一下吧</h2><p>玩了好一会儿啦！站起来动一动，<br>看看窗外远处的树和天空。</p><div class="restt" id="restt" aria-label="还要休息">' + mmss(left) + '</div>' +
+      '<button class="btn ghost sm restkey" data-a="restkey">大人提前结束休息</button>') + '</div>';
+}
+function endRest() {
+  clearInterval(REST.iv); REST.on = false;
+  S.restUntil = 0; S.useAcc = 0; S.useAt = Date.now(); save();
+  const ov = $('#restov'); if (ov) ov.parentNode.removeChild(ov);
+  const c = REST.cont; REST.cont = null;
+  if (c) c(); else showHome();
+}
+setInterval(useTick, 5000);

@@ -12,6 +12,7 @@ __pycache__/
 keystore.properties
 # 自动测试的临时文件
 tools/webtest/old14.html
+tools/webtest/old25.html
 tools/webtest/*.png
 _test/
 _tmp/

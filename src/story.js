@@ -24,6 +24,7 @@ function storyCardHTML(L) {
 const ICO_BOOK = '<svg viewBox="0 0 24 24"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z" fill="#FFF8E7" stroke="#151A4F" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="#151A4F" stroke-width="1.4"/><path d="M5.5 9h4M5.5 12h4M14.5 9h4M14.5 12h4" stroke="#E0A800" stroke-width="1.4" stroke-linecap="round"/></svg>';
 function openStory(id, from) {
   const s = storyById(id); if (!s) return;
+  if (restGate(function () { openStory(id, from); })) return;
   STY = { s: s, i: 0, done: s.lines.map(function () { return false; }), gold: s.lines.map(function () { return {}; }), tries: 0, from: from || 'map', listening: false };
   clearTimers(); screen = 'story'; engineScene('session'); rocketMode('hide'); primeSpeech(); ac();
   renderStory();
@@ -54,11 +55,11 @@ function renderStory(msg) {
   const s = STY.s, asr = asrOn(), all = STY.done.every(Boolean);
   const dots = STY.done.map(function (d, k) { return '<i class="' + (d ? 'ok' : k === STY.i ? 'now' : '') + '"></i>'; }).join('');
   app.innerHTML = '<div class="s2 stry"><header class="s2top"><button class="homeb" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button>' +
-    '<div class="stt"><b>小故事 · ' + esc(s.title) + '</b><small>' + esc((BOOKS.filter(function (b) { return b.id === s.book; })[0] || {}).name || '') + ' · ' + esc(s.unit) + '</small></div><span class="stdots" aria-label="读了 ' + STY.done.filter(Boolean).length + ' 句，共 ' + s.lines.length + ' 句">' + dots + '</span></header>' +
-    '<main class="s2main"><div class="stpage">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
+    '<div class="stt"><b>' + (STY.poem ? esc(s.kind) : '小故事') + ' · ' + esc(s.title) + '</b><small>' + (STY.poem ? esc(s.author) : esc((BOOKS.filter(function (b) { return b.id === s.book; })[0] || {}).name || '') + ' · ' + esc(s.unit)) + '</small></div><span class="stdots" aria-label="读了 ' + STY.done.filter(Boolean).length + ' 句，共 ' + s.lines.length + ' 句">' + dots + '</span></header>' +
+    '<main class="s2main"><div class="stpage' + (STY.poem ? ' poem' : '') + '">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
     '<p class="stleg"><span><i class="g"></i>读对的字</span><span><i class="u"></i>没学过，看拼音</span></p><p class="asr" id="asrmsg">' + (msg || '') + '</p></main>' +
-    '<footer class="s2foot">' + storyBud(all ? '故事读完啦！' : STY.listening ? '米迪在听……' : '读这一句：<br><small>' + (asr ? '按麦克风读给我听' : '读完点“读好了”') + '</small>') +
-    '<div class="stbtns">' + (asr && STY.tries >= 1 ? '' : '<button class="stear" data-a="stsay" aria-label="听米迪读这一句">' + EAR_SVG + '</button>') +
+    '<footer class="s2foot">' + storyBud(all ? (STY.poem ? '读完啦！' : '故事读完啦！') : STY.listening ? '米迪在听……' : STY.poem ? '米迪读一句，<br><small>你跟着读一句' + (asr ? '，按麦克风' : '，读完点“读好了”') + '</small>' : '读这一句：<br><small>' + (asr ? '按麦克风读给我听' : '读完点“读好了”') + '</small>') +
+    '<div class="stbtns">' + (asr && STY.tries >= 1 && !STY.poem ? '' : '<button class="stear" data-a="stsay" aria-label="听米迪读这一句">' + EAR_SVG + '</button>') +
     (asr ? '<button class="stmic' + (STY.listening ? ' on' : '') + '" data-a="stmic" aria-label="读给米迪听"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5 11a7 7 0 0014 0M12 18v3.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>' : '') +
     (!asr || STY.tries >= 1 ? '<button class="stok" data-a="stok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>读好了</span></button>' : '') + '</div></footer></div>';
   storyFit();
@@ -80,8 +81,12 @@ function storyLineDone(k, gold) {
   STY.tries = 0;
   const nx = STY.done.indexOf(false);
   if (nx < 0) return storyFinish();
-  STY.i = nx; renderStory();
+  STY.i = nx;
+  if (restGate(function () { if (STY) { renderStory(); poemLead(); } })) return;
+  renderStory(); poemLead();
 }
+/* 古诗儿歌：每一句米迪先读，孩子再跟着读 */
+function poemLead() { if (STY && STY.poem) { const k = STY.i; later(function () { if (STY && STY.i === k) speak(STY.s.lines[k]); }, 1100); } }
 /* 识别出的话和这一句比：每个字，听到了这个字或者同音字就算读对 */
 function storyMatch(line, texts) {
   const cs = Array.from(line).filter(isHan), gold = {}, heard = [];
@@ -120,6 +125,7 @@ function storyMic() {
   });
 }
 function storyFinish() {
+  if (STY.poem) return poemFinish();
   const s = STY.s, first = !storyRead(s);
   if (!S.stories) S.stories = {};
   const r = S.stories[s.id] || (S.stories[s.id] = { d: today(), n: 0 });
@@ -138,3 +144,39 @@ function storyFinish() {
   later(function () { speak(say); }, 400);
 }
 function storyHome() { asrStop(); const s = STY && STY.s, from = STY && STY.from; STY = null; if (from === 'home' || !s) showHome(); else showMap(s.book); }
+
+/* ========== 古诗和儿歌跟读 ==========
+   内容在 poems.js（tools/build_poems.py 生成，只收公版古诗、蒙学读物和民间歌谣）。不用解锁，学校学到哪首就读哪首。
+   和小故事用同一个页面：米迪先读一句，孩子跟着读一句；没学过的字头上有拼音。存档 S.poems {id: {d, n, last}} */
+function poemList(book) { return typeof POEMS === 'undefined' ? [] : POEMS.filter(function (p) { return p.book === book; }); }
+function poemById(id) { return typeof POEMS === 'undefined' ? null : POEMS.filter(function (p) { return p.id === id; })[0] || null; }
+function poemShelfHTML(book) {
+  const L = poemList(book); if (!L.length || S.settings.poems === false) return '';
+  return '<section class="pshelf"><div class="psh">' + ICO_BOOK + '<b>古诗和儿歌</b><small>米迪读一句，你跟着读一句</small></div><div class="pbtns">' +
+    L.map(function (p) { const r = S.poems && S.poems[p.id]; return '<button class="pbtn2' + (r ? ' read' : '') + '" data-a="poemopen" data-id="' + esc(p.id) + '"><b>' + esc(p.title) + '</b><small>' + esc(p.kind === '古诗' ? p.author : p.kind) + (r ? ' · 读过 ' + r.n + ' 次' : '') + '</small></button>'; }).join('') + '</div></section>';
+}
+function openPoem(id, from) {
+  const s = poemById(id); if (!s) return;
+  if (restGate(function () { openPoem(id, from); })) return;
+  STY = { s: s, poem: true, i: 0, done: s.lines.map(function () { return false; }), gold: s.lines.map(function () { return {}; }), tries: 0, from: from || 'map', listening: false };
+  clearTimers(); screen = 'story'; engineScene('session'); rocketMode('hide'); primeSpeech(); ac();
+  renderStory();
+  later(function () { speak(s.title + '。' + s.author.replace(' · ', '，') + '。米迪读一句，你跟着读一句。' + s.lines[0]); }, 400);
+}
+function poemFinish() {
+  const s = STY.s;
+  if (!S.poems) S.poems = {};
+  const first = !S.poems[s.id], r = S.poems[s.id] || (S.poems[s.id] = { d: today(), n: 0 });
+  r.n++; r.last = today();
+  const add = first ? giveStars(2, false) : giveStars(1, true);
+  S.stat.poems = (S.stat.poems || 0) + 1;
+  save();
+  engineScene('done'); fxConfetti(); sfx('win');
+  const say = '《' + s.title + '》读完啦！' + (first ? '你跟米迪读完了一首' + (s.kind === '古诗' ? '古诗' : '儿歌') + '，真棒！' : '多读几遍，就能背下来啦！');
+  app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + (add ? '+' + add : '<small>今天练习的星星拿满啦</small>') + '</p>' +
+    '<div class="stpage poem small">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
+    '<div class="row center"><button class="btn mint" data-a="poemopen" data-id="' + esc(s.id) + '">再读一遍</button><button class="btn ghost" data-a="poemall">听米迪读一遍</button></div></main>' +
+    '<footer class="s2foot">' + storyBud(first ? '读完一首啦！' : '越读越熟啦！') +
+    '<button class="nextb homego" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
+  later(function () { speak(say); }, 400);
+}
