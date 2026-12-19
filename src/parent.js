@@ -6,9 +6,10 @@ function stageIdx(l) { return l <= 0 ? 0 : l <= 2 ? 1 : l <= 4 ? 2 : l === 5 ? 3
 
 let gateNext = null;
 function askGate(next, note) {
+  if (typeof note !== 'string') note = '';   // 从按钮点进来时第二个参数是点击事件
   gateNext = typeof next === 'function' ? next : null;
   const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4); gateAns = a * b;
-  modal('<h3>' + (note ? '请大人确认' : '家长区') + '</h3>' + (note ? '<p class="small">' + esc(note) + '</p>' : '') + '<p>请大人回答：' + a + ' × ' + b + ' = ?</p><input id="gate" inputmode="numeric" autocomplete="off" aria-label="答案"><div class="row"><button class="btn go" data-a="gateok">进入</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
+  modal('<h3>' + (note ? '请大人确认' : '家长区') + '</h3>' + (note ? '<p class="small">' + esc(note) + '</p>' : '') + '<p>请大人回答：' + a + ' × ' + b + ' = ?</p><input id="gate" inputmode="numeric" autocomplete="off" aria-label="答案"><div class="row"><button class="btn go" data-a="gateok">' + (note ? '确认' : '进入') + '</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
   later(function () { const i = $('#gate'); if (i) i.focus(); }, 60);
 }
 function showParent(tab) {

@@ -982,8 +982,8 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @media (max-width:520px){.wpill{padding:3px 8px 3px 4px;gap:4px;border-width:2px;min-height:40px}.wpill svg{width:24px;height:24px}.wpill .wbar{width:30px;height:8px}.wpill b{font-size:12px}}
 @media (max-width:400px){.wpill b{display:none}}
 .wishs .s2main{justify-content:flex-start;gap:14px}
-.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;width:100%;max-width:980px;padding-top:12px}
-.wishc{position:relative;background:#fff;color:#151A4F;border:4px solid transparent;border-radius:26px;padding:16px 14px 18px;box-shadow:0 7px 0 #C9CFF5;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;min-height:200px}
+.wgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;width:100%;max-width:980px;padding-top:12px}
+.wishc{width:230px;position:relative;background:#fff;color:#151A4F;border:4px solid transparent;border-radius:26px;padding:16px 14px 18px;box-shadow:0 7px 0 #C9CFF5;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;min-height:200px}
 .wishc .wic svg{width:84px;height:84px}
 .wishc b{font-size:21px;font-weight:900;line-height:1.25;text-align:center}
 .wishc .wcost{display:flex;align-items:center;gap:4px;font-size:20px;font-weight:900;color:#D99B00}
@@ -999,7 +999,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .wishs .s2foot .buddy{flex:1 1 0;min-width:0}
 .wbuy{flex:none;width:128px;height:128px;border-radius:50%;border:0;background:#3DDC97;box-shadow:0 8px 0 #1FA971;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:24px;font-weight:900;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
 .wbuy svg{width:52px;height:52px}
-@media (max-width:520px){.wgrid{grid-template-columns:repeat(2,1fr);gap:12px}.wishc{min-height:160px;padding:12px 8px 14px;border-radius:20px}.wishc .wic svg{width:58px;height:58px}.wishc b{font-size:16px}.wishc .wcost{font-size:16px}.wbuy{width:100px;height:100px;font-size:19px}.wbuy svg{width:40px;height:40px}}
+@media (max-width:520px){.wgrid{gap:12px}.wishc{width:calc(50% - 6px);min-height:160px;padding:12px 8px 14px;border-radius:20px}.wishc .wic svg{width:58px;height:58px}.wishc b{font-size:16px}.wishc .wcost{font-size:16px}.wbuy{width:100px;height:100px;font-size:19px}.wbuy svg{width:40px;height:40px}}
 .wrows{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .wrow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.04)}
 .wrow>div{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -1008,7 +1008,9 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .wpres{display:flex;flex-wrap:wrap;gap:8px}
 .wpre{display:flex;align-items:center;gap:6px;background:#232A6E;border:2px solid #3B44A0;border-radius:14px;color:#fff;padding:6px 12px 6px 8px;font-size:15px;cursor:pointer}
 .wpre svg{width:28px;height:28px}.wpre small{color:#FFD23F;font-weight:800}
-.wics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wics{display:grid;grid-template-columns:repeat(4,62px);gap:10px;justify-content:center}
+.modal .fld input{width:100%;box-sizing:border-box}.wedm .fld{margin-bottom:10px;width:100%;align-self:stretch}.wedm{width:100%}
+.wtips{margin:6px 0 0;padding-left:20px;line-height:1.7}
 .wicb{width:62px;height:62px;border-radius:16px;border:3px solid #3B44A0;background:#232A6E;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .wicb svg{width:42px;height:42px}.wicb.on{border-color:#FFD23F;background:#3B44A0}
 .wgot{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -8170,18 +8172,18 @@ function wishHTML() {
       return '<div class="wrow"><span class="wic">' + wishIc(x.r.ic) + '</span><div><b>' + esc(x.r.name) + '</b><small>' + (+x.r.d.slice(5, 7)) + '月' + (+x.r.d.slice(8)) + '日换的 · ' + x.r.cost + ' 颗星</small></div><button class="btn sm go" data-a="wdone" data-i="' + x.i + '">已兑现</button></div>';
     }).join('') + '</div></div>' : '') +
     (done.length ? '<div class="panel sec"><h3>兑现过的</h3><p class="small">' + done.map(function (r) { return (+r.done.slice(5, 7)) + '月' + (+r.done.slice(8)) + '日 ' + esc(r.name); }).join('　') + '</p></div>' : '') +
-    '<div class="panel sec"><h4>小建议</h4><ul class="small"><li>星星主要来自每天完成任务，所以心愿奖励的是“坚持”，不是哪道题答对。</li><li>价格别定太低，一周能换一两次比较合适；换了就尽快兑现，孩子才会相信。</li><li>不要因为没学就扣星星，也不要拿心愿当惩罚。</li></ul></div>';
+    '<div class="panel sec"><h4>小建议</h4><ul class="small wtips"><li>星星主要来自每天完成任务，所以心愿奖励的是“坚持”，不是哪道题答对。</li><li>价格别定太低，一周能换一两次比较合适；换了就尽快兑现，孩子才会相信。</li><li>不要因为没学就扣星星，也不要拿心愿当惩罚。</li></ul></div>';
 }
 function wishEdit(id) {
   const w = id ? wishById(id) : null;
   wishIcSel = w ? w.ic : 'gift';
-  modal('<h3>' + (w ? '改心愿' : '写一个心愿') + '</h3>' +
+  modal('<div class="wedm"><h3>' + (w ? '改心愿' : '写一个心愿') + '</h3>' +
     '<label class="fld"><span>心愿</span><input id="wn" maxlength="16" value="' + esc(w ? w.name : '') + '" placeholder="比如：周末去动物园"></label>' +
     '<label class="fld"><span>要多少颗星星</span><input id="wc" inputmode="numeric" value="' + (w ? w.cost : round10(avgStars() * 5)) + '"><small class="muted">平均每天大约得 ' + avgStars() + ' 颗</small></label>' +
     '<p class="small" style="margin:8px 0 4px">选一个图（孩子不认字也看得懂）</p><div class="wics">' + Object.keys(WISH_IC).map(function (k) {
       return '<button class="wicb' + (k === wishIcSel ? ' on' : '') + '" data-a="wicpick" data-k="' + k + '" aria-label="' + WISH_IC_NAME[k] + '">' + WISH_IC[k] + '</button>';
     }).join('') + '</div>' +
-    '<div class="row"><button class="btn go" data-a="wsave" data-id="' + esc(id || '') + '">保存</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
+    '<div class="row"><button class="btn go" data-a="wsave" data-id="' + esc(id || '') + '">保存</button><button class="btn ghost" data-a="mclose">取消</button></div></div>', true);
 }
 function wishIcPick(el) {
   wishIcSel = el.getAttribute('data-k');
@@ -8327,9 +8329,10 @@ function stageIdx(l) { return l <= 0 ? 0 : l <= 2 ? 1 : l <= 4 ? 2 : l === 5 ? 3
 
 let gateNext = null;
 function askGate(next, note) {
+  if (typeof note !== 'string') note = '';   // 从按钮点进来时第二个参数是点击事件
   gateNext = typeof next === 'function' ? next : null;
   const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4); gateAns = a * b;
-  modal('<h3>' + (note ? '请大人确认' : '家长区') + '</h3>' + (note ? '<p class="small">' + esc(note) + '</p>' : '') + '<p>请大人回答：' + a + ' × ' + b + ' = ?</p><input id="gate" inputmode="numeric" autocomplete="off" aria-label="答案"><div class="row"><button class="btn go" data-a="gateok">进入</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
+  modal('<h3>' + (note ? '请大人确认' : '家长区') + '</h3>' + (note ? '<p class="small">' + esc(note) + '</p>' : '') + '<p>请大人回答：' + a + ' × ' + b + ' = ?</p><input id="gate" inputmode="numeric" autocomplete="off" aria-label="答案"><div class="row"><button class="btn go" data-a="gateok">' + (note ? '确认' : '进入') + '</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
   later(function () { const i = $('#gate'); if (i) i.focus(); }, 60);
 }
 function showParent(tab) {

@@ -116,18 +116,18 @@ function wishHTML() {
       return '<div class="wrow"><span class="wic">' + wishIc(x.r.ic) + '</span><div><b>' + esc(x.r.name) + '</b><small>' + (+x.r.d.slice(5, 7)) + '月' + (+x.r.d.slice(8)) + '日换的 · ' + x.r.cost + ' 颗星</small></div><button class="btn sm go" data-a="wdone" data-i="' + x.i + '">已兑现</button></div>';
     }).join('') + '</div></div>' : '') +
     (done.length ? '<div class="panel sec"><h3>兑现过的</h3><p class="small">' + done.map(function (r) { return (+r.done.slice(5, 7)) + '月' + (+r.done.slice(8)) + '日 ' + esc(r.name); }).join('　') + '</p></div>' : '') +
-    '<div class="panel sec"><h4>小建议</h4><ul class="small"><li>星星主要来自每天完成任务，所以心愿奖励的是“坚持”，不是哪道题答对。</li><li>价格别定太低，一周能换一两次比较合适；换了就尽快兑现，孩子才会相信。</li><li>不要因为没学就扣星星，也不要拿心愿当惩罚。</li></ul></div>';
+    '<div class="panel sec"><h4>小建议</h4><ul class="small wtips"><li>星星主要来自每天完成任务，所以心愿奖励的是“坚持”，不是哪道题答对。</li><li>价格别定太低，一周能换一两次比较合适；换了就尽快兑现，孩子才会相信。</li><li>不要因为没学就扣星星，也不要拿心愿当惩罚。</li></ul></div>';
 }
 function wishEdit(id) {
   const w = id ? wishById(id) : null;
   wishIcSel = w ? w.ic : 'gift';
-  modal('<h3>' + (w ? '改心愿' : '写一个心愿') + '</h3>' +
+  modal('<div class="wedm"><h3>' + (w ? '改心愿' : '写一个心愿') + '</h3>' +
     '<label class="fld"><span>心愿</span><input id="wn" maxlength="16" value="' + esc(w ? w.name : '') + '" placeholder="比如：周末去动物园"></label>' +
     '<label class="fld"><span>要多少颗星星</span><input id="wc" inputmode="numeric" value="' + (w ? w.cost : round10(avgStars() * 5)) + '"><small class="muted">平均每天大约得 ' + avgStars() + ' 颗</small></label>' +
     '<p class="small" style="margin:8px 0 4px">选一个图（孩子不认字也看得懂）</p><div class="wics">' + Object.keys(WISH_IC).map(function (k) {
       return '<button class="wicb' + (k === wishIcSel ? ' on' : '') + '" data-a="wicpick" data-k="' + k + '" aria-label="' + WISH_IC_NAME[k] + '">' + WISH_IC[k] + '</button>';
     }).join('') + '</div>' +
-    '<div class="row"><button class="btn go" data-a="wsave" data-id="' + esc(id || '') + '">保存</button><button class="btn ghost" data-a="mclose">取消</button></div>', true);
+    '<div class="row"><button class="btn go" data-a="wsave" data-id="' + esc(id || '') + '">保存</button><button class="btn ghost" data-a="mclose">取消</button></div></div>', true);
 }
 function wishIcPick(el) {
   wishIcSel = el.getAttribute('data-k');
