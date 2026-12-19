@@ -44,7 +44,7 @@ async function step(name, fn) {
       if (!/has been closed/.test(String(e && e.message))) throw e;
       T.log += '网页连接断了（' + String(e.message).split('\n')[0] + '），重新连上再做一次\n';
       logs.push('note 网页连接断了，重新连接');
-      await sleep(3000); await attach(60000); T.checks = [];
+      await sleep(3000); await reconnect(); T.checks = [];
       await fn();
     }
   } catch (e) {
@@ -65,6 +65,17 @@ async function attach(ms) {
   page = await wv.page();
   page.on('console', (m) => logs.push((m.type() === 'error' ? 'error ' : m.type() + ' ') + m.text()));
   page.on('pageerror', (e) => logs.push('pageerror ' + e.message));
+}
+/* 断开以后重新连：先换一个新的设备连接再找网页；还找不到就把 App 关掉重开（进度存在平板上，不会丢） */
+async function reconnect() {
+  try { await device.close(); } catch (e) { }
+  device = (await _android.devices())[0];
+  try { await attach(20000); return; } catch (e) { logs.push('note 找不到网页，重开 App'); }
+  await shell('am force-stop ' + PKG); await shell('am start -W -n ' + PKG + '/.MainActivity');
+  try { await device.close(); } catch (e) { }
+  device = (await _android.devices())[0];
+  await attach(60000);
+  await page.waitForSelector('.h2,#w-name', { timeout: 30000 });
 }
 async function waitSel(sel, ms) { await page.waitForSelector(sel, { timeout: ms || 15000 }); }
 async function click(sel) { await page.click(sel, { force: true, timeout: 10000 }); await sleep(350); }
@@ -103,6 +114,7 @@ async function playDaily() {
   const devs = await _android.devices(); device = devs[0];
   if (!device) throw new Error('没有找到模拟器');
   await shell('pm grant ' + PKG + ' android.permission.RECORD_AUDIO');
+  await sleep(10000);   // 模拟器刚开机时系统还在忙，等一会儿再开 App，少出偶发的断线
   await shell('am force-stop ' + PKG); await shell('pm clear ' + PKG);
   await shell('pm grant ' + PKG + ' android.permission.RECORD_AUDIO');
   await shell('am start -W -n ' + PKG + '/.MainActivity');
