@@ -426,6 +426,46 @@ function wordCards(c) {
     return '<button class="wcard" data-a="word" data-w="' + esc(w) + '">' + (S.settings.pinyin !== 'off' ? '<small>' + esc(wordPy(c, w)) + '</small>' : '') + '<b>' + hl + '</b></button>';
   }).join('') + '</div>';
 }
+/* ========== 字族：形旁管意思，声旁管读音（数据在 family.js，可能没有） ========== */
+let FAMG = null;
+function famData() { return window.MIDI_FAMILY && MIDI_FAMILY.p ? MIDI_FAMILY : null; }
+function famGroups() {
+  if (FAMG) return FAMG;
+  const F = famData(); FAMG = {}; if (!F) return FAMG;
+  Object.keys(F.p).forEach(function (c) { if (CH[c]) (FAMG[F.p[c][1]] || (FAMG[F.p[c][1]] = [])).push(c); });
+  return FAMG;
+}
+const PY_INI = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/;
+function pyFinal(p) { return toneless(p).replace(PY_INI, ''); }
+/* 这个字所在的字族：{ ph 声旁, sem 形旁, mean 形旁的意思, all 一家人（声旁在字表里就排第一个，其余按课本先后）, alike 读音像不像 } */
+function famOf(c) {
+  const F = famData(); if (!F) return null;
+  const G = famGroups(), pc = F.p[c], ph = pc ? pc[1] : (G[c] ? c : null);
+  if (!ph || !G[ph]) return null;
+  let all = G[ph].slice();
+  if (CH[ph] && all.indexOf(ph) < 0) all.unshift(ph);
+  all = all.filter(function (x) { return CH[x] && info(x).py; });
+  const order = function (x) { return x === ph ? -1 : (CH[x].lesson == null ? 9999 : CH[x].lesson); };
+  all.sort(function (a, b) { return order(a) - order(b); });
+  if (all.length < 3) return null;
+  // 最多 6 个：本字一定在；先留认识的，再按课本先后
+  if (all.length > 6) {
+    const keep = [c].concat(all.filter(function (x) { return x !== c && (x === ph || lv(x) > 0); }), all.filter(function (x) { return x !== c && x !== ph && !(lv(x) > 0); })).slice(0, 6);
+    all = all.filter(function (x) { return keep.indexOf(x) >= 0; });
+  }
+  const phPy = info(ph).py || (F.p[c] ? '' : info(c).py), fin = phPy ? pyFinal(phPy) : '';
+  const alike = fin ? all.filter(function (x) { return pyFinal(info(x).py) === fin; }).length >= Math.ceil(all.length * .6) : false;
+  const sem = pc ? pc[0] : '';
+  return { ph: ph, sem: sem, mean: sem && F.m ? (F.m[sem] || '') : '', all: all, alike: alike };
+}
+function famHTML(c) {
+  const f = famOf(c); if (!f) return '';
+  const parts = f.sem ? '<div class="fparts" aria-label="' + esc(c) + '：' + esc(f.sem) + '管意思，' + esc(f.ph) + '管读音">' +
+    '<span class="fsem"><b>' + esc(f.sem) + '</b><small>' + (f.mean ? esc(f.mean) + ' · ' : '') + '管意思</small></span><i>+</i>' +
+    '<span class="fph"><b>' + esc(f.ph) + '</b><small>' + (f.alike ? '管读音' : '一家人') + '</small></span></div>' : '';
+  return '<div class="famw">' + parts + '<div class="frow"><span class="fname"><b>' + esc(f.ph) + '</b>字一家</span><span class="fms">' +
+    f.all.map(function (x) { const st = x === c ? 'cur' : lv(x) > 0 ? 'got' : 'new'; return '<button class="fm ' + st + '" data-a="say" data-c="' + esc(x) + '" aria-label="' + esc(x) + (st === 'new' ? '，还没学' : '') + '">' + esc(x) + '</button>'; }).join('') + '</span></div></div>';
+}
 /* 形近字：用 core.js 的 SIMILAR 表，只挑读音不同、已经学过或在字表里的 */
 function similarOf(c) {
   const o = simOf(c).filter(function (x) { return CH[x] && toneless(info(x).py) !== toneless(info(c).py); });
@@ -455,7 +495,7 @@ function showStep() {
       (pyShow('learn') ? '<span class="bpy">' + esc(x.py) + '</span>' : '') + '<span class="bc">' + esc(c) + '</span><span class="spk">' + SPK + '</span></button>' +
       (x.emoji && !mo ? '<div class="emo" aria-hidden="true">' + esc(x.emoji) + '</div>' : '') + (typeof mustWrite === 'function' && mustWrite(c) ? '<span class="wbadge">' + ICO.pen + '要会写</span>' : '') + '</div>' + wordCards(c) +
       (x.alt && x.alt.length ? '<p class="alt">多音字：' + x.alt.map(esc).join('，') + '</p>' : '') +
-      (x.story ? '<button class="storyb" data-a="story" data-t="' + esc(x.story) + '">' + SPK + '听米迪讲这个字</button>' : '');
+      (x.story ? '<button class="storyb" data-a="story" data-t="' + esc(x.story) + '">' + SPK + '听米迪讲这个字</button>' : '') + famHTML(c);
     const w0 = x.words[0];
     bud = MORPH[c] && st.phase !== 'trace' ? buddy('看！' + MORPH[c][2] + '<br>变成了“' + esc(c) + '”！', '看，' + MORPH[c][2] + '，变呀变，变成了' + promptOf(c) + '。')
       : buddy('“' + esc(c) + '”' + (w0 ? '，' + esc(w0) + '的' + esc(c) : '') + '！<br><small>点一点字和词，听一听</small>', promptOf(c) + '。点一点字和词，听一听。');
@@ -526,6 +566,11 @@ function showStep() {
       rocketMode('session');
       if (!st.v || st.v === 'feed') st.v = Math.random() < .5 ? 'rock' : 'ufo';
       if (st.t === 'fill' && !st.word) { const fw = fillWords(c); if (fw.length) st.word = pick(fw); else st.t = 'py'; }
+      if (st.t === 'fam' && !st.opts) {
+        const f = famOf(c), o = f ? f.all.filter(function (z) { return z !== c; }) : [];
+        const pickO = shuffle(o.filter(function (z) { return lv(z) > 0; })).concat(shuffle(o.filter(function (z) { return !(lv(z) > 0); }))).slice(0, 3);
+        if (pickO.length >= 2 && audioOn()) { st.fph = f.ph; st.opts = shuffle([c].concat(pickO)); } else st.t = 'listen';
+      }
       if (st.t === 'homo' && !st.opts) { const hp = homoPlan(c); if (hp) { st.word = hp.word; st.opts = shuffle([c].concat(hp.opts)); } else st.t = fillWords(c).length ? 'fill' : 'py'; }
       if ((st.t === 'strk' || st.t === 'nth') && !st.opts) {
         const sn = strokeN(c);
@@ -545,6 +590,7 @@ function showStep() {
       const hlw = function (w, blank) { return Array.from(w).map(function (ch) { return ch === c ? (blank ? '<span class="blank">？</span>' : '<em>' + esc(ch) + '</em>') : esc(ch); }).join(''); };
       const head = st.t === 'fill' ? '<div class="fillq"><span class="fw">' + hlw(st.word, true) + '</span></div>'
         : st.t === 'homo' ? '<div class="fillq homoq"><span class="fw">' + hlw(st.word, true) + '</span><small>' + esc(wordPy(c, st.word)) + '</small></div>'
+        : st.t === 'fam' ? '<p class="ftag"><b>' + esc(st.fph) + '</b>字一家</p><div class="earw"><button class="earb" data-a="say" data-c="' + esc(c) + '" aria-label="再听一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a5 5 0 0110 0c0 3-3 4-3 7a3 3 0 01-6 0" fill="none" stroke="#151A4F" stroke-width="2.4" stroke-linecap="round"/><path d="M11 10a2 2 0 014 0c0 1.5-2 2-2 3.5" fill="none" stroke="#151A4F" stroke-width="2" stroke-linecap="round"/></svg></button><span>再听一遍</span></div>'
         : st.t === 'strk' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
         : st.t === 'nth' ? '<div class="nthq">' + nthSVG(c, st.k0) + '</div>'
         : st.t === 'tone' ? '<div class="holo tq2"><span>' + esc(c) + '</span></div>'
@@ -562,6 +608,7 @@ function showStep() {
         fill: ['这个词缺了一个字，<br>是哪个？', '这个词缺了一个字，是哪个？看仔细，长得像的字很多哦！'],
         tone: ['这个字念什么？<br><small>看清声调</small>', '这个字念什么？看清楚声调哦！'],
         poly: ['在这个词里，<br>它念什么？', '它是多音字！在这个词里念什么？'],
+        fam: ['都是' + esc(st.fph || '') + '字一家，<br>是哪一个？', '它们都是' + esc(st.fph || '') + '字一家的！看偏旁想意思。找一找，' + promptOf(c)],
         homo: ['读音一样，<br>是哪个字？', '这几个字读音一样！' + st.word + '，要填哪一个？'],
         strk: ['“' + esc(c) + '”一共<br>有几笔？', promptOf(c).split('，')[0] + '，一共有几笔？在心里数一数。'],
         nth: ['红色的这一笔，<br>是第几笔？', '红色的这一笔，是第几笔？按笔顺数一数。'] }[st.t] || ['雷达发现了它，<br>是哪个字？', '雷达发现了它，是哪个字？'];
@@ -569,7 +616,7 @@ function showStep() {
       later(function () { speak(session.say); }, 450);
     }
   }
-  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-' + st.k + (st.t ? ' t-' + st.t : '') + '">' + body + '</main><footer class="s2foot">' + bud + foot + '</footer></div>';
+  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-' + st.k + (st.t ? ' t-' + st.t : '') + (st.k === 'learn' && !st.phase && body.indexOf('class="famw"') >= 0 ? ' hasfam' : '') + '">' + body + '</main><footer class="s2foot">' + bud + foot + '</footer></div>';
 }
 /* 上次和哪个字分不清，这次把那个字放进选项里一起考（只换一个干扰项） */
 function withConfused(st, c) {

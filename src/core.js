@@ -598,7 +598,7 @@ const LEVEL_TIPS = ['每天最多 3 个新字，做题时一直显示拼音，�
   '一年级默认的玩法：听音找字、读组词、看图找字。',
   '干扰项都是长得像的字；加上“组词补字”“看字选拼音（分声调）”，二年级以上还有“多音字”；读字题读错不再示范。',
   '和进阶一样，但难题出得更多。',
-  '在挑战的基础上，再加三种新题：同音字选词（听起来一样，写法不同）、数一数这个字有几笔、红色的是第几笔。适合认字很快、觉得挑战也简单的孩子。只能家长手动选。'];
+  '在挑战的基础上，再加四种新题：同音字选词（听起来一样，写法不同）、字族辨字（清晴请情里找一个）、数一数这个字有几笔、红色的是第几笔。适合认字很快、觉得挑战也简单的孩子。只能家长手动选。'];
 function level() { const v = S && S.settings ? S.settings.level : undefined; if (v >= 0 && v <= 4) return v; const g = curGrade(); return g <= 2 ? 1 : g <= 4 ? 2 : 3; }
 function levelAuto() { return !(S.settings.level >= 0 && S.settings.level <= 4); }
 function hardTypes(c) {
@@ -614,6 +614,7 @@ function hardTypes(c) {
   if (L >= 4) {
     if (homoPlan(c)) t.push('homo', 'homo');
     if (typeof writeIdx === 'function' && writeIdx(c) != null) t.push('strk', 'nth');
+    if (audioOn() && typeof famOf === 'function' && famOf(c)) t.push('fam', 'fam');
   }
   return t;
 }

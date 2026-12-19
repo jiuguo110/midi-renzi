@@ -10,5 +10,6 @@ open(out, 'w', encoding='utf-8').write(html)
 assets = os.path.join(ROOT, 'app', 'src', 'main', 'assets')
 os.makedirs(assets, exist_ok=True)
 shutil.copy(out, os.path.join(assets, 'index.html'))
-if os.path.exists(os.path.join(assets, 'strokes.js')): shutil.copy(os.path.join(assets, 'strokes.js'), os.path.join(ROOT, 'dist', 'strokes.js'))   # 听写的笔画数据，网页版也要放在旁边
+for extra in ['strokes.js', 'family.js']:   # 听写的笔画数据、字族数据，网页版也要放在旁边
+    if os.path.exists(os.path.join(assets, extra)): shutil.copy(os.path.join(assets, extra), os.path.join(ROOT, 'dist', extra))
 print('ok', len(html.encode()) // 1024, 'KB')

@@ -884,3 +884,35 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .lvmini b{white-space:nowrap}
 .lvres .newthing{padding:8px 12px;font-size:16px;gap:10px}.lvres .newthing svg{width:40px;height:40px}
 @media (max-width:520px){.lvmini b{font-size:20px}.lvmini small{font-size:12px}.lvres{gap:10px}.lvres .newthing{font-size:14px}.lvcard small{font-size:15px}.lvup{font-size:14px;padding:4px 12px}}
+/* ---------- 字族 ---------- */
+.famw{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:640px}
+.fparts{display:flex;align-items:center;gap:10px}
+.fparts i{font-style:normal;font-size:26px;font-weight:900;color:#9AA3E0}
+.fsem,.fph{display:flex;align-items:center;gap:8px;border-radius:16px;padding:4px 14px 4px 10px}
+.fsem{background:#2C2254;border:2px solid #FFB020}.fph{background:#1E3A5C;border:2px solid #4CC9F0}
+.fsem b,.fph b{font:400 34px/1.1 var(--kai)}.fsem b{color:#FFB020}.fph b{color:#4CC9F0}
+.fsem small{color:#FFE2A6;font-weight:700;font-size:14px}.fph small{color:#BDEBFF;font-weight:700;font-size:14px}
+.frow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:rgba(35,42,110,.7);border:2px solid #3B44A0;border-radius:22px;padding:8px 12px}
+.fname{font-size:16px;font-weight:800;color:#C9CFF5;margin-right:4px;white-space:nowrap}.fname b{font:400 22px var(--kai);color:#4CC9F0}
+.fm{width:58px;height:58px;border-radius:14px;border:0;font:400 38px/1 var(--kai);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fm.got{background:#FFF8E7;color:#151A4F;box-shadow:0 4px 0 #C9B98E}
+.fm.cur{background:#FFD23F;color:#151A4F;box-shadow:0 0 0 4px rgba(255,210,63,.35),0 4px 0 #C99A00}
+.fm.new{background:#1E2566;color:rgba(201,207,245,.55);border:2px dashed #5A63B8}
+@media (max-width:520px){.fm{width:46px;height:46px;font-size:30px;border-radius:12px}.frow{gap:6px;padding:6px 8px}.fname{font-size:14px}.fsem b,.fph b{font-size:28px}.fsem small,.fph small{font-size:12px}.famw{gap:6px}}
+/* 有字族时：手机上大字卡缩小一点，横屏改成左右两栏 */
+.hasfam{gap:14px}
+@media (max-width:520px){
+  .hasfam .bigchar{width:min(50vw,30vh,260px)}.hasfam .bigchar .bc{font-size:min(30vw,18vh,170px)}.hasfam .bigchar .bpy{font-size:26px}
+  .hasfam .bigchar .spk{width:60px;height:60px;right:-12px;bottom:-12px}.hasfam .bigchar .spk svg{width:30px;height:30px}
+  .hasfam .wcard{min-height:76px;padding:6px 14px}.hasfam .storyb{min-height:44px;padding:6px 16px}
+  .frow{flex-direction:column;gap:4px}.frow .fms{display:flex;gap:6px}.fm{width:44px;height:44px;font-size:30px}
+}
+@media (orientation:landscape) and (max-height:820px){
+  .s2main.hasfam{display:grid;grid-template-columns:auto minmax(0,520px);column-gap:44px;row-gap:14px;align-content:center;justify-content:center;justify-items:center}
+  .hasfam>.lcard{grid-column:1;grid-row:1/span 5}
+  .hasfam>*:not(.lcard){grid-column:2}
+  .hasfam .bigchar{width:min(52vh,360px)}.hasfam .bigchar .bc{font-size:min(34vh,230px)}
+}
+.fms{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+@media (max-width:520px) and (max-height:700px){.famw{display:none}}
+.ftag{margin:0 0 -6px;font-size:20px;font-weight:800;color:#C9CFF5}.ftag b{font:400 30px var(--kai);color:#4CC9F0;margin-right:2px}
