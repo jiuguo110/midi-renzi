@@ -12,6 +12,8 @@ const logs = [];
 function check(ok, name) { T.checks.push({ ok: !!ok, name }); console.log((ok ? '  ok  ' : '  BAD ') + name); return ok; }
 async function ev(code) { return page.evaluate((c) => window.__midi.run(c), code); }
 async function shell(cmd) { return String(await device.shell(cmd)); }
+/* 按返回键。模拟器的桌面偶尔弹“Pixel Launcher 没有响应”，会把返回键吃掉，先把这种系统弹窗关掉 */
+async function back() { await shell('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); await shell('input keyevent 4'); }
 /* 横屏 L / 竖屏 P：关掉自动旋转后设 user_rotation；平板的自然方向可能是横的，所以第一次先试出对应关系 */
 async function rotate(o) {
   await shell('settings put system accelerometer_rotation 0');
@@ -113,6 +115,7 @@ async function playDaily() {
   const devs = await _android.devices(); device = devs[0];
   if (!device) throw new Error('没有找到模拟器');
   await shell('pm grant ' + PKG + ' android.permission.RECORD_AUDIO');
+  await shell('settings put global hide_error_dialogs 1');   // 模拟器自己的“没有响应”弹窗不弹，免得挡住 App
   await sleep(10000);   // 模拟器刚开机时系统还在忙，等一会儿再开 App，少出偶发的断线
   await shell('am force-stop ' + PKG); await shell('pm clear ' + PKG);
   await shell('pm grant ' + PKG + ' android.permission.RECORD_AUDIO');
@@ -157,14 +160,14 @@ async function playDaily() {
     await shot('古诗读完');
     await click('[data-a=sthome]'); await sleep(600);
     const sc0 = await ev('screen');
-    await shell('input keyevent 4');
+    await back();
     for (let w = 0; w < 10 && await ev("screen!=='home'"); w++) await sleep(300);
     if (!check(await ev("screen==='home'"), '按返回键回到首页')) T.log += '按返回键之前在 ' + sc0 + '，之后在 ' + (await ev('screen')) + '\n';
   });
   await step('小测验、奖章、心愿', async () => {
     await click('[data-a=testpick]'); await sleep(600); check(await page.$('.tkinds'), '小测验选项'); await shot('小测验');
     await click('[data-a=mclose]'); await click('[data-a=badges]'); await sleep(700); await shot('奖章');
-    await shell('input keyevent 4'); await sleep(700); check(await ev("screen==='home'"), '返回首页');
+    await back(); await sleep(700); check(await ev("screen==='home'"), '返回首页');
   });
   await step('家长区和本周周报', async () => {
     await click('[data-a=parent]'); await gate();
@@ -199,7 +202,7 @@ async function playDaily() {
     await ev('S.useAcc=0;S.restUntil=0;save();showHome()'); await sleep(600);
     await ev("S.useAcc=20*60+5;save()"); await click('[data-a=map]'); await sleep(7000);   // 星空页上到点，计时器 5 秒看一次
     check(await page.$('#restov'), '在星空页到时间也会休息');
-    await shell('input keyevent 4'); await sleep(800);
+    await back(); await sleep(800);
     check(await page.$('#restov'), '休息时按返回键，休息画面还在');
     await click('[data-a=restkey]'); await gate(); await sleep(600);
     check(!(await page.$('#restov')), '大人结束休息');
