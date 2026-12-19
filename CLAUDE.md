@@ -98,7 +98,7 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - 老格式（只有一个孩子）在 `load()` 里自动升级成第一个孩子，**改存档结构时必须保证老存档能升级**，并用 `accounts.py`、`three_days.py` 验证。
 - 2.1 的存档装回 2.0 或更早的版本会读不出进度。
 - 难度 `level()`：0 轻松 / 1 标准 / 2 进阶 / 3 挑战 / 4 大师（只能手动选），没设（`S.settings.level` 为空）时按 `curGrade()` 自动选。听写的会写进度在 `S.wr`（和认字的 `S.cards` 分开），记录在 `S.dicts`。
-- 2.5 新增存档字段（老存档没有时都按空处理）：`S.log[日期].wc` 这天答错的字 `{字: [次数, 错在哪, 混淆的字]}`（家长周报用）；`S.cards[字].cf` 和哪个字分不清（下次放进选项）；`S.levels` 识字量测试记录 `[{d, n, q}]`；`S.stories` 读过的故事 `{id: {d, n, last}}`；心愿单 `S.wishes [{id, name, ic, cost}]`、`S.goal`、`S.spent`（换掉的星星）、`S.redeems [{id, wid, name, ic, cost, d, done}]`；`S.graceAt` 上次用“漏一天”的日期。**`S.stars` 是累计星星**（外星朋友、奖章按它算），孩子看到的星星数一律用 `starsLeft()`。识字量测试（`session.mode === 'level'`）不改 `S.cards`、不记每天答题数。
+- 2.5 新增存档字段（老存档没有时都按空处理）：`S.log[日期].wc` 这天答错的字 `{字: [次数, 错在哪, 混淆的字]}`（家长周报用）；`S.cards[字].cf` 和哪个字分不清（下次放进选项）；`S.levels` 识字量测试记录 `[{d, n, q}]`；`S.stories` 读过的故事 `{id: {d, n, last}}`；心愿单 `S.wishes [{id, name, ic, cost}]`、`S.goal`、`S.spent`（换掉的星星）、`S.redeems [{id, wid, name, ic, cost, d, done}]`；`S.graceAt` 上次用“漏一天”的日期；`S.log[日期].ps` 这天练习得的星星（每天上限 `PRACTICE_CAP`，发星星用 `giveStars()`）。**`S.stars` 是累计星星**（外星朋友、奖章按它算），孩子看到的星星数一律用 `starsLeft()`。识字量测试（`session.mode === 'level'`）不改 `S.cards`、不记每天答题数。
 - 复习等级 0–6，间隔 `[0,1,2,4,7,15,30]` 天。新字优先从当前选定的课 `S.progress`（含预习下一课）+ 摸底标“不认识”的字（`k.l===0 && k.p`）+ 自定义字组出；往后跳课时弹窗三选一（设满级星球 / 先跳过 / 快速摸底），往回调到已全部点亮的课会自动暂停 `autoAdvance`；“多学”和“提前探险”不改课本进度。
 - **高年级一键设满级星球**：选定较高册次时，可把前面册次未点亮的字设为 `{ l: 6, d: '' }`（`d` 为空，不进每日 `dueList()`，`nextLabel()` 显示“已掌握”；小测验答错会自动降 1 级并排进明天复习）。后续修改复习或统计逻辑时必须保留对 `!k.d` 的兼容。
 - **字表顺序不可前插**：`S.progress` 存的是 `LESSONS` 下标，`tools/books_raw.py` 里 `1a`～`5b` 的顺序和课数不要往前插改，新增册次只能追加在末尾，否则老存档课本进度会错位。
