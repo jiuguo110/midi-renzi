@@ -1089,3 +1089,11 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @media (max-width:520px){.t-pz .pz-row{flex-wrap:wrap;gap:6px 8px}.t-pz .pz-row>small{width:100%;text-align:center}.t-pz .pz-row .wg-t.pz{flex:1 1 0;min-width:0;min-height:88px}}
 /* 手机上短句页底栏放不下话框：米迪的话会读出来，页面上方也写着要做什么 */
 @media (max-width:520px){.s2main.k-sent+.s2foot .bbub{display:none}}
+
+/* 2.6 占格提示：写完后在格子上画出“应该在这里”和孩子写的范围 */
+.posmk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;animation:pmin .4s ease-out}
+.posmk .pmref{fill:none;stroke:#2FBF80;stroke-width:1.6;stroke-dasharray:4 3}
+.posmk .pmme{fill:rgba(255,138,0,.12);stroke:#FF8A00;stroke-width:1.4}
+.posmk .pmarr{stroke:#FF8A00;stroke-width:2;stroke-linecap:round}
+.posmk .pmtx{font:700 6px/1 var(--sans);fill:#1F9E68}
+@keyframes pmin{from{opacity:0}to{opacity:1}}

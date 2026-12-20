@@ -1098,6 +1098,14 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 /* 手机上短句页底栏放不下话框：米迪的话会读出来，页面上方也写着要做什么 */
 @media (max-width:520px){.s2main.k-sent+.s2foot .bbub{display:none}}
 
+/* 2.6 占格提示：写完后在格子上画出“应该在这里”和孩子写的范围 */
+.posmk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;animation:pmin .4s ease-out}
+.posmk .pmref{fill:none;stroke:#2FBF80;stroke-width:1.6;stroke-dasharray:4 3}
+.posmk .pmme{fill:rgba(255,138,0,.12);stroke:#FF8A00;stroke-width:1.4}
+.posmk .pmarr{stroke:#FF8A00;stroke-width:2;stroke-linecap:round}
+.posmk .pmtx{font:700 6px/1 var(--sans);fill:#1F9E68}
+@keyframes pmin{from{opacity:0}to{opacity:1}}
+
 </style>
 </head>
 <body>
@@ -5496,12 +5504,19 @@ function plan() {
   if (!rd && n === 0 && S.settings.newPerDay > 0 && due.length < room) n = 1;
   // 2.6 的新题顶替旧题，总量不变：词语小游戏、读一读的短句各占 2 道复习题的位置（拼字只是换题型，不占）
   const game = !rd && typeof todayGame === 'function' ? todayGame() : '';
-  const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof SENTENCES !== 'undefined' && newQueue().slice(0, n).some(function (c) { const L = LESSONS[CH[c] ? CH[c].lesson : -1]; return L && SENTENCES[L.book + '|' + L.name]; });
+  const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof sentFor === 'function' && !!sentFor(newQueue().slice(0, n));   // 有合适的句子才让位置
   const xtra = (game === 'word' ? 2 : 0) + (sentOn ? 2 : 0);
   due = due.slice(0, Math.max(0, room - n * 4 - xtra));
+  // 拼字日：复习字里一个能拼的都没有，就从学过的能拼的字里挑 1～2 个（等级低的先），占复习题的位置，总题量不变
+  let pzx = [];
+  if (game === 'pin' && typeof pzOK === 'function' && !due.some(pzOK)) {
+    const skip = {}; due.concat(slip, newQueue().slice(0, n)).forEach(function (c) { skip[c] = 1; });
+    pzx = shuffle(pzPool().filter(function (c) { return !skip[c]; })).sort(function (a, b) { return lv(a) - lv(b); }).slice(0, 2);
+    if (due.length > 8) due = due.slice(0, due.length - pzx.length);
+  }
   let weak = [];
   if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - due.length))); }
-  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
+  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra + pzx.length, pzx: pzx, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
 }
 /* 今天的航线大约几分钟：每题约 22 秒，听写一题约 40 秒 */
 function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length + (p.xtra || 0)) * 22 + (dn || 0) * 40) / 60)); }
@@ -6373,7 +6388,8 @@ function showHome() {
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
   if (graced && say) say = '昨天没来也没关系，火苗还在！' + say;
-  if (typeof tiredHome !== 'undefined' && tiredHome) { tiredHome = false; if (!done && say) say = '刚才累了吧？休息好了，再来接着飞！'; }
+  const tiredNow = typeof tiredHome !== 'undefined' && tiredHome;   // 刚因为累了停下：米迪请孩子先休息，不催着“再玩一会”
+  if (tiredNow) { tiredHome = false; mood = 'happy'; say = (nm ? nm + '，' : '') + '刚才累了吧？先休息一下，喝口水，等会儿再来' + (done ? '玩！' : '接着飞！'); if (done) act = ''; }
   const xp0 = done ? extraPlan() : null, sk = streakNow();
   app.innerHTML = '<main class="h2">' +
     '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><button class="spill" data-a="friends" aria-label="外星朋友与宝箱装扮">' + ICO.star + '<b>' + starsLeft() + '</b></button>' +
@@ -6461,6 +6477,8 @@ function startDaily() {
     const pzc = function (want) { steps.forEach(function (s) { if (k < 2 && s.k === 'quiz' && want(s) && s.t !== 'teach' && s.t !== 'pz' && pzOK(s.c)) { s.t = 'pz'; k++; } }); };
     pzc(function (s) { return s.g; });
     pzc(function (s) { return s.weak; });
+    // 复习字都拼不了：plan 已经挑好学过的、能拼的字
+    if (!k) (p.pzx || []).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'pz', g: false, weak: true }); });
   } else if (p.game === 'word') {
     const q = steps.map(function (s, i) { return s.k === 'quiz' && !s.fin ? i : -1; }).filter(function (i) { return i >= 0; });
     const at = q.length ? q[Math.min(q.length - 1, Math.floor(q.length / 2))] + 1 : steps.length;
@@ -7754,9 +7772,10 @@ function hwCheck() {
   const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
   const pos = posWorst(word, st.cr);   // 占格和大小：挑最需要提醒的一个字
   if (pos && a) a.innerHTML = '<p class="dpos' + (pos.ok ? ' ok' : '') + '">' + (pos.ok ? ICO.check : '') + esc(pos.txt) + '</p>';
+  if (pos && !pos.ok) posMark(pos);   // 在格子里画出来：虚线框是该写的地方，橙色框是孩子写的地方
   buddyMood('joy', (allOk ? esc(pick(PRAISE)) : onlyPeek ? '写对啦！<br><small>下次不偷看试试</small>' : '写出来啦！<br><small>有几笔要再练练</small>') + (pos && !pos.ok ? '<br><small>' + esc(pos.txt) + '</small>' : ''));
   speak((allOk ? pick(VOICE_PRAISE) : onlyPeek ? '写对啦！下次不偷看试试。' : '写出来啦！有几笔要再练练，过两天再写一次。') + (pos ? (pos.ok ? '' : pos.txt) : ''));
-  later(next, (allOk ? 1500 : 2300) + (pos && !pos.ok ? 1800 : 0));
+  later(next, (allOk ? 1500 : 2300) + (pos && !pos.ok ? 2800 : 0));   // 有占格提示时多留一会儿，让孩子看清框
 }
 function dictRedo() {
   const st = cur(); if (!st || !st.auto || st.phase) return;
@@ -8047,11 +8066,26 @@ function posHint(c, pts) {
   const big = Math.max(ref.w, ref.h, 200), size = Math.max(me.w, me.h) / big;
   if (size < 0.3 || size > 3) return null;   // 差太多，多半是坐标没对上，不乱说
   const dx = (me.cx - ref.cx) / 1024, dy = (me.cy - ref.cy) / 1024;   // dy > 0：写得偏上（坐标 y 轴向上）
-  if (size < SIZE_SMALL) return { k: 'small', txt: '字写小了，写大一点，把格子占满一些。' };
-  if (size > SIZE_BIG) return { k: 'big', txt: '字写大了，写小一点，别碰到格子边。' };
+  if (size < SIZE_SMALL) return { k: 'small', txt: '字写小了，写大一点，把格子占满一些。', ref: ref, me: me };
+  if (size > SIZE_BIG) return { k: 'big', txt: '字写大了，写小一点，别碰到格子边。', ref: ref, me: me };
   const h = Math.abs(dx) > POS_TOL ? (dx > 0 ? '往左一点' : '往右一点') : '', v = Math.abs(dy) > POS_TOL ? (dy > 0 ? '往下一点' : '往上一点') : '';
-  if (h || v) return { k: 'pos', txt: '写得有点偏，' + (h && v ? h + '、' + v : h || v) + '，写在格子中间。' };
+  if (h || v) return { k: 'pos', txt: '写得有点偏，' + (h && v ? h + '、' + v : h || v) + '，写在格子中间。', ref: ref, me: me };
   return { k: 'ok', ok: true, txt: '写在格子中间，大小也合适。' };
+}
+/* 写完后 Hanzi Writer 会把字重画成标准大小，孩子看不出自己哪里写小了、写偏了。
+   在那一格上盖一层：绿色虚线框“应该在这里”（标准写法的范围），橙色框是孩子刚才写的范围，偏了再画一个箭头指过去。
+   坐标换算和 Hanzi Writer 一样：格子四边留 7%，1024 方格，y 轴向上、基线在 900。 */
+function posMark(h) {
+  const cell = $$('.dcell')[h.i || 0]; if (!cell || !h.ref || !h.me) return;
+  const f = 86 / 1024, X = function (x) { return 7 + x * f; }, Y = function (y) { return 7 + (900 - y) * f; };
+  const r = h.ref, m = h.me, n = function (v) { return Math.round(v * 10) / 10; };
+  const rc = [X(r.cx), Y(r.cy)], mc = [X(m.cx), Y(m.cy)];
+  const arrow = h.k === 'pos' ? '<line x1="' + n(mc[0]) + '" y1="' + n(mc[1]) + '" x2="' + n(rc[0]) + '" y2="' + n(rc[1]) + '" class="pmarr" marker-end="url(#pmhead)"/>' : '';
+  const old = cell.querySelector('.posmk'); if (old) old.remove();
+  cell.insertAdjacentHTML('beforeend', '<svg class="posmk" viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="pmhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF8A00"/></marker></defs>' +
+    '<rect class="pmref" x="' + n(X(r.x0) - 2) + '" y="' + n(Y(r.y1) - 2) + '" width="' + n(r.w * f + 4) + '" height="' + n(r.h * f + 4) + '" rx="2"/>' +
+    '<rect class="pmme" x="' + n(X(m.x0)) + '" y="' + n(Y(m.y1)) + '" width="' + n(m.w * f) + '" height="' + n(m.h * f) + '" rx="1.5"/>' + arrow +
+    '<text class="pmtx" x="' + n(Math.max(4, X(r.x0) - 2)) + '" y="' + n(Math.max(6, Y(r.y1) - 4)) + '">应该在这里</text></svg>');
 }
 function posWorst(word, cr) {
   if (S.settings.pos === false) return null;
@@ -8060,7 +8094,7 @@ function posWorst(word, cr) {
   (cr || []).forEach(function (r, i) {
     const h = posHint(word[i], r.pts); if (!h) return;
     if (h.k !== 'ok') { const k = S.wr && S.wr[word[i]]; if (k) k.pos = h.k; }
-    if (!best || rank[h.k] > rank[best.k]) best = h;
+    if (!best || rank[h.k] > rank[best.k]) { best = h; best.i = i; }
   });
   if (best && best.k !== 'ok') logAdd({ pos: 1 });
   return best;
@@ -8351,14 +8385,20 @@ function tiredGate() {
 /* ========== 每课一两句短句 ==========
    每天航线“读一读”这一站的最后，用今天新学的字读一句话（内容在 sentences.js，tools/build_sentences.py 生成，现在有一年级上下册）。
    今天的新字标黄色，没学过的字头上有拼音。有语音识别就读给米迪听，听对六成就算读好；没有就读完点“读好了”。读句子不算对错。 */
+/* 挑句子：至少要有一个今天的新字；没学过的字（今天的新字不算）不能超过一半，不然满句拼音，孩子读不了。
+   含新字多的优先，一样多就挑没学过的字少的。一句都不合适就不出（plan 也就不让出复习题的位置）。 */
 function sentFor(nw) {
   if (typeof SENTENCES === 'undefined' || !nw || !nw.length) return null;
   let best = null;
+  const seen = {};
   nw.forEach(function (c) {
     const x = CH[c], L = x && LESSONS[x.lesson]; if (!L || L.custom) return;
     (SENTENCES[L.book + '|' + L.name] || []).forEach(function (line) {
+      if (seen[line]) return; seen[line] = 1;
       const n = nw.filter(function (z) { return line.indexOf(z) >= 0; }).length;
-      if (!best || n > best.n) best = { line: line, n: n };
+      const han = Array.from(line).filter(isHan), unk = han.filter(function (z) { return !(lv(z) > 0) && nw.indexOf(z) < 0; }).length;
+      if (n < 1 || unk * 2 > han.length) return;
+      if (!best || n > best.n || (n === best.n && unk < best.unk)) best = { line: line, n: n, unk: unk };
     });
   });
   return best ? { k: 'sent', line: best.line, nw: nw.slice() } : null;
@@ -9415,12 +9455,12 @@ function settingsHTML() {
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
     '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
-    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">都放在原来的航线里按天轮换，不加新的站，每天的题量和时间不变。不想要哪个就关掉。</p>' +
-    onOff('wgame', '词语小游戏', '找朋友、连一连、排句子，和拼字隔天轮换，在“打陨石”里玩一关，顶替 2 道复习题；认识 20 个字以后才出') +
+    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">都放在原来的航线里按天轮换，不加新的站，每天的题量和时间不变。复习日只复习，这几样都不出。不想要哪个就关掉。</p>' +
+    onOff('wgame', '词语小游戏', '找朋友、连一连、排句子，和拼字隔天轮换；认识 20 个字以后才出') +
     onOff('pin', '拼字', '把 1～2 道复习题换成拼字：偏旁加声旁拼成字') +
     onOff('sent', '读一读带一句话', '用当天新字的短句，顶替 2 道复习题；现在有一年级上下册') +
     onOff('poems', '古诗和儿歌', '星空里每册的古诗、儿歌，米迪读一句孩子跟一句') +
-    onOff('pos', '写字的占格提示', '听写写完后，米迪说字写大了、小了还是偏了') +
+    onOff('pos', '写字的占格提示', '听写写完后，在格子里画出该写的位置，米迪说字写大了、小了还是偏了') +
     onOff('tired', '累了就停', '连着答错、乱点时，米迪请孩子先休息，做完的都保存') + '</div>' +
     '<div class="panel sec"><h3>备份进度</h3>' +
     (NSTORE && NSTORE.hasFileBackup && NSTORE.hasFileBackup() ? '<p class="small">已开启自动本地备份：每次保存都会同步一份到平板的「文档 / 米迪认字 / midi-renzi-backup.json」，卸载应用不会删除；重装后点“从备份文件恢复”即可找回。</p>' : '') +

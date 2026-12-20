@@ -234,12 +234,19 @@ function plan() {
   if (!rd && n === 0 && S.settings.newPerDay > 0 && due.length < room) n = 1;
   // 2.6 的新题顶替旧题，总量不变：词语小游戏、读一读的短句各占 2 道复习题的位置（拼字只是换题型，不占）
   const game = !rd && typeof todayGame === 'function' ? todayGame() : '';
-  const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof SENTENCES !== 'undefined' && newQueue().slice(0, n).some(function (c) { const L = LESSONS[CH[c] ? CH[c].lesson : -1]; return L && SENTENCES[L.book + '|' + L.name]; });
+  const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof sentFor === 'function' && !!sentFor(newQueue().slice(0, n));   // 有合适的句子才让位置
   const xtra = (game === 'word' ? 2 : 0) + (sentOn ? 2 : 0);
   due = due.slice(0, Math.max(0, room - n * 4 - xtra));
+  // 拼字日：复习字里一个能拼的都没有，就从学过的能拼的字里挑 1～2 个（等级低的先），占复习题的位置，总题量不变
+  let pzx = [];
+  if (game === 'pin' && typeof pzOK === 'function' && !due.some(pzOK)) {
+    const skip = {}; due.concat(slip, newQueue().slice(0, n)).forEach(function (c) { skip[c] = 1; });
+    pzx = shuffle(pzPool().filter(function (c) { return !skip[c]; })).sort(function (a, b) { return lv(a) - lv(b); }).slice(0, 2);
+    if (due.length > 8) due = due.slice(0, due.length - pzx.length);
+  }
   let weak = [];
   if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - due.length))); }
-  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
+  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra + pzx.length, pzx: pzx, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
 }
 /* 今天的航线大约几分钟：每题约 22 秒，听写一题约 40 秒 */
 function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length + (p.xtra || 0)) * 22 + (dn || 0) * 40) / 60)); }

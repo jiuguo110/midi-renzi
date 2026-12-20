@@ -1,14 +1,20 @@
 /* ========== 每课一两句短句 ==========
    每天航线“读一读”这一站的最后，用今天新学的字读一句话（内容在 sentences.js，tools/build_sentences.py 生成，现在有一年级上下册）。
    今天的新字标黄色，没学过的字头上有拼音。有语音识别就读给米迪听，听对六成就算读好；没有就读完点“读好了”。读句子不算对错。 */
+/* 挑句子：至少要有一个今天的新字；没学过的字（今天的新字不算）不能超过一半，不然满句拼音，孩子读不了。
+   含新字多的优先，一样多就挑没学过的字少的。一句都不合适就不出（plan 也就不让出复习题的位置）。 */
 function sentFor(nw) {
   if (typeof SENTENCES === 'undefined' || !nw || !nw.length) return null;
   let best = null;
+  const seen = {};
   nw.forEach(function (c) {
     const x = CH[c], L = x && LESSONS[x.lesson]; if (!L || L.custom) return;
     (SENTENCES[L.book + '|' + L.name] || []).forEach(function (line) {
+      if (seen[line]) return; seen[line] = 1;
       const n = nw.filter(function (z) { return line.indexOf(z) >= 0; }).length;
-      if (!best || n > best.n) best = { line: line, n: n };
+      const han = Array.from(line).filter(isHan), unk = han.filter(function (z) { return !(lv(z) > 0) && nw.indexOf(z) < 0; }).length;
+      if (n < 1 || unk * 2 > han.length) return;
+      if (!best || n > best.n || (n === best.n && unk < best.unk)) best = { line: line, n: n, unk: unk };
     });
   });
   return best ? { k: 'sent', line: best.line, nw: nw.slice() } : null;

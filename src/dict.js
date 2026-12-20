@@ -236,9 +236,10 @@ function hwCheck() {
   const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
   const pos = posWorst(word, st.cr);   // 占格和大小：挑最需要提醒的一个字
   if (pos && a) a.innerHTML = '<p class="dpos' + (pos.ok ? ' ok' : '') + '">' + (pos.ok ? ICO.check : '') + esc(pos.txt) + '</p>';
+  if (pos && !pos.ok) posMark(pos);   // 在格子里画出来：虚线框是该写的地方，橙色框是孩子写的地方
   buddyMood('joy', (allOk ? esc(pick(PRAISE)) : onlyPeek ? '写对啦！<br><small>下次不偷看试试</small>' : '写出来啦！<br><small>有几笔要再练练</small>') + (pos && !pos.ok ? '<br><small>' + esc(pos.txt) + '</small>' : ''));
   speak((allOk ? pick(VOICE_PRAISE) : onlyPeek ? '写对啦！下次不偷看试试。' : '写出来啦！有几笔要再练练，过两天再写一次。') + (pos ? (pos.ok ? '' : pos.txt) : ''));
-  later(next, (allOk ? 1500 : 2300) + (pos && !pos.ok ? 1800 : 0));
+  later(next, (allOk ? 1500 : 2300) + (pos && !pos.ok ? 2800 : 0));   // 有占格提示时多留一会儿，让孩子看清框
 }
 function dictRedo() {
   const st = cur(); if (!st || !st.auto || st.phase) return;
@@ -529,11 +530,26 @@ function posHint(c, pts) {
   const big = Math.max(ref.w, ref.h, 200), size = Math.max(me.w, me.h) / big;
   if (size < 0.3 || size > 3) return null;   // 差太多，多半是坐标没对上，不乱说
   const dx = (me.cx - ref.cx) / 1024, dy = (me.cy - ref.cy) / 1024;   // dy > 0：写得偏上（坐标 y 轴向上）
-  if (size < SIZE_SMALL) return { k: 'small', txt: '字写小了，写大一点，把格子占满一些。' };
-  if (size > SIZE_BIG) return { k: 'big', txt: '字写大了，写小一点，别碰到格子边。' };
+  if (size < SIZE_SMALL) return { k: 'small', txt: '字写小了，写大一点，把格子占满一些。', ref: ref, me: me };
+  if (size > SIZE_BIG) return { k: 'big', txt: '字写大了，写小一点，别碰到格子边。', ref: ref, me: me };
   const h = Math.abs(dx) > POS_TOL ? (dx > 0 ? '往左一点' : '往右一点') : '', v = Math.abs(dy) > POS_TOL ? (dy > 0 ? '往下一点' : '往上一点') : '';
-  if (h || v) return { k: 'pos', txt: '写得有点偏，' + (h && v ? h + '、' + v : h || v) + '，写在格子中间。' };
+  if (h || v) return { k: 'pos', txt: '写得有点偏，' + (h && v ? h + '、' + v : h || v) + '，写在格子中间。', ref: ref, me: me };
   return { k: 'ok', ok: true, txt: '写在格子中间，大小也合适。' };
+}
+/* 写完后 Hanzi Writer 会把字重画成标准大小，孩子看不出自己哪里写小了、写偏了。
+   在那一格上盖一层：绿色虚线框“应该在这里”（标准写法的范围），橙色框是孩子刚才写的范围，偏了再画一个箭头指过去。
+   坐标换算和 Hanzi Writer 一样：格子四边留 7%，1024 方格，y 轴向上、基线在 900。 */
+function posMark(h) {
+  const cell = $$('.dcell')[h.i || 0]; if (!cell || !h.ref || !h.me) return;
+  const f = 86 / 1024, X = function (x) { return 7 + x * f; }, Y = function (y) { return 7 + (900 - y) * f; };
+  const r = h.ref, m = h.me, n = function (v) { return Math.round(v * 10) / 10; };
+  const rc = [X(r.cx), Y(r.cy)], mc = [X(m.cx), Y(m.cy)];
+  const arrow = h.k === 'pos' ? '<line x1="' + n(mc[0]) + '" y1="' + n(mc[1]) + '" x2="' + n(rc[0]) + '" y2="' + n(rc[1]) + '" class="pmarr" marker-end="url(#pmhead)"/>' : '';
+  const old = cell.querySelector('.posmk'); if (old) old.remove();
+  cell.insertAdjacentHTML('beforeend', '<svg class="posmk" viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="pmhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF8A00"/></marker></defs>' +
+    '<rect class="pmref" x="' + n(X(r.x0) - 2) + '" y="' + n(Y(r.y1) - 2) + '" width="' + n(r.w * f + 4) + '" height="' + n(r.h * f + 4) + '" rx="2"/>' +
+    '<rect class="pmme" x="' + n(X(m.x0)) + '" y="' + n(Y(m.y1)) + '" width="' + n(m.w * f) + '" height="' + n(m.h * f) + '" rx="1.5"/>' + arrow +
+    '<text class="pmtx" x="' + n(Math.max(4, X(r.x0) - 2)) + '" y="' + n(Math.max(6, Y(r.y1) - 4)) + '">应该在这里</text></svg>');
 }
 function posWorst(word, cr) {
   if (S.settings.pos === false) return null;
@@ -542,7 +558,7 @@ function posWorst(word, cr) {
   (cr || []).forEach(function (r, i) {
     const h = posHint(word[i], r.pts); if (!h) return;
     if (h.k !== 'ok') { const k = S.wr && S.wr[word[i]]; if (k) k.pos = h.k; }
-    if (!best || rank[h.k] > rank[best.k]) best = h;
+    if (!best || rank[h.k] > rank[best.k]) { best = h; best.i = i; }
   });
   if (best && best.k !== 'ok') logAdd({ pos: 1 });
   return best;

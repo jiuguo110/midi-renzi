@@ -344,12 +344,12 @@ function settingsHTML() {
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
     '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
-    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">都放在原来的航线里按天轮换，不加新的站，每天的题量和时间不变。不想要哪个就关掉。</p>' +
-    onOff('wgame', '词语小游戏', '找朋友、连一连、排句子，和拼字隔天轮换，在“打陨石”里玩一关，顶替 2 道复习题；认识 20 个字以后才出') +
+    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">都放在原来的航线里按天轮换，不加新的站，每天的题量和时间不变。复习日只复习，这几样都不出。不想要哪个就关掉。</p>' +
+    onOff('wgame', '词语小游戏', '找朋友、连一连、排句子，和拼字隔天轮换；认识 20 个字以后才出') +
     onOff('pin', '拼字', '把 1～2 道复习题换成拼字：偏旁加声旁拼成字') +
     onOff('sent', '读一读带一句话', '用当天新字的短句，顶替 2 道复习题；现在有一年级上下册') +
     onOff('poems', '古诗和儿歌', '星空里每册的古诗、儿歌，米迪读一句孩子跟一句') +
-    onOff('pos', '写字的占格提示', '听写写完后，米迪说字写大了、小了还是偏了') +
+    onOff('pos', '写字的占格提示', '听写写完后，在格子里画出该写的位置，米迪说字写大了、小了还是偏了') +
     onOff('tired', '累了就停', '连着答错、乱点时，米迪请孩子先休息，做完的都保存') + '</div>' +
     '<div class="panel sec"><h3>备份进度</h3>' +
     (NSTORE && NSTORE.hasFileBackup && NSTORE.hasFileBackup() ? '<p class="small">已开启自动本地备份：每次保存都会同步一份到平板的「文档 / 米迪认字 / midi-renzi-backup.json」，卸载应用不会删除；重装后点“从备份文件恢复”即可找回。</p>' : '') +

@@ -144,7 +144,8 @@ function showHome() {
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
   if (graced && say) say = '昨天没来也没关系，火苗还在！' + say;
-  if (typeof tiredHome !== 'undefined' && tiredHome) { tiredHome = false; if (!done && say) say = '刚才累了吧？休息好了，再来接着飞！'; }
+  const tiredNow = typeof tiredHome !== 'undefined' && tiredHome;   // 刚因为累了停下：米迪请孩子先休息，不催着“再玩一会”
+  if (tiredNow) { tiredHome = false; mood = 'happy'; say = (nm ? nm + '，' : '') + '刚才累了吧？先休息一下，喝口水，等会儿再来' + (done ? '玩！' : '接着飞！'); if (done) act = ''; }
   const xp0 = done ? extraPlan() : null, sk = streakNow();
   app.innerHTML = '<main class="h2">' +
     '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><button class="spill" data-a="friends" aria-label="外星朋友与宝箱装扮">' + ICO.star + '<b>' + starsLeft() + '</b></button>' +
@@ -232,6 +233,8 @@ function startDaily() {
     const pzc = function (want) { steps.forEach(function (s) { if (k < 2 && s.k === 'quiz' && want(s) && s.t !== 'teach' && s.t !== 'pz' && pzOK(s.c)) { s.t = 'pz'; k++; } }); };
     pzc(function (s) { return s.g; });
     pzc(function (s) { return s.weak; });
+    // 复习字都拼不了：plan 已经挑好学过的、能拼的字
+    if (!k) (p.pzx || []).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'pz', g: false, weak: true }); });
   } else if (p.game === 'word') {
     const q = steps.map(function (s, i) { return s.k === 'quiz' && !s.fin ? i : -1; }).filter(function (i) { return i >= 0; });
     const at = q.length ? q[Math.min(q.length - 1, Math.floor(q.length / 2))] + 1 : steps.length;

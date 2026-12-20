@@ -26,9 +26,17 @@ with sync_playwright() as p:
         i = ev("session.steps.findIndex(s=>%s)" % k)
         if i < 0: return False
         ev("clearTimers();session.i=%d;showStep()" % i); pg.wait_for_timeout(700); return True
+    ev("S.settings.reviewDay=-1;save()")   # 不管今天星期几：复习日不学新字、不出新玩法，走查时关掉
     print('1) 每课短句（读一读）')
+    # 有合适的句子才让出 2 道复习题的位置
+    check(ev("plan().xtra === (sentFor(plan().nw) ? 2 : 0)"), '有合适的句子才占复习题的位置')
+    check(ev("(()=>{const o=lv;lv=c=>0;const r=sentFor(['天']);lv=o;return !r})()"), '一课的字大多没学（满句拼音）就不出')
+    ev("'人你我他'.split('').forEach(c=>{const k=cardOf(c);k.l=1;k.d=addDays(today(),1);k.s=addDays(today(),-1)});save()")
+    check(ev("!sentFor(['力','尖'])"), '句子里一个今天的新字都没有就不出')
     ev("startDaily()"); pg.wait_for_timeout(3800)
-    check(jump("s.k==='sent'"), '一上第一课的航线里有一句话')
+    check(jump("s.k==='sent'"), '一课的字学了一半以上：航线里有一句话')
+    check(ev("cur().nw.some(c=>cur().line.indexOf(c)>=0)"), '句子里有今天的新字：%s / %s' % (ev('cur().line'), ''.join(ev('cur().nw'))))
+    check(ev("Array.from(cur().line).filter(isHan).filter(c=>!(lv(c)>0)&&cur().nw.indexOf(c)<0).length*2 <= Array.from(cur().line).filter(isHan).length"), '没学过的字不超过一半')
     pg.screenshot(path=f'B_{N}_sent.png')
     sm = small(); check(not sm, '短句页按钮都够大%s' % (sm or ''))
     check(ev('stationOf(cur())') == 2, '短句在“读一读”这一站，不是新站')
@@ -99,6 +107,15 @@ with sync_playwright() as p:
         if npin: break
         ev("quitSession()"); pg.wait_for_timeout(300)
     check(1 <= npin <= 2, '1～2 道复习题换成拼字：%d 道' % npin)
+    ev("quitSession()"); pg.wait_for_timeout(300)
+    # 复习字一个都拼不了：从学过的能拼的字里另挑 1～2 道，题量不变
+    r = ev("(()=>{const o=dueList;dueList=()=>o().filter(c=>!pzOK(c));const p=plan();startDaily();dueList=o;return [p.pzx.length,p.pzx.every(pzOK),session.steps.filter(s=>s.k==='quiz'&&s.t==='pz').length]})()"); pg.wait_for_timeout(3800)
+    check(r[0] >= 1 and r[1] and r[2] == r[0], '复习字都拼不了时另挑能拼的字：%s' % r)
+    ev("quitSession()"); pg.wait_for_timeout(300)
+    for t in range(6):
+        ev("startDaily()"); pg.wait_for_timeout(3800)
+        if ev("session.steps.some(s=>s.k==='quiz'&&s.t==='pz')"): break
+        ev("quitSession()"); pg.wait_for_timeout(300)
     check(jump("s.k==='quiz'&&s.t==='pz'"), '跳到拼字题')
     pg.screenshot(path=f'B_{N}_pin.png'); check(scroll() <= 2, '拼字页不用上下拖')
     sm = small(); check(not sm, '拼字页按钮都够大%s' % (sm or ''))
@@ -120,8 +137,14 @@ with sync_playwright() as p:
     pg.wait_for_timeout(500); pg.screenshot(path=f'B_{N}_tired.png')
     check('休息一下' in pg.inner_text('#bbub'), '连错 3 题，米迪在这一题的画面上说休息一下（不加新画面）')
     pg.wait_for_timeout(4800)
-    check(ev('screen') == 'home' and '累了' in pg.inner_text('.h2bub'), '过几秒回到首页，米迪说休息好了再来')
-    check(ev("(S.log[today()]||{}).tr") == 1, '记下这天累了一次（周报里会提）')
+    check(ev('screen') == 'home' and '累了' in pg.inner_text('.h2bub') and '休息' in pg.inner_text('.h2bub'), '过几秒回到首页，米迪请孩子先休息一下')
+    # 航线已经做完、在“再玩一会”里累了：回首页不再摆着大大的“再玩一会”
+    ev("(()=>{S.lastDone=today();save();startFree();session.tired=true;next()})()"); pg.wait_for_timeout(5200)
+    check(ev('screen') == 'home' and '休息' in pg.inner_text('.h2bub') and pg.query_selector('.h2go .gobtn') is None, '做完航线后累了：首页请孩子休息，不催“再玩一会”')
+    ev('showHome()'); pg.wait_for_timeout(300)
+    check(pg.query_selector('.h2go .gobtn') is not None, '再回首页时一切照常')
+    ev("S.lastDone='';save()")
+    check(ev("(S.log[today()]||{}).tr") >= 1, '记下这天累了（周报里会提）')
     ev("S.settings.tired=false;save();startDaily()"); pg.wait_for_timeout(3800); jump("s.k==='quiz'&&s.g")
     for k in range(3): ev("(()=>{const st=cur();result(st,false);next()})()"); pg.wait_for_timeout(200)
     check(ev('screen') == 'session' and '休息一下' not in pg.inner_text('#bbub'), '家长关掉“累了就停”就不提醒')
@@ -137,6 +160,19 @@ with sync_playwright() as p:
         check('往左' in res[3] and '往上' in res[4], '偏右提示往左、偏下提示往上：%s / %s' % (res[3], res[4]))
         check(res[5] is None, '没有笔画坐标就不说')
         ev("S.settings.pos=false"); check(ev("posWorst(['口'],[{pts:[{x:0,y:0},{x:50,y:50}]}])") is None, '家长关掉占格提示就不说'); ev("S.settings.pos=true")
+        # 在格子里画出来：写偏了有虚线框“应该在这里”、橙色框和箭头
+        for t in range(8):
+            ev("startDaily()"); pg.wait_for_timeout(3800)
+            if jump("s.k==='dict'&&s.t!=='copy'"): break
+            ev("quitSession()"); pg.wait_for_timeout(300)
+        if ev("!!cur()&&cur().k==='dict'"):
+            pg.wait_for_timeout(800)
+            ev("(()=>{const st=cur(),w=st.t==='wd'?Array.from(st.word):[st.c],m=c=>[].concat.apply([],MIDI_STROKES[c].medians).map(p=>({x:p[0]+230,y:p[1]}));st.cr.forEach((r,i)=>{r.done=true;r.mist=0;r.pts=m(w[i])});hwCheck()})()")
+            pg.wait_for_timeout(600); pg.screenshot(path=f'B_{N}_posmark.png')
+            check(bool(pg.query_selector('.posmk .pmref')) and bool(pg.query_selector('.posmk .pmme')) and bool(pg.query_selector('.posmk .pmarr')), '写偏了：格子里画出“应该在这里”、写的范围和箭头')
+            check('应该在这里' in pg.evaluate("document.querySelector('.posmk').textContent"), '虚线框上写着“应该在这里”')
+            ev("quitSession()"); pg.wait_for_timeout(300)
+        else: print('  （航线里没有听写，跳过画框检查）')
     else: print('  （没有笔画数据，跳过）')
     print('7) 家长区：新玩法都能关')
     ev("showParent('set')"); pg.wait_for_timeout(300)
