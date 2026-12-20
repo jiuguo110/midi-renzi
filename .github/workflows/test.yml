@@ -11,15 +11,20 @@ permissions:
   contents: write
   pull-requests: write
 
+# 同一个 PR 又推了新提交，就停掉还在跑的旧测试，省得排队
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web:
-    name: 网页走查 ${{ matrix.shard }}/3
+    name: 网页走查 ${{ matrix.shard }}/5
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]   # 分 3 组同时跑（run_all.py 按每项大概的时间平均分），一组跑完要 30 分钟太慢
+        shard: [1, 2, 3, 4, 5]   # 分 5 组同时跑（run_all.py 按每项实测的时间平均分），每组 5 分钟左右
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,7 +48,7 @@ jobs:
           git show v2.5.0:dist/米迪认字.html > tools/webtest/old25.html || git show origin/main:dist/米迪认字.html > tools/webtest/old25.html || echo "没有 2.5.0，跳过"
       - name: 跑全部网页走查
         env:
-          SHARD: ${{ matrix.shard }}/3
+          SHARD: ${{ matrix.shard }}/5
         run: python3 tools/webtest/run_all.py web-out
       - uses: actions/upload-artifact@v4
         if: always()
@@ -53,9 +58,13 @@ jobs:
           retention-days: 14
 
   android:
-    name: 平板模拟器
+    name: 平板模拟器 ${{ matrix.part }}/2
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]   # 两台模拟器同时跑，各点一半（emu.cjs 里按 EMU_PART 分），一台点完要 9 分钟
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -73,6 +82,7 @@ jobs:
           MIDI_DEBUG=1 bash build.sh
           mv 米迪认字.apk midi-debug.apk
       - name: 安装包大小（和 main 比）
+        if: matrix.part == 1
         run: |
           export BT="$ANDROID_HOME/build-tools/35.0.0" ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
           bash build.sh >/dev/null && cp 米迪认字.apk /tmp/new.apk
@@ -91,7 +101,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: 开平板模拟器，装 App，点一遍
+      # 模拟器开机要将近 2 分钟：第一次开好以后存一个快照，以后从快照开，几十秒就好
+      - name: 模拟器快照缓存
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-33-google_apis-x86_64-pixel_tablet-v1
+      - name: 第一次：开机并存快照
+        if: steps.avd-cache.outputs.cache-hit != 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -99,13 +119,28 @@ jobs:
           arch: x86_64
           profile: pixel_tablet
           disk-size: 6000M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "存好模拟器快照"
+      - name: 开平板模拟器，装 App，点一遍
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          EMU_PART: ${{ matrix.part }}
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          disk-size: 6000M
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash tools/emutest/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emu-out
+          name: emu-out-${{ matrix.part }}
           path: emu-out
           retention-days: 14
 
@@ -122,13 +157,15 @@ jobs:
         with:
           pattern: web-out-*
           path: web-parts
-      - name: 合并 3 组网页走查
+      - name: 合并 5 组网页走查
         run: python3 tools/ci/merge_web.py web-parts web-out
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: emu-out
-          path: emu-out
+          pattern: emu-out-*
+          path: emu-parts
+      - name: 合并两台模拟器
+        run: python3 tools/ci/merge_emu.py emu-parts emu-out
       - name: 整理报告
         env:
           N: ${{ github.event.pull_request.number }}
