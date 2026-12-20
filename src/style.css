@@ -1099,3 +1099,4 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 @keyframes pmin{from{opacity:0}to{opacity:1}}
 
 .stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */
+@media (orientation:landscape) and (max-height:820px){.wg-abb{gap:12px}.wg-abb .wg-col{gap:10px}.wg-abb .wg-t{min-height:88px;padding:4px 14px}.wg-abb .wg-t b{font-size:46px}}

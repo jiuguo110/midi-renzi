@@ -46,8 +46,8 @@ function showWordStep(st) {
     body = '<p class="dtag">' + ICO.starW + '词语小游戏 · 找朋友</p><div class="wg-tiles">' + w.tiles.map(function (c, i) { const g = w.got.indexOf(i) >= 0; return '<button class="wg-t' + (g ? ' got' : '') + (w.sel === i ? ' sel' : '') + '" data-a="wgtap" data-i="' + i + '"' + (g ? ' disabled' : '') + '>' + (pyShow('learn') && !(lv(c) > 0) ? '<small>' + esc(info(c).py) + '</small>' : '') + '<b>' + esc(c) + '</b></button>'; }).join('') + '</div>';
   } else if (w.t === 'abb') {
     tip = '连一连！<br><small>先点左边，再点右边</small>';
-    body = '<p class="dtag">' + ICO.starW + '词语小游戏 · 连一连</p><div class="wg-abb"><div class="wg-col">' + w.items.map(function (x, i) { const g = w.got.indexOf(i) >= 0; return '<button class="wg-t' + (g ? ' got' : '') + (w.sel === i ? ' sel' : '') + '" data-a="wgl" data-i="' + i + '"' + (g ? ' disabled' : '') + '><b>' + esc(x[0]) + '</b>' + (g ? '<em>' + esc(x[1]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
-      '<div class="wg-col">' + w.right.map(function (t, i) { const g = w.got.some(function (k) { return w.items[k][1] === t; }); return '<button class="wg-t wide' + (g ? ' got' : '') + '" data-a="wgr" data-i="' + i + '"' + (g ? ' disabled' : '') + '><b>' + esc(t) + '</b></button>'; }).join('') + '</div></div>';
+    body = '<p class="dtag">' + ICO.starW + '词语小游戏 · 连一连</p><div class="wg-abb"><div class="wg-col">' + w.items.map(function (x, i) { const g = w.got.indexOf(i) >= 0; return '<button class="wg-t' + (g ? ' got' : '') + (w.sel === i ? ' sel' : '') + '" data-a="wgl" data-i="' + i + '"' + (g ? ' disabled' : '') + '>' + wgPy(x[0]) + '<b>' + esc(x[0]) + '</b>' + (g ? '<em>' + esc(x[1]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="wg-col">' + w.right.map(function (t, i) { const g = w.got.some(function (k) { return w.items[k][1] === t; }); return '<button class="wg-t wide' + (g ? ' got' : '') + '" data-a="wgr" data-i="' + i + '"' + (g ? ' disabled' : '') + '>' + wgPy(t) + '<b>' + esc(t) + '</b></button>'; }).join('') + '</div></div>';
   } else {
     tip = '排句子！<br><small>按顺序点词卡</small>';
     body = '<p class="dtag">' + ICO.starW + '词语小游戏 · 排句子</p><div class="wg-line">' + w.cards.map(function (c, i) { return '<span class="wg-slot' + (w.built[i] != null ? ' on' : '') + '">' + (w.built[i] != null ? esc(w.cards[w.built[i]]) : '') + '</span>'; }).join('') + '<span class="wg-dot">。</span></div>' +
@@ -55,6 +55,11 @@ function showWordStep(st) {
   }
   app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-word">' + body + '</main><footer class="s2foot">' + buddy(tip, wordSay(w)) + '</footer></div>';
   if (!st.said) { st.said = 1; later(function () { speak(session.say); }, 400); }
+}
+/* 没学过的字标拼音：一个词里有没学过的字，就把整个词的拼音标上（家长关了拼音就不标） */
+function wgPy(t) {
+  const cs = Array.from(t).filter(isHan);
+  return pyShow('learn') && cs.some(function (c) { return !(lv(c) > 0); }) ? '<small>' + esc(cs.map(function (c) { return info(c).py; }).join(' ')) + '</small>' : '';
 }
 function wgWob(el) { if (!el) return; el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); sfx('no'); }
 function wordWin(st) {
@@ -125,6 +130,8 @@ function pzSet(el, k) {
     wgWob(el);
     if (!st.done) { st.wo = ''; result(st, false); }   // 第一次就拼对才算答对，拼错了照样拼完
     const m = famData().m[v];
+    // 话框也换成提示：关了读音、或者没听清时也看得到（不认字的孩子听米迪说）
+    buddyMood('wow', k === 'a' ? '想一想，<br><small>' + esc(st.c) + '和什么有关？</small>' : '不对哦，<br><small>听一听读音</small>');
     speak(k === 'a' ? (m ? v + '，' + m + '。' : '') + '想一想，' + st.c + '和什么有关？' : '不对哦，听一听' + promptOf(st.c).split('，')[0] + '的读音。');
     return;
   }

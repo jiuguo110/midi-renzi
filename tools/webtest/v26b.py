@@ -65,6 +65,9 @@ with sync_playwright() as p:
         check(jump("s.k==='word'"), '词语小游戏（%s）在航线里' % kind)
         check(ev('stationOf(cur())') == 1, '在“打陨石”这一站')
         pg.screenshot(path=f'B_{N}_word_{kind}.png')
+        if kind == 'abb':
+            need = ev("cur().w.items.some(x=>Array.from(x[0]+x[1]).some(c=>!(lv(c)>0)))")
+            check(not need or bool(pg.query_selector('.wg-abb .wg-t small')), '连一连：没学过的字标拼音')
         sm = small(); check(not sm, '按钮都够大（%s）%s' % (kind, sm or ''))
         check(scroll() <= 2, '不用上下拖（%s）' % kind)
         i0 = ev('session.i')
@@ -124,10 +127,24 @@ with sync_playwright() as p:
     so = ev('cur().pz.so'); wrong = [v for v in so if v != sem][0]
     pg.click('[data-a=pza][data-v="%s"]' % wrong); pg.wait_for_timeout(300)
     check(ev("S.cards['%s'].w" % c) == w0 + 1, '第一次拼错算一次答错（复习会早点再来）')
+    check('想一想' in pg.inner_text('#bbub'), '拼错了话框里也有提示（关了读音也看得到）')
     pg.click('[data-a=pza][data-v="%s"]' % sem); pg.click('[data-a=pzb][data-v="%s"]' % ph); pg.wait_for_timeout(500)
     check(bool(pg.query_selector('.pz-ans.on')), '拼对了显示“%s”' % c); pg.screenshot(path=f'B_{N}_pin_done.png')
     i0 = ev('session.i'); pg.wait_for_timeout(2800); check(ev('session.i') == i0 + 1, '拼完进下一题')
     ev("quitSession()")
+    # 听写点“擦掉重写”：已经写对的那一格还显示着，只擦没写完的
+    ev("quitSession()"); pg.wait_for_timeout(200)
+    pg.evaluate("()=>new Promise(r=>__midi.run('loadStrokes')(r))")
+    ev("(()=>{session=newSession('dict',[{k:'dict',t:'wd',c:'西',word:'东西',auto:true}]);session.dscope='all';session.dres={};session.dpeek=0;screen='session';showStep()})()")
+    pg.wait_for_timeout(900)
+    ev("(()=>{const st=cur();st.cr[0].done=true;dictRedo()})()"); pg.wait_for_timeout(900)
+    from PIL import Image; import io
+    def ink(sel):   # 格子里深色笔画的像素数
+        im = Image.open(io.BytesIO(pg.query_selector(sel).screenshot())).convert('L')
+        return sum(1 for v in im.getdata() if v < 90)
+    i0, i1 = ink('#dhw0'), ink('#dhw1')
+    check(ev("cur().cr[0].done") and i0 > 2000 and i1 < 300, '擦掉重写：写对的那一格还在，没写的那格是空的（%d/%d）' % (i0, i1))
+    ev("quitSession()"); pg.wait_for_timeout(300)
     print('5) 累了就停')
     ev("S.settings.pin=true;S.settings.wgame=true;save()")
     ev("startDaily()"); pg.wait_for_timeout(3800)

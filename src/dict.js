@@ -210,7 +210,8 @@ function hwInit(st, word) {
   const L = level(), hintN = L <= 1 ? 2 : 3;
   $$('.dhw').forEach(function (el, i) {
     const r = st.cr[i];
-    if (st.phase === 'done' || (st.phase === 'copy' && r.res !== 'no')) { const w = hwMake(el, word[i], false); w.showCharacter(); DW.hw.push(w); return; }
+    // 已经写完的字（包括点“擦掉重写”时已经写对的那几格）直接显示出来，不用再写
+    if (st.phase === 'done' || (st.phase === 'copy' && r.res !== 'no') || (!st.phase && r.done)) { const w = hwMake(el, word[i], false); w.showCharacter(); DW.hw.push(w); return; }
     const w = hwMake(el, word[i], st.phase === 'copy');
     DW.hw.push(w);
     if (st.phase === 'copy') { w.animateCharacter({ onComplete: function () { w.quiz({ leniency: 1.5, showHintAfterMisses: 1 }); } }); return; }
