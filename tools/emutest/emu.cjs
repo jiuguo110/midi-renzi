@@ -82,7 +82,7 @@ async function reconnect() {
   await page.waitForSelector('.h2,#w-name', { timeout: 30000 });
 }
 async function waitSel(sel, ms) { await page.waitForSelector(sel, { timeout: ms || 15000 }); }
-async function click(sel) { await page.click(sel, { force: true, timeout: 10000 }); await sleep(350); }
+async function click(sel) { await page.click(sel, { force: true, timeout: 10000, noWaitAfter: true }); await sleep(350); }
 async function mediaHas(word) { const r = await shell('content query --uri content://media/external/images/media --projection _display_name'); return r.indexOf(word) >= 0; }
 async function toastText() { return page.evaluate(() => (document.querySelector('#toast') || {}).textContent || ''); }
 async function gate() { await waitSel('#gate'); const a = await ev('gateAns'); await page.fill('#gate', String(a)); await click('[data-a=gateok]'); await sleep(400); }
