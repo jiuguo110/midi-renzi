@@ -138,7 +138,7 @@ function storyFinish() {
   app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + (add ? '+' + add : '<small>今天练习的星星拿满啦</small>') + '</p>' +
     '<div class="stpage small">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
     (badges.length ? '<div class="newthing">' + medalSVG(badges[0], true) + '<div>获得新奖章：' + badges.map(function (b) { return esc(b.name); }).join('、') + '</div></div>' : '') +
-    '<div class="row center"><button class="btn mint" data-a="storyopen" data-id="' + esc(s.id) + '">再读一遍</button></div></main>' +
+    '<div class="row center"><button class="btn mint big stfinb" data-a="storyopen" data-id="' + esc(s.id) + '">再读一遍</button></div></main>' +
     '<footer class="s2foot">' + storyBud(first ? '你自己读完了<br>一个故事！' : '读得越来越好了！') +
     '<button class="nextb homego" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
   later(function () { speak(say); }, 400);
@@ -175,7 +175,7 @@ function poemFinish() {
   const say = '《' + s.title + '》读完啦！' + (first ? '你跟米迪读完了一首' + (s.kind === '古诗' ? '古诗' : '儿歌') + '，真棒！' : '多读几遍，就能背下来啦！');
   app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + (add ? '+' + add : '<small>今天练习的星星拿满啦</small>') + '</p>' +
     '<div class="stpage poem small">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
-    '<div class="row center"><button class="btn mint" data-a="poemopen" data-id="' + esc(s.id) + '">再读一遍</button><button class="btn ghost" data-a="poemall">听米迪读一遍</button></div></main>' +
+    '<div class="row center"><button class="btn mint big stfinb" data-a="poemopen" data-id="' + esc(s.id) + '">再读一遍</button><button class="btn ghost big stfinb" data-a="poemall">听米迪读一遍</button></div></main>' +
     '<footer class="s2foot">' + storyBud(first ? '读完一首啦！' : '越读越熟啦！') +
     '<button class="nextb homego" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
   later(function () { speak(say); }, 400);

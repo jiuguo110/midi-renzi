@@ -1097,3 +1097,5 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .posmk .pmarr{stroke:#FF8A00;stroke-width:2;stroke-linecap:round}
 .posmk .pmtx{font:700 6px/1 var(--sans);fill:#1F9E68}
 @keyframes pmin{from{opacity:0}to{opacity:1}}
+
+.stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */
