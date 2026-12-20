@@ -11,6 +11,7 @@ module.exports = async function (t) {
     await ev('quitSession()'); await sleep(500);
   });
   await step('打陨石里的词语小游戏和拼字', async () => {
+    await ev("S.settings.reviewDay=-1;save()");   // 不管今天星期几：复习日只复习、不玩小游戏，这一步关掉复习日
     await ev("(()=>{const cs=[];LESSONS.slice(0,30).forEach(L=>L.chars.forEach(c=>cs.push(c)));cs.forEach(c=>{const k=cardOf(c);k.l=2;k.d=today();k.s=addDays(today(),-5)});S.progress=30;save()})()");
     for (const kind of ['anti', 'abb', 'sent']) {
       await ev("todayGame=()=>'word';(()=>{const r0=window.__wr0||(window.__wr0=wordRound);wordRound=function(){return r0('" + kind + "')}})()");
