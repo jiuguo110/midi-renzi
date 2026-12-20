@@ -54,6 +54,7 @@ with sync_playwright() as p:
     pg.add_init_script(INIT); pg.goto(path); pg.wait_for_timeout(500)
     pg.fill('#w-name', '迪迪'); pg.click('[data-a=wgo]'); pg.wait_for_timeout(400)
     if pg.query_selector('.modal [data-a=mclose]'): pg.click('.modal [data-a=mclose]')
+    ev(pg, "S.settings.reviewDay=-1;save();showHome()"); pg.wait_for_timeout(300)   # 不管今天星期几：复习日不学新字，走查时关掉
     print('1) 每天的航线')
     pg.click('[data-a=start]'); pg.wait_for_timeout(3600); run(pg)
     if pg.query_selector('[data-a=chest]'): pg.click('[data-a=chest]'); pg.wait_for_timeout(1200)
