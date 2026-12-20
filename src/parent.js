@@ -330,7 +330,8 @@ function settingsHTML() {
     '<p class="small muted">按年级：一年级 25 题，二年级 30 题，三年级以上 36 题。复习的字多的时候，会自动少安排新字；超出的复习字顺延到明天。' + todayPlanText() + '</p>' +
     '<div class="setrow"><label>每次最多用<small class="muted">（只算孩子用的时间，家长区不算）</small></label>' + segBtns('usemax', [0, 15, 20, 30], useMax(), ['不限', '15 分钟', '20 分钟', '30 分钟']) + '</div>' +
     '<div class="setrow"><label>到点休息几分钟</label>' + segBtns('restmin', [5, 10, 15], restMin(), ['5 分钟', '10 分钟', '15 分钟']) + '</div>' +
-    '<p class="small muted">' + (useMax() > 0 ? '用满 ' + useMax() + ' 分钟，米迪会等这一题做完，请孩子休息 ' + restMin() + ' 分钟，休息完接着做。放下平板超过 ' + restMin() + ' 分钟也算休息过。大人答一道乘法题可以提前结束休息。' + (S.useAcc ? '这一次已经用了 ' + Math.round(S.useAcc / 60) + ' 分钟。' : '') : '不限时间，只按上面的题量。') + '</p>' +
+    '<div class="setrow"><label>晚上几点以后不能用<small class="muted">（到早上 6 点）</small></label>' + segBtns('nightat', [0, 1200, 1230, 1260], nightAt(), ['不限', '20:00', '20:30', '21:00']) + '</div>' +
+    '<p class="small muted">' + (useMax() > 0 ? '用满 ' + useMax() + ' 分钟，米迪会等这一题做完，请孩子休息 ' + restMin() + ' 分钟，休息完接着做。放下平板超过 ' + restMin() + ' 分钟也算休息过。大人答一道乘法题可以提前结束休息。' + (nightAt() ? '晚上 ' + Math.floor(nightAt() / 60) + ':' + pad(nightAt() % 60) + ' 以后到早上 6 点不能用，大人答对乘法题可以让孩子当晚再用。' : '') + '时长、休息和晚上的时间每个孩子分开设置。' + (S.useAcc ? '这一次已经用了 ' + Math.round(S.useAcc / 60) + ' 分钟。' : '') : '不限时间，只按上面的题量。') + '</p>' +
     '<div class="setrow"><label>复习日<small class="muted">（这一天不学新字，只复习、多写几个、把不牢的字擦亮）</small></label>' + segBtns('rday', [-1, 6, 0], st.reviewDay == null ? 0 : +st.reviewDay, ['关', '周六', '周日']) + '</div>' +
     '<div class="setrow"><label>读音</label>' + segBtns('aud', [1, 0], st.audio ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><label>读音速度</label>' + segBtns('rate', [.65, .8, 1], st.rate < .75 ? .65 : st.rate < .9 ? .8 : 1, ['慢', '适中', '正常']) + '</div>' +
@@ -502,7 +503,8 @@ const ACT = {
   usemax: function (el) { S.settings.useMax = +el.getAttribute('data-v'); save(); showParent('set'); },
   restmin: function (el) { S.settings.restMin = +el.getAttribute('data-v'); save(); showParent('set'); },
   restgo: function () { endRest(); },
-  restkey: function () { askGate(function () { endRest(); }, '提前结束休息，让孩子接着用'); },
+  nightat: function (el) { S.settings.nightAt = +el.getAttribute('data-v'); save(); showParent('set'); },
+  restkey: function () { askGate(function () { endRest(); }, REST.mode === 'night' ? '已经过了睡觉时间，让孩子今晚再用一会儿' : '提前结束休息，让孩子接着用'); },
   rday: function (el) { S.settings.reviewDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   syncok: function () { S.syncAt = today(); save(); showParent(); toast('好的，两周后再问'); },
   syncgo: function () { S.syncAt = today(); save(); showParent('progress'); },

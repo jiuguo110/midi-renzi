@@ -1037,3 +1037,5 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .pbtn2 b{font:400 26px/1.2 var(--kai)}.pbtn2 small{font-size:13px;color:#9AA3E0}
 .pbtn2.read{border-color:rgba(61,220,151,.6)}.pbtn2.read b::after{content:" ✓";color:#3DDC97;font-family:system-ui,sans-serif;font-size:18px}
 .stpage.poem .stl{justify-content:center}.stpage.poem .sc{min-width:1.5em}.stpage.poem .stx{justify-content:center}
+
+.stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */

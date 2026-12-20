@@ -15,7 +15,7 @@ function saveImg(url, name) {
   return 'down';
 }
 function canSaveImg() { return !!(window.AndroidStore && AndroidStore.saveImage); }
-function saveTip() { return canSaveImg() ? '存到相册：相册 → 米迪认字' : window.AndroidStore ? '这台平板的系统版本不能直接保存，请截图。' : '会下载成图片文件。'; }
+function saveTip() { return canSaveImg() ? '存到相册：相册 → 米迪认字。' : window.AndroidStore ? '这台平板的系统版本不能直接保存，请截图。' : '会下载成图片文件。'; }
 function canvasURL(cv) { try { return cv.toDataURL('image/png'); } catch (e) { return ''; } }
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
@@ -81,7 +81,9 @@ function drawWeekImg() {
     g.fillStyle = '#FFF4E0'; rrect(g, x, yy, cw, 130, 18); g.fill();
     g.fillStyle = '#151A4F'; g.font = '84px ' + KAI; g.fillText(c, x + 18, yy + 98);
     g.fillStyle = '#8A5A00'; g.font = '24px ' + SANS;
-    wrapText(g, wrongWhyTxt(cur.wc[c]), cw - 130).slice(0, 3).forEach(function (l, k) { g.fillText(l, x + 118, yy + 46 + k * 30); });
+    // 原因一行（太长就两行），次数单独一行，不会把“1”和“次”拆开
+    const e = cur.wc[c], why = wrongWhyTxt(e).replace(/ \d+ 次$/, '');
+    wrapText(g, why, cw - 130).slice(0, 2).concat([e[0] + ' 次']).forEach(function (l, k) { g.fillText(l, x + 118, yy + 46 + k * 30); });
   });
   y += wh + 30;
   // 下周安排
@@ -188,7 +190,8 @@ function drawSheet(chars, page, pages, title) {
     const x0 = M + Math.floor((W0 - M * 2 - s * cols) / 2);
     const p = info(c).py, n = strokeN(c);
     g.fillStyle = '#333'; g.font = '30px ' + SANS;
-    g.fillText((p || '') + (n ? '　' + n + ' 笔' : ''), x0 + 6, y - 14);
+    // 写字表里的字都有笔画数；没有笔画数据的是只要求认、不要求写的字，写明白，家长不用逼着写
+    g.fillText((p || '') + (n ? '　' + n + ' 笔' : '　只要求认，不要求写'), x0 + 6, y - 14);
     for (let i = 0; i < cols; i++) {
       const x = x0 + i * s;
       sheetCell(g, x, y, s);
