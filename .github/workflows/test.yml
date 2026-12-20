@@ -5,6 +5,9 @@ name: 自动测试
 # 手机上能看的完整报告和截图放在 ci-reports 分支（每个 PR 一个文件夹，会被新的结果覆盖）。
 on:
   pull_request:
+  # main 上也跑一次：GitHub 只让 PR 读到 main 上存的缓存（模拟器快照），每个 PR 自己存的别的 PR 用不上
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
