@@ -18,6 +18,12 @@
 | `src/story.js` | 小故事阅读：解锁、逐句读给米迪听（语音识别比对）、读完奖励，存档 `S.stories` |
 | `src/stories.js` | 小故事内容，自动生成：`python3 tools/build_stories.py`（原文在 `tools/stories_raw.py`，脚本会报每篇学过的字占比和要标拼音的字） |
 | `app/src/main/assets/family.js` | 字族数据（形旁 + 声旁），自动生成：`python3 tools/build_family.py dictionary.txt`（Make Me A Hanzi，LGPL-3.0，单独文件，不并进 index.html） |
+| `src/rest.js` | 使用时长和休息（`useTick()` 计时、`restGate()` 在两步之间拦下、`showRest()` 休息画面）、晚上几点以后不能用（`nightDue()`） |
+| `src/print.js` | 周报存成图片（`drawWeekImg()`）、练字纸（`drawSheet()`），canvas 画图，安卓 `AndroidStore.saveImage` 存相册 |
+| `src/words.js` | 词语小游戏（找朋友、连一连、排句子）和拼字，放在“打陨石”这一站，`todayGame()` 按天轮换 |
+| `src/sent.js` | 读一读带一句话：`sentFor()` 挑含今天新字、没学过的字不超过一半的短句 |
+| `src/sentences.js` | 短句内容，自动生成：`python3 tools/build_sentences.py`（原文在 `tools/sentences_raw.py`） |
+| `src/poems.js` | 古诗和儿歌内容（一年级上册到二年级下册 31 首），跟读复用 `story.js` |
 | `src/dict.js` | 听写：拼音（四线三格、拼一拼）、田字格按笔画自动判断（Hanzi Writer），会写进度 `S.wr`、听写记录 `S.dicts` |
 | `src/write.js` | 每课要会写的字（写字表），自动生成：`python3 tools/build_write.py` |
 | `src/parent.js` | 家长区（统计、课本进度、字表、测验记录、孩子账号、设置、使用建议）、按钮动作表 `ACT`、启动 |
@@ -67,6 +73,10 @@ python3 edge_cases.py                       # 没声音、自由练习、摸底�
 python3 games.py 1280 800 L; python3 trace.py 390 844 M; python3 starmap.py; python3 morph.py; python3 asr_ui.py; python3 home_sizes.py
 python3 v25.py 800 1280 P                   # 2.5：识字量测试、家长周报、字族、小故事（也跑 L、M 尺寸）
 python3 wish.py 800 1280 P                  # 2.5：心愿单、连续天数漏一天、奖状（也跑 L、M 尺寸）
+python3 v26.py 800 1280 P                   # 2.6：周报图片、练字纸、休息和晚上时间、古诗跟读（也跑 L、M 尺寸）
+python3 v26b.py 800 1280 P                  # 2.6：短句、词语游戏、拼字、累了就停、占格提示、题量不变（也跑 L、M 尺寸）
+python3 v26q.py 800 1280 P                  # 2.6：降级、离线、多孩子、存档、跨午夜、家长锁、边界
+python3 run_all.py 输出目录                  # 全部跑一遍（GitHub Actions 也跑这个），网页走查需要 pip install playwright pillow
 git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # 老存档升级 + 连续 3 天
 ```
 
@@ -81,6 +91,7 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - WebView 没开远程调试，只能截图加点击。`../_pad/` 里有辅助脚本：`shot.sh`（截图）、`tap.sh`（按截图坐标点击，截图宽 625）、`answer.py`（自动答测验）、`draw.py`（按笔画中线在格子里写字，测听写）。
 - 流畅度：`adb shell dumpsys gfxinfo cn.midi.renzi reset`，操作一会儿后再看 `Janky frames`。首页应低于 5%。
 - 实测新功能时，**新建一个测试孩子账号**，测完在家长区删掉，不要动真实孩子的进度。
+- 应用是 `singleTask`，只开一个页面。不要用 `am start -n` 打开后又从桌面打开来测“重开”，以前会叠出两个页面、互相覆盖存档。
 
 ## 设计规则（改界面时必须遵守）
 
@@ -99,6 +110,8 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - 2.1 的存档装回 2.0 或更早的版本会读不出进度。
 - 难度 `level()`：0 轻松 / 1 标准 / 2 进阶 / 3 挑战 / 4 大师（只能手动选），没设（`S.settings.level` 为空）时按 `curGrade()` 自动选。听写的会写进度在 `S.wr`（和认字的 `S.cards` 分开），记录在 `S.dicts`。
 - 2.5 新增存档字段（老存档没有时都按空处理）：`S.log[日期].wc` 这天答错的字 `{字: [次数, 错在哪, 混淆的字]}`（家长周报用）；`S.cards[字].cf` 和哪个字分不清（下次放进选项）；`S.levels` 识字量测试记录 `[{d, n, q}]`；`S.stories` 读过的故事 `{id: {d, n, last}}`；心愿单 `S.wishes [{id, name, ic, cost}]`、`S.goal`、`S.spent`（换掉的星星）、`S.redeems [{id, wid, name, ic, cost, d, done}]`；`S.graceAt` 上次用“漏一天”的日期；`S.log[日期].ps` 这天练习得的星星（每天上限 `PRACTICE_CAP`，发星星用 `giveStars()`）。**`S.stars` 是累计星星**（外星朋友、奖章按它算），孩子看到的星星数一律用 `starsLeft()`。识字量测试（`session.mode === 'level'`）不改 `S.cards`、不记每天答题数。
+- 2.6 新增存档字段（老存档没有时都按空处理）：`S.poems` 读过的古诗儿歌 `{id: {d, n, last}}`；`S.stat.poems`、`S.stat.wgames`、`S.stat.sents` 次数；`S.useAcc` 这一次用了几秒、`S.useAt` 上次计时的时间、`S.restUntil` 休息到什么时候（毫秒，0 = 没在休息）；`S.nightOK` 大人允许哪一晚再用（日期）；`S.log[日期].tr` 这天“累了就停”的次数。新设置：`useMax`（每次最多用几分钟，默认 20，0 = 不限）、`restMin`（休息几分钟，默认 10）、`nightAt`（晚上几点以后不能用，从午夜算的分钟，0 = 不限）、`wgame`、`pin`、`sent`、`poems`、`pos`、`tired`（新玩法开关，没设 = 开）。
+- 复习日（`reviewDay`，默认 0 = 周日，-1 = 不要）只复习、不学新字、不出 2.6 的新玩法；但这天没有可复习的字时（比如第一天）照常学新字（`isReviewDay()`）。走查脚本开头要设 `S.settings.reviewDay=-1`，不然周日跑会失败。
 - 复习等级 0–6，间隔 `[0,1,2,4,7,15,30]` 天。新字优先从当前选定的课 `S.progress`（含预习下一课）+ 摸底标“不认识”的字（`k.l===0 && k.p`）+ 自定义字组出；往后跳课时弹窗三选一（设满级星球 / 先跳过 / 快速摸底），往回调到已全部点亮的课会自动暂停 `autoAdvance`；“多学”和“提前探险”不改课本进度。
 - **高年级一键设满级星球**：选定较高册次时，可把前面册次未点亮的字设为 `{ l: 6, d: '' }`（`d` 为空，不进每日 `dueList()`，`nextLabel()` 显示“已掌握”；小测验答错会自动降 1 级并排进明天复习）。后续修改复习或统计逻辑时必须保留对 `!k.d` 的兼容。
 - **字表顺序不可前插**：`S.progress` 存的是 `LESSONS` 下标，`tools/books_raw.py` 里 `1a`～`5b` 的顺序和课数不要往前插改，新增册次只能追加在末尾，否则老存档课本进度会错位。

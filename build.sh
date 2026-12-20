@@ -20,8 +20,8 @@ if [ -z "${ANDROID_JAR:-}" ]; then
   else ANDROID_JAR="$HOME/sdk/android-35/android.jar"; fi
 fi
 PKG="cn.midi.renzi"
-VERSION_CODE="${VERSION_CODE:-22}"
-VERSION_NAME="${VERSION_NAME:-2.5.0}"
+VERSION_CODE="${VERSION_CODE:-23}"
+VERSION_NAME="${VERSION_NAME:-2.6.0}"
 SRC="$ROOT/app/src/main"
 OUT="$ROOT/build-out"
 APK="$ROOT/米迪认字.apk"
