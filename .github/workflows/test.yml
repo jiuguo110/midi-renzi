@@ -13,9 +13,13 @@ permissions:
 
 jobs:
   web:
-    name: 网页走查
+    name: 网页走查 ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]   # 分 3 组同时跑（run_all.py 按每项大概的时间平均分），一组跑完要 30 分钟太慢
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,11 +42,13 @@ jobs:
           git show v1.4:dist/米迪认字.html > tools/webtest/old14.html || echo "没有 v1.4 标签，跳过"
           git show v2.5.0:dist/米迪认字.html > tools/webtest/old25.html || git show origin/main:dist/米迪认字.html > tools/webtest/old25.html || echo "没有 2.5.0，跳过"
       - name: 跑全部网页走查
+        env:
+          SHARD: ${{ matrix.shard }}/3
         run: python3 tools/webtest/run_all.py web-out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: web-out
+          name: web-out-${{ matrix.shard }}
           path: web-out
           retention-days: 14
 
@@ -114,8 +120,10 @@ jobs:
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: web-out
-          path: web-out
+          pattern: web-out-*
+          path: web-parts
+      - name: 合并 3 组网页走查
+        run: python3 tools/ci/merge_web.py web-parts web-out
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
