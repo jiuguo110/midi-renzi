@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'webtest-out')
 os.makedirs(OUT, exist_ok=True)
 SIZES = [('800', '1280', 'P'), ('1280', '800', 'L'), ('390', '844', 'M')]
-NAME = {'P': '平板竖屏', 'L': '平板横屏', 'M': '手机'}
+NAME = {'P': '平板竖屏', 'L': '平板横屏', 'M': '手机', 'PL': '华为平板横屏', 'PP': '华为平板竖屏'}
 # (脚本, 名字, 尺寸列表)
 TESTS = [
     ('v26.py', '2.6 新功能：周报图片、练字纸、休息提醒、古诗跟读', SIZES),
@@ -23,6 +23,7 @@ TESTS = [
     ('morph.py', '字从图画里变出来', [()]),
     ('asr_ui.py', '读给米迪听（语音识别界面）', [()]),
     ('home_sizes.py', '首页各种屏幕尺寸', [()]),
+    ('scan_land.py', '真平板尺寸：每个画面一屏放下', [('1137', '679', 'PL'), ('712', '1106', 'PP')]),
     ('v25.py', '2.5：识字量测试、家长周报、字族、小故事', SIZES),
     ('wish.py', '2.5：心愿单、连续天数、奖状', SIZES),
     ('three_days.py', '老存档升级 + 连续 3 天', [()]),
