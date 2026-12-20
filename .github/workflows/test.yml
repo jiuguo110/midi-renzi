@@ -5,9 +5,6 @@ name: 自动测试
 # 手机上能看的完整报告和截图放在 ci-reports 分支（每个 PR 一个文件夹，会被新的结果覆盖）。
 on:
   pull_request:
-  # main 上也跑一次：GitHub 只让 PR 读到 main 上存的缓存（模拟器快照），每个 PR 自己存的别的 PR 用不上
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -104,28 +101,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      # 模拟器开机要将近 2 分钟：第一次开好以后存一个快照，以后从快照开，几十秒就好
-      - name: 模拟器快照缓存
-        uses: actions/cache@v4
-        id: avd-cache
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-33-google_apis-x86_64-pixel_tablet-v1
-      - name: 第一次：开机并存快照
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_tablet
-          disk-size: 6000M
-          force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: false
-          script: echo "存好模拟器快照"
       - name: 开平板模拟器，装 App，点一遍
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -136,8 +111,7 @@ jobs:
           arch: x86_64
           profile: pixel_tablet
           disk-size: 6000M
-          force-avd-creation: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           disable-animations: true
           script: bash tools/emutest/run.sh
       - uses: actions/upload-artifact@v4
