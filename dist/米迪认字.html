@@ -5418,7 +5418,12 @@ function autoAdvance() {
 /* 每天的题量上限：按年级，家长可改。新字一个算 4 题（认、练一练、找字、读），复习字一题，听写一题算 2 题 */
 function dailyCap() { const v = +S.settings.dailyCap; if (v > 0) return v; const g = curGrade(); return g <= 1 ? 25 : g <= 2 ? 30 : 36; }
 /* 复习日：每周一天不学新字，只复习、多写几个、把不牢的字擦亮（家长可选周六/周日/关） */
-function isReviewDay() { const v = S.settings.reviewDay == null ? 0 : +S.settings.reviewDay; return v >= 0 && new Date().getDay() === v; }
+/* 复习日：这天只复习不学新字。可没有什么可复习的时候（比如周日刚装好、第一天），照常学新字，不然孩子第一天就没事做 */
+function isReviewDay() {
+  const v = S.settings.reviewDay == null ? 0 : +S.settings.reviewDay;
+  if (!(v >= 0 && new Date().getDay() === v)) return false;
+  return dueList().length > 0 || slipList().length > 0 || weakList({}).length > 0;
+}
 function reviewDayName() { const v = S.settings.reviewDay == null ? 0 : +S.settings.reviewDay; return v < 0 ? '' : '周' + '日一二三四五六'.charAt(v); }
 /* 听写写错、还没在认字里再练过的字（写错的第二天出“长得像的字”来辨一辨） */
 function slipList() { const t = today(); return learnedList().filter(function (c) { const k = S.cards[c]; return k.ws && k.ws < t; }); }
