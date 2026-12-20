@@ -1,6 +1,7 @@
 # 边界情况：没有声音、自由练习、返回键、摸底、按钮大小
 import sys, json
 from playwright.sync_api import sync_playwright
+from newsteps import is_new, finish
 import os, pathlib
 path=pathlib.Path(os.path.dirname(os.path.abspath(__file__)),'..','..','dist','米迪认字.html').resolve().as_uri()
 errs=[]; small=set()
@@ -23,7 +24,8 @@ with sync_playwright() as p:
             st=pg.evaluate("(()=>{const s=__midi.cur();return s?{k:s.k,t:s.t||'',c:s.c,v:s.v||''}:null})()")
             if not st: break
             kinds.add(st['k']+':'+st['t']); go(pg, st['k']+':'+st['t'])
-            if st['k']=='learn': pg.click('[data-a=lnext]' if pg.query_selector('[data-a=lnext]') else '[data-a=next]',force=True); pg.wait_for_timeout(250)
+            if is_new(st): finish(pg)
+            elif st['k']=='learn': pg.click('[data-a=lnext]' if pg.query_selector('[data-a=lnext]') else '[data-a=next]',force=True); pg.wait_for_timeout(250)
             elif st['t'] in ('pic','listen','py'): pg.click(f'.opt[data-o="{st["c"]}"]',force=True); pg.wait_for_timeout(1900)
             elif st['t']=='read':
                 if pg.query_selector('[data-a=help]'): pg.click('[data-a=help]',force=True)

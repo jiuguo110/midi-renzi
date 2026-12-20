@@ -210,14 +210,15 @@ function hwInit(st, word) {
   const L = level(), hintN = L <= 1 ? 2 : 3;
   $$('.dhw').forEach(function (el, i) {
     const r = st.cr[i];
-    if (st.phase === 'done' || (st.phase === 'copy' && r.res !== 'no')) { const w = hwMake(el, word[i], false); w.showCharacter(); DW.hw.push(w); return; }
+    // 已经写完的字（包括点“擦掉重写”时已经写对的那几格）直接显示出来，不用再写
+    if (st.phase === 'done' || (st.phase === 'copy' && r.res !== 'no') || (!st.phase && r.done)) { const w = hwMake(el, word[i], false); w.showCharacter(); DW.hw.push(w); return; }
     const w = hwMake(el, word[i], st.phase === 'copy');
     DW.hw.push(w);
     if (st.phase === 'copy') { w.animateCharacter({ onComplete: function () { w.quiz({ leniency: 1.5, showHintAfterMisses: 1 }); } }); return; }
     w.quiz({
       leniency: L <= 1 ? 1.4 : 1.0, showHintAfterMisses: hintN, highlightOnComplete: true,
       onMistake: function (d) { r.mist++; if (d.mistakesOnStroke >= hintN) r.hint = true; if (d.mistakesOnStroke === 1) buddyMood('wow', '这一笔不对哦～<br><small>想一想笔顺</small>'); },
-      onCorrectStroke: function () { buddyMood('happy'); },
+      onCorrectStroke: function (d) { buddyMood('happy'); const pp = d && d.drawnPath && d.drawnPath.points; if (pp) (r.pts || (r.pts = [])).push.apply(r.pts, pp); },
       onComplete: function (d) { r.done = true; r.mist = d.totalMistakes; hwCheck(); }
     });
   });
@@ -233,13 +234,17 @@ function hwCheck() {
   sfx('ok');
   const a = $('.dact'); if (a) a.innerHTML = '';
   const onlyPeek = st.peeked && st.cr.every(function (r) { return r.mist <= 1 && !r.hint; });
-  buddyMood('joy', allOk ? esc(pick(PRAISE)) : onlyPeek ? '写对啦！<br><small>下次不偷看试试</small>' : '写出来啦！<br><small>有几笔要再练练</small>');
-  speak(allOk ? pick(VOICE_PRAISE) : onlyPeek ? '写对啦！下次不偷看试试。' : '写出来啦！有几笔要再练练，过两天再写一次。');
-  later(next, allOk ? 1500 : 2300);
+  const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
+  const pos = posWorst(word, st.cr);   // 占格和大小：挑最需要提醒的一个字
+  if (pos && a) a.innerHTML = '<p class="dpos' + (pos.ok ? ' ok' : '') + '">' + (pos.ok ? ICO.check : '') + esc(pos.txt) + '</p>';
+  if (pos && !pos.ok) posMark(pos);   // 在格子里画出来：虚线框是该写的地方，橙色框是孩子写的地方
+  buddyMood('joy', (allOk ? esc(pick(PRAISE)) : onlyPeek ? '写对啦！<br><small>下次不偷看试试</small>' : '写出来啦！<br><small>有几笔要再练练</small>') + (pos && !pos.ok ? '<br><small>' + esc(pos.txt) + '</small>' : ''));
+  speak((allOk ? pick(VOICE_PRAISE) : onlyPeek ? '写对啦！下次不偷看试试。' : '写出来啦！有几笔要再练练，过两天再写一次。') + (pos ? (pos.ok ? '' : pos.txt) : ''));
+  later(next, (allOk ? 1500 : 2300) + (pos && !pos.ok ? 2800 : 0));   // 有占格提示时多留一会儿，让孩子看清框
 }
 function dictRedo() {
   const st = cur(); if (!st || !st.auto || st.phase) return;
-  st.cr.forEach(function (r) { if (!r.done) { r.mist = 0; r.hint = false; } });
+  st.cr.forEach(function (r) { if (!r.done) { r.mist = 0; r.hint = false; r.pts = []; } });
   showDictStep(st);
 }
 function dictGiveUp() {
@@ -506,4 +511,56 @@ function showCopyStep(st) {
         later(next, 2000);
       } });
   }, 60);
+}
+
+/* ---------- 占格和大小提示 ----------
+   Hanzi Writer 每写对一笔会给出这一笔的坐标（和笔画数据同一个 1024 方格，y 轴向上）。
+   把孩子写的所有点框起来，和这个字标准写法的中线框比：中心偏了多少、整个字大了还是小了。
+   只提醒一件最要紧的事（先说大小，再说位置），差得不多就夸“写得正”。坐标看起来不对（比如这个字没有笔画数据）就不说。 */
+const POS_TOL = 0.12, SIZE_SMALL = 0.72, SIZE_BIG = 1.28;
+function bbox(pts) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  pts.forEach(function (p) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; });
+  return { x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+function posHint(c, pts) {
+  const d = window.MIDI_STROKES && MIDI_STROKES[c];
+  if (!d || !d.medians || !pts || pts.length < 2) return null;
+  const ref = bbox([].concat.apply([], d.medians).map(function (p) { return { x: p[0], y: p[1] }; })), me = bbox(pts);
+  if (!(me.w >= 0) || me.x0 < -400 || me.x1 > 1450 || me.y0 < -600 || me.y1 > 1400) return null;
+  const big = Math.max(ref.w, ref.h, 200), size = Math.max(me.w, me.h) / big;
+  if (size < 0.3 || size > 3) return null;   // 差太多，多半是坐标没对上，不乱说
+  const dx = (me.cx - ref.cx) / 1024, dy = (me.cy - ref.cy) / 1024;   // dy > 0：写得偏上（坐标 y 轴向上）
+  if (size < SIZE_SMALL) return { k: 'small', txt: '字写小了，写大一点，把格子占满一些。', ref: ref, me: me };
+  if (size > SIZE_BIG) return { k: 'big', txt: '字写大了，写小一点，别碰到格子边。', ref: ref, me: me };
+  const h = Math.abs(dx) > POS_TOL ? (dx > 0 ? '往左一点' : '往右一点') : '', v = Math.abs(dy) > POS_TOL ? (dy > 0 ? '往下一点' : '往上一点') : '';
+  if (h || v) return { k: 'pos', txt: '写得有点偏，' + (h && v ? h + '、' + v : h || v) + '，写在格子中间。', ref: ref, me: me };
+  return { k: 'ok', ok: true, txt: '写在格子中间，大小也合适。' };
+}
+/* 写完后 Hanzi Writer 会把字重画成标准大小，孩子看不出自己哪里写小了、写偏了。
+   在那一格上盖一层：绿色虚线框“应该在这里”（标准写法的范围），橙色框是孩子刚才写的范围，偏了再画一个箭头指过去。
+   坐标换算和 Hanzi Writer 一样：格子四边留 7%，1024 方格，y 轴向上、基线在 900。 */
+function posMark(h) {
+  const cell = $$('.dcell')[h.i || 0]; if (!cell || !h.ref || !h.me) return;
+  const f = 86 / 1024, X = function (x) { return 7 + x * f; }, Y = function (y) { return 7 + (900 - y) * f; };
+  const r = h.ref, m = h.me, n = function (v) { return Math.round(v * 10) / 10; };
+  const rc = [X(r.cx), Y(r.cy)], mc = [X(m.cx), Y(m.cy)];
+  const arrow = h.k === 'pos' ? '<line x1="' + n(mc[0]) + '" y1="' + n(mc[1]) + '" x2="' + n(rc[0]) + '" y2="' + n(rc[1]) + '" class="pmarr" marker-end="url(#pmhead)"/>' : '';
+  const old = cell.querySelector('.posmk'); if (old) old.remove();
+  cell.insertAdjacentHTML('beforeend', '<svg class="posmk" viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="pmhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF8A00"/></marker></defs>' +
+    '<rect class="pmref" x="' + n(X(r.x0) - 2) + '" y="' + n(Y(r.y1) - 2) + '" width="' + n(r.w * f + 4) + '" height="' + n(r.h * f + 4) + '" rx="2"/>' +
+    '<rect class="pmme" x="' + n(X(m.x0)) + '" y="' + n(Y(m.y1)) + '" width="' + n(m.w * f) + '" height="' + n(m.h * f) + '" rx="1.5"/>' + arrow +
+    '<text class="pmtx" x="' + n(Math.max(4, X(r.x0) - 2)) + '" y="' + n(Math.max(6, Y(r.y1) - 4)) + '">应该在这里</text></svg>');
+}
+function posWorst(word, cr) {
+  if (S.settings.pos === false) return null;
+  let best = null;
+  const rank = { small: 3, big: 3, pos: 2, ok: 1 };
+  (cr || []).forEach(function (r, i) {
+    const h = posHint(word[i], r.pts); if (!h) return;
+    if (h.k !== 'ok') { const k = S.wr && S.wr[word[i]]; if (k) k.pos = h.k; }
+    if (!best || rank[h.k] > rank[best.k]) { best = h; best.i = i; }
+  });
+  if (best && best.k !== 'ok') logAdd({ pos: 1 });
+  return best;
 }

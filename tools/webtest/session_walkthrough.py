@@ -1,11 +1,12 @@
 # 网页自动走查（Playwright）：一天的完整航线
 import sys
 from playwright.sync_api import sync_playwright
+from newsteps import is_new, finish
 import os, pathlib
 path=pathlib.Path(os.path.dirname(os.path.abspath(__file__)),'..','..','dist','米迪认字.html').resolve().as_uri()
 W,H,N=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]
 mock="""window.__store='';window.__said=[];window.AndroidTTS={status:()=>'ok',engine:()=>'x',speak:(t)=>{window.__said.push(t)},stop:()=>{}};window.AndroidStore={get:()=>window.__store,set:j=>{window.__store=j}};
-window.__asr='ok';window.AndroidASR={available:()=>true,kind:()=>'offline',stop:()=>{},start:()=>{setTimeout(()=>asrState('listening'),30);setTimeout(()=>{const c=__midi.cur().c;const w=__midi.readWord(c)||c;asrResult(JSON.stringify(window.__asr==='ok'?[w]:['苹果']))},300)}};"""
+window.__asr='ok';window.AndroidASR={available:()=>true,kind:()=>'offline',stop:()=>{},start:()=>{setTimeout(()=>asrState('listening'),30);setTimeout(()=>{const w=(()=>{const s=__midi.cur();return s.k==='sent'?s.line:(__midi.readWord(s.c)||s.c)})();asrResult(JSON.stringify(window.__asr==='ok'?[w]:['苹果']))},300)}};"""
 errs=[];shots={}
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
@@ -22,7 +23,8 @@ with sync_playwright() as p:
         if not st: break
         key=st['k']+'-'+st['t']
         if key not in shots: pg.wait_for_timeout(500); pg.screenshot(path=f'S_{N}_{key}.png'); shots[key]=1
-        if st['k']=='learn':
+        if is_new(st): finish(pg)
+        elif st['k']=='learn':
             pg.click('[data-a=lnext]' if pg.query_selector('[data-a=lnext]') else '[data-a=next]',force=True)
         elif st['t'] in ('listen','pic'):
             if not wrongDone:

@@ -132,6 +132,8 @@ with sync_playwright() as p:
         pg.click('[data-a=stmic]'); pg.wait_for_timeout(2200)
     pg.wait_for_timeout(500); pg.screenshot(path=f'N_{N}_poemfin.png')
     check(bool(pg.query_selector('.fin.stry')) and '"p0"' in ev('JSON.stringify(S.poems)'), '读完一首诗，记下来了')
+    hs = pg.evaluate("[...document.querySelectorAll('.fin.stry .btn')].map(e=>Math.round(e.getBoundingClientRect().height))")
+    check(hs and min(hs) >= 88, '读完页的按钮不小于 88px：%s' % hs)
     said = pg.evaluate('window.__said')
     check(any('曲项向天歌' in s for s in said), '米迪先读一句给孩子听')
     pg.click('[data-a=sthome]'); pg.wait_for_timeout(300)

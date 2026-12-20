@@ -1,6 +1,7 @@
 # 网页自动走查（Playwright）
 import re
 from playwright.sync_api import sync_playwright
+from newsteps import is_new, finish
 import os, pathlib
 path=pathlib.Path(os.path.dirname(os.path.abspath(__file__)),'..','..','dist','米迪认字.html').resolve().as_uri()
 mock="""window.__store='';window.__next=['天'];window.__mode='result';
@@ -21,6 +22,7 @@ with sync_playwright() as p:
     # 跳过前面步骤，直到读字题
     for i in range(30):
         if pg.query_selector('#mic'): break
+        if is_new(pg.evaluate("(()=>{const s=__midi.cur();return s?{k:s.k,t:s.t||''}:null})()")): finish(pg); continue
         if pg.query_selector('.nextb[data-a=lnext]'): pg.click('.nextb[data-a=lnext]', force=True); pg.wait_for_timeout(150); continue
         if pg.query_selector('.nextb[data-a=next]'): pg.click('.nextb[data-a=next]', force=True); pg.wait_for_timeout(150); continue
         if pg.query_selector('.opt'):

@@ -211,6 +211,7 @@ box-shadow:inset -12px -14px 0 rgba(0,0,0,.25),inset 8px 8px 0 rgba(255,255,255,
 .setrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line)}
 .setrow:last-child{border-bottom:0}
 .setrow label{font-weight:800}
+.setrow.tg{flex-wrap:nowrap}.setrow.tg label{flex:1 1 auto;min-width:0}.setrow.tg .seg{flex:none}   /* 开/关：开关一律靠右，说明长了自己换行 */
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#0B0F30;flex-wrap:wrap}
 .seg button{min-height:44px;min-width:52px;padding:6px 14px;font-weight:800;border-right:2px solid var(--line)}
 .seg button:last-child{border-right:0}
@@ -1045,8 +1046,69 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .pbtn2 b{font:400 26px/1.2 var(--kai)}.pbtn2 small{font-size:13px;color:#9AA3E0}
 .pbtn2.read{border-color:rgba(61,220,151,.6)}.pbtn2.read b::after{content:" ✓";color:#3DDC97;font-family:system-ui,sans-serif;font-size:18px}
 .stpage.poem .stl{justify-content:center}.stpage.poem .sc{min-width:1.5em}.stpage.poem .stx{justify-content:center}
+/* 2.6：读一读的短句 */
+.sentw{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.sentp{max-width:860px}.sentp .stl{justify-content:center;cursor:default}.sentp .stx{justify-content:center}
+.sentp .sc{font-size:clamp(40px,8vw,64px)}
+.sc.nwc b{background:#FFE27A;border-radius:10px;padding:0 2px;box-shadow:0 0 0 3px #FFD23F}
+.stleg i.n{background:#FFD23F}
+/* 词语小游戏、拼字游戏 */
+.wgame .s2main{gap:18px}
+.wg-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;max-width:720px}
+.wg-tiles.cards{display:flex;flex-wrap:wrap;justify-content:center}
+.wg-t{position:relative;min-height:104px;min-width:96px;border-radius:22px;border:4px solid #5A63B8;background:#232A6E;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 14px;cursor:pointer;transition:transform .15s}
+.wg-t b{font:400 clamp(44px,8vw,64px)/1 var(--kai)}.wg-t small{font-size:15px;color:#C9CFF5}.wg-t em{font-style:normal;font:400 30px/1 var(--kai);color:#3DDC97}
+.wg-t.sel{border-color:#FFD23F;box-shadow:0 0 24px rgba(255,210,63,.6);transform:scale(1.05)}
+.wg-t.got{border-color:#3DDC97;background:#14523D;opacity:.75}
+.wg-t.card b{font-size:clamp(34px,6vw,48px)}.wg-t.wide b{letter-spacing:4px}
+.wg-t.wob{animation:wob .5s}
+.wg-abb{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;width:100%;max-width:640px}.wg-col{display:flex;flex-direction:column;gap:14px}
+.wg-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:8px;min-height:110px;background:#FFF8E7;border-radius:24px;padding:14px 18px;max-width:900px;width:100%;box-sizing:border-box}
+.wg-slot{min-width:80px;min-height:70px;border-bottom:4px dashed #C9B98E;display:flex;align-items:flex-end;justify-content:center;font:400 clamp(34px,6vw,48px)/1.2 var(--kai);color:#151A4F}
+.wg-slot.on{border-bottom-color:#3DDC97}.wg-dot{font:400 48px/1 var(--kai);color:#151A4F}
+.pz-eq{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.pz-eq i{font:900 44px/1 system-ui,sans-serif;color:#9AA3E0;font-style:normal}
+.pz-slot,.pz-ans{width:clamp(96px,18vw,140px);height:clamp(96px,18vw,140px);border-radius:24px;border:4px dashed #5A63B8;display:flex;align-items:center;justify-content:center;font:400 clamp(60px,12vw,96px)/1 var(--kai);color:#fff}
+.pz-slot.on{border-style:solid;border-color:#7FE0FF;background:#1B3A6E}.pz-ans{border-color:#FFD23F;color:#FFD23F}.pz-ans.on{background:#FFD23F;color:#151A4F;border-style:solid;box-shadow:0 0 40px rgba(255,210,63,.6)}
+.pz-rows{display:flex;flex-direction:column;gap:14px;width:100%;max-width:720px}
+.pz-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}.pz-row>small{width:4.5em;color:#C9CFF5;font-size:16px;font-weight:700}
+.wg-t.pz{min-width:110px}
+/* 听写的占格提示 */
+.dpos{margin:6px 0 0;padding:8px 16px;border-radius:14px;background:#FFF4E0;color:#8A5A00;font-size:18px;font-weight:700;display:inline-flex;align-items:center;gap:6px}.dpos.ok{background:#E3F8EE;color:#1A8F55}.dpos svg{width:22px;height:22px}
+@media (max-width:520px){.wg-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wg-t{min-width:0;min-height:88px;padding:6px}.wg-t b{font-size:40px}.tgames{grid-template-columns:1fr}.pz-row>small{width:100%;text-align:center}}
+/* 拼字页：矮的横屏和手机上也一屏放下，不用上下拖 */
+.t-pz .pz-slot,.t-pz .pz-ans{width:clamp(72px,min(18vw,14vh),140px);height:clamp(72px,min(18vw,14vh),140px);font-size:clamp(48px,min(12vw,10vh),96px)}
+.t-pz .wg-t.pz{min-height:clamp(88px,12vh,104px)}
+.t-pz .pz-rows{gap:10px}
+.t-pz .earw{margin-top:4px}
+@media (max-width:520px){.t-pz .pz-eq{flex-wrap:nowrap;gap:6px}.t-pz .pz-eq i{font-size:30px}.t-pz .pz-slot,.t-pz .pz-ans{width:76px;height:76px;font-size:52px;border-radius:18px}.t-pz .pz-row>small{width:auto}.t-pz .pz-row{flex-wrap:nowrap;gap:8px}.t-pz .pz-row .wg-t.pz{flex:1}}
+@media (orientation:landscape) and (max-height:820px){
+  .s2main.t-pz{display:grid;grid-template-columns:auto auto;grid-template-areas:"tag tag" "eq rows" "ear rows";align-content:center;justify-content:center;column-gap:56px;row-gap:16px}
+  .t-pz .dtag{grid-area:tag;justify-self:center}.t-pz .pz-eq{grid-area:eq;flex-wrap:nowrap}.t-pz .pz-rows{grid-area:rows;width:auto;align-self:center}.t-pz .earw{grid-area:ear}
+}
+/* 手机上孩子要点的按钮也不小于 88 */
+@media (max-width:520px){
+  .k-word .wg-tiles:not(.cards){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .k-word .wg-t.card{min-width:88px;padding:6px 12px}
+  .s2main.k-sent+.s2foot .stear{width:88px;height:88px}
+}
+/* 短句页的底栏和小故事页一样：按钮不被挤小，米迪的话框让一让 */
+.s2main.k-sent+.s2foot .buddy{flex:1 1 0;min-width:0}.s2main.k-sent+.s2foot .stbtns{flex:none;margin-right:6px}
+.t-pz .earw{justify-self:center}
+@media (max-width:520px){.t-pz .pz-row{flex-wrap:wrap;gap:6px 8px}.t-pz .pz-row>small{width:100%;text-align:center}.t-pz .pz-row .wg-t.pz{flex:1 1 0;min-width:0;min-height:88px}}
+/* 手机上短句页底栏放不下话框：米迪的话会读出来，页面上方也写着要做什么 */
+@media (max-width:520px){.s2main.k-sent+.s2foot .bbub{display:none}}
 
-.stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */
+/* 2.6 占格提示：写完后在格子上画出“应该在这里”和孩子写的范围 */
+.posmk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;animation:pmin .4s ease-out}
+.posmk .pmref{fill:none;stroke:#2FBF80;stroke-width:1.6;stroke-dasharray:4 3}
+.posmk .pmme{fill:rgba(255,138,0,.12);stroke:#FF8A00;stroke-width:1.4}
+.posmk .pmarr{stroke:#FF8A00;stroke-width:2;stroke-linecap:round}
+.posmk .pmtx{font:700 6px/1 var(--sans);fill:#1F9E68}
+@keyframes pmin{from{opacity:0}to{opacity:1}}
+
+.btn.big.stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */
+@media (orientation:landscape) and (max-height:820px){.wg-abb{gap:12px}.wg-abb .wg-col{gap:10px}.wg-abb .wg-t{min-height:88px;padding:4px 14px}.wg-abb .wg-t b{font-size:46px}}
 
 </style>
 </head>
@@ -5096,6 +5158,9 @@ const STORIES = [{"id":"1a-0","book":"1a","unit":"第一单元","title":"山上�
 /* 自动生成：python3 tools/build_poems.py（内容在 tools/poems_raw.py）。古诗和儿歌跟读，只收公版内容 */
 const POEMS = [{"id":"p0","book":"1a","kind":"古诗","title":"咏鹅","author":"唐 · 骆宾王","lines":["鹅，鹅，鹅，","曲项向天歌。","白毛浮绿水，","红掌拨清波。"],"py":{"曲":"qū","项":"xiàng"}},{"id":"p1","book":"1a","kind":"古诗","title":"江南","author":"汉乐府","lines":["江南可采莲，","莲叶何田田。","鱼戏莲叶间。","鱼戏莲叶东，","鱼戏莲叶西，","鱼戏莲叶南，","鱼戏莲叶北。"],"py":{}},{"id":"p2","book":"1a","kind":"古诗","title":"画","author":"唐 · 王维（相传）","lines":["远看山有色，","近听水无声。","春去花还在，","人来鸟不惊。"],"py":{"还":"huán"}},{"id":"p3","book":"1a","kind":"古诗","title":"悯农（其二）","author":"唐 · 李绅","lines":["锄禾日当午，","汗滴禾下土。","谁知盘中餐，","粒粒皆辛苦。"],"py":{"当":"dāng"}},{"id":"p4","book":"1a","kind":"古诗","title":"古朗月行（节选）","author":"唐 · 李白","lines":["小时不识月，","呼作白玉盘。","又疑瑶台镜，","飞在青云端。"],"py":{}},{"id":"p5","book":"1a","kind":"古诗","title":"风","author":"唐 · 李峤","lines":["解落三秋叶，","能开二月花。","过江千尺浪，","入竹万竿斜。"],"py":{"解":"jiě"}},{"id":"p6","book":"1a","kind":"儿歌","title":"一去二三里","author":"宋 · 邵雍","lines":["一去二三里，","烟村四五家。","亭台六七座，","八九十枝花。"],"py":{}},{"id":"p7","book":"1a","kind":"儿歌","title":"对韵（声律启蒙）","author":"清 · 车万育","lines":["云对雨，","雪对风，","晚照对晴空。","来鸿对去燕，","宿鸟对鸣虫。"],"py":{"宿":"sù","鸿":"hóng"}},{"id":"p8","book":"1a","kind":"课外","title":"数九歌","author":"民间歌谣","lines":["一九二九不出手，","三九四九冰上走，","五九六九沿河看柳，","七九河开，","八九雁来，","九九加一九，","耕牛遍地走。"],"py":{}},{"id":"p9","book":"1b","kind":"古诗","title":"春晓","author":"唐 · 孟浩然","lines":["春眠不觉晓，","处处闻啼鸟。","夜来风雨声，","花落知多少。"],"py":{"觉":"jué","处":"chù","少":"shǎo"}},{"id":"p10","book":"1b","kind":"古诗","title":"静夜思","author":"唐 · 李白","lines":["床前明月光，","疑是地上霜。","举头望明月，","低头思故乡。"],"py":{}},{"id":"p11","book":"1b","kind":"古诗","title":"池上","author":"唐 · 白居易","lines":["小娃撑小艇，","偷采白莲回。","不解藏踪迹，","浮萍一道开。"],"py":{"解":"jiě","藏":"cáng"}},{"id":"p12","book":"1b","kind":"古诗","title":"小池","author":"宋 · 杨万里","lines":["泉眼无声惜细流，","树阴照水爱晴柔。","小荷才露尖尖角，","早有蜻蜓立上头。"],"py":{"露":"lù","角":"jiǎo","头":"tóu"}},{"id":"p13","book":"1b","kind":"古诗","title":"寻隐者不遇","author":"唐 · 贾岛","lines":["松下问童子，","言师采药去。","只在此山中，","云深不知处。"],"py":{"只":"zhǐ","处":"chù"}},{"id":"p14","book":"1b","kind":"古诗","title":"画鸡","author":"明 · 唐寅","lines":["头上红冠不用裁，","满身雪白走将来。","平生不敢轻言语，","一叫千门万户开。"],"py":{"冠":"guān","将":"jiāng"}},{"id":"p15","book":"1b","kind":"古诗","title":"赠汪伦","author":"唐 · 李白","lines":["李白乘舟将欲行，","忽闻岸上踏歌声。","桃花潭水深千尺，","不及汪伦送我情。"],"py":{"乘":"chéng","将":"jiāng","行":"xíng"}},{"id":"p16","book":"1b","kind":"儿歌","title":"人之初（三字经）","author":"宋 · 王应麟（相传）","lines":["人之初，","性本善。","性相近，","习相远。","苟不教，","性乃迁。","教之道，","贵以专。"],"py":{"相":"xiāng","教":"jiào","迁":"qiān"}},{"id":"p17","book":"1b","kind":"儿歌","title":"天对地（笠翁对韵）","author":"清 · 李渔","lines":["天对地，","雨对风。","大陆对长空。","山花对海树，","赤日对苍穹。"],"py":{"长":"cháng","穹":"qióng"}},{"id":"p18","book":"2a","kind":"古诗","title":"登鹳雀楼","author":"唐 · 王之涣","lines":["白日依山尽，","黄河入海流。","欲穷千里目，","更上一层楼。"],"py":{"更":"gèng"}},{"id":"p19","book":"2a","kind":"古诗","title":"望庐山瀑布","author":"唐 · 李白","lines":["日照香炉生紫烟，","遥看瀑布挂前川。","飞流直下三千尺，","疑是银河落九天。"],"py":{"看":"kàn","落":"luò"}},{"id":"p20","book":"2a","kind":"古诗","title":"夜宿山寺","author":"唐 · 李白","lines":["危楼高百尺，","手可摘星辰。","不敢高声语，","恐惊天上人。"],"py":{"宿":"sù"}},{"id":"p21","book":"2a","kind":"古诗","title":"敕勒歌","author":"北朝民歌","lines":["敕勒川，","阴山下。","天似穹庐，","笼盖四野。","天苍苍，","野茫茫，","风吹草低见牛羊。"],"py":{"似":"sì","笼":"lǒng","见":"xiàn","敕":"chì","勒":"lè","穹":"qióng"}},{"id":"p22","book":"2a","kind":"古诗","title":"梅花","author":"宋 · 王安石","lines":["墙角数枝梅，","凌寒独自开。","遥知不是雪，","为有暗香来。"],"py":{"角":"jiǎo","数":"shù","为":"wèi"}},{"id":"p23","book":"2a","kind":"古诗","title":"小儿垂钓","author":"唐 · 胡令能","lines":["蓬头稚子学垂纶，","侧坐莓苔草映身。","路人借问遥招手，","怕得鱼惊不应人。"],"py":{"得":"dé","应":"yìng","纶":"lún"}},{"id":"p24","book":"2a","kind":"古诗","title":"江雪","author":"唐 · 柳宗元","lines":["千山鸟飞绝，","万径人踪灭。","孤舟蓑笠翁，","独钓寒江雪。"],"py":{}},{"id":"p25","book":"2b","kind":"古诗","title":"村居","author":"清 · 高鼎","lines":["草长莺飞二月天，","拂堤杨柳醉春烟。","儿童散学归来早，","忙趁东风放纸鸢。"],"py":{"长":"zhǎng","散":"sàn","鸢":"yuān"}},{"id":"p26","book":"2b","kind":"古诗","title":"咏柳","author":"唐 · 贺知章","lines":["碧玉妆成一树高，","万条垂下绿丝绦。","不知细叶谁裁出，","二月春风似剪刀。"],"py":{"似":"sì","绦":"tāo"}},{"id":"p27","book":"2b","kind":"古诗","title":"晓出净慈寺送林子方","author":"宋 · 杨万里","lines":["毕竟西湖六月中，","风光不与四时同。","接天莲叶无穷碧，","映日荷花别样红。"],"py":{"与":"yǔ","中":"zhōng"}},{"id":"p28","book":"2b","kind":"古诗","title":"绝句","author":"唐 · 杜甫","lines":["两个黄鹂鸣翠柳，","一行白鹭上青天。","窗含西岭千秋雪，","门泊东吴万里船。"],"py":{"行":"háng","泊":"bó","鹂":"lí"}},{"id":"p29","book":"2b","kind":"古诗","title":"赋得古原草送别（节选）","author":"唐 · 白居易","lines":["离离原上草，","一岁一枯荣。","野火烧不尽，","春风吹又生。"],"py":{}},{"id":"p30","book":"2b","kind":"儿歌","title":"二十四节气歌","author":"民间歌谣","lines":["春雨惊春清谷天，","夏满芒夏暑相连，","秋处露秋寒霜降，","冬雪雪冬小大寒。"],"py":{"处":"chǔ","露":"lù","降":"jiàng","相":"xiāng"}}];
 
+/* 自动生成：python3 tools/build_sentences.py（内容在 tools/sentences_raw.py）。每课一两句短句 */
+const SENTENCES = {"1a|识字1 天地人":["天地人，你我他。"],"1a|识字2 金木水火土":["一二三四五，上上下下。"],"1a|识字3 口耳目手足":["你站，我坐，他坐下。"],"1a|识字4 日月山川":["山上日，水中月，田里禾。"],"1a|语文园地一":["一二三四五，六七八九十。"],"1a|拼音3 b p m f":["爸爸妈妈，我爱你。"],"1a|拼音4 d t n l":["大马在大路上走。"],"1a|语文园地二":["我姓王，在学校一班。"],"1a|拼音5 g k h":["哥哥画大花，弟弟画小花。"],"1a|拼音6 j q x":["弟弟玩积木，我和爸爸下棋。"],"1a|拼音7 z c s":["字组成词，词组成句子。"],"1a|拼音8 zh ch sh r":["我坐在桌子前读书。"],"1a|拼音9 y w":["鱼在水里，鸭在水上，乌鸦在天上。"],"1a|语文园地三":["星期一上午有语文课。","我会写一二三。"],"1a|拼音10 ai ei ui":["白菜是菜，西瓜是水果。"],"1a|拼音11 ao ou iu":["小桥下面流水，桥边有柳树。"],"1a|拼音12 ie üe er":["夜里下雪了，开门一看，真美！"],"1a|拼音13 an en in un ün":["蓝天白云下，草原真大。"],"1a|拼音14 ang eng ing ong":["我和哥哥骑自行车。"],"1a|语文园地四":["昨天晚上，我去了奶奶家。","今年我上一年级。"],"1a|阅读1 秋天":["秋天来了，黄叶一片片从树上飞下来。"],"1a|阅读2 江南":["小鱼在莲叶间游戏，东游游，北游游。"],"1a|阅读3 雪地里的小画家":["我们家有几只小鸡。","小鸡用脚画竹叶。"],"1a|阅读4 四季":["小鸟说：春天来了。","青蛙说：我喜欢夏天。"],"1a|语文园地五":["先开门，后关门。","门里是内，门外是外。"],"1a|识字5 对韵歌":["雨对风，花对草，桃红对柳绿。"],"1a|识字6 日月明":["两个木是林，三个木是森。"],"1a|识字7 小书包":["我的书包里有尺子、本子、笔和小刀。"],"1a|识字8 升国旗":["早上升国旗，我们立正，向国旗敬礼。"],"1a|语文园地六":["爸爸是工人，妈妈是医生。"],"1a|阅读5 小小的船":["我在船里，看见天上闪闪的星星。"],"1a|阅读6 影子":["小黑狗在我左右跑，它是我的好朋友。"],"1a|阅读7 两件宝":["你能做到的，我也能做到。"],"1a|语文园地七":["爷爷奶奶、叔叔、姐姐和妹妹都来了。"],"1a|阅读8 比尾巴":["小兔的尾巴短，公鸡的尾巴最好看。"],"1a|阅读9 乌鸦喝水":["我找到一个好法子，把小石子放进瓶子里。"],"1a|阅读10 雨点儿":["我问一个问题，你来回答。"],"1a|语文园地八":["小牛和小羊在草地上吃草。"],"1b|识字1":["秋风吹，黄叶飘落。","小鱼游入池中。"],"1b|识字2":["我姓张，他姓李，你姓什么？"],"1b|识字3":["请你保护小树苗。"],"1b|识字4":["你猜猜，我喜欢什么？"],"1b|语文园地一":["我们一起来计算：五减三是几？"],"1b|阅读1":["夏天，太阳光很热。","我们一家人很幸福。"],"1b|阅读2":["村里有一口井。","我想念住在乡下的奶奶。"],"1b|阅读3":["我告诉你：北京有一座很宽的广场。"],"1b|语文园地二":["认一认，连一连，圈一圈，涂一涂。"],"1b|阅读4":["弟弟玩得很开心，忽然听见妈妈喊他。"],"1b|阅读5":["我的邻居每天都和我打招呼。"],"1b|阅读6":["我们排好队，一个一个跳绳。"],"1b|语文园地三":["这本书有一千页。"],"1b|阅读7":["夜里很静，我在床上望着月亮。"],"1b|阅读8":["我很勇敢，一个人睡觉。"],"1b|阅读9":["端午节，奶奶煮粽子，有红枣的，也有鲜肉的。"],"1b|语文园地四":["我穿上衣服和裤子，把被子放好。"],"1b|识字5":["小蚂蚁运粮食。","我们来玩捉迷藏。"],"1b|识字6":["早晨，天边有红红的朝霞。"],"1b|识字7":["下课铃响了，我们去操场跑步、踢球。"],"1b|识字8":["要知道，学习要专心。"],"1b|语文园地五":["吃饱了饭，奶奶泡了一杯茶。"],"1b|阅读10":["这首诗写的是池子里的荷叶。"],"1b|阅读11":["海浪悄悄地给小虾送来一个贝壳。"],"1b|阅读12":["露珠亮晶晶的，停在花朵上。"],"1b|阅读13":["天阴沉沉的，要下雨了吗？"],"1b|语文园地六":["奶奶坐在椅子上，一边扇扇子，一边织毛衣。"],"1b|阅读14":["我检查文具盒，铅笔都在。"],"1b|阅读15":["已经七点了，快走，不要迟到！"],"1b|阅读16":["因为下雨，我们没有出去玩。"],"1b|阅读17":["小猴子摘了一个桃子，高兴地往家跑。"],"1b|语文园地七":["早上刷牙、洗脸、梳头，晚上洗澡。"],"1b|阅读18":["燕子帮小树治病，小树好了。"],"1b|阅读19":["小鹿和大象在湖边喝水。"],"1b|阅读20":["孩子，你要去哪里？请您帮帮我。"],"1b|语文园地八":["胖胖的小猪在门口买票。"]};
+
 /* ========== 美术：米迪、外星朋友、勋章、星球（全部是矢量图） ========== */
 let svgUid = 0;
 
@@ -5446,13 +5511,24 @@ function plan() {
   // 先保证至少 8 个复习字（不够 8 个就全留），剩下的给新字；超出上限的复习字顺延到明天
   n = Math.max(0, Math.min(n, Math.floor((room - Math.min(due.length, 8)) / 4)));
   if (!rd && n === 0 && S.settings.newPerDay > 0 && due.length < room) n = 1;
-  due = due.slice(0, Math.max(0, room - n * 4));
+  // 2.6 的新题顶替旧题，总量不变：词语小游戏、读一读的短句各占 2 道复习题的位置（拼字只是换题型，不占）
+  const game = !rd && typeof todayGame === 'function' ? todayGame() : '';
+  const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof sentFor === 'function' && !!sentFor(newQueue().slice(0, n));   // 有合适的句子才让位置
+  const xtra = (game === 'word' ? 2 : 0) + (sentOn ? 2 : 0);
+  due = due.slice(0, Math.max(0, room - n * 4 - xtra));
+  // 拼字日：复习字里一个能拼的都没有，就从学过的能拼的字里挑 1～2 个（等级低的先），占复习题的位置，总题量不变
+  let pzx = [];
+  if (game === 'pin' && typeof pzOK === 'function' && !due.some(pzOK)) {
+    const skip = {}; due.concat(slip, newQueue().slice(0, n)).forEach(function (c) { skip[c] = 1; });
+    pzx = shuffle(pzPool().filter(function (c) { return !skip[c]; })).sort(function (a, b) { return lv(a) - lv(b); }).slice(0, 2);
+    if (due.length > 8) due = due.slice(0, due.length - pzx.length);
+  }
   let weak = [];
   if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - due.length))); }
-  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
+  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra + pzx.length, pzx: pzx, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
 }
 /* 今天的航线大约几分钟：每题约 22 秒，听写一题约 40 秒 */
-function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length) * 22 + (dn || 0) * 40) / 60)); }
+function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length + (p.xtra || 0)) * 22 + (dn || 0) * 40) / 60)); }
 /* 孩子自己选择多学：每天最多 EXTRA_MAX 次，每次 EXTRA_N 个字；
    这一课的新字学完了，就从后面最近的一课里取（提前探险），课本进度不变 */
 const EXTRA_MAX = 2, EXTRA_N = 3;
@@ -5593,7 +5669,7 @@ function logWrong(c, kind, o) {
   const w = L.wc || (L.wc = {}), e = w[c] || (w[c] = [0, kind, '']);
   e[0]++; e[1] = kind; if (o && o !== c) e[2] = o;
 }
-function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', strk: 'shape', nth: 'shape' }[t] || 'see'; }
+function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', pz: 'shape', strk: 'shape', nth: 'shape' }[t] || 'see'; }
 
 /* ========== 勋章 ========== */
 function bookDone(bid) {
@@ -6321,7 +6397,9 @@ function showHome() {
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   const nb = BADGES.filter(function (b) { return S.badges[b.id]; }).length;
   if (graced && say) say = '昨天没来也没关系，火苗还在！' + say;
-  const xp0 = done ? extraPlan() : null, sk = streakNow();
+  const tiredNow = typeof tiredHome !== 'undefined' && tiredHome;   // 刚因为累了停下：米迪请孩子先休息，不催着“再玩一会”
+  if (tiredNow) { tiredHome = false; mood = 'happy'; say = (nm ? nm + '，' : '') + '刚才累了吧？先休息一下，喝口水，等会儿再来' + (done ? '玩！' : '接着飞！'); if (done) act = ''; }
+  const xp0 = done && !tiredNow ? extraPlan() : null, sk = streakNow();   // 累了就不再摆“还想学”“测识字量”
   app.innerHTML = '<main class="h2">' +
     '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><button class="spill" data-a="friends" aria-label="外星朋友与宝箱装扮">' + ICO.star + '<b>' + starsLeft() + '</b></button>' +
     (sk >= 1 ? '<span class="fpill" aria-label="连续打卡 ' + sk + ' 天">' + ICO.fire + '<b>' + sk + '天</b></span>' : '') + wishPillHTML() + '</div>' +
@@ -6330,7 +6408,7 @@ function showHome() {
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
     stationsHTML(state, five, !done && !p.nw.length && work ? (p.review ? 'rv' : 'none') : '') +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
-    (done && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
+    (done && !tiredNow && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
       (levelDue() ? '<button class="btn ghost lvchip" data-a="lvgo">' + ICO.rocket2 + '我认识多少字？</button>' : '') + '</div>' : '') +
     '<nav class="dock">' +
     '<button class="tile" data-a="map">' + ICO.sky + '<b>我的星空</b></button>' +
@@ -6401,7 +6479,23 @@ function startDaily() {
   // 昨天听写写错的字：用长得像的字来辨一辨；复习日再把不牢的字擦亮一遍
   p.slip.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: fillWords(c).length ? 'fill' : audioOn() ? 'listen' : 'py', g: false, slip: true, hard: true }); });
   p.weak.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: pickType(c), g: false, weak: true }); });
+  // 打陨石这一站按天轮换：拼字（把 1～2 道复习题换成拼字题型）或者词语小游戏一关（plan 里已经让出 2 道复习题的时间）
+  if (p.game === 'pin') {
+    // 先换要算分的复习题；没有能拼的，再换“不牢的字”（今天的新字、昨天写错要辨一辨的字不换）
+    let k = 0;
+    const pzc = function (want) { steps.forEach(function (s) { if (k < 2 && s.k === 'quiz' && want(s) && s.t !== 'teach' && s.t !== 'pz' && pzOK(s.c)) { s.t = 'pz'; k++; } }); };
+    pzc(function (s) { return s.g; });
+    pzc(function (s) { return s.weak; });
+    // 复习字都拼不了：plan 已经挑好学过的、能拼的字
+    if (!k) (p.pzx || []).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'pz', g: false, weak: true }); });
+  } else if (p.game === 'word') {
+    const q = steps.map(function (s, i) { return s.k === 'quiz' && !s.fin ? i : -1; }).filter(function (i) { return i >= 0; });
+    const at = q.length ? q[Math.min(q.length - 1, Math.floor(q.length / 2))] + 1 : steps.length;
+    steps.splice(at, 0, { k: 'word', w: wordRound() });
+  }
   shuffle(p.nw).forEach(function (c) { steps.push({ k: 'quiz', c: c, t: 'read', g: false, fin: true }); });
+  const sst = typeof sentFor === 'function' && S.settings.sent !== false ? sentFor(p.nw) : null;   // 读一读的最后：用今天的新字读一句话
+  if (sst) steps.push(sst);
   const dsteps = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw) : [];
   dsteps.forEach(function (s) { steps.push(s); });
   if (level() >= 4 && typeof loadStrokes === 'function') loadStrokes(function () { });
@@ -6531,7 +6625,7 @@ function startPlace() {
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); showStep();
 }
 function cur() { return session && session.steps[session.i]; }
-function stationOf(st) { return st.k === 'learn' ? 0 : st.k === 'dict' ? 3 : (st.k === 'quiz' && st.t === 'read' && st.fin) ? 2 : 1; }
+function stationOf(st) { return st.k === 'learn' ? 0 : st.k === 'dict' ? 3 : st.k === 'sent' || (st.k === 'quiz' && st.t === 'read' && st.fin) ? 2 : 1; }
 function curStation() {
   if (!session || session.mode !== 'daily') return -1;
   const tot = session.five ? 5 : 4;
@@ -6667,9 +6761,13 @@ const MOUTH_ALIEN = function (open) {
 function showStep() {
   clearTimers();
   const st = cur(); if (!st) return finish();
+  session.shownAt = Date.now();
   if (st.k === 'dict') return showDictStep(st);
+  if (st.k === 'sent') { const sn0 = curStation(); if (sn0 >= 0) markDay(sn0); session.shownAt = Date.now(); return showSentStep(st); }
   const c = st.c, x = info(c), sn = curStation();
   if (sn >= 0) markDay(sn);
+  if (st.k === 'word') return showWordStep(st);
+  if (st.k === 'quiz' && st.t === 'pz') return showPinStep(st);
   let body = '', foot = '', bud = '';
   if (st.k === 'learn') {
     rocketMode('hide');
@@ -6839,6 +6937,7 @@ function result(st, ok) {
   if (st.weak && !ok) grade(st.c, false);
   if (st.fin && learnNew(st.c)) { session.newDone.push(st.c); session.stars++; S.stars++; }
   if (session.mode === 'test' && !(st.c in session.tres)) session.tres[st.c] = ok;
+  if (typeof tiredNote === 'function') tiredNote(ok);
   if (!ok && !st.r) {
     const pos = Math.min(session.steps.length, session.i + 3);
     session.steps.splice(pos, 0, { k: 'quiz', c: st.c, t: audioOn() ? 'listen' : (info(st.c).emoji ? 'pic' : 'py'), g: false, r: true });
@@ -7180,7 +7279,7 @@ function judgeAnswer(ok) {
   } else { k.p = 1; sfx('click'); }
   save(); updHud(); later(next, ok ? 500 : 250);
 }
-function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && restGate(showStep)) return; if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
+function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && restGate(showStep)) return; if (session.i < session.steps.length && typeof tiredGate === 'function' && tiredGate()) return; if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
 function endLog() {
   const secs = Math.min(1800, Math.round((Date.now() - session.t0) / 1000));
   if (session.mode === 'level') { logAdd({ s: secs }); return; }   // 识字量测试考的多是没学过的字，不算进每天的答题记录
@@ -7656,14 +7755,15 @@ function hwInit(st, word) {
   const L = level(), hintN = L <= 1 ? 2 : 3;
   $$('.dhw').forEach(function (el, i) {
     const r = st.cr[i];
-    if (st.phase === 'done' || (st.phase === 'copy' && r.res !== 'no')) { const w = hwMake(el, word[i], false); w.showCharacter(); DW.hw.push(w); return; }
+    // 已经写完的字（包括点“擦掉重写”时已经写对的那几格）直接显示出来，不用再写
+    if (st.phase === 'done' || (st.phase === 'copy' && r.res !== 'no') || (!st.phase && r.done)) { const w = hwMake(el, word[i], false); w.showCharacter(); DW.hw.push(w); return; }
     const w = hwMake(el, word[i], st.phase === 'copy');
     DW.hw.push(w);
     if (st.phase === 'copy') { w.animateCharacter({ onComplete: function () { w.quiz({ leniency: 1.5, showHintAfterMisses: 1 }); } }); return; }
     w.quiz({
       leniency: L <= 1 ? 1.4 : 1.0, showHintAfterMisses: hintN, highlightOnComplete: true,
       onMistake: function (d) { r.mist++; if (d.mistakesOnStroke >= hintN) r.hint = true; if (d.mistakesOnStroke === 1) buddyMood('wow', '这一笔不对哦～<br><small>想一想笔顺</small>'); },
-      onCorrectStroke: function () { buddyMood('happy'); },
+      onCorrectStroke: function (d) { buddyMood('happy'); const pp = d && d.drawnPath && d.drawnPath.points; if (pp) (r.pts || (r.pts = [])).push.apply(r.pts, pp); },
       onComplete: function (d) { r.done = true; r.mist = d.totalMistakes; hwCheck(); }
     });
   });
@@ -7679,13 +7779,17 @@ function hwCheck() {
   sfx('ok');
   const a = $('.dact'); if (a) a.innerHTML = '';
   const onlyPeek = st.peeked && st.cr.every(function (r) { return r.mist <= 1 && !r.hint; });
-  buddyMood('joy', allOk ? esc(pick(PRAISE)) : onlyPeek ? '写对啦！<br><small>下次不偷看试试</small>' : '写出来啦！<br><small>有几笔要再练练</small>');
-  speak(allOk ? pick(VOICE_PRAISE) : onlyPeek ? '写对啦！下次不偷看试试。' : '写出来啦！有几笔要再练练，过两天再写一次。');
-  later(next, allOk ? 1500 : 2300);
+  const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
+  const pos = posWorst(word, st.cr);   // 占格和大小：挑最需要提醒的一个字
+  if (pos && a) a.innerHTML = '<p class="dpos' + (pos.ok ? ' ok' : '') + '">' + (pos.ok ? ICO.check : '') + esc(pos.txt) + '</p>';
+  if (pos && !pos.ok) posMark(pos);   // 在格子里画出来：虚线框是该写的地方，橙色框是孩子写的地方
+  buddyMood('joy', (allOk ? esc(pick(PRAISE)) : onlyPeek ? '写对啦！<br><small>下次不偷看试试</small>' : '写出来啦！<br><small>有几笔要再练练</small>') + (pos && !pos.ok ? '<br><small>' + esc(pos.txt) + '</small>' : ''));
+  speak((allOk ? pick(VOICE_PRAISE) : onlyPeek ? '写对啦！下次不偷看试试。' : '写出来啦！有几笔要再练练，过两天再写一次。') + (pos ? (pos.ok ? '' : pos.txt) : ''));
+  later(next, (allOk ? 1500 : 2300) + (pos && !pos.ok ? 2800 : 0));   // 有占格提示时多留一会儿，让孩子看清框
 }
 function dictRedo() {
   const st = cur(); if (!st || !st.auto || st.phase) return;
-  st.cr.forEach(function (r) { if (!r.done) { r.mist = 0; r.hint = false; } });
+  st.cr.forEach(function (r) { if (!r.done) { r.mist = 0; r.hint = false; r.pts = []; } });
   showDictStep(st);
 }
 function dictGiveUp() {
@@ -7954,6 +8058,58 @@ function showCopyStep(st) {
   }, 60);
 }
 
+/* ---------- 占格和大小提示 ----------
+   Hanzi Writer 每写对一笔会给出这一笔的坐标（和笔画数据同一个 1024 方格，y 轴向上）。
+   把孩子写的所有点框起来，和这个字标准写法的中线框比：中心偏了多少、整个字大了还是小了。
+   只提醒一件最要紧的事（先说大小，再说位置），差得不多就夸“写得正”。坐标看起来不对（比如这个字没有笔画数据）就不说。 */
+const POS_TOL = 0.12, SIZE_SMALL = 0.72, SIZE_BIG = 1.28;
+function bbox(pts) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  pts.forEach(function (p) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; });
+  return { x0: x0, y0: y0, x1: x1, y1: y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+function posHint(c, pts) {
+  const d = window.MIDI_STROKES && MIDI_STROKES[c];
+  if (!d || !d.medians || !pts || pts.length < 2) return null;
+  const ref = bbox([].concat.apply([], d.medians).map(function (p) { return { x: p[0], y: p[1] }; })), me = bbox(pts);
+  if (!(me.w >= 0) || me.x0 < -400 || me.x1 > 1450 || me.y0 < -600 || me.y1 > 1400) return null;
+  const big = Math.max(ref.w, ref.h, 200), size = Math.max(me.w, me.h) / big;
+  if (size < 0.3 || size > 3) return null;   // 差太多，多半是坐标没对上，不乱说
+  const dx = (me.cx - ref.cx) / 1024, dy = (me.cy - ref.cy) / 1024;   // dy > 0：写得偏上（坐标 y 轴向上）
+  if (size < SIZE_SMALL) return { k: 'small', txt: '字写小了，写大一点，把格子占满一些。', ref: ref, me: me };
+  if (size > SIZE_BIG) return { k: 'big', txt: '字写大了，写小一点，别碰到格子边。', ref: ref, me: me };
+  const h = Math.abs(dx) > POS_TOL ? (dx > 0 ? '往左一点' : '往右一点') : '', v = Math.abs(dy) > POS_TOL ? (dy > 0 ? '往下一点' : '往上一点') : '';
+  if (h || v) return { k: 'pos', txt: '写得有点偏，' + (h && v ? h + '、' + v : h || v) + '，写在格子中间。', ref: ref, me: me };
+  return { k: 'ok', ok: true, txt: '写在格子中间，大小也合适。' };
+}
+/* 写完后 Hanzi Writer 会把字重画成标准大小，孩子看不出自己哪里写小了、写偏了。
+   在那一格上盖一层：绿色虚线框“应该在这里”（标准写法的范围），橙色框是孩子刚才写的范围，偏了再画一个箭头指过去。
+   坐标换算和 Hanzi Writer 一样：格子四边留 7%，1024 方格，y 轴向上、基线在 900。 */
+function posMark(h) {
+  const cell = $$('.dcell')[h.i || 0]; if (!cell || !h.ref || !h.me) return;
+  const f = 86 / 1024, X = function (x) { return 7 + x * f; }, Y = function (y) { return 7 + (900 - y) * f; };
+  const r = h.ref, m = h.me, n = function (v) { return Math.round(v * 10) / 10; };
+  const rc = [X(r.cx), Y(r.cy)], mc = [X(m.cx), Y(m.cy)];
+  const arrow = h.k === 'pos' ? '<line x1="' + n(mc[0]) + '" y1="' + n(mc[1]) + '" x2="' + n(rc[0]) + '" y2="' + n(rc[1]) + '" class="pmarr" marker-end="url(#pmhead)"/>' : '';
+  const old = cell.querySelector('.posmk'); if (old) old.remove();
+  cell.insertAdjacentHTML('beforeend', '<svg class="posmk" viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="pmhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF8A00"/></marker></defs>' +
+    '<rect class="pmref" x="' + n(X(r.x0) - 2) + '" y="' + n(Y(r.y1) - 2) + '" width="' + n(r.w * f + 4) + '" height="' + n(r.h * f + 4) + '" rx="2"/>' +
+    '<rect class="pmme" x="' + n(X(m.x0)) + '" y="' + n(Y(m.y1)) + '" width="' + n(m.w * f) + '" height="' + n(m.h * f) + '" rx="1.5"/>' + arrow +
+    '<text class="pmtx" x="' + n(Math.max(4, X(r.x0) - 2)) + '" y="' + n(Math.max(6, Y(r.y1) - 4)) + '">应该在这里</text></svg>');
+}
+function posWorst(word, cr) {
+  if (S.settings.pos === false) return null;
+  let best = null;
+  const rank = { small: 3, big: 3, pos: 2, ok: 1 };
+  (cr || []).forEach(function (r, i) {
+    const h = posHint(word[i], r.pts); if (!h) return;
+    if (h.k !== 'ok') { const k = S.wr && S.wr[word[i]]; if (k) k.pos = h.k; }
+    if (!best || rank[h.k] > rank[best.k]) { best = h; best.i = i; }
+  });
+  if (best && best.k !== 'ok') logAdd({ pos: 1 });
+  return best;
+}
+
 /* ========== 小故事阅读 ==========
    每个单元一篇只用学过的字写的短故事（内容在 stories.js，由 tools/build_stories.py 生成）。
    这个单元的星星全部点亮就能读：一句一句读给米迪听，读对的字变金色；没学过的字头上有拼音。
@@ -8185,10 +8341,10 @@ function useTick() {
   const mx = useMax() * 60;
   if (mx > 0 && !REST.warned && S.useAcc >= mx - 60 && S.useAcc < mx) {
     REST.warned = true; toast(WARN_TXT, 5000);
-    if (screen === 'session' || screen === 'story') REST.warnSay = true; else speak(WARN_TXT);
+    if (['session', 'story', 'wgame'].indexOf(screen) >= 0) REST.warnSay = true; else speak(WARN_TXT);
   }
   // 不在做题、不在读故事的画面（首页、星空、奖章……）：到点直接休息，休息完回首页
-  const free = screen !== 'session' && screen !== 'story';
+  const free = ['session', 'story', 'wgame'].indexOf(screen) < 0;
   if (free && nightDue()) showRest(showHome, 'night');
   else if (free && restDue()) showRest(showHome);
 }
@@ -8236,6 +8392,255 @@ function endRest() {
   if (c) c(); else showHome();
 }
 setInterval(useTick, 5000);
+
+/* ========== 累了就停 ==========
+   孩子连着答错、或者题刚出来就乱点答错，多半是累了或者烦了。这时米迪说“我们休息一下吧”，提前结束这一次（做完的都保存了），
+   不硬做。只看打陨石、读一读这类认字题；识字量测试、摸底、听写不管。家长可以在设置里关掉。
+   判断：最近 5 题里错 4 题，或者连错 3 题，或者最近 5 题里有 3 题是题目出来不到 1.5 秒就点错的。一次航线最多提醒一次。 */
+const TIRED_MODES = ['daily', 'free', 'extra', 'test'];
+function tiredNote(ok) {
+  if (!session || S.settings.tired === false || TIRED_MODES.indexOf(session.mode) < 0) return;
+  const R = session.recent || (session.recent = []);
+  R.push({ ok: ok, fast: !ok && session.shownAt && Date.now() - session.shownAt < 1500 });
+  if (R.length > 5) R.shift();
+  if (session.tiredAsked) return;
+  const wrong = R.filter(function (x) { return !x.ok; }).length, fast = R.filter(function (x) { return x.fast; }).length;
+  const run3 = R.length >= 3 && R.slice(-3).every(function (x) { return !x.ok; });
+  if ((R.length >= 5 && wrong >= 4) || run3 || fast >= 3) session.tired = true;
+}
+/* next() 里：该停了，就在这一题的画面上让米迪说“休息一下吧”，过几秒回到首页（不加新画面）。做完的都已经保存。 */
+let tiredHome = false;
+function tiredGate() {
+  if (!session) return false;
+  if (session.ending) return true;
+  if (!session.tired || session.tiredAsked) return false;
+  if (session.i >= session.steps.length - 2) return false;   // 只剩一两题，做完就好
+  session.tiredAsked = true; session.tired = false; session.ending = true;
+  logAdd({ tr: 1 }); save();
+  const say = '米迪有点累了，你是不是也累了？我们休息一下吧，做完的都记住了，等会儿再来。';
+  buddyMood('happy', '我们休息一下吧！<br><small>做完的都记住啦</small>');
+  $$('.opt,.nextb,[data-a]').forEach(function (b) { if (!b.closest('.s2top') && !b.closest('.hud')) b.disabled = true; });
+  speak(say);
+  later(function () { tiredHome = true; quitSession(); }, 4500);
+  return true;
+}
+
+/* ========== 每课一两句短句 ==========
+   每天航线“读一读”这一站的最后，用今天新学的字读一句话（内容在 sentences.js，tools/build_sentences.py 生成，现在有一年级上下册）。
+   今天的新字标黄色，没学过的字头上有拼音。有语音识别就读给米迪听，听对六成就算读好；没有就读完点“读好了”。读句子不算对错。 */
+/* 挑句子：至少要有一个今天的新字；没学过的字（今天的新字不算）不能超过一半，不然满句拼音，孩子读不了。
+   含新字多的优先，一样多就挑没学过的字少的。一句都不合适就不出（plan 也就不让出复习题的位置）。 */
+function sentFor(nw) {
+  if (typeof SENTENCES === 'undefined' || !nw || !nw.length) return null;
+  let best = null;
+  const seen = {};
+  nw.forEach(function (c) {
+    const x = CH[c], L = x && LESSONS[x.lesson]; if (!L || L.custom) return;
+    (SENTENCES[L.book + '|' + L.name] || []).forEach(function (line) {
+      if (seen[line]) return; seen[line] = 1;
+      const n = nw.filter(function (z) { return line.indexOf(z) >= 0; }).length;
+      const han = Array.from(line).filter(isHan), unk = han.filter(function (z) { return !(lv(z) > 0) && nw.indexOf(z) < 0; }).length;
+      if (n < 1 || unk * 2 > han.length) return;
+      if (!best || n > best.n || (n === best.n && unk < best.unk)) best = { line: line, n: n, unk: unk };
+    });
+  });
+  return best ? { k: 'sent', line: best.line, nw: nw.slice() } : null;
+}
+function sentCells(st) {
+  let hi = 0;
+  return Array.from(st.line).map(function (ch) {
+    if (!isHan(ch)) return '<span class="sp">' + esc(ch) + '</span>';
+    const i = hi++, isNew = st.nw.indexOf(ch) >= 0, known = lv(ch) > 0 || isNew, gold = st.gold && st.gold[i];
+    return '<span class="sc' + (gold ? ' gold' : '') + (isNew ? ' nwc' : '') + (known ? '' : ' unk') + '"><small>' + (known ? '' : esc(info(ch).py)) + '</small><b>' + esc(ch) + '</b></span>';
+  }).join('');
+}
+function showSentStep(st, msg) {
+  rocketMode('hide');
+  const asr = asrOn();
+  if (st.tries == null) st.tries = 0;
+  const body = '<div class="sentw"><p class="dtag">' + ICO.starW + '用今天学的字，读一句话</p><div class="stpage sentp"><div class="stl now"><span class="stx">' + sentCells(st) + '</span></div></div>' +
+    '<p class="stleg"><span><i class="n"></i>今天学的字</span>' + (st.line.split('').some(function (c) { return isHan(c) && !(lv(c) > 0) && st.nw.indexOf(c) < 0; }) ? '<span><i class="u"></i>没学过，看拼音</span>' : '') + '</p><p class="asr" id="asrmsg">' + (msg || '') + '</p></div>';
+  const say = st.listening ? '米迪在听……' : asr ? '用今天学的字读一句话！<br><small>按麦克风读给我听</small>' : '读给爸爸妈妈听！<br><small>读完点“读好了”</small>';
+  const foot = '<div class="stbtns"><button class="stear" data-a="sntsay" aria-label="听米迪读一遍">' + EAR_SVG + '</button>' +
+    (asr ? '<button class="stmic' + (st.listening ? ' on' : '') + '" data-a="sntmic" aria-label="读给米迪听"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5 11a7 7 0 0014 0M12 18v3.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>' : '') +
+    (!asr || st.tries >= 1 ? '<button class="stok" data-a="sntok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>读好了</span></button>' : '') + '</div>';
+  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-sent">' + body + '</main><footer class="s2foot">' + buddy(say, msg ? '' : (asr ? '用今天学的字，读一句话。按麦克风，读给米迪听。' : '用今天学的字，读一句话，读给爸爸妈妈听。')) + foot + '</footer></div>';
+  if (!msg) later(function () { speak(session.say); }, 400);
+}
+function sentDone(st, praise) {
+  if (st.done) return; st.done = true;
+  const g = giveStars(1, false);
+  sfx('ok'); speak(praise || pick(VOICE_PRAISE));
+  S.stat.sents = (S.stat.sents || 0) + 1; save(); updHud();
+  const h = $('.sentp'); if (h) { const p = fxPoint(h); fxBoom(p.x, p.y, true); if (g) fxStarsTo(p.x, p.y, $('#scount'), 2, bumpStars); }
+  buddyMood('joy', '读得真好！');
+  later(next, 1500);
+}
+function sentMic() {
+  const st = cur(); if (!st || st.k !== 'sent' || st.listening || st.done) return;
+  st.listening = true; showSentStep(st, '米迪在听，读完停一下……');
+  asrStart(function (ev) {
+    const s2 = cur(); if (s2 !== st) return;
+    if (ev.state === 'listening' || ev.state === 'processing') return;
+    st.listening = false;
+    if (ev.state === 'error') { st.tries++; showSentStep(st, asrErrText(ev.err)); return; }
+    const m = storyMatch(st.line, ev.texts || []);
+    st.gold = m.gold;
+    if (m.ratio >= 0.6) { showSentStep(st, '读得真好！'); sentDone(st); }
+    else if (++st.tries >= 2) { showSentStep(st, '读得很认真！'); sentDone(st, '读得很认真！'); }
+    else { showSentStep(st, '米迪没听清，听米迪读一遍，再读一次吧。'); speak('米迪没听清。听我读一遍：' + st.line + '你再读一次吧。'); }
+  });
+}
+
+/* ========== 词语小游戏、拼字（放进每天航线的“打陨石”这一站，按天轮换） ==========
+   规矩：不加新的站、不加首页按钮；每天总题量不变——词语小游戏顶替 2 道复习题，拼字题直接把复习题换个题型考，不多出题。
+   单数天：拼字（复习字里挑 1～2 个能拆成“形旁 + 声旁”的字，听读音把偏旁和声旁拼起来，日 + 青 = 晴，数据用字族的 family.js）。
+   双数天：词语小游戏一关，三种轮着来：反义词找朋友 → 叠词连一连 → 排句子（一年级“字词句运用”里常见的题）。
+   某一种家长关掉了、或者还用不了（拼字要先认识几个字族里的字），那天就换另一种；两种都关就和以前一样。
+   点错了晃一晃、不出红叉。拼字题算一次复习（第一次就拼对才算答对）；词语小游戏不算对错，做完给 1 颗星。 */
+const ANTONYM = ['大小', '多少', '上下', '左右', '前后', '来去', '出入', '开关', '黑白', '长短', '高矮', '快慢', '冷热', '远近', '早晚', '哭笑', '买卖', '正反', '东西', '南北', '古今', '老少', '真假', '对错', '新旧', '里外', '轻重', '粗细', '深浅', '方圆', '甜苦', '胖瘦', '有无', '男女', '是非', '问答', '升降', '干湿'];
+// 叠词（ABB）：[前一个字, 后两个字]
+const ABB = [['绿', '油油'], ['白', '花花'], ['红', '通通'], ['亮', '晶晶'], ['金', '灿灿'], ['黑', '乎乎'], ['胖', '乎乎'], ['毛', '茸茸'], ['笑', '眯眯'], ['静', '悄悄'], ['香', '喷喷'], ['暖', '洋洋'], ['慢', '吞吞'], ['气', '呼呼'], ['甜', '丝丝'], ['圆', '溜溜'], ['热', '乎乎'], ['水', '汪汪'], ['光', '闪闪'], ['蓝', '盈盈']];
+// 排句子：用“/”分开的词卡，本项目原创，挑词序只有一种说法的句子
+const SENT_CARDS = ['小鸟/在/树上/唱歌', '我/爱/我的/家', '小鱼/在/水里/游', '妈妈/给我/买了/一本书', '我们/一起/去/上学', '天上/有/一个/大月亮', '小狗/跑到/门口/等我', '秋天/的/树叶/黄了', '弟弟/在/画/一朵花', '我/会/写/自己的名字', '雪花/从/天上/飘下来', '小猫/在/草地上/睡觉', '爷爷/在/公园里/下棋', '太阳/从/东方/升起来', '青蛙/在/河边/唱歌', '我/每天/早上/读书'];
+function localDay() { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); }
+/* 今天“打陨石”里玩哪一种：'pin' 拼字 / 'word' 词语小游戏 / '' 都不玩 */
+function todayGame() {
+  const pinOK = S.settings.pin !== false && pzReady(), wOK = S.settings.wgame !== false && knownCount() >= 20;   // 认识 20 个字以后才玩词语小游戏，不然一个字都不认识没法玩
+  return localDay() % 2 ? (pinOK ? 'pin' : wOK ? 'word' : '') : (wOK ? 'word' : pinOK ? 'pin' : '');
+}
+function wgKnownRatio(s) { const cs = Array.from(s).filter(isHan); return cs.length ? cs.filter(function (c) { return lv(c) > 0; }).length / cs.length : 0; }
+function wgPick(list, n, textOf) {   // 认识的字多的题先出
+  const sc = shuffle(list).map(function (x) { return { x: x, r: wgKnownRatio(textOf(x)) }; });
+  sc.sort(function (a, b) { return b.r - a.r; });
+  return sc.slice(0, n).map(function (o) { return o.x; });
+}
+/* 词语小游戏的一关（按天轮着来） */
+function wordRound(kind) {
+  kind = kind || ['anti', 'abb', 'sent'][Math.floor(localDay() / 2) % 3];
+  if (kind === 'anti') { const pairs = wgPick(ANTONYM, 4, function (p) { return p; }); return { t: 'anti', pairs: pairs, tiles: shuffle(pairs.join('').split('')), got: [], sel: null }; }
+  if (kind === 'abb') {
+    const items = [], tails = {};
+    wgPick(ABB, ABB.length, function (x) { return x[0] + x[1]; }).forEach(function (x) { if (items.length < 4 && !tails[x[1]]) { tails[x[1]] = 1; items.push(x); } });
+    return { t: 'abb', items: items, right: shuffle(items.map(function (x) { return x[1]; })), got: [], sel: null };
+  }
+  const cards = wgPick(SENT_CARDS, 1, function (s) { return s.replace(/\//g, ''); })[0].split('/');
+  return { t: 'sent', cards: cards, pool: shuffle(cards.map(function (c, i) { return i; })), built: [] };
+}
+function wordSay(w) {
+  return w.t === 'anti' ? '找朋友！意思相反的两个字是好朋友，比如大和小。点一个字，再点它的好朋友。'
+    : w.t === 'abb' ? '连一连！比如绿油油。先点左边的字，再点右边和它连在一起的。'
+      : '排句子！按顺序点词卡，排成一句通顺的话。';
+}
+function showWordStep(st) {
+  rocketMode('hide');
+  const w = st.w; let body = '', tip = '';
+  if (w.t === 'anti') {
+    tip = '找朋友！<br><small>意思相反的两个字</small>';
+    body = '<p class="dtag">' + ICO.starW + '词语小游戏 · 找朋友</p><div class="wg-tiles">' + w.tiles.map(function (c, i) { const g = w.got.indexOf(i) >= 0; return '<button class="wg-t' + (g ? ' got' : '') + (w.sel === i ? ' sel' : '') + '" data-a="wgtap" data-i="' + i + '"' + (g ? ' disabled' : '') + '>' + (pyShow('learn') && !(lv(c) > 0) ? '<small>' + esc(info(c).py) + '</small>' : '') + '<b>' + esc(c) + '</b></button>'; }).join('') + '</div>';
+  } else if (w.t === 'abb') {
+    tip = '连一连！<br><small>先点左边，再点右边</small>';
+    body = '<p class="dtag">' + ICO.starW + '词语小游戏 · 连一连</p><div class="wg-abb"><div class="wg-col">' + w.items.map(function (x, i) { const g = w.got.indexOf(i) >= 0; return '<button class="wg-t' + (g ? ' got' : '') + (w.sel === i ? ' sel' : '') + '" data-a="wgl" data-i="' + i + '"' + (g ? ' disabled' : '') + '>' + wgPy(x[0]) + '<b>' + esc(x[0]) + '</b>' + (g ? '<em>' + esc(x[1]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="wg-col">' + w.right.map(function (t, i) { const g = w.got.some(function (k) { return w.items[k][1] === t; }); return '<button class="wg-t wide' + (g ? ' got' : '') + '" data-a="wgr" data-i="' + i + '"' + (g ? ' disabled' : '') + '>' + wgPy(t) + '<b>' + esc(t) + '</b></button>'; }).join('') + '</div></div>';
+  } else {
+    tip = '排句子！<br><small>按顺序点词卡</small>';
+    body = '<p class="dtag">' + ICO.starW + '词语小游戏 · 排句子</p><div class="wg-line">' + w.cards.map(function (c, i) { return '<span class="wg-slot' + (w.built[i] != null ? ' on' : '') + '">' + (w.built[i] != null ? esc(w.cards[w.built[i]]) : '') + '</span>'; }).join('') + '<span class="wg-dot">。</span></div>' +
+      '<div class="wg-tiles cards">' + w.pool.map(function (k) { const used = w.built.indexOf(k) >= 0; return '<button class="wg-t card' + (used ? ' got' : '') + '" data-a="wgc" data-k="' + k + '"' + (used ? ' disabled' : '') + '><b>' + esc(w.cards[k]) + '</b></button>'; }).join('') + '</div>';
+  }
+  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-word">' + body + '</main><footer class="s2foot">' + buddy(tip, wordSay(w)) + '</footer></div>';
+  if (!st.said) { st.said = 1; later(function () { speak(session.say); }, 400); }
+}
+/* 没学过的字标拼音：一个词里有没学过的字，就把整个词的拼音标上（家长关了拼音就不标） */
+function wgPy(t) {
+  const cs = Array.from(t).filter(isHan);
+  return pyShow('learn') && cs.some(function (c) { return !(lv(c) > 0); }) ? '<small>' + esc(cs.map(function (c) { return info(c).py; }).join(' ')) + '</small>' : '';
+}
+function wgWob(el) { if (!el) return; el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); sfx('no'); }
+function wordWin(st) {
+  if (st.done) return; st.done = true;
+  const g = giveStars(1, false); S.stat.wgames = (S.stat.wgames || 0) + 1; save(); updHud();
+  sfx('ok'); const m = $('.s2main'); if (m) { const p = fxPoint(m); fxBoom(p.x, p.y, true); if (g) fxStarsTo(p.x, p.y, $('#scount'), 2, bumpStars); }
+  buddyMood('joy', '全做对啦！');
+  later(next, 2200);
+}
+function wgTap(el) {
+  const st = cur(); if (!st || st.k !== 'word' || st.done) return;
+  const w = st.w, i = +el.getAttribute('data-i'), c = w.tiles[i];
+  speak(c);
+  if (w.sel == null || w.sel === i) { w.sel = w.sel === i ? null : i; showWordStep(st); return; }
+  const a = w.tiles[w.sel], pair = w.pairs.filter(function (p) { return (p[0] === a && p[1] === c) || (p[1] === a && p[0] === c); })[0];
+  if (pair) {
+    w.got.push(w.sel, i); w.sel = null; sfx('click'); showWordStep(st);
+    later(function () { speak(pair[0] + '和' + pair[1] + '，是好朋友！'); }, 300);
+    if (w.got.length >= w.tiles.length) later(function () { wordWin(st); }, 1400);
+  } else { w.sel = null; showWordStep(st); wgWob($('[data-a=wgtap][data-i="' + i + '"]')); later(function () { speak(a + '和' + c + '，不是一对哦。'); }, 300); }
+}
+function wgLeft(el) { const st = cur(); if (!st || st.k !== 'word' || st.done) return; const i = +el.getAttribute('data-i'); st.w.sel = i; speak(st.w.items[i][0]); showWordStep(st); }
+function wgRight(el) {
+  const st = cur(); if (!st || st.k !== 'word' || st.done) return;
+  const w = st.w, t = w.right[+el.getAttribute('data-i')];
+  if (w.sel == null) { speak('先点左边的字。'); return; }
+  const x = w.items[w.sel];
+  if (x[1] === t) { w.got.push(w.sel); w.sel = null; sfx('click'); showWordStep(st); speak(x[0] + x[1]); if (w.got.length >= w.items.length) later(function () { wordWin(st); }, 1400); }
+  else { wgWob(el); speak(x[0] + t + '？不对哦，再找找。'); }
+}
+function wgCard(el) {
+  const st = cur(); if (!st || st.k !== 'word' || st.done) return;
+  const w = st.w, k = +el.getAttribute('data-k'), pos = w.built.length;
+  if (w.cards[k] === w.cards[pos]) {   // 一样的词卡（比如两个“在”）放哪个都行
+    w.built.push(k); sfx('click'); speak(w.cards[k]); showWordStep(st);
+    if (w.built.length === w.cards.length) { later(function () { speak(w.cards.join('') + '。排对啦！'); }, 400); later(function () { wordWin(st); }, 1800); }
+  } else { wgWob(el); speak('想一想，下一个是哪个词？'); }
+}
+
+/* ---------- 拼字（复习题的一种题型） ---------- */
+// 形旁要有名字（family.js 的 m 表），声旁要是字表里的字，拼出来的字要学过
+function pzOK(c) { const F = famData(), p = F && F.p[c]; return !!(p && CH[c] && F.m && F.m[p[0]] && CH[p[1]] && p[1] !== c && !/[\u3400-\u4dbf]/.test(p[0] + p[1])); }
+function pzPool() { const F = famData(); return F ? Object.keys(F.p).filter(function (c) { return lv(c) > 0 && pzOK(c); }) : []; }
+function pzReady() { return pzPool().length >= 4; }
+function pzMake(c) {
+  const F = famData(), p = F.p[c], pool = pzPool(), sems = [], phs = [];
+  pool.forEach(function (x) { const q = F.p[x]; if (sems.indexOf(q[0]) < 0) sems.push(q[0]); if (phs.indexOf(q[1]) < 0) phs.push(q[1]); });
+  return { sem: p[0], ph: p[1], so: shuffle(shuffle(sems.filter(function (s) { return s !== p[0]; })).slice(0, 2).concat([p[0]])), po: shuffle(shuffle(phs.filter(function (s) { return s !== p[1]; })).slice(0, 2).concat([p[1]])), a: null, b: null };
+}
+function showPinStep(st) {
+  rocketMode('hide');
+  if (!st.pz) st.pz = pzMake(st.c);
+  const x = st.pz, F = famData(), ok = x.a === x.sem && x.b === x.ph;
+  const slot = function (v, cls) { return '<span class="pz-slot ' + cls + (v ? ' on' : '') + '">' + (v ? esc(v) : '') + '</span>'; };
+  const btn = function (v, act, used) { return '<button class="wg-t pz' + (used ? ' got' : '') + '" data-a="' + act + '" data-v="' + esc(v) + '"' + (used ? ' disabled' : '') + '><b>' + esc(v) + '</b>' + (act === 'pza' && F.m[v] ? '<small>' + esc(F.m[v]) + '</small>' : '') + '</button>'; };
+  const body = '<p class="dtag">' + ICO.starW + '拼一拼</p><div class="pz-eq">' + slot(x.a, 'sem') + '<i>+</i>' + slot(x.b, 'ph') + '<i>=</i><span class="pz-ans' + (ok ? ' on' : '') + '">' + (ok ? esc(st.c) : '？') + '</span></div>' +
+    '<div class="pz-rows"><div class="pz-row"><small>管意思</small>' + x.so.map(function (v) { return btn(v, 'pza', x.a === v); }).join('') + '</div>' +
+    '<div class="pz-row"><small>管读音</small>' + x.po.map(function (v) { return btn(v, 'pzb', x.b === v); }).join('') + '</div></div>' +
+    '<div class="earw"><button class="earb small" data-a="say" data-c="' + esc(st.c) + '" aria-label="再听一遍">' + EAR_SVG + '</button><span>再听一遍</span></div>';
+  app.innerHTML = '<div class="s2">' + hud() + '<main class="s2main k-quiz t-pz">' + body + '</main><footer class="s2foot">' + buddy(ok ? '拼出来啦！' : '拼一拼，<br><small>米迪说的是哪个字？</small>', '拼一拼：' + promptOf(st.c) + '。它和什么有关？怎么读？') + '</footer></div>';
+  if (!st.said) { st.said = 1; later(function () { speak(session.say); }, 400); }
+}
+function pzSet(el, k) {
+  const st = cur(); if (!st || st.k !== 'quiz' || st.t !== 'pz' || !st.pz) return;
+  const x = st.pz; if (x.a === x.sem && x.b === x.ph) return;
+  const v = el.getAttribute('data-v'), want = k === 'a' ? x.sem : x.ph;
+  if (v !== want) {
+    wgWob(el);
+    if (!st.done) { st.wo = ''; result(st, false); }   // 第一次就拼对才算答对，拼错了照样拼完
+    const m = famData().m[v];
+    // 话框也换成提示：关了读音、或者没听清时也看得到（不认字的孩子听米迪说）
+    buddyMood('wow', k === 'a' ? '想一想，<br><small>' + esc(st.c) + '和什么有关？</small>' : '不对哦，<br><small>听一听读音</small>');
+    speak(k === 'a' ? (m ? v + '，' + m + '。' : '') + '想一想，' + st.c + '和什么有关？' : '不对哦，听一听' + promptOf(st.c).split('，')[0] + '的读音。');
+    return;
+  }
+  x[k] = v; sfx('click');
+  if (x.a === x.sem && x.b === x.ph) {
+    const first = !st.done;
+    if (first) result(st, true);
+    showPinStep(st); sfx('ok');
+    const p = fxPoint($('.pz-ans')); fxBoom(p.x, p.y, true);
+    if (first && session.gave > 0) fxStarsTo(p.x, p.y, $('#scount'), 3, bumpStars);
+    buddyMood('joy', '拼出来啦！');
+    speak(x.sem + '加' + x.ph + '，是' + promptOf(st.c));
+    later(next, 2600);
+  } else showPinStep(st);
+}
 
 /* ========== 心愿单和奖状 ==========
    心愿单：家长定“多少颗星换什么”，孩子攒星星换现实里的奖励。
@@ -8715,8 +9120,8 @@ function drawSheet(chars, page, pages, title) {
     const x0 = M + Math.floor((W0 - M * 2 - s * cols) / 2);
     const p = info(c).py, n = strokeN(c);
     g.fillStyle = '#333'; g.font = '30px ' + SANS;
-    // 写字表里的字都有笔画数；没有笔画数据的是只要求认、不要求写的字，写明白，家长不用逼着写
-    g.fillText((p || '') + (n ? '　' + n + ' 笔' : '　只要求认，不要求写'), x0 + 6, y - 14);
+    // 有笔顺数据的字标笔画数；没有数据的字（比如“姓”“校”）不乱写，请家长对照课本
+    g.fillText((p || '') + (n ? '　' + n + ' 笔' : '　笔顺看课本'), x0 + 6, y - 14);
     for (let i = 0; i < cols; i++) {
       const x = x0 + i * s;
       sheetCell(g, x, y, s);
@@ -8851,6 +9256,8 @@ function weekInfo() {
   if (wr.length) plan.push('写错的' + wr.map(function (c) { return '“' + c + '”'; }).join('') + '，第二天在写一写里再写，打陨石里也会辨一辨。');
   if (reviewDayName()) plan.push(reviewDayName() + '是复习日，不学新字，把不牢的字擦亮。');
   if (cur.studied && cur.studied < 4 && !cur.days[6].fut) plan.push('这周只学了 ' + cur.studied + ' 天。每天学 10 分钟，比隔几天学一次记得牢。');
+  const trN = cur.days.reduce(function (n, x) { return n + ((S.log[x.d] || {}).tr || 0); }, 0);
+  if (trN) plan.push('这周有 ' + trN + ' 次米迪看孩子连着答错，请孩子先休息了。如果常这样，可以在设置里少学几个新字。');
   if (!plan.length) plan.push('照常就好。');
   const accTip = acc == null ? '这周还没答题' : acc >= 80 ? '80% 以上，节奏合适' : acc >= 65 ? '有点吃力，答错的字会更快再出现' : '比较吃力，可以在设置里少学几个新字';
   return { t: t, ws: ws, we: addDays(ws, 6), cur: cur, prev: prev, hasPrev: prev.studied > 0, missed: missed, acc: acc, pacc: pacc, accTip: accTip, mins: mins, L: L, wl: wl, plan: plan };
@@ -9068,7 +9475,7 @@ function kidsHTML() {
 }
 
 /* ---------- 设置 ---------- */
-function onOff(k, label, note) { const on = S.settings[k] !== false; return '<div class="setrow"><label>' + label + '<small class="muted">（' + note + '）</small></label><div class="seg"><button class="' + (on ? 'on' : '') + '" data-a="onoff" data-k="' + k + '" data-v="1">开</button><button class="' + (on ? '' : 'on') + '" data-a="onoff" data-k="' + k + '" data-v="0">关</button></div></div>'; }
+function onOff(k, label, note) { const on = S.settings[k] !== false; return '<div class="setrow tg"><label>' + label + '<small class="muted">（' + note + '）</small></label><div class="seg"><button class="' + (on ? 'on' : '') + '" data-a="onoff" data-k="' + k + '" data-v="1">开</button><button class="' + (on ? '' : 'on') + '" data-a="onoff" data-k="' + k + '" data-v="0">关</button></div></div>'; }
 function segBtns(act, vals, cur, labels) { return '<div class="seg">' + vals.map(function (v, i) { return '<button class="' + (v === cur ? 'on' : '') + '" data-a="' + act + '" data-v="' + v + '">' + (labels ? labels[i] : v) + '</button>'; }).join('') + '</div>'; }
 function todayPlanText() {
   const p = plan(), dn = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw).length : 0;
@@ -9102,8 +9509,13 @@ function settingsHTML() {
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
     '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
-    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">不想要可以关掉。</p>' +
-    onOff('poems', '古诗和儿歌', '星空里每册的古诗、儿歌，米迪读一句孩子跟一句') + '</div>' +
+    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">都放在原来的航线里按天轮换，不加新的站，每天的题量和时间不变。复习日只复习，这几样都不出。不想要哪个就关掉。</p>' +
+    onOff('wgame', '词语小游戏', '找朋友、连一连、排句子，和拼字隔天轮换；认识 20 个字以后才出') +
+    onOff('pin', '拼字', '把 1～2 道复习题换成拼字：偏旁加声旁拼成字') +
+    onOff('sent', '读一读带一句话', '用当天新字的短句，顶替 2 道复习题；现在有一年级上下册') +
+    onOff('poems', '古诗和儿歌', '星空里每册的古诗、儿歌，米迪读一句孩子跟一句') +
+    onOff('pos', '写字的占格提示', '听写写完后，在格子里画出该写的位置，米迪说字写大了、小了还是偏了') +
+    onOff('tired', '累了就停', '连着答错、乱点时，米迪请孩子先休息，做完的都保存') + '</div>' +
     '<div class="panel sec"><h3>备份进度</h3>' +
     (NSTORE && NSTORE.hasFileBackup && NSTORE.hasFileBackup() ? '<p class="small">已开启自动本地备份：每次保存都会同步一份到平板的「文档 / 米迪认字 / midi-renzi-backup.json」，卸载应用不会删除；重装后点“从备份文件恢复”即可找回。</p>' : '') +
     '<p class="small muted">进度只存在这台设备上。卸载应用、换设备之前，也可以复制备份码，用微信发给自己保存好。' + (W.kids.length > 1 ? '“全部孩子”的备份码可以一次恢复所有孩子；“' + esc(kidName(S)) + '”的备份码只包含 TA 一个人。' : '') + '</p>' +
@@ -9273,6 +9685,9 @@ const ACT = {
   stmic: function () { storyMic(); },
   stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
   sthome: function () { storyHome(); },
+  wgtap: wgTap, wgl: wgLeft, wgr: wgRight, wgc: wgCard, pza: function (el) { pzSet(el, 'a'); }, pzb: function (el) { pzSet(el, 'b'); },
+  sntsay: function () { const st = cur(); if (st && st.k === 'sent' && !st.listening) speak(st.line); }, sntmic: function () { sentMic(); },
+  sntok: function () { const st = cur(); if (st && st.k === 'sent' && !st.listening) { const g = {}; Array.from(st.line).filter(isHan).forEach(function (c, i) { g[i] = true; }); if (!asrOn()) st.gold = g; showSentStep(st, '读得真好！'); sentDone(st); } },
   poemopen: function (el) { if (!maskEl.hidden) closeModal(); openPoem(el.getAttribute('data-id'), 'map'); },
   poemall: function () { if (STY && STY.poem) speak(STY.s.title + '。' + STY.s.lines.join('')); },
   fch: function (el) { findTap(el); }, cpredo: function () { const st = cur(); if (st && st.t === 'copy') { st.done = false; showCopyStep(st); } },

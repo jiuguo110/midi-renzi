@@ -190,8 +190,8 @@ function drawSheet(chars, page, pages, title) {
     const x0 = M + Math.floor((W0 - M * 2 - s * cols) / 2);
     const p = info(c).py, n = strokeN(c);
     g.fillStyle = '#333'; g.font = '30px ' + SANS;
-    // 写字表里的字都有笔画数；没有笔画数据的是只要求认、不要求写的字，写明白，家长不用逼着写
-    g.fillText((p || '') + (n ? '　' + n + ' 笔' : '　只要求认，不要求写'), x0 + 6, y - 14);
+    // 有笔顺数据的字标笔画数；没有数据的字（比如“姓”“校”）不乱写，请家长对照课本
+    g.fillText((p || '') + (n ? '　' + n + ' 笔' : '　笔顺看课本'), x0 + 6, y - 14);
     for (let i = 0; i < cols; i++) {
       const x = x0 + i * s;
       sheetCell(g, x, y, s);
