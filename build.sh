@@ -6,6 +6,7 @@
 #   签名配置    优先读取仓库根目录 keystore.properties（不提交），也可用环境变量
 #               KEYSTORE / KEYSTORE_PASS / KEY_ALIAS / KEY_PASS 覆盖；
 #               未配置时首次打包会在根目录自动生成本地调试钥匙 midi.jks。
+#   MIDI_DEBUG=1  打调试包（可以远程调试网页），只给 GitHub Actions 的模拟器测试用，不要发给孩子
 # 例：BT=~/Library/Android/sdk/build-tools/35.0.0 ANDROID_JAR=~/Library/Android/sdk/platforms/android-35/android.jar ./build.sh
 set -euo pipefail
 
@@ -66,7 +67,7 @@ sed "s#<manifest #<manifest package=\"$PKG\" #" "$SRC/AndroidManifest.xml" > "$O
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$ANDROID_JAR" --manifest "$OUT/AndroidManifest.xml" \
   -A "$SRC/assets" -0 onnx --java "$OUT/gen" --auto-add-overlay \
   --min-sdk-version 21 --target-sdk-version 34 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
-  "$OUT/res.zip"
+  $([ "${MIDI_DEBUG:-}" = "1" ] && echo --debug-mode) "$OUT/res.zip"
 
 # 4. 编译 Java，转成 dex
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$ANDROID_JAR" -classpath "$ANDROID_JAR" \
@@ -77,7 +78,8 @@ javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath
 cp "$OUT/base.apk" "$OUT/unsigned.apk"
 (cd "$OUT" && zip -q -j unsigned.apk classes.dex)
 # 离线语音识别的运行库（sherpa-onnx + onnxruntime，arm64）
-if [ -d "$SRC/jniLibs" ]; then
+# 调试包（模拟器测试用）不放 arm64 识别库：电脑上的模拟器是 x86_64，放了装不上；识别不可用时 App 会自动改成大人判断
+if [ -d "$SRC/jniLibs" ] && [ "${MIDI_DEBUG:-}" != "1" ]; then
   mkdir -p "$OUT/native" && cp -r "$SRC/jniLibs" "$OUT/native/lib"
   (cd "$OUT/native" && zip -q -r ../unsigned.apk lib)
 fi

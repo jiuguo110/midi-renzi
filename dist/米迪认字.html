@@ -1020,6 +1020,33 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .lvcert{align-self:center;display:inline-flex;align-items:center;gap:6px}.lvcert svg{width:22px;height:22px}
 @media (max-width:520px){.wishs .bbub{font-size:15px;line-height:1.35}}
 .wpill{position:relative}.wpill::after{content:'';position:absolute;inset:-16px -5px}   /* 点的范围比看到的大，孩子好点 */
+/* 2.6：周报图片、练字纸 */
+.wk-share{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.wk-share p{margin:0;flex:1 1 220px}
+.imgprev{max-height:58vh;overflow:auto;margin:8px 0;border-radius:10px;background:#F4F6FF}
+.imgprev img{display:block;width:100%;height:auto}
+.sheetprev img{background:#fff;border-bottom:6px solid #DDE1F7}
+.sheetp .fld input{max-width:320px}
+/* 2.6：休息画面（盖在孩子的画面上面，家长确认的弹窗还在它上面） */
+.restov{position:fixed;inset:0;z-index:48;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#232A7A,#0D1135 70%);color:#fff;text-align:center}
+.restbox{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:560px}
+.restbox h2{font-size:clamp(34px,7vw,52px);margin:0;color:#FFD23F}
+.restbox p{font-size:clamp(20px,4vw,26px);line-height:1.5;margin:0;color:#DDE1FF}
+.restmidi{position:relative;width:min(46vw,240px)}.restmidi svg{width:100%;height:auto}
+.restmidi.zz>svg,.restmidi.zz>.hatw{animation:bob 3s ease-in-out infinite}
+.zzz{position:absolute;right:-8%;top:0;font:900 44px/1 system-ui,sans-serif;color:#9AA3E0;animation:float 3s ease-in-out infinite}.zzz i{font-size:32px;font-style:normal}.zzz b{font-size:24px}
+.restt{font:800 clamp(56px,14vw,96px)/1 "Avenir Next","Helvetica Neue",system-ui,sans-serif;color:#7FE0FF;font-variant-numeric:tabular-nums}
+.restkey{margin-top:10px;opacity:.85}
+.restgo{margin-top:8px}
+/* 2.6：星空里的古诗和儿歌 */
+.pshelf{background:rgba(255,248,231,.08);border:2px solid rgba(255,210,63,.35);border-radius:22px;padding:14px 16px;margin-bottom:14px}
+.psh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.psh svg{width:34px;height:34px}.psh b{font-size:22px;color:#FFD23F}.psh small{color:#9AA3E0;font-size:15px}
+.pbtns{display:flex;flex-wrap:wrap;gap:10px}
+.pbtn2{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:88px;min-width:150px;padding:10px 18px;border-radius:18px;border:2px solid rgba(170,179,224,.35);background:rgba(255,255,255,.08);color:#fff;text-align:left}
+.pbtn2 b{font:400 26px/1.2 var(--kai)}.pbtn2 small{font-size:13px;color:#9AA3E0}
+.pbtn2.read{border-color:rgba(61,220,151,.6)}.pbtn2.read b::after{content:" ✓";color:#3DDC97;font-family:system-ui,sans-serif;font-size:18px}
+.stpage.poem .stl{justify-content:center}.stpage.poem .sc{min-width:1.5em}.stpage.poem .stx{justify-content:center}
+
+.stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */
 
 </style>
 </head>
@@ -5066,6 +5093,9 @@ const WRITE_LESSONS = ["","一二三上","口耳目手","日火田禾","六七�
 /* 自动生成：python3 tools/build_stories.py（内容在 tools/stories_raw.py）。小故事阅读：每个单元一篇原创短文 */
 const STORIES = [{"id":"1a-0","book":"1a","unit":"第一单元","title":"山上的日月","lines":["日上山，我上山。","我站在山上：“日！日！”","日下山，月上山。","我坐在山上：“月！月！”","肚子咕咕叫：“我也要下山！”"],"py":{}},{"id":"1a-1","book":"1a","unit":"第二单元","title":"大马上学","lines":["大马上学，站在学校门口。","王老师：“你姓什么？”","大马：“我姓马。”","王老师：“你名什么？”","大马：“我名大马。”","王老师：“马上学？大马上学！”"],"py":{}},{"id":"1a-2","book":"1a","unit":"第三单元","title":"弟弟画画","lines":["弟弟画鱼。","鱼说：“水！水！”弟弟画水。","弟弟画鸭子。","鸭子说：“鱼！鱼！”","弟弟说：“不！不！”","他画了一个大西瓜，给鸭子。"],"py":{"了":"le"}},{"id":"1a-3","book":"1a","unit":"第四单元","title":"雪人去哪了","lines":["昨天夜里，下大雪。","我和哥哥做了一个雪人。","雪人一个晚上，看着我的自行车。","今天，雪人不见了！","自行车上，有一个红萝卜。"],"py":{"了":"le","着":"zhe","卜":"bo"}},{"id":"1a-4","book":"1a","unit":"第五单元","title":"一片黄叶","lines":["秋天，一片黄叶从树上飞下来。","小青蛙说：“这是我的伞！”","小鸡说：“这是我的扇子！”","小虫说：“这是我的船！”","风来了，呼——黄叶飞走了。","大家一起追：“等等我们！”"],"py":{}},{"id":"1a-5","book":"1a","unit":"第六单元","title":"谁还没起床","lines":["早上，鸡说：喔喔喔，起来了！","鸟说：叽叽叽，起来了！","老师说：“同学们，上课了！”","小猪还在家中睡大觉。","国旗都升起来了，小猪才起来。","它一下子跳起来：“我的书包呢？”"],"py":{"还":"hái","觉":"jiào","都":"dōu","喔":"wō","了":"le"}},{"id":"1a-6","book":"1a","unit":"第七单元","title":"小黑狗和影子","lines":["小黑狗看见，地上有一只黑狗。","它向左跑，黑狗也向左跑。","它向右跑，黑狗也向右跑。","小黑狗大叫：“汪汪！你是谁？”","太阳下山了，地上的黑狗不见了。","小黑狗说：“它怕我，跑了！”"],"py":{"只":"zhī","了":"le"}},{"id":"1a-7","book":"1a","unit":"第八单元","title":"谁最高","lines":["小狗站在石头上：“我最高！”","小羊站在小狗的头上：“我更高！”","小兔站在小羊的头上：“我最最高！”","一只小鸟飞来，站在小兔的耳朵上。","小狗的鼻子痒痒的，阿嚏！","大家都掉下来了，哈哈哈！"],"py":{"只":"zhī","了":"le","都":"dōu","朵":"duo","嚏":"tì"}},{"id":"1b-8","book":"1b","unit":"第一单元","title":"猜一猜","lines":["河边，小鸭对小青蛙说：“我们来猜一猜！”","“它有眼睛，没有耳朵。”","“它会游，不会走，也不会飞。”","小青蛙想了想：“是小鱼！”","河里的小鱼跳出来：“谁叫我？”"],"py":{"了":"le","朵":"duo"}},{"id":"1b-9","book":"1b","unit":"第二单元","title":"太阳的帽子","lines":["天太热了，太阳光照在村子里。","小狗说：“太阳，你能走开一会儿吗？”","太阳说：“我走开，天就黑了。”","一朵白云飘过来，给太阳戴上一顶帽子。","大家说：“好凉快呀！”"],"py":{"了":"le","会":"huì"}},{"id":"1b-10","book":"1b","unit":"第三单元","title":"跳绳比赛","lines":["小猴、小兔和小熊比跳绳。","小猴跳得很快，一口气跳了一百下。","小兔跳得很高，一下跳到了树上。","小熊只跳了一下，咚！地也动了一下。","树上的果子，都掉下来了。","大家不比了，坐在树下吃果子。"],"py":{"得":"de","了":"le","只":"zhǐ","都":"dōu"}},{"id":"1b-11","book":"1b","unit":"第四单元","title":"月亮上班","lines":["晚上，我睡不着觉。","床前白白的，是雪吗？","我举头一看，月亮在窗外笑。","我问：“月亮，你也睡不着吗？”","月亮说：“我要上班呀，晚上就是我的白天！”"],"py":{"着":"zháo","觉":"jiào"}},{"id":"1b-12","book":"1b","unit":"第五单元","title":"闹钟去哪了","lines":["早晨，闹钟没有响。","爸爸找，妈妈找，我也找。","床下没有，桌上也没有。","忽然，“丁零零——”","声音是从小狗的窝里来的！","小狗抱着闹钟，睡得真香。"],"py":{"着":"zhe","得":"de"}},{"id":"1b-13","book":"1b","unit":"第六单元","title":"爱唱歌的蚊子","lines":["夏天的晚上，一只蚊子飞来飞去。","它唱：“嗡嗡嗡，我的歌最好听！”","青蛙说：“呱呱，我的歌更好听！”","青蛙张开大嘴，要跟它一起唱。","蚊子吓得飞走了，再也不来唱歌了。"],"py":{"只":"zhī","得":"de","了":"le","呱":"guā"}},{"id":"1b-14","book":"1b","unit":"第七单元","title":"小熊不洗澡","lines":["小熊不爱洗澡。","妈妈拿来香皂，小熊跑了。","妈妈拿来毛巾，小熊又跑了。","小熊跑到河边，扑通！掉进了水里。","小熊爬上来，说：“好了，我洗完了！”"],"py":{"了":"le"}},{"id":"1b-15","book":"1b","unit":"第八单元","title":"胖胖坐车","lines":["小象买了一张票，要坐车去看奶奶。","车很小，小象很胖。","它的头进去了，屁股还在外面。","小鹿说：“别急，我来帮你！”","小鹿用力一推，小象进去了。","可是它的长鼻子，从窗口伸了出来：“开车吧！”"],"py":{"了":"le","还":"hái","长":"cháng"}}];
 
+/* 自动生成：python3 tools/build_poems.py（内容在 tools/poems_raw.py）。古诗和儿歌跟读，只收公版内容 */
+const POEMS = [{"id":"p0","book":"1a","kind":"古诗","title":"咏鹅","author":"唐 · 骆宾王","lines":["鹅，鹅，鹅，","曲项向天歌。","白毛浮绿水，","红掌拨清波。"],"py":{"曲":"qū","项":"xiàng"}},{"id":"p1","book":"1a","kind":"古诗","title":"江南","author":"汉乐府","lines":["江南可采莲，","莲叶何田田。","鱼戏莲叶间。","鱼戏莲叶东，","鱼戏莲叶西，","鱼戏莲叶南，","鱼戏莲叶北。"],"py":{}},{"id":"p2","book":"1a","kind":"古诗","title":"画","author":"唐 · 王维（相传）","lines":["远看山有色，","近听水无声。","春去花还在，","人来鸟不惊。"],"py":{"还":"huán"}},{"id":"p3","book":"1a","kind":"古诗","title":"悯农（其二）","author":"唐 · 李绅","lines":["锄禾日当午，","汗滴禾下土。","谁知盘中餐，","粒粒皆辛苦。"],"py":{"当":"dāng"}},{"id":"p4","book":"1a","kind":"古诗","title":"古朗月行（节选）","author":"唐 · 李白","lines":["小时不识月，","呼作白玉盘。","又疑瑶台镜，","飞在青云端。"],"py":{}},{"id":"p5","book":"1a","kind":"古诗","title":"风","author":"唐 · 李峤","lines":["解落三秋叶，","能开二月花。","过江千尺浪，","入竹万竿斜。"],"py":{"解":"jiě"}},{"id":"p6","book":"1a","kind":"儿歌","title":"一去二三里","author":"宋 · 邵雍","lines":["一去二三里，","烟村四五家。","亭台六七座，","八九十枝花。"],"py":{}},{"id":"p7","book":"1a","kind":"儿歌","title":"对韵（声律启蒙）","author":"清 · 车万育","lines":["云对雨，","雪对风，","晚照对晴空。","来鸿对去燕，","宿鸟对鸣虫。"],"py":{"宿":"sù","鸿":"hóng"}},{"id":"p8","book":"1a","kind":"课外","title":"数九歌","author":"民间歌谣","lines":["一九二九不出手，","三九四九冰上走，","五九六九沿河看柳，","七九河开，","八九雁来，","九九加一九，","耕牛遍地走。"],"py":{}},{"id":"p9","book":"1b","kind":"古诗","title":"春晓","author":"唐 · 孟浩然","lines":["春眠不觉晓，","处处闻啼鸟。","夜来风雨声，","花落知多少。"],"py":{"觉":"jué","处":"chù","少":"shǎo"}},{"id":"p10","book":"1b","kind":"古诗","title":"静夜思","author":"唐 · 李白","lines":["床前明月光，","疑是地上霜。","举头望明月，","低头思故乡。"],"py":{}},{"id":"p11","book":"1b","kind":"古诗","title":"池上","author":"唐 · 白居易","lines":["小娃撑小艇，","偷采白莲回。","不解藏踪迹，","浮萍一道开。"],"py":{"解":"jiě","藏":"cáng"}},{"id":"p12","book":"1b","kind":"古诗","title":"小池","author":"宋 · 杨万里","lines":["泉眼无声惜细流，","树阴照水爱晴柔。","小荷才露尖尖角，","早有蜻蜓立上头。"],"py":{"露":"lù","角":"jiǎo","头":"tóu"}},{"id":"p13","book":"1b","kind":"古诗","title":"寻隐者不遇","author":"唐 · 贾岛","lines":["松下问童子，","言师采药去。","只在此山中，","云深不知处。"],"py":{"只":"zhǐ","处":"chù"}},{"id":"p14","book":"1b","kind":"古诗","title":"画鸡","author":"明 · 唐寅","lines":["头上红冠不用裁，","满身雪白走将来。","平生不敢轻言语，","一叫千门万户开。"],"py":{"冠":"guān","将":"jiāng"}},{"id":"p15","book":"1b","kind":"古诗","title":"赠汪伦","author":"唐 · 李白","lines":["李白乘舟将欲行，","忽闻岸上踏歌声。","桃花潭水深千尺，","不及汪伦送我情。"],"py":{"乘":"chéng","将":"jiāng","行":"xíng"}},{"id":"p16","book":"1b","kind":"儿歌","title":"人之初（三字经）","author":"宋 · 王应麟（相传）","lines":["人之初，","性本善。","性相近，","习相远。","苟不教，","性乃迁。","教之道，","贵以专。"],"py":{"相":"xiāng","教":"jiào","迁":"qiān"}},{"id":"p17","book":"1b","kind":"儿歌","title":"天对地（笠翁对韵）","author":"清 · 李渔","lines":["天对地，","雨对风。","大陆对长空。","山花对海树，","赤日对苍穹。"],"py":{"长":"cháng","穹":"qióng"}},{"id":"p18","book":"2a","kind":"古诗","title":"登鹳雀楼","author":"唐 · 王之涣","lines":["白日依山尽，","黄河入海流。","欲穷千里目，","更上一层楼。"],"py":{"更":"gèng"}},{"id":"p19","book":"2a","kind":"古诗","title":"望庐山瀑布","author":"唐 · 李白","lines":["日照香炉生紫烟，","遥看瀑布挂前川。","飞流直下三千尺，","疑是银河落九天。"],"py":{"看":"kàn","落":"luò"}},{"id":"p20","book":"2a","kind":"古诗","title":"夜宿山寺","author":"唐 · 李白","lines":["危楼高百尺，","手可摘星辰。","不敢高声语，","恐惊天上人。"],"py":{"宿":"sù"}},{"id":"p21","book":"2a","kind":"古诗","title":"敕勒歌","author":"北朝民歌","lines":["敕勒川，","阴山下。","天似穹庐，","笼盖四野。","天苍苍，","野茫茫，","风吹草低见牛羊。"],"py":{"似":"sì","笼":"lǒng","见":"xiàn","敕":"chì","勒":"lè","穹":"qióng"}},{"id":"p22","book":"2a","kind":"古诗","title":"梅花","author":"宋 · 王安石","lines":["墙角数枝梅，","凌寒独自开。","遥知不是雪，","为有暗香来。"],"py":{"角":"jiǎo","数":"shù","为":"wèi"}},{"id":"p23","book":"2a","kind":"古诗","title":"小儿垂钓","author":"唐 · 胡令能","lines":["蓬头稚子学垂纶，","侧坐莓苔草映身。","路人借问遥招手，","怕得鱼惊不应人。"],"py":{"得":"dé","应":"yìng","纶":"lún"}},{"id":"p24","book":"2a","kind":"古诗","title":"江雪","author":"唐 · 柳宗元","lines":["千山鸟飞绝，","万径人踪灭。","孤舟蓑笠翁，","独钓寒江雪。"],"py":{}},{"id":"p25","book":"2b","kind":"古诗","title":"村居","author":"清 · 高鼎","lines":["草长莺飞二月天，","拂堤杨柳醉春烟。","儿童散学归来早，","忙趁东风放纸鸢。"],"py":{"长":"zhǎng","散":"sàn","鸢":"yuān"}},{"id":"p26","book":"2b","kind":"古诗","title":"咏柳","author":"唐 · 贺知章","lines":["碧玉妆成一树高，","万条垂下绿丝绦。","不知细叶谁裁出，","二月春风似剪刀。"],"py":{"似":"sì","绦":"tāo"}},{"id":"p27","book":"2b","kind":"古诗","title":"晓出净慈寺送林子方","author":"宋 · 杨万里","lines":["毕竟西湖六月中，","风光不与四时同。","接天莲叶无穷碧，","映日荷花别样红。"],"py":{"与":"yǔ","中":"zhōng"}},{"id":"p28","book":"2b","kind":"古诗","title":"绝句","author":"唐 · 杜甫","lines":["两个黄鹂鸣翠柳，","一行白鹭上青天。","窗含西岭千秋雪，","门泊东吴万里船。"],"py":{"行":"háng","泊":"bó","鹂":"lí"}},{"id":"p29","book":"2b","kind":"古诗","title":"赋得古原草送别（节选）","author":"唐 · 白居易","lines":["离离原上草，","一岁一枯荣。","野火烧不尽，","春风吹又生。"],"py":{}},{"id":"p30","book":"2b","kind":"儿歌","title":"二十四节气歌","author":"民间歌谣","lines":["春雨惊春清谷天，","夏满芒夏暑相连，","秋处露秋寒霜降，","冬雪雪冬小大寒。"],"py":{"处":"chǔ","露":"lù","降":"jiàng","相":"xiāng"}}];
+
 /* ========== 美术：米迪、外星朋友、勋章、星球（全部是矢量图） ========== */
 let svgUid = 0;
 
@@ -5388,7 +5418,12 @@ function autoAdvance() {
 /* 每天的题量上限：按年级，家长可改。新字一个算 4 题（认、练一练、找字、读），复习字一题，听写一题算 2 题 */
 function dailyCap() { const v = +S.settings.dailyCap; if (v > 0) return v; const g = curGrade(); return g <= 1 ? 25 : g <= 2 ? 30 : 36; }
 /* 复习日：每周一天不学新字，只复习、多写几个、把不牢的字擦亮（家长可选周六/周日/关） */
-function isReviewDay() { const v = S.settings.reviewDay == null ? 0 : +S.settings.reviewDay; return v >= 0 && new Date().getDay() === v; }
+/* 复习日：这天只复习不学新字。可没有什么可复习的时候（比如周日刚装好、第一天），照常学新字，不然孩子第一天就没事做 */
+function isReviewDay() {
+  const v = S.settings.reviewDay == null ? 0 : +S.settings.reviewDay;
+  if (!(v >= 0 && new Date().getDay() === v)) return false;
+  return dueList().length > 0 || slipList().length > 0 || weakList({}).length > 0;
+}
 function reviewDayName() { const v = S.settings.reviewDay == null ? 0 : +S.settings.reviewDay; return v < 0 ? '' : '周' + '日一二三四五六'.charAt(v); }
 /* 听写写错、还没在认字里再练过的字（写错的第二天出“长得像的字”来辨一辨） */
 function slipList() { const t = today(); return learnedList().filter(function (c) { const k = S.cards[c]; return k.ws && k.ws < t; }); }
@@ -6260,6 +6295,7 @@ function homeSay() { const b = $('#hsay'); if (b) speak(b.getAttribute('data-say
 function showHome() {
   clearTimers(); session = null;
   if (!S.onboarded) return showWelcome();
+  if (restGate(showHome)) return;
   screen = 'home'; engineScene('home');
   const p = plan(), t = today(), done = S.lastDone === t, nq = newQueue().length;
   const dsteps = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw) : [];
@@ -7144,7 +7180,7 @@ function judgeAnswer(ok) {
   } else { k.p = 1; sfx('click'); }
   save(); updHud(); later(next, ok ? 500 : 250);
 }
-function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
+function next() { clearTimers(); if (!session) return; session.i++; if (session.mode === 'level' && session.i >= session.steps.length) levelMore(); if (session.i < session.steps.length && restGate(showStep)) return; if (session.i < session.steps.length && session.mode !== 'place') { fxWarp(320, .45); } showStep(); }
 function endLog() {
   const secs = Math.min(1800, Math.round((Date.now() - session.t0) / 1000));
   if (session.mode === 'level') { logAdd({ s: secs }); return; }   // 识字量测试考的多是没学过的字，不算进每天的答题记录
@@ -7326,7 +7362,7 @@ function showMap(bid) {
   app.innerHTML = '<div class="m2"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">我的星空</h2><span class="s2stars">' + ICO.star + '<b>点亮 ' + lit + ' 颗</b></span></header>' +
     (due ? '<div class="rescue"><span class="fadedemo st l2 fading" aria-hidden="true">字</span><p><b>' + due + ' 颗星星快熄灭了！</b><br><small>复习一下，它们就会重新亮起来</small></p>' + (S.lastDone === today() ? '<button class="btn go" data-a="free">去救它们</button>' : '<button class="btn go" data-a="start">去救它们</button>') + '</div>' : '') +
     bookPickerHTML(mapBook, 'mapbook', 'm2tabs') +
-    '<main class="m2list">' + lessonsOf(mapBook).map(function (L) {
+    '<main class="m2list">' + (typeof poemShelfHTML === 'function' ? poemShelfHTML(mapBook) : '') + lessonsOf(mapBook).map(function (L) {
       const open = lessonOpen(L), litN = L.chars.filter(function (c) { return lv(c) > 0; }).length;
       if (!open && litN) {   // 提前探险学过的课：显示学过的星星，没学的还是锁着
         const h2 = '<section class="cs ahead"><div class="csh"><b>' + esc(L.name) + '</b><small>提前探险 · ' + litN + ' / ' + L.chars.length + ' 颗点亮</small></div>' + constellation(L, false, n) + '</section>' + storyCardHTML(L);
@@ -7404,7 +7440,7 @@ function lookModal(c) {
 function modal(html, center) { maskEl.innerHTML = '<div class="modal' + (center ? ' center' : '') + '" role="dialog" aria-modal="true">' + html + '</div>'; maskEl.hidden = false; }
 function closeModal() { maskEl.hidden = true; maskEl.innerHTML = ''; }
 function confirmBox(msg, okText, fn) { pendingOk = fn; modal('<p style="font-size:19px">' + esc(msg) + '</p><div class="row"><button class="btn go" data-a="mok">' + esc(okText) + '</button><button class="btn ghost" data-a="mclose">取消</button></div>', true); }
-function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2400); }
+function toast(t, ms) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, ms || 2400); }
 /* 自动测试用（只读状态） */
 window.__midi = { tr: TR, cur: function () { return cur(); }, readWord: readWord, S: function () { return S; }, session: function () { return session; }, run: function (code) { return eval(code); } };
 
@@ -7865,7 +7901,7 @@ function applyDict() {
   const ok = Object.keys(res).filter(function (k) { return res[k] !== 'no'; }), wrong = chars.filter(function (c) { return res[c] === 'no'; });
   const pys = Object.keys(res).filter(function (k) { return k.indexOf('py:') === 0; });
   if (!Array.isArray(S.dicts)) S.dicts = [];
-  S.dicts.unshift({ d: today(), s: session.dscope, n: Object.keys(res).length, ok: ok.length, wrong: wrong.join(''), py: pys.length, pyok: pys.filter(function (k) { return res[k] === 'ok'; }).length, peek: session.dpeek || 0 });
+  S.dicts.unshift({ d: today(), s: session.dscope, n: Object.keys(res).length, ok: ok.length, wrong: wrong.join(''), cs: chars.join(''), py: pys.length, pyok: pys.filter(function (k) { return res[k] === 'ok'; }).length, peek: session.dpeek || 0 });
   S.dicts = S.dicts.slice(0, 40);
   S.stat.dicts = (S.stat.dicts || 0) + 1;
   return { ok: chars.filter(function (c) { return res[c] !== 'no'; }), wrong: wrong };
@@ -7944,6 +7980,7 @@ function storyCardHTML(L) {
 const ICO_BOOK = '<svg viewBox="0 0 24 24"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z" fill="#FFF8E7" stroke="#151A4F" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="#151A4F" stroke-width="1.4"/><path d="M5.5 9h4M5.5 12h4M14.5 9h4M14.5 12h4" stroke="#E0A800" stroke-width="1.4" stroke-linecap="round"/></svg>';
 function openStory(id, from) {
   const s = storyById(id); if (!s) return;
+  if (restGate(function () { openStory(id, from); })) return;
   STY = { s: s, i: 0, done: s.lines.map(function () { return false; }), gold: s.lines.map(function () { return {}; }), tries: 0, from: from || 'map', listening: false };
   clearTimers(); screen = 'story'; engineScene('session'); rocketMode('hide'); primeSpeech(); ac();
   renderStory();
@@ -7974,11 +8011,11 @@ function renderStory(msg) {
   const s = STY.s, asr = asrOn(), all = STY.done.every(Boolean);
   const dots = STY.done.map(function (d, k) { return '<i class="' + (d ? 'ok' : k === STY.i ? 'now' : '') + '"></i>'; }).join('');
   app.innerHTML = '<div class="s2 stry"><header class="s2top"><button class="homeb" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button>' +
-    '<div class="stt"><b>小故事 · ' + esc(s.title) + '</b><small>' + esc((BOOKS.filter(function (b) { return b.id === s.book; })[0] || {}).name || '') + ' · ' + esc(s.unit) + '</small></div><span class="stdots" aria-label="读了 ' + STY.done.filter(Boolean).length + ' 句，共 ' + s.lines.length + ' 句">' + dots + '</span></header>' +
-    '<main class="s2main"><div class="stpage">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
+    '<div class="stt"><b>' + (STY.poem ? esc(s.kind) : '小故事') + ' · ' + esc(s.title) + '</b><small>' + (STY.poem ? esc(s.author) : esc((BOOKS.filter(function (b) { return b.id === s.book; })[0] || {}).name || '') + ' · ' + esc(s.unit)) + '</small></div><span class="stdots" aria-label="读了 ' + STY.done.filter(Boolean).length + ' 句，共 ' + s.lines.length + ' 句">' + dots + '</span></header>' +
+    '<main class="s2main"><div class="stpage' + (STY.poem ? ' poem' : '') + '">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
     '<p class="stleg"><span><i class="g"></i>读对的字</span><span><i class="u"></i>没学过，看拼音</span></p><p class="asr" id="asrmsg">' + (msg || '') + '</p></main>' +
-    '<footer class="s2foot">' + storyBud(all ? '故事读完啦！' : STY.listening ? '米迪在听……' : '读这一句：<br><small>' + (asr ? '按麦克风读给我听' : '读完点“读好了”') + '</small>') +
-    '<div class="stbtns">' + (asr && STY.tries >= 1 ? '' : '<button class="stear" data-a="stsay" aria-label="听米迪读这一句">' + EAR_SVG + '</button>') +
+    '<footer class="s2foot">' + storyBud(all ? (STY.poem ? '读完啦！' : '故事读完啦！') : STY.listening ? '米迪在听……' : STY.poem ? '米迪读一句，<br><small>你跟着读一句' + (asr ? '，按麦克风' : '，读完点“读好了”') + '</small>' : '读这一句：<br><small>' + (asr ? '按麦克风读给我听' : '读完点“读好了”') + '</small>') +
+    '<div class="stbtns">' + (asr && STY.tries >= 1 && !STY.poem ? '' : '<button class="stear" data-a="stsay" aria-label="听米迪读这一句">' + EAR_SVG + '</button>') +
     (asr ? '<button class="stmic' + (STY.listening ? ' on' : '') + '" data-a="stmic" aria-label="读给米迪听"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5 11a7 7 0 0014 0M12 18v3.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>' : '') +
     (!asr || STY.tries >= 1 ? '<button class="stok" data-a="stok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>读好了</span></button>' : '') + '</div></footer></div>';
   storyFit();
@@ -8000,8 +8037,12 @@ function storyLineDone(k, gold) {
   STY.tries = 0;
   const nx = STY.done.indexOf(false);
   if (nx < 0) return storyFinish();
-  STY.i = nx; renderStory();
+  STY.i = nx;
+  if (restGate(function () { if (STY) { renderStory(); poemLead(); } })) return;
+  renderStory(); poemLead();
 }
+/* 古诗儿歌：每一句米迪先读，孩子再跟着读 */
+function poemLead() { if (STY && STY.poem) { const k = STY.i; later(function () { if (STY && STY.i === k) speak(STY.s.lines[k]); }, 1100); } }
 /* 识别出的话和这一句比：每个字，听到了这个字或者同音字就算读对 */
 function storyMatch(line, texts) {
   const cs = Array.from(line).filter(isHan), gold = {}, heard = [];
@@ -8040,6 +8081,7 @@ function storyMic() {
   });
 }
 function storyFinish() {
+  if (STY.poem) return poemFinish();
   const s = STY.s, first = !storyRead(s);
   if (!S.stories) S.stories = {};
   const r = S.stories[s.id] || (S.stories[s.id] = { d: today(), n: 0 });
@@ -8052,12 +8094,148 @@ function storyFinish() {
   app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + (add ? '+' + add : '<small>今天练习的星星拿满啦</small>') + '</p>' +
     '<div class="stpage small">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
     (badges.length ? '<div class="newthing">' + medalSVG(badges[0], true) + '<div>获得新奖章：' + badges.map(function (b) { return esc(b.name); }).join('、') + '</div></div>' : '') +
-    '<div class="row center"><button class="btn mint" data-a="storyopen" data-id="' + esc(s.id) + '">再读一遍</button></div></main>' +
+    '<div class="row center"><button class="btn mint big stfinb" data-a="storyopen" data-id="' + esc(s.id) + '">再读一遍</button></div></main>' +
     '<footer class="s2foot">' + storyBud(first ? '你自己读完了<br>一个故事！' : '读得越来越好了！') +
     '<button class="nextb homego" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
   later(function () { speak(say); }, 400);
 }
 function storyHome() { asrStop(); const s = STY && STY.s, from = STY && STY.from; STY = null; if (from === 'home' || !s) showHome(); else showMap(s.book); }
+
+/* ========== 古诗和儿歌跟读 ==========
+   内容在 poems.js（tools/build_poems.py 生成，只收公版古诗、蒙学读物和民间歌谣）。不用解锁，学校学到哪首就读哪首。
+   和小故事用同一个页面：米迪先读一句，孩子跟着读一句；没学过的字头上有拼音。存档 S.poems {id: {d, n, last}} */
+function poemList(book) { return typeof POEMS === 'undefined' ? [] : POEMS.filter(function (p) { return p.book === book; }); }
+function poemById(id) { return typeof POEMS === 'undefined' ? null : POEMS.filter(function (p) { return p.id === id; })[0] || null; }
+function poemShelfHTML(book) {
+  const L = poemList(book); if (!L.length || S.settings.poems === false) return '';
+  return '<section class="pshelf"><div class="psh">' + ICO_BOOK + '<b>古诗和儿歌</b><small>米迪读一句，你跟着读一句</small></div><div class="pbtns">' +
+    L.map(function (p) { const r = S.poems && S.poems[p.id]; return '<button class="pbtn2' + (r ? ' read' : '') + '" data-a="poemopen" data-id="' + esc(p.id) + '"><b>' + esc(p.title) + '</b><small>' + esc(p.kind === '古诗' ? p.author : p.kind) + (r ? ' · 读过 ' + r.n + ' 次' : '') + '</small></button>'; }).join('') + '</div></section>';
+}
+function openPoem(id, from) {
+  const s = poemById(id); if (!s) return;
+  if (restGate(function () { openPoem(id, from); })) return;
+  STY = { s: s, poem: true, i: 0, done: s.lines.map(function () { return false; }), gold: s.lines.map(function () { return {}; }), tries: 0, from: from || 'map', listening: false };
+  clearTimers(); screen = 'story'; engineScene('session'); rocketMode('hide'); primeSpeech(); ac();
+  renderStory();
+  later(function () { speak(s.title + '。' + s.author.replace(' · ', '，') + '。米迪读一句，你跟着读一句。' + s.lines[0]); }, 400);
+}
+function poemFinish() {
+  const s = STY.s;
+  if (!S.poems) S.poems = {};
+  const first = !S.poems[s.id], r = S.poems[s.id] || (S.poems[s.id] = { d: today(), n: 0 });
+  r.n++; r.last = today();
+  const add = first ? giveStars(2, false) : giveStars(1, true);
+  S.stat.poems = (S.stat.poems || 0) + 1;
+  save();
+  engineScene('done'); fxConfetti(); sfx('win');
+  const say = '《' + s.title + '》读完啦！' + (first ? '你跟米迪读完了一首' + (s.kind === '古诗' ? '古诗' : '儿歌') + '，真棒！' : '多读几遍，就能背下来啦！');
+  app.innerHTML = '<div class="s2 fin stry"><main class="s2main"><h2 class="fint">《' + esc(s.title) + '》读完啦！</h2><p class="got">' + ICO.star + (add ? '+' + add : '<small>今天练习的星星拿满啦</small>') + '</p>' +
+    '<div class="stpage poem small">' + s.lines.map(function (l, k) { return storyLineHTML(k); }).join('') + '</div>' +
+    '<div class="row center"><button class="btn mint big stfinb" data-a="poemopen" data-id="' + esc(s.id) + '">再读一遍</button><button class="btn ghost big stfinb" data-a="poemall">听米迪读一遍</button></div></main>' +
+    '<footer class="s2foot">' + storyBud(first ? '读完一首啦！' : '越读越熟啦！') +
+    '<button class="nextb homego" data-a="sthome" aria-label="回去"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
+  later(function () { speak(say); }, 400);
+}
+
+/* ========== 使用时长和休息提醒 ==========
+   家长设“每次最多用几分钟”（默认 20 分钟，可以关）。孩子在孩子的画面里（不算家长区）用满时间，
+   米迪就请孩子休息（默认 10 分钟）：做题时等这一题做完、读故事时等这一句读完，再盖上休息画面，不打断正在做的事。
+   休息完点“继续”，接着刚才的地方做；大人答一道乘法题可以提前结束休息。
+   关掉应用、放下平板超过休息时长，也算休息过了，重新计时。
+   还差一分钟时米迪会说出来（做题时等这一题做完再说，不和题目的读音抢）。
+   晚上几点以后不能用（S.settings.nightAt，从午夜算起的分钟，0 = 不限）：到点盖上“该睡觉啦”，一直到早上 6 点；
+   大人答对乘法题可以让孩子今晚再用（S.nightOK 记下是哪一晚）。
+   存档：S.useAcc 这一次用了几秒，S.useAt 上次计时的时间，S.restUntil 休息到什么时候（毫秒，0 表示没在休息）。 */
+const REST = { on: false, cont: null, iv: 0, last: 0, warned: false, warnSay: false, mode: 'rest' };
+const WARN_TXT = '再玩一分钟，就要休息啦';
+function nightAt() { const v = S && S.settings ? S.settings.nightAt : undefined; return v == null ? 0 : +v; }
+/* 现在是哪一晚：午夜到早上 6 点算前一天晚上 */
+function nightKey() { const d = new Date(), t = d.getHours() * 60 + d.getMinutes(); return t < 360 ? addDays(today(), -1) : today(); }
+function nightDue() {
+  if (!S || !S.onboarded) return false;
+  const m = nightAt(); if (!m) return false;
+  const d = new Date(), t = d.getHours() * 60 + d.getMinutes();
+  return (t >= m || t < 360) && S.nightOK !== nightKey();
+}
+function useMax() { const v = S && S.settings ? S.settings.useMax : undefined; return v == null ? 20 : +v; }
+function restMin() { const v = S && S.settings ? S.settings.restMin : undefined; return v == null ? 10 : +v; }
+function restDue() {
+  if (!S || !S.onboarded) return false;
+  if (S.restUntil && Date.now() < S.restUntil) return true;
+  return useMax() > 0 && (S.useAcc || 0) >= useMax() * 60;
+}
+/* 在这一步之前，该休息了就先盖上休息画面，休息完再 cont()。返回 true 表示已经拦下 */
+function restGate(cont) {
+  if (REST.on) { REST.cont = cont || REST.cont; return true; }
+  if (nightDue()) { showRest(cont, 'night'); return true; }
+  if (restDue()) { showRest(cont); return true; }
+  // 做题时到了“还差一分钟”：在两题之间说出来，说完再出下一题
+  if (REST.warnSay) { REST.warnSay = false; speak(WARN_TXT); later(function () { if (!REST.on) cont(); }, 2600); return true; }
+  return false;
+}
+function useTick() {
+  const now = Date.now(), gap = REST.last ? (now - REST.last) / 1000 : 0; REST.last = now;
+  if (!S) return;
+  if (REST.on) { if (REST.mode === 'night' && !nightDue()) endRest(); return; }
+  if (S.useAt && now - S.useAt >= restMin() * 60000) { S.useAcc = 0; REST.warned = false; }   // 离开得够久，算休息过了
+  if (S.restUntil && now >= S.restUntil) S.restUntil = 0;
+  // 只算孩子的画面；切到后台、锁屏时定时器会停，两次计时隔太久就不算
+  if (document.hidden || screen === 'parent' || screen === 'welcome' || gap <= 0 || gap > 20) return;
+  S.useAcc = (S.useAcc || 0) + gap; S.useAt = now;
+  const mx = useMax() * 60;
+  if (mx > 0 && !REST.warned && S.useAcc >= mx - 60 && S.useAcc < mx) {
+    REST.warned = true; toast(WARN_TXT, 5000);
+    if (screen === 'session' || screen === 'story') REST.warnSay = true; else speak(WARN_TXT);
+  }
+  // 不在做题、不在读故事的画面（首页、星空、奖章……）：到点直接休息，休息完回首页
+  const free = screen !== 'session' && screen !== 'story';
+  if (free && nightDue()) showRest(showHome, 'night');
+  else if (free && restDue()) showRest(showHome);
+}
+function restLeft() { return Math.max(0, Math.ceil(((S.restUntil || 0) - Date.now()) / 1000)); }
+function mmss(t) { return Math.floor(t / 60) + ':' + pad(t % 60); }
+function showRest(cont, mode) {
+  if (REST.on) return;
+  REST.on = true; REST.cont = cont || null; REST.warned = false; REST.warnSay = false; REST.mode = mode || 'rest';
+  const tt = $('#toast'); if (tt) tt.classList.remove('on');
+  clearTimers();
+  if (REST.mode === 'night') { restOverlay(); restRender(); speak('现在是睡觉时间啦，米迪也要睡觉了。明天再来玩吧！'); return; }
+  if (!S.restUntil || Date.now() >= S.restUntil) S.restUntil = Date.now() + restMin() * 60000;
+  S.useAcc = 0; save();
+  restOverlay();
+  restRender();
+  const mins = Math.max(1, Math.round(restLeft() / 60));
+  speak('玩了好一会儿啦！眼睛累了，我们休息 ' + mins + ' 分钟。站起来动一动，看看窗外远处。');
+  clearInterval(REST.iv);
+  REST.iv = setInterval(function () { if (!REST.on) return clearInterval(REST.iv); const left = restLeft(), el = $('#restt'); if (el) el.textContent = mmss(left); if (left <= 0) { clearInterval(REST.iv); restRender(); speak('休息好啦！我们继续吧。'); } }, 1000);
+}
+function restOverlay() {
+  let ov = $('#restov');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'restov'; ov.className = 'restov'; document.body.appendChild(ov); }
+}
+function restRender() {
+  const ov = $('#restov'); if (!ov) return;
+  if (REST.mode === 'night') {
+    ov.innerHTML = '<div class="restbox"><div class="restmidi zz">' + wearHat(mascotSVG('happy')) + '<span class="zzz" aria-hidden="true">Z<i>z</i><b>z</b></span></div>' +
+      '<h2>该睡觉啦</h2><p>现在是睡觉时间，米迪也要睡觉了。<br>明天再来玩吧！</p>' +
+      '<button class="btn ghost sm restkey" data-a="restkey">大人允许今晚再用一会儿</button></div>';
+    return;
+  }
+  const left = restLeft(), done = left <= 0;
+  ov.innerHTML = '<div class="restbox">' + '<div class="restmidi' + (done ? '' : ' zz') + '">' + wearHat(mascotSVG(done ? 'joy' : 'happy')) + (done ? '' : '<span class="zzz" aria-hidden="true">Z<i>z</i><b>z</b></span>') + '</div>' +
+    (done ? '<h2>休息好啦！</h2><p>眼睛舒服多了，我们继续吧。</p><button class="gobtn restgo" data-a="restgo">' + ICO.play + '<span>继续</span></button>'
+      : '<h2>休息一下吧</h2><p>玩了好一会儿啦！站起来动一动，<br>看看窗外远处的树和天空。</p><div class="restt" id="restt" aria-label="还要休息">' + mmss(left) + '</div>' +
+      '<button class="btn ghost sm restkey" data-a="restkey">大人提前结束休息</button>') + '</div>';
+}
+function endRest() {
+  clearInterval(REST.iv); REST.on = false;
+  if (REST.mode === 'night') { REST.mode = 'rest'; if (nightDue()) S.nightOK = nightKey(); save(); }   // 大人允许了：今晚不再拦
+  else { S.restUntil = 0; S.useAcc = 0; S.useAt = Date.now(); save(); }
+  const ov = $('#restov'); if (ov) ov.parentNode.removeChild(ov);
+  const c = REST.cont; REST.cont = null;
+  if (c) c(); else showHome();
+}
+setInterval(useTick, 5000);
 
 /* ========== 心愿单和奖状 ==========
    心愿单：家长定“多少颗星换什么”，孩子攒星星换现实里的奖励。
@@ -8345,6 +8523,240 @@ function certPanelHTML() {
     rs.map(function (r) { return '<button class="btn sm ghost" data-a="cert" data-k="' + r.k + '"' + (r.b ? ' data-b="' + r.b + '"' : '') + '>' + esc(r.label) + '</button>'; }).join('') + '</div></div>';
 }
 
+/* ========== 存成图片：周报图片、练字纸 ==========
+   都用 canvas 画，安卓里用 AndroidStore.saveImage 存到相册（和 2.5 的奖状一样），网页版下载。 */
+const SANS = '"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif';
+const KAI = '"KaiTi","STKaiti","Kaiti SC","楷体","AR PL UKai CN","Noto Serif CJK SC",serif';
+/* 存一张图：返回 'ok' 存进相册 / 'fail' 没存成 / 'old' 平板系统太老不能存 / 'down' 网页版已下载 */
+function saveImg(url, name) {
+  if (!url) return 'fail';
+  if (window.AndroidStore && AndroidStore.saveImage) {
+    let r = ''; try { r = AndroidStore.saveImage(url.split(',')[1], name); } catch (e) { }
+    if (r === 'ok') return 'ok';
+    return window.AndroidStore.hasFileBackup && !AndroidStore.hasFileBackup() ? 'old' : 'fail';   // 安卓 10 以下存不了相册
+  }
+  if (window.AndroidStore) return 'old';
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  return 'down';
+}
+function canSaveImg() { return !!(window.AndroidStore && AndroidStore.saveImage); }
+function saveTip() { return canSaveImg() ? '存到相册：相册 → 米迪认字。' : window.AndroidStore ? '这台平板的系统版本不能直接保存，请截图。' : '会下载成图片文件。'; }
+function canvasURL(cv) { try { return cv.toDataURL('image/png'); } catch (e) { return ''; } }
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+/* ---------- 周报图片：竖版 1080 宽，微信里一屏看完 ---------- */
+function wrongWhyTxt(e) { return ({ see: e[2] ? '和“' + e[2] + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词用错了字', write: '听写写错了', shape: '笔画数错了' }[e[1]] || '认错了') + ' ' + e[0] + ' 次'; }
+function drawWeekImg() {
+  const w = weekInfo(), cur = w.cur, W0 = 1080, P = 60, CW = W0 - P * 2;
+  const cv = document.createElement('canvas'); cv.width = W0; cv.height = 4000;
+  let g = cv.getContext('2d');
+  // 先用一块大画布画，最后按实际高度裁出来
+  g.fillStyle = '#F4F6FF'; g.fillRect(0, 0, W0, cv.height);
+  g.fillStyle = '#151A4F'; g.fillRect(0, 0, W0, 230);
+  g.fillStyle = '#FFD23F'; g.font = 'bold 54px ' + SANS; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.fillText(kidName(S) + ' 的认字周报', P, 110);
+  g.fillStyle = '#C9CEF5'; g.font = '34px ' + SANS;
+  g.fillText(mdTxt(w.ws) + ' – ' + mdTxt(w.we) + ' · 米迪认字', P, 170);
+  let y = 270;
+  const card = function (h) { g.fillStyle = '#fff'; rrect(g, P, y, CW, h, 26); g.fill(); g.strokeStyle = '#DDE1F7'; g.lineWidth = 2; g.stroke(); };
+  // 这周学了几天
+  card(200);
+  g.fillStyle = '#151A4F'; g.font = 'bold 44px ' + SANS; g.fillText('这周学了 ' + cur.studied + ' 天', P + 36, y + 70);
+  g.fillStyle = '#6B73B0'; g.font = '30px ' + SANS;
+  g.fillText(w.missed.length ? w.missed.join('、') + '没学' : (cur.studied ? '到今天为止每天都学了' : '这周还没开始'), P + 36, y + 120);
+  cur.days.forEach(function (x, i) {
+    const cx = P + 36 + 50 + i * ((CW - 172) / 6), cy = y + 160 - 0;
+    g.beginPath(); g.arc(cx, cy, 17, 0, Math.PI * 2);
+    g.fillStyle = x.on ? '#3DDC97' : x.fut || x.pre ? '#E9ECFA' : x.today ? '#FFE9A8' : '#FFC9C9'; g.fill();
+    g.fillStyle = '#6B73B0'; g.font = '24px ' + SANS; g.textAlign = 'center'; g.fillText('一二三四五六日'.charAt(i), cx + 34, cy + 9); g.textAlign = 'left';
+  });
+  y += 230;
+  // 四个数字
+  const tiles = [
+    ['新认识的字', String(cur.nw), '#E0A800', '学到' + w.L.bookName + '“' + w.L.name + '”'],
+    ['会写的字', String(writeCount()), '#1F9BCF', cur.dn ? '这周听写 ' + cur.dn + ' 个，写对 ' + cur.dok + ' 个' : '这周还没听写'],
+    ['答题答对', w.acc == null ? '—' : w.acc + '%', '#1FAA6B', w.accTip],
+    ['每天用时', w.mins + ' 分钟', '#7C5CE0', cur.studied ? '学了的日子平均' : '这周还没学']
+  ];
+  const tw = (CW - 30) / 2, th = 250;
+  tiles.forEach(function (t, i) {
+    const x = P + (i % 2) * (tw + 30), yy = y + Math.floor(i / 2) * (th + 30);
+    g.fillStyle = '#fff'; rrect(g, x, yy, tw, th, 26); g.fill(); g.strokeStyle = '#DDE1F7'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#6B73B0'; g.font = '30px ' + SANS; g.fillText(t[0], x + 30, yy + 56);
+    g.fillStyle = t[2]; g.font = 'bold 76px ' + SANS; g.fillText(t[1], x + 30, yy + 146);
+    g.fillStyle = '#6B73B0'; g.font = '26px ' + SANS;
+    wrapText(g, t[3], tw - 60).slice(0, 2).forEach(function (l, k) { g.fillText(l, x + 30, yy + 196 + k * 34); });
+  });
+  y += th * 2 + 60;
+  // 识字量
+  const H = S.levels || [];
+  if (H.length) {
+    const a = H[H.length - 1], b = H.length > 1 ? H[H.length - 2] : null;
+    card(120); g.fillStyle = '#151A4F'; g.font = 'bold 36px ' + SANS;
+    g.fillText('识字量测试：大约认识 ' + a.n + ' 个字', P + 36, y + 58);
+    g.fillStyle = '#6B73B0'; g.font = '28px ' + SANS; g.fillText(a.d + (b ? '，比上次' + (a.n >= b.n ? '多 ' + (a.n - b.n) : '少 ' + (b.n - a.n)) + ' 个' : ''), P + 36, y + 100);
+    y += 150;
+  }
+  // 反复出错的字
+  const wl = w.wl, rows = Math.ceil(wl.length / 3), wh = wl.length ? 100 + rows * 150 : 150;
+  card(wh); g.fillStyle = '#151A4F'; g.font = 'bold 36px ' + SANS; g.fillText('这周反复出错的字', P + 36, y + 62);
+  if (!wl.length) { g.fillStyle = '#6B73B0'; g.font = '30px ' + SANS; g.fillText(cur.a ? '这周没有答错的字。' : '这周还没有答题记录。', P + 36, y + 115); }
+  wl.forEach(function (c, i) {
+    const cw = (CW - 72 - 40) / 3, x = P + 36 + (i % 3) * (cw + 20), yy = y + 92 + Math.floor(i / 3) * 150;
+    g.fillStyle = '#FFF4E0'; rrect(g, x, yy, cw, 130, 18); g.fill();
+    g.fillStyle = '#151A4F'; g.font = '84px ' + KAI; g.fillText(c, x + 18, yy + 98);
+    g.fillStyle = '#8A5A00'; g.font = '24px ' + SANS;
+    // 原因一行（太长就两行），次数单独一行，不会把“1”和“次”拆开
+    const e = cur.wc[c], why = wrongWhyTxt(e).replace(/ \d+ 次$/, '');
+    wrapText(g, why, cw - 130).slice(0, 2).concat([e[0] + ' 次']).forEach(function (l, k) { g.fillText(l, x + 118, yy + 46 + k * 30); });
+  });
+  y += wh + 30;
+  // 下周安排
+  g.font = '30px ' + SANS;
+  const lines = []; w.plan.forEach(function (p) { wrapText(g, p, CW - 110).forEach(function (l, k) { lines.push([l, k === 0]); }); });
+  const ph = 100 + lines.length * 46;
+  g.fillStyle = '#FFF8E7'; rrect(g, P, y, CW, ph, 26); g.fill(); g.strokeStyle = '#F1E2BC'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#151A4F'; g.font = 'bold 36px ' + SANS; g.fillText('下周米迪会这样安排', P + 36, y + 62);
+  g.font = '30px ' + SANS;
+  lines.forEach(function (l, k) { if (l[1]) { g.beginPath(); g.arc(P + 50, y + 104 + k * 46, 6, 0, Math.PI * 2); g.fillStyle = '#E0A800'; g.fill(); } g.fillStyle = '#151A4F'; g.fillText(l[0], P + 72, y + 114 + k * 46); });
+  y += ph + 30;
+  // 心愿单
+  const pend = typeof pendingRedeems === 'function' ? pendingRedeems() : [];
+  const wk = (S.redeems || []).filter(function (r) { return r.d >= w.ws && r.d <= w.we; });
+  if (wk.length || pend.length) {
+    g.font = '30px ' + SANS;
+    const t = (wk.length ? '这周用星星换了：' + wk.map(function (r) { return r.name; }).join('、') + '。' : '') + (pend.length ? '还有 ' + pend.length + ' 个没兑现：' + pend.map(function (r) { return r.name; }).join('、') + '。' : '都兑现了。');
+    const tl = wrapText(g, t, CW - 72), hh = 90 + tl.length * 42;
+    card(hh); g.fillStyle = '#151A4F'; g.font = 'bold 36px ' + SANS; g.fillText('心愿单', P + 36, y + 62);
+    g.font = '30px ' + SANS; tl.forEach(function (l, k) { g.fillText(l, P + 36, y + 108 + k * 42); });
+    y += hh + 30;
+  }
+  g.fillStyle = '#9AA3E0'; g.font = '26px ' + SANS; g.textAlign = 'center';
+  g.fillText('米迪认字 · ' + today() + ' 生成', W0 / 2, y + 30); g.textAlign = 'left';
+  y += 60;
+  // 裁到实际高度
+  const out = document.createElement('canvas'); out.width = W0; out.height = Math.min(cv.height, y);
+  out.getContext('2d').drawImage(cv, 0, 0);
+  return canvasURL(out);
+}
+let weekURL = '';
+function showWeekImg() {
+  weekURL = drawWeekImg();
+  if (!weekURL) { toast('这台设备画不了图片，请截图'); return; }
+  modal('<h3>这周的周报</h3><div class="imgprev"><img class="weekimg" alt="周报图片" src="' + weekURL + '"></div><p class="small muted">' + saveTip() + '存好后在微信里选这张图发出去。</p>' +
+    '<div class="row"><button class="btn go" data-a="weeksave">' + (canSaveImg() ? '保存到相册' : window.AndroidStore ? '知道了' : '下载图片') + '</button><button class="btn ghost" data-a="mclose">关闭</button></div>', true);
+}
+function weekSave() {
+  const r = saveImg(weekURL, '米迪认字周报-' + kidName(S) + '-' + today() + '.png');
+  if (r === 'ok') { toast('保存好了：相册 → 米迪认字'); closeModal(); }
+  else if (r === 'fail') toast('没保存成功，请截图');
+  else if (r === 'old') toast('这台平板的系统太老，存不了相册，请截图');
+  else closeModal();
+}
+
+/* ---------- 练字纸：A4 竖版田字格，一行一个字 ----------
+   每行：第 1 格黑色范字（上面标拼音和笔画数），第 2～4 格灰色描红，后面空格自己写。
+   字形用听写的笔画数据（strokes.js，楷体标准字形），没有笔画数据的字用系统楷体字体。 */
+const SHEET = { W: 1654, H: 2339, M: 100, cols: 8, rows: 9, gray: 3 };
+function sheetSources() {
+  const w = weekInfo(), ws = w.ws, we = w.we, wk = [];
+  (S.dicts || []).forEach(function (r) { if (r.d >= ws && r.d <= we) Array.from(r.cs || r.wrong || '').forEach(function (c) { if (wk.indexOf(c) < 0) wk.push(c); }); });
+  const wrongWeek = w.wl.slice();
+  Object.keys(w.cur.wc).forEach(function (c) { if (wrongWeek.indexOf(c) < 0) wrongWeek.push(c); });
+  const L = typeof dictLesson === 'function' ? dictLesson() : null;
+  return [
+    ['wrong', '错字本', typeof dictWrongList === 'function' ? dictWrongList() : []],
+    ['dict', '这周听写的字', wk],
+    ['week', '这周答错的字', wrongWeek],
+    ['lesson', L ? '这一课要会写的字（' + L.name + '）' : '这一课要会写的字', L ? Array.from(lessonWrite(L)) : []]
+  ];
+}
+function sheetChars(k) { const s = sheetSources().filter(function (x) { return x[0] === k; })[0]; return s ? s[2] : []; }
+function sheetPanelHTML() {
+  const src = sheetSources();
+  return '<div class="panel sec sheetp"><h3>练字纸</h3><p class="small muted">把字排成田字格练字纸，一行一个字：第一格是范字，后面三格描红，剩下的自己写。保存到相册后可以打印（A4 纸）。每张 ' + SHEET.rows + ' 个字，字多会分成几张。</p><div class="row wrapr">' +
+    src.map(function (x) { return '<button class="btn' + (x[2].length ? '' : ' ghost') + '" data-a="sheetgo" data-k="' + x[0] + '"' + (x[2].length ? '' : ' disabled') + '>' + esc(x[1]) + '（' + x[2].length + '）</button>'; }).join('') + '</div>' +
+    '<label class="fld" for="sh-in"><span>或者自己写几个字</span><input id="sh-in" maxlength="60" placeholder="例如：秋季苹果" autocomplete="off"></label><div class="row"><button class="btn ghost" data-a="sheetgo" data-k="own">用这些字做练字纸</button></div></div>';
+}
+function sheetCell(g, x, y, s) {
+  g.save();
+  g.strokeStyle = '#D9534F'; g.lineWidth = 3; g.strokeRect(x, y, s, s);
+  g.setLineDash([10, 8]); g.lineWidth = 1.6; g.strokeStyle = '#E8A09D';
+  g.beginPath(); g.moveTo(x + s / 2, y); g.lineTo(x + s / 2, y + s); g.moveTo(x, y + s / 2); g.lineTo(x + s, y + s / 2); g.stroke();
+  g.restore();
+}
+/* 在 (x,y) 边长 s 的格子里写字：有笔画数据就按 Hanzi Writer 的坐标画（1024 方格，y 轴向上，基线 900） */
+function sheetChar(g, c, x, y, s, color) {
+  const d = window.MIDI_STROKES && MIDI_STROKES[c];
+  g.save(); g.fillStyle = color;
+  if (d && typeof Path2D !== 'undefined') {
+    const k = s / 1024 * 0.92;
+    g.translate(x + s * 0.04, y + s * 0.04); g.scale(k, k); g.transform(1, 0, 0, -1, 0, 900);
+    d.strokes.forEach(function (p) { g.fill(new Path2D(p)); });
+  } else {
+    g.font = Math.round(s * 0.8) + 'px ' + KAI; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(c, x + s / 2, y + s / 2 + s * 0.04);
+  }
+  g.restore();
+}
+function drawSheet(chars, page, pages, title) {
+  const W0 = SHEET.W, H0 = SHEET.H, M = SHEET.M, cols = SHEET.cols;
+  const cv = document.createElement('canvas'); cv.width = W0; cv.height = H0;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W0, H0);
+  g.fillStyle = '#222'; g.textBaseline = 'alphabetic';
+  g.font = 'bold 54px ' + SANS; g.textAlign = 'left'; g.fillText('练字纸 · ' + title, M, M + 40);
+  g.font = '34px ' + SANS; g.textAlign = 'right'; g.fillStyle = '#555';
+  g.fillText(kidName(S) + '　' + today() + (pages > 1 ? '　第 ' + (page + 1) + ' / ' + pages + ' 张' : ''), W0 - M, M + 40);
+  g.textAlign = 'left';
+  const s = Math.floor((W0 - M * 2) / cols), top = M + 110, rowH = Math.floor((H0 - top - M) / SHEET.rows), py = rowH - s;   // 每行上面留出写拼音的地方
+  chars.forEach(function (c, r) {
+    const y = top + r * rowH + py;
+    const x0 = M + Math.floor((W0 - M * 2 - s * cols) / 2);
+    const p = info(c).py, n = strokeN(c);
+    g.fillStyle = '#333'; g.font = '30px ' + SANS;
+    // 写字表里的字都有笔画数；没有笔画数据的是只要求认、不要求写的字，写明白，家长不用逼着写
+    g.fillText((p || '') + (n ? '　' + n + ' 笔' : '　只要求认，不要求写'), x0 + 6, y - 14);
+    for (let i = 0; i < cols; i++) {
+      const x = x0 + i * s;
+      sheetCell(g, x, y, s);
+      if (i === 0) sheetChar(g, c, x, y, s, '#111');
+      else if (i <= SHEET.gray) sheetChar(g, c, x, y, s, '#CFCFCF');
+    }
+  });
+  g.fillStyle = '#999'; g.font = '26px ' + SANS; g.textAlign = 'center';
+  g.fillText('米迪认字 · 先看范字，再描三遍，后面自己写', W0 / 2, H0 - M / 2);
+  return canvasURL(cv);
+}
+let sheetURLs = [], sheetTitle = '';
+function sheetGo(el) {
+  const k = el.getAttribute('data-k');
+  let cs = k === 'own' ? hanOnly(($('#sh-in') || {}).value || '') : sheetChars(k);
+  if (!cs.length) { toast(k === 'own' ? '先写几个字' : '这里还没有字'); return; }
+  cs = cs.slice(0, 45);   // 最多 5 张
+  sheetTitle = k === 'own' ? '自己选的字' : (sheetSources().filter(function (x) { return x[0] === k; })[0] || ['', '练字'])[1].replace(/（.*$/, '');
+  modal('<h3>练字纸</h3><p class="small muted">正在排版……</p>', true);
+  loadStrokes(function () {
+    const pages = [];
+    for (let i = 0; i < cs.length; i += SHEET.rows) pages.push(cs.slice(i, i + SHEET.rows));
+    sheetURLs = pages.map(function (p, i) { return drawSheet(p, i, pages.length, sheetTitle); });
+    if (maskEl.hidden) return;
+    if (!sheetURLs[0]) { modal('<h3>练字纸</h3><p>这台设备画不了图片。</p><div class="row"><button class="btn go" data-a="mclose">知道了</button></div>', true); return; }
+    modal('<h3>练字纸 · ' + esc(sheetTitle) + '</h3><p class="small">' + cs.length + ' 个字：' + esc(cs.join('')) + (pages.length > 1 ? '，共 ' + pages.length + ' 张' : '') + '</p>' +
+      '<div class="imgprev sheetprev">' + sheetURLs.map(function (u, i) { return '<img alt="练字纸第 ' + (i + 1) + ' 张" src="' + u + '">'; }).join('') + '</div>' +
+      '<p class="small muted">' + saveTip() + '打印时选 A4 纸、“适合页面”。</p>' +
+      '<div class="row"><button class="btn go" data-a="sheetsave">' + (canSaveImg() ? '保存到相册' + (pages.length > 1 ? '（' + pages.length + ' 张）' : '') : window.AndroidStore ? '知道了' : '下载图片') + '</button><button class="btn ghost" data-a="mclose">关闭</button></div>', true);
+  });
+}
+function sheetSave() {
+  let ok = 0, last = '';
+  sheetURLs.forEach(function (u, i) { last = saveImg(u, '米迪认字练字纸-' + kidName(S) + '-' + today() + (sheetURLs.length > 1 ? '-' + (i + 1) : '') + '.png'); if (last === 'ok') ok++; });
+  if (last === 'ok' || ok) { toast('保存好了 ' + ok + ' 张：相册 → 米迪认字'); closeModal(); }
+  else if (last === 'fail') toast('没保存成功，请截图');
+  else if (last === 'old') toast('这台平板的系统太老，存不了相册，请截图');
+  else closeModal();
+}
+
 /* ========== 家长区 ========== */
 let gateAns = 0, pTab = 'week', charBook = null, charQ = '';
 const RAMP = ['#1757ac', '#2370cd', '#338ced', '#6aabf1', '#b6d5f8'];   // 星尘 → 星球（同一色相，由暗到亮）
@@ -8421,38 +8833,46 @@ function levelChartHTML() {
     H.map(function (x, i) { return '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(x.n).toFixed(1) + '" r="5" fill="#FFD23F" stroke="#151A4F" stroke-width="2"/><text x="' + xs(i).toFixed(1) + '" y="' + (Ht - 4) + '" fill="#9AA3E0" font-size="12" text-anchor="middle">' + (+x.d.slice(5, 7)) + '月' + (+x.d.slice(8)) + '日</text>'; }).join('') +
     '</svg></div>';
 }
-function weekHTML() {
+/* 这一周的数字和文字：家长区“本周”页和周报图片共用 */
+function weekInfo() {
   const t = today(), ws = weekStartOf(t), cur = weekData(ws), prev = weekData(addDays(ws, -7));
-  const hasPrev = prev.studied > 0;
   const first = Object.keys(S.log || {}).sort()[0] || today();   // 第一次用之前的日子不算“没学”
   cur.days.forEach(function (x) { if (x.d < first) x.pre = true; });
   const missed = cur.days.filter(function (x) { return !x.on && !x.fut && !x.today && !x.pre; }).map(function (x) { return '周' + '一二三四五六日'.charAt(cur.days.indexOf(x)); });
-  const head = '<div class="panel wk-head"><div><small class="muted">' + (+ws.slice(5, 7)) + '月' + (+ws.slice(8)) + '日 – ' + (+addDays(ws, 6).slice(5, 7)) + '月' + (+addDays(ws, 6).slice(8)) + '日</small>' +
-    '<b>这周学了 ' + cur.studied + ' 天</b><span class="muted small">' + (missed.length ? missed.join('、') + '没学' : (cur.studied ? '到今天为止每天都学了' : '这周还没开始')) + '</span></div>' +
-    '<div class="wk-dots">' + cur.days.map(function (x, i) { return '<span class="' + (x.on ? 'on' : x.fut || x.pre ? 'fut' : x.today ? 'td' : 'off') + '"><i></i>' + '一二三四五六日'.charAt(i) + '</span>'; }).join('') + '</div></div>';
   const acc = cur.a ? Math.round(cur.ok / cur.a * 100) : null, pacc = prev.a ? Math.round(prev.ok / prev.a * 100) : null;
   const mins = cur.studied ? Math.round(cur.s / cur.studied / 60) : 0;
   const L = LESSONS[Math.min(S.progress, BASE_LESSONS - 1)];
-  const tiles = '<div class="tiles wk-tiles">' +
-    '<div class="tile"><small>新认识的字</small><b class="y">' + cur.nw + '</b><span>' + (hasPrev ? trendTxt(cur.nw, prev.nw, ' 个') + '<br>' : '') + '学到' + esc(L.bookName) + '“' + esc(L.name) + '”</span></div>' +
-    '<div class="tile"><small>会写的字</small><b class="c">' + writeCount() + '</b><span>' + (cur.dn ? '这周听写 ' + cur.dn + ' 个，写对 ' + cur.dok + ' 个' : '这周还没听写') + '</span></div>' +
-    '<div class="tile"><small>答题答对</small><b class="g">' + (acc == null ? '—' : acc + '%') + '</b><span>' + (acc == null ? '这周还没答题' : (pacc != null ? '上周 ' + pacc + '%<br>' : '') + (acc >= 80 ? '80% 以上，节奏合适' : acc >= 65 ? '有点吃力，答错的字会更快再出现' : '比较吃力，可以在设置里少学几个新字')) + '</span></div>' +
-    '<div class="tile"><small>每天用时</small><b class="p">' + mins + '<em> 分钟</em></b><span>' + (cur.studied ? '学了的日子平均' : '这周还没学') + '</span></div></div>';
   const wl = Object.keys(cur.wc).sort(function (a, b) { return cur.wc[b][0] - cur.wc[a][0]; }).slice(0, 6);
-  const wrong = '<div class="panel"><h4>这周反复出错的字</h4>' + (wl.length
-    ? '<div class="wk-wrong">' + wl.map(function (c) { return '<button class="wk-w" data-a="say" data-c="' + esc(c) + '"><b>' + esc(c) + '</b><span>' + wrongWhy(cur.wc[c]) + '</span></button>'; }).join('') + '</div>'
-    : '<p class="muted small">' + (!cur.a ? '这周还没有答题记录。' : cur.days.some(function (x) { return S.wcSince && x.d < S.wcSince && S.log[x.d] && S.log[x.d].a; }) ? '从 ' + (+S.wcSince.slice(5, 7)) + ' 月 ' + (+S.wcSince.slice(8)) + ' 日起记录答错的字（更新到这个版本的那天），之后答错的字会列在这里。' : '这周没有答错的字，真棒。') + '</p>') + '</div>';
-  // 下周米迪会怎么安排：只写 App 真的会做的事
+  // 下周米迪会怎么安排：只写 App 真的会做的事（纯文字，网页里再转义）
   const plan = [];
   const see = wl.filter(function (c) { return cur.wc[c][1] === 'see' && cur.wc[c][2]; }), wr = wl.filter(function (c) { return cur.wc[c][1] === 'write'; });
   if (wl.length) plan.push('答错的字第二天会再出现。');
-  if (see.length) plan.push(see.map(function (c) { return '“' + esc(c) + '”和“' + esc(cur.wc[c][2]) + '”'; }).join('、') + '这几对容易混，打陨石时会把它们放在一起考。');
-  if (wr.length) plan.push('写错的' + wr.map(function (c) { return '“' + esc(c) + '”'; }).join('') + '，第二天在写一写里再写，打陨石里也会辨一辨。');
+  if (see.length) plan.push(see.map(function (c) { return '“' + c + '”和“' + cur.wc[c][2] + '”'; }).join('、') + '这几对容易混，打陨石时会把它们放在一起考。');
+  if (wr.length) plan.push('写错的' + wr.map(function (c) { return '“' + c + '”'; }).join('') + '，第二天在写一写里再写，打陨石里也会辨一辨。');
   if (reviewDayName()) plan.push(reviewDayName() + '是复习日，不学新字，把不牢的字擦亮。');
   if (cur.studied && cur.studied < 4 && !cur.days[6].fut) plan.push('这周只学了 ' + cur.studied + ' 天。每天学 10 分钟，比隔几天学一次记得牢。');
   if (!plan.length) plan.push('照常就好。');
-  const tips = '<div class="panel wk-plan"><h4>下周米迪会这样安排</h4><ul>' + plan.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p class="small">不用您做什么。想多练可以在“听写本”里选写错过的字。</p></div>';
-  return head + tiles + levelChartHTML() + wishWeekHTML(ws) + wrong + tips + certPanelHTML();
+  const accTip = acc == null ? '这周还没答题' : acc >= 80 ? '80% 以上，节奏合适' : acc >= 65 ? '有点吃力，答错的字会更快再出现' : '比较吃力，可以在设置里少学几个新字';
+  return { t: t, ws: ws, we: addDays(ws, 6), cur: cur, prev: prev, hasPrev: prev.studied > 0, missed: missed, acc: acc, pacc: pacc, accTip: accTip, mins: mins, L: L, wl: wl, plan: plan };
+}
+function mdTxt(d) { return (+d.slice(5, 7)) + '月' + (+d.slice(8)) + '日'; }
+function weekHTML() {
+  const w = weekInfo(), cur = w.cur, prev = w.prev, ws = w.ws, wl = w.wl, L = w.L;
+  const head = '<div class="panel wk-head"><div><small class="muted">' + mdTxt(ws) + ' – ' + mdTxt(w.we) + '</small>' +
+    '<b>这周学了 ' + cur.studied + ' 天</b><span class="muted small">' + (w.missed.length ? w.missed.join('、') + '没学' : (cur.studied ? '到今天为止每天都学了' : '这周还没开始')) + '</span></div>' +
+    '<div class="wk-dots">' + cur.days.map(function (x, i) { return '<span class="' + (x.on ? 'on' : x.fut || x.pre ? 'fut' : x.today ? 'td' : 'off') + '"><i></i>' + '一二三四五六日'.charAt(i) + '</span>'; }).join('') + '</div></div>';
+  const tiles = '<div class="tiles wk-tiles">' +
+    '<div class="tile"><small>新认识的字</small><b class="y">' + cur.nw + '</b><span>' + (w.hasPrev ? trendTxt(cur.nw, prev.nw, ' 个') + '<br>' : '') + '学到' + esc(L.bookName) + '“' + esc(L.name) + '”</span></div>' +
+    '<div class="tile"><small>会写的字</small><b class="c">' + writeCount() + '</b><span>' + (cur.dn ? '这周听写 ' + cur.dn + ' 个，写对 ' + cur.dok + ' 个' : '这周还没听写') + '</span></div>' +
+    '<div class="tile"><small>答题答对</small><b class="g">' + (w.acc == null ? '—' : w.acc + '%') + '</b><span>' + (w.acc != null && w.pacc != null ? '上周 ' + w.pacc + '%<br>' : '') + w.accTip + '</span></div>' +
+    '<div class="tile"><small>每天用时</small><b class="p">' + w.mins + '<em> 分钟</em></b><span>' + (cur.studied ? '学了的日子平均' : '这周还没学') + '</span></div></div>';
+  const wrong = '<div class="panel"><h4>这周反复出错的字</h4>' + (wl.length
+    ? '<div class="wk-wrong">' + wl.map(function (c) { return '<button class="wk-w" data-a="say" data-c="' + esc(c) + '"><b>' + esc(c) + '</b><span>' + wrongWhy(cur.wc[c]) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="row"><button class="btn sm ghost" data-a="sheetgo" data-k="week">把这些字排成练字纸</button></div>'
+    : '<p class="muted small">' + (!cur.a ? '这周还没有答题记录。' : cur.days.some(function (x) { return S.wcSince && x.d < S.wcSince && S.log[x.d] && S.log[x.d].a; }) ? '从 ' + (+S.wcSince.slice(5, 7)) + ' 月 ' + (+S.wcSince.slice(8)) + ' 日起记录答错的字（更新到这个版本的那天），之后答错的字会列在这里。' : '这周没有答错的字，真棒。') + '</p>') + '</div>';
+  const tips = '<div class="panel wk-plan"><h4>下周米迪会这样安排</h4><ul>' + w.plan.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="small">不用您做什么。想多练可以在“听写本”里选写错过的字。</p></div>';
+  const share = '<div class="panel wk-share"><p class="small">把这周的情况存成一张图片，用微信发给不在身边的家人。</p><button class="btn mint sm" data-a="weekimg">存成图片</button></div>';
+  return head + share + tiles + levelChartHTML() + wishWeekHTML(ws) + wrong + tips + certPanelHTML();
 }
 function writeCount() { return Object.keys(S.wr || {}).filter(function (c) { const k = S.wr[c]; return k && k.r > 0 && k.l >= 1; }).length; }
 function levelRowsHTML() {
@@ -8606,7 +9026,7 @@ function dictsHTML() {
       return '<tr><td>' + esc(r.d) + '</td><td>' + esc(dictScopeName(r.s)) + (r.py ? '<br><small class="muted">含拼音 ' + r.pyok + '/' + r.py + '</small>' : '') + '</td><td><span class="tpct"><i style="width:' + pct + '%"></i></span>' + r.ok + ' / ' + r.n + '</td><td><div class="kchips">' +
         (r.wrong ? Array.from(r.wrong).map(function (c) { return '<button class="kc" data-a="edit" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '<span class="muted">全对</span>') + '</div></td></tr>';
     }).join('') + '</tbody></table></div></div>' : '<div class="panel"><h3>听写记录</h3><p class="muted">还没有听写记录。</p></div>';
-  return tiles + start + book + rows;
+  return tiles + start + book + sheetPanelHTML() + rows;
 }
 
 /* ---------- 测验记录 ---------- */
@@ -8648,6 +9068,7 @@ function kidsHTML() {
 }
 
 /* ---------- 设置 ---------- */
+function onOff(k, label, note) { const on = S.settings[k] !== false; return '<div class="setrow"><label>' + label + '<small class="muted">（' + note + '）</small></label><div class="seg"><button class="' + (on ? 'on' : '') + '" data-a="onoff" data-k="' + k + '" data-v="1">开</button><button class="' + (on ? '' : 'on') + '" data-a="onoff" data-k="' + k + '" data-v="0">关</button></div></div>'; }
 function segBtns(act, vals, cur, labels) { return '<div class="seg">' + vals.map(function (v, i) { return '<button class="' + (v === cur ? 'on' : '') + '" data-a="' + act + '" data-v="' + v + '">' + (labels ? labels[i] : v) + '</button>'; }).join('') + '</div>'; }
 function todayPlanText() {
   const p = plan(), dn = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw).length : 0;
@@ -8666,6 +9087,10 @@ function settingsHTML() {
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
     '<div class="setrow"><label>每天最多做几题<small class="muted">（新字一个算 4 题，复习字 1 题，听写 1 题算 2 题）</small></label>' + segBtns('dcap', [0, 20, 30, 40], +st.dailyCap > 0 ? +st.dailyCap : 0, ['按年级', '20', '30', '40']) + '</div>' +
     '<p class="small muted">按年级：一年级 25 题，二年级 30 题，三年级以上 36 题。复习的字多的时候，会自动少安排新字；超出的复习字顺延到明天。' + todayPlanText() + '</p>' +
+    '<div class="setrow"><label>每次最多用<small class="muted">（只算孩子用的时间，家长区不算）</small></label>' + segBtns('usemax', [0, 15, 20, 30], useMax(), ['不限', '15 分钟', '20 分钟', '30 分钟']) + '</div>' +
+    '<div class="setrow"><label>到点休息几分钟</label>' + segBtns('restmin', [5, 10, 15], restMin(), ['5 分钟', '10 分钟', '15 分钟']) + '</div>' +
+    '<div class="setrow"><label>晚上几点以后不能用<small class="muted">（到早上 6 点）</small></label>' + segBtns('nightat', [0, 1200, 1230, 1260], nightAt(), ['不限', '20:00', '20:30', '21:00']) + '</div>' +
+    '<p class="small muted">' + (useMax() > 0 ? '用满 ' + useMax() + ' 分钟，米迪会等这一题做完，请孩子休息 ' + restMin() + ' 分钟，休息完接着做。放下平板超过 ' + restMin() + ' 分钟也算休息过。大人答一道乘法题可以提前结束休息。' + (nightAt() ? '晚上 ' + Math.floor(nightAt() / 60) + ':' + pad(nightAt() % 60) + ' 以后到早上 6 点不能用，大人答对乘法题可以让孩子当晚再用。' : '') + '时长、休息和晚上的时间每个孩子分开设置。' + (S.useAcc ? '这一次已经用了 ' + Math.round(S.useAcc / 60) + ' 分钟。' : '') : '不限时间，只按上面的题量。') + '</p>' +
     '<div class="setrow"><label>复习日<small class="muted">（这一天不学新字，只复习、多写几个、把不牢的字擦亮）</small></label>' + segBtns('rday', [-1, 6, 0], st.reviewDay == null ? 0 : +st.reviewDay, ['关', '周六', '周日']) + '</div>' +
     '<div class="setrow"><label>读音</label>' + segBtns('aud', [1, 0], st.audio ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><label>读音速度</label>' + segBtns('rate', [.65, .8, 1], st.rate < .75 ? .65 : st.rate < .9 ? .8 : 1, ['慢', '适中', '正常']) + '</div>' +
@@ -8677,6 +9102,8 @@ function settingsHTML() {
     '<div class="setrow"><label>米迪听你读（语音识别）</label>' + segBtns('asro', [1, 0], st.asr ? 1 : 0, ['开', '关']) + '</div>' +
     '<div class="setrow"><div class="micwrap"><span class="halo" aria-hidden="true"></span><button class="mic sm" id="mic" data-a="asrtest">' + micInner('试一试') + '</button></div><span class="small muted" style="flex:1 1 200px">' + (asrSupported() ? ({ offline: '使用应用自带的离线语音识别，不用联网。', system: '使用平板自带的语音识别服务。', web: '浏览器支持语音识别（需要联网）。' }[asrKind()] || '') + '读字题里孩子按麦克风读，米迪听出读对了就自动算对；没听对不算错，还可以请大人判断。' : '这台设备没有语音识别服务，读字题请大人判断。') + '</span></div>' +
     '<div class="setrow"><button class="btn sm" data-a="test">' + SPK + '试听</button><span class="small muted" style="flex:1 1 200px">' + voice + '</span></div></div>' +
+    '<div class="panel sec"><h3>2.6 新玩法</h3><p class="small muted">不想要可以关掉。</p>' +
+    onOff('poems', '古诗和儿歌', '星空里每册的古诗、儿歌，米迪读一句孩子跟一句') + '</div>' +
     '<div class="panel sec"><h3>备份进度</h3>' +
     (NSTORE && NSTORE.hasFileBackup && NSTORE.hasFileBackup() ? '<p class="small">已开启自动本地备份：每次保存都会同步一份到平板的「文档 / 米迪认字 / midi-renzi-backup.json」，卸载应用不会删除；重装后点“从备份文件恢复”即可找回。</p>' : '') +
     '<p class="small muted">进度只存在这台设备上。卸载应用、换设备之前，也可以复制备份码，用微信发给自己保存好。' + (W.kids.length > 1 ? '“全部孩子”的备份码可以一次恢复所有孩子；“' + esc(kidName(S)) + '”的备份码只包含 TA 一个人。' : '') + '</p>' +
@@ -8779,6 +9206,7 @@ const ACT = {
   mclose: function () { pendingOk = null; closeModal(); },
   wish: showWishes, wpick: wishPick, wsay: function () { speak(wishSay()); }, wredeem: wishRedeem,
   wedit: function (el) { wishEdit(el.getAttribute('data-id')); }, wicpick: wishIcPick, wsave: wishSave, wpre: wishPreset, wdel: wishDel, wdone: wishDone,
+  weekimg: showWeekImg, weeksave: weekSave, sheetgo: sheetGo, sheetsave: sheetSave,
   cert: function (el) { showCert(el.getAttribute('data-k'), el.getAttribute('data-b')); }, certsave: certSave,
   gateok: function () { const i = $('#gate'); if (i && parseInt(i.value, 10) === gateAns) { closeModal(); const n = gateNext; gateNext = null; if (n) n(); else showParent(); } else toast('答案不对哦'); },
   ptab: function (el) { showParent(el.getAttribute('data-t')); },
@@ -8830,6 +9258,12 @@ const ACT = {
   edreset: function (el) { const c = el.getAttribute('data-c'); confirmBox('把“' + c + '”变回星尘，重新学？', '重新学', function () { delete S.cards[c]; save(); showParent(); }); },
   lvl: function (el) { const v = +el.getAttribute('data-v'); if (v < 0) delete S.settings.level; else S.settings.level = v; save(); showParent('set'); toast('难度：' + LEVELS[level()]); },
   dcap: function (el) { const v = +el.getAttribute('data-v'); if (v > 0) S.settings.dailyCap = v; else delete S.settings.dailyCap; save(); showParent('set'); },
+  onoff: function (el) { S.settings[el.getAttribute('data-k')] = el.getAttribute('data-v') === '1'; save(); showParent('set'); },
+  usemax: function (el) { S.settings.useMax = +el.getAttribute('data-v'); save(); showParent('set'); },
+  restmin: function (el) { S.settings.restMin = +el.getAttribute('data-v'); save(); showParent('set'); },
+  restgo: function () { endRest(); },
+  nightat: function (el) { S.settings.nightAt = +el.getAttribute('data-v'); save(); showParent('set'); },
+  restkey: function () { askGate(function () { endRest(); }, REST.mode === 'night' ? '已经过了睡觉时间，让孩子今晚再用一会儿' : '提前结束休息，让孩子接着用'); },
   rday: function (el) { S.settings.reviewDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   syncok: function () { S.syncAt = today(); save(); showParent(); toast('好的，两周后再问'); },
   syncgo: function () { S.syncAt = today(); save(); showParent('progress'); },
@@ -8839,6 +9273,8 @@ const ACT = {
   stmic: function () { storyMic(); },
   stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
   sthome: function () { storyHome(); },
+  poemopen: function (el) { if (!maskEl.hidden) closeModal(); openPoem(el.getAttribute('data-id'), 'map'); },
+  poemall: function () { if (STY && STY.poem) speak(STY.s.title + '。' + STY.s.lines.join('')); },
   fch: function (el) { findTap(el); }, cpredo: function () { const st = cur(); if (st && st.t === 'copy') { st.done = false; showCopyStep(st); } },
   npd: function (el) { S.settings.newPerDay = +el.getAttribute('data-v'); save(); showParent('set'); },
   mrv: function (el) { S.settings.maxReview = +el.getAttribute('data-v'); save(); showParent('set'); },

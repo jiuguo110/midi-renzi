@@ -94,6 +94,8 @@ public class MainActivity extends Activity {
         String existing = prefs.getString("state", "");
         if (existing != null && existing.length() > 2) scheduleAutoBackup(existing);
 
+        // 只有自动测试打的调试包（build.sh 加 MIDI_DEBUG=1）才打开网页调试，模拟器测试要靠它点按钮；正式包不受影响
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0D1135"));
         setContentView(web);

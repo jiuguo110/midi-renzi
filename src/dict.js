@@ -455,7 +455,7 @@ function applyDict() {
   const ok = Object.keys(res).filter(function (k) { return res[k] !== 'no'; }), wrong = chars.filter(function (c) { return res[c] === 'no'; });
   const pys = Object.keys(res).filter(function (k) { return k.indexOf('py:') === 0; });
   if (!Array.isArray(S.dicts)) S.dicts = [];
-  S.dicts.unshift({ d: today(), s: session.dscope, n: Object.keys(res).length, ok: ok.length, wrong: wrong.join(''), py: pys.length, pyok: pys.filter(function (k) { return res[k] === 'ok'; }).length, peek: session.dpeek || 0 });
+  S.dicts.unshift({ d: today(), s: session.dscope, n: Object.keys(res).length, ok: ok.length, wrong: wrong.join(''), cs: chars.join(''), py: pys.length, pyok: pys.filter(function (k) { return res[k] === 'ok'; }).length, peek: session.dpeek || 0 });
   S.dicts = S.dicts.slice(0, 40);
   S.stat.dicts = (S.stat.dicts || 0) + 1;
   return { ok: chars.filter(function (c) { return res[c] !== 'no'; }), wrong: wrong };
