@@ -26,6 +26,9 @@ with sync_playwright() as p:
         i = ev("session.steps.findIndex(s=>%s)" % k)
         if i < 0: return False
         ev("clearTimers();session.i=%d;showStep()" % i); pg.wait_for_timeout(700); return True
+    # 刚装好那天正好是复习日：没有可复习的字，照常学新字，首页有“出发”
+    ev("S.settings.reviewDay=new Date().getDay();save();showHome()"); pg.wait_for_timeout(300)
+    check(not ev("isReviewDay()") and ev("plan().nw.length") > 0 and bool(pg.query_selector('[data-a=start]')), '第一天赶上复习日：照常学新字，有“出发”')
     ev("S.settings.reviewDay=-1;save()")   # 不管今天星期几：复习日不学新字、不出新玩法，走查时关掉
     print('1) 每课短句（读一读）')
     # 有合适的句子才让出 2 道复习题的位置
