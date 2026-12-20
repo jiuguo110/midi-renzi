@@ -86,11 +86,13 @@ window.AndroidStore={get:()=>window.__store,set:j=>{window.__store=j},saveImage:
     pg = page(b); pg.clock.install(time=datetime.datetime(2026, 12, 20, 23, 58, 0)); start(pg)   # 周日 23:58
     ws1 = ev(pg, 'weekInfo().ws')
     ev(pg, 'S.useAcc=19*60;S.useAt=Date.now();save()')
-    pg.clock.run_for(4 * 60 * 1000); pg.wait_for_timeout(300)   # 过了午夜，到周一 00:02
+    # 快进用 fast_forward 每次跳 5 秒（计时器 5 秒一次），不用 run_for：run_for 会把背景和动画一帧帧都画出来，CI 上要 11 分钟
+    for _ in range(48): pg.clock.fast_forward(5000)
+    pg.wait_for_timeout(300)   # 过了午夜，到周一 00:02
     ws2 = ev(pg, 'weekInfo().ws')
     check(ws1 == '2026-12-14' and ws2 == '2026-12-21', '周报按周一换周：%s → %s' % (ws1, ws2))
     check(bool(pg.query_selector('#restov')), '跨过午夜，用的时间接着算，到 20 分钟照样休息')
-    pg.clock.run_for(10 * 60 * 1000 + 2000); pg.wait_for_timeout(300)
+    pg.clock.fast_forward(10 * 60 * 1000); pg.clock.fast_forward(1000); pg.clock.fast_forward(1000); pg.wait_for_timeout(300)
     check(bool(pg.query_selector('[data-a=restgo]')), '休息 10 分钟到了出现“继续”')
     pg.close()
     print('6) 家长锁')

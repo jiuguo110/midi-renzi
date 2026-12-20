@@ -77,12 +77,15 @@ python3 v26.py 800 1280 P                   # 2.6：周报图片、练字纸、�
 python3 v26b.py 800 1280 P                  # 2.6：短句、词语游戏、拼字、累了就停、占格提示、题量不变（也跑 L、M 尺寸）
 python3 v26q.py 800 1280 P                  # 2.6：降级、离线、多孩子、存档、跨午夜、家长锁、边界
 python3 run_all.py 输出目录                  # 全部跑一遍（GitHub Actions 也跑这个），网页走查需要 pip install playwright pillow
+SHARD=1/3 python3 run_all.py 输出目录        # 只跑三组里的第 1 组（GitHub Actions 分 3 组同时跑，再用 tools/ci/merge_web.py 合并）
 git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # 老存档升级 + 连续 3 天
 ```
 
 - 测试入口：`window.__midi`，例如 `__midi.cur()`、`__midi.S()`，以及 `__midi.run('任意表达式')`，它在应用内部作用域里执行。打包后的脚本在闭包里，`S`、`W` 这些变量不是全局的。
 - 测试里用假的 `AndroidStore`、`AndroidTTS`、`AndroidASR`，写法照着已有脚本抄。
 - 截图后要自己看一遍布局，脚本只能检查逻辑。
+- 要快进时间（休息、跨午夜）用 `pg.clock.fast_forward()`，按计时器的间隔一段段跳；不要用 `pg.clock.run_for()` 跳几分钟，它会把太空背景一帧帧都画出来，CI 上一次要十几分钟。
+- 新加的走查脚本加进 `run_all.py` 的 `TESTS`；要跑 30 秒以上的，在 `EST` 里写上大概秒数，分组时才平均。
 
 ### 平板实测
 

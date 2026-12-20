@@ -29,10 +29,22 @@ TESTS = [
     ('three_days.py', '老存档升级 + 连续 3 天', [()]),
 ]
 if os.environ.get('ONLY'): TESTS = [t for t in TESTS if t[0] in os.environ['ONLY'].split(',')]
+# 分组并行（CI 用）：SHARD=1/3 只跑第 1 组。按每项大概要几秒，把 (脚本, 尺寸) 平均分到几组，每组总时间差不多
+EST = {'v26b.py': 100, 'features.py': 100, 'edge_cases.py': 90, 'session_walkthrough.py': 50, 'accounts.py': 45, 'v26q.py': 45,
+       'v26.py': 40, 'scan_land.py': 40, 'games.py': 30, 'v25.py': 22, 'wish.py': 20, 'asr_ui.py': 18, 'trace.py': 15}
+JOBS = [(i, t, sz) for i, t in enumerate(TESTS) for sz in t[2]]
+if os.environ.get('SHARD'):
+    k, n = map(int, os.environ['SHARD'].split('/'))
+    load = [0] * n; mine = []
+    for j in sorted(JOBS, key=lambda j: -EST.get(j[1][0], 10)):
+        g = load.index(min(load)); load[g] += EST.get(j[1][0], 10)
+        if g == k - 1: mine.append(j)
+    JOBS = sorted(mine, key=lambda j: j[0])
+    print('第 %d/%d 组：%s' % (k, n, ', '.join(j[1][0] + (' ' + j[2][2] if j[2] else '') for j in JOBS)), flush=True)
 ERR = re.compile(r"^(errors|BAD)\s+(\[.*\])\s*$")
 res = []
-for script, title, sizes in TESTS:
-    for sz in sizes:
+for idx, (script, title, sizes), sz in JOBS:
+    if True:
         if not os.path.exists(os.path.join(HERE, script)): continue
         tag = (' · ' + NAME[sz[2]]) if sz else ''
         work = os.path.join(OUT, 'run'); shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
@@ -56,7 +68,7 @@ for script, title, sizes in TESTS:
             nm = re.sub(r'[^\w.-]', '_', script[:-3] + ('_' + sz[2] if sz else '') + '__' + os.path.basename(f))
             shutil.move(f, os.path.join(OUT, nm)); shots.append(nm)
         ok = not problems and all(c['ok'] for c in checks)
-        res.append({'script': script, 'name': title + tag, 'ok': ok, 'secs': round(time.time() - t0), 'checks': checks, 'problems': problems, 'log': out[-6000:], 'shots': shots})
+        res.append({'idx': idx * 10 + (sizes.index(sz) if sz in sizes else 0), 'script': script, 'name': title + tag, 'ok': ok, 'secs': round(time.time() - t0), 'checks': checks, 'problems': problems, 'log': out[-6000:], 'shots': shots})
         print(('PASS ' if ok else 'FAIL ') + title + tag, '(%ds)' % res[-1]['secs'], flush=True)
         for pr in problems: print('   ', pr)
 shutil.rmtree(os.path.join(OUT, 'run'), ignore_errors=True)
