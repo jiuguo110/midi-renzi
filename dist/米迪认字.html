@@ -211,6 +211,7 @@ box-shadow:inset -12px -14px 0 rgba(0,0,0,.25),inset 8px 8px 0 rgba(255,255,255,
 .setrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line)}
 .setrow:last-child{border-bottom:0}
 .setrow label{font-weight:800}
+.setrow.tg{flex-wrap:nowrap}.setrow.tg label{flex:1 1 auto;min-width:0}.setrow.tg .seg{flex:none}   /* 开/关：开关一律靠右，说明长了自己换行 */
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#0B0F30;flex-wrap:wrap}
 .seg button{min-height:44px;min-width:52px;padding:6px 14px;font-weight:800;border-right:2px solid var(--line)}
 .seg button:last-child{border-right:0}
@@ -1106,7 +1107,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .posmk .pmtx{font:700 6px/1 var(--sans);fill:#1F9E68}
 @keyframes pmin{from{opacity:0}to{opacity:1}}
 
-.stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */
+.btn.big.stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */
 @media (orientation:landscape) and (max-height:820px){.wg-abb{gap:12px}.wg-abb .wg-col{gap:10px}.wg-abb .wg-t{min-height:88px;padding:4px 14px}.wg-abb .wg-t b{font-size:46px}}
 
 </style>
@@ -6393,7 +6394,7 @@ function showHome() {
   if (graced && say) say = '昨天没来也没关系，火苗还在！' + say;
   const tiredNow = typeof tiredHome !== 'undefined' && tiredHome;   // 刚因为累了停下：米迪请孩子先休息，不催着“再玩一会”
   if (tiredNow) { tiredHome = false; mood = 'happy'; say = (nm ? nm + '，' : '') + '刚才累了吧？先休息一下，喝口水，等会儿再来' + (done ? '玩！' : '接着飞！'); if (done) act = ''; }
-  const xp0 = done ? extraPlan() : null, sk = streakNow();
+  const xp0 = done && !tiredNow ? extraPlan() : null, sk = streakNow();   // 累了就不再摆“还想学”“测识字量”
   app.innerHTML = '<main class="h2">' +
     '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><button class="spill" data-a="friends" aria-label="外星朋友与宝箱装扮">' + ICO.star + '<b>' + starsLeft() + '</b></button>' +
     (sk >= 1 ? '<span class="fpill" aria-label="连续打卡 ' + sk + ' 天">' + ICO.fire + '<b>' + sk + '天</b></span>' : '') + wishPillHTML() + '</div>' +
@@ -6402,7 +6403,7 @@ function showHome() {
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
     stationsHTML(state, five, !done && !p.nw.length && work ? (p.review ? 'rv' : 'none') : '') +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
-    (done && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
+    (done && !tiredNow && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
       (levelDue() ? '<button class="btn ghost lvchip" data-a="lvgo">' + ICO.rocket2 + '我认识多少字？</button>' : '') + '</div>' : '') +
     '<nav class="dock">' +
     '<button class="tile" data-a="map">' + ICO.sky + '<b>我的星空</b></button>' +
@@ -9114,8 +9115,8 @@ function drawSheet(chars, page, pages, title) {
     const x0 = M + Math.floor((W0 - M * 2 - s * cols) / 2);
     const p = info(c).py, n = strokeN(c);
     g.fillStyle = '#333'; g.font = '30px ' + SANS;
-    // 写字表里的字都有笔画数；没有笔画数据的是只要求认、不要求写的字，写明白，家长不用逼着写
-    g.fillText((p || '') + (n ? '　' + n + ' 笔' : '　只要求认，不要求写'), x0 + 6, y - 14);
+    // 有笔顺数据的字标笔画数；没有数据的字（比如“姓”“校”）不乱写，请家长对照课本
+    g.fillText((p || '') + (n ? '　' + n + ' 笔' : '　笔顺看课本'), x0 + 6, y - 14);
     for (let i = 0; i < cols; i++) {
       const x = x0 + i * s;
       sheetCell(g, x, y, s);
@@ -9469,7 +9470,7 @@ function kidsHTML() {
 }
 
 /* ---------- 设置 ---------- */
-function onOff(k, label, note) { const on = S.settings[k] !== false; return '<div class="setrow"><label>' + label + '<small class="muted">（' + note + '）</small></label><div class="seg"><button class="' + (on ? 'on' : '') + '" data-a="onoff" data-k="' + k + '" data-v="1">开</button><button class="' + (on ? '' : 'on') + '" data-a="onoff" data-k="' + k + '" data-v="0">关</button></div></div>'; }
+function onOff(k, label, note) { const on = S.settings[k] !== false; return '<div class="setrow tg"><label>' + label + '<small class="muted">（' + note + '）</small></label><div class="seg"><button class="' + (on ? 'on' : '') + '" data-a="onoff" data-k="' + k + '" data-v="1">开</button><button class="' + (on ? '' : 'on') + '" data-a="onoff" data-k="' + k + '" data-v="0">关</button></div></div>'; }
 function segBtns(act, vals, cur, labels) { return '<div class="seg">' + vals.map(function (v, i) { return '<button class="' + (v === cur ? 'on' : '') + '" data-a="' + act + '" data-v="' + v + '">' + (labels ? labels[i] : v) + '</button>'; }).join('') + '</div>'; }
 function todayPlanText() {
   const p = plan(), dn = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw).length : 0;

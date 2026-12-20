@@ -203,6 +203,7 @@ box-shadow:inset -12px -14px 0 rgba(0,0,0,.25),inset 8px 8px 0 rgba(255,255,255,
 .setrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line)}
 .setrow:last-child{border-bottom:0}
 .setrow label{font-weight:800}
+.setrow.tg{flex-wrap:nowrap}.setrow.tg label{flex:1 1 auto;min-width:0}.setrow.tg .seg{flex:none}   /* 开/关：开关一律靠右，说明长了自己换行 */
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#0B0F30;flex-wrap:wrap}
 .seg button{min-height:44px;min-width:52px;padding:6px 14px;font-weight:800;border-right:2px solid var(--line)}
 .seg button:last-child{border-right:0}
@@ -1098,5 +1099,5 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .posmk .pmtx{font:700 6px/1 var(--sans);fill:#1F9E68}
 @keyframes pmin{from{opacity:0}to{opacity:1}}
 
-.stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */
+.btn.big.stfinb{min-height:88px}   /* 读完故事、古诗：孩子点的按钮不小于 88px */
 @media (orientation:landscape) and (max-height:820px){.wg-abb{gap:12px}.wg-abb .wg-col{gap:10px}.wg-abb .wg-t{min-height:88px;padding:4px 14px}.wg-abb .wg-t b{font-size:46px}}

@@ -692,6 +692,15 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** 只开一个米迪：从桌面、安装完的“打开”、通知等再次打开时回到已经开着的这一个，
+     *  不叠出第二个页面（两个页面同时存档会互相覆盖孩子的进度）。 */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra("asrbatch", false)) runBatch();
+    }
+
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);

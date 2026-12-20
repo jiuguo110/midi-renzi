@@ -146,7 +146,7 @@ function showHome() {
   if (graced && say) say = '昨天没来也没关系，火苗还在！' + say;
   const tiredNow = typeof tiredHome !== 'undefined' && tiredHome;   // 刚因为累了停下：米迪请孩子先休息，不催着“再玩一会”
   if (tiredNow) { tiredHome = false; mood = 'happy'; say = (nm ? nm + '，' : '') + '刚才累了吧？先休息一下，喝口水，等会儿再来' + (done ? '玩！' : '接着飞！'); if (done) act = ''; }
-  const xp0 = done ? extraPlan() : null, sk = streakNow();
+  const xp0 = done && !tiredNow ? extraPlan() : null, sk = streakNow();   // 累了就不再摆“还想学”“测识字量”
   app.innerHTML = '<main class="h2">' +
     '<header class="h2top"><div class="me"><button class="whob" data-a="who" aria-label="换一个小朋友">' + kidAva(S) + (W.kids.length > 1 ? '<i class="swap" aria-hidden="true">⇄</i>' : '') + '</button><button class="spill" data-a="friends" aria-label="外星朋友与宝箱装扮">' + ICO.star + '<b>' + starsLeft() + '</b></button>' +
     (sk >= 1 ? '<span class="fpill" aria-label="连续打卡 ' + sk + ' 天">' + ICO.fire + '<b>' + sk + '天</b></span>' : '') + wishPillHTML() + '</div>' +
@@ -155,7 +155,7 @@ function showHome() {
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
     stationsHTML(state, five, !done && !p.nw.length && work ? (p.review ? 'rv' : 'none') : '') +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
-    (done && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
+    (done && !tiredNow && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
       (levelDue() ? '<button class="btn ghost lvchip" data-a="lvgo">' + ICO.rocket2 + '我认识多少字？</button>' : '') + '</div>' : '') +
     '<nav class="dock">' +
     '<button class="tile" data-a="map">' + ICO.sky + '<b>我的星空</b></button>' +

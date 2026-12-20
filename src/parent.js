@@ -311,7 +311,7 @@ function kidsHTML() {
 }
 
 /* ---------- 设置 ---------- */
-function onOff(k, label, note) { const on = S.settings[k] !== false; return '<div class="setrow"><label>' + label + '<small class="muted">（' + note + '）</small></label><div class="seg"><button class="' + (on ? 'on' : '') + '" data-a="onoff" data-k="' + k + '" data-v="1">开</button><button class="' + (on ? '' : 'on') + '" data-a="onoff" data-k="' + k + '" data-v="0">关</button></div></div>'; }
+function onOff(k, label, note) { const on = S.settings[k] !== false; return '<div class="setrow tg"><label>' + label + '<small class="muted">（' + note + '）</small></label><div class="seg"><button class="' + (on ? 'on' : '') + '" data-a="onoff" data-k="' + k + '" data-v="1">开</button><button class="' + (on ? '' : 'on') + '" data-a="onoff" data-k="' + k + '" data-v="0">关</button></div></div>'; }
 function segBtns(act, vals, cur, labels) { return '<div class="seg">' + vals.map(function (v, i) { return '<button class="' + (v === cur ? 'on' : '') + '" data-a="' + act + '" data-v="' + v + '">' + (labels ? labels[i] : v) + '</button>'; }).join('') + '</div>'; }
 function todayPlanText() {
   const p = plan(), dn = typeof dailyDictSteps === 'function' ? dailyDictSteps(p.nw).length : 0;

@@ -157,7 +157,7 @@ with sync_playwright() as p:
     check(ev('screen') == 'home' and '累了' in pg.inner_text('.h2bub') and '休息' in pg.inner_text('.h2bub'), '过几秒回到首页，米迪请孩子先休息一下')
     # 航线已经做完、在“再玩一会”里累了：回首页不再摆着大大的“再玩一会”
     ev("(()=>{S.lastDone=today();save();startFree();session.tired=true;next()})()"); pg.wait_for_timeout(5200)
-    check(ev('screen') == 'home' and '休息' in pg.inner_text('.h2bub') and pg.query_selector('.h2go .gobtn') is None, '做完航线后累了：首页请孩子休息，不催“再玩一会”')
+    check(ev('screen') == 'home' and '休息' in pg.inner_text('.h2bub') and pg.query_selector('.h2go .gobtn') is None and pg.query_selector('.h2more') is None, '做完航线后累了：首页请孩子休息，不催“再玩一会”，也不摆“还想学”')
     ev('showHome()'); pg.wait_for_timeout(300)
     check(pg.query_selector('.h2go .gobtn') is not None, '再回首页时一切照常')
     ev("S.lastDone='';save()")
@@ -193,6 +193,8 @@ with sync_playwright() as p:
     else: print('  （没有笔画数据，跳过）')
     print('7) 家长区：新玩法都能关')
     ev("showParent('set')"); pg.wait_for_timeout(300)
+    tg = pg.evaluate("()=>[...document.querySelectorAll('.setrow.tg')].map(e=>{const s=e.querySelector('.seg').getBoundingClientRect(),l=e.querySelector('label').getBoundingClientRect();return [Math.round(s.right),s.top<l.bottom]})")
+    check(len(tg) >= 6 and len(set(x[0] for x in tg)) == 1 and all(x[1] for x in tg), '设置里的开/关都靠右对齐，不掉到下一行')
     ks = pg.evaluate("[...new Set([...document.querySelectorAll('[data-a=onoff]')].map(b=>b.dataset.k))]")
     check(set(ks) >= {'wgame', 'pin', 'sent', 'poems', 'pos', 'tired'}, '开关齐全：%s' % ks)
     el = pg.query_selector('text=2.6 新玩法'); el.scroll_into_view_if_needed() if el else None; pg.wait_for_timeout(200)
