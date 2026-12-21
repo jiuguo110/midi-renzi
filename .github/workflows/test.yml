@@ -101,6 +101,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # 模拟器的系统镜像每次现下载要 1 分多钟：存进缓存，下次直接用（main 上的缓存由 emu-cache.yml 存，所有 PR 都能用）
+      - name: 模拟器系统镜像缓存
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/lib/android/sdk/system-images/android-33/google_apis/x86_64
+          key: sysimg-33-google_apis-x86_64-v1
       - name: 开平板模拟器，装 App，点一遍
         uses: reactivecircus/android-emulator-runner@v2
         env:

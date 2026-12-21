@@ -1,0 +1,27 @@
+name: 模拟器镜像缓存
+
+# 自动测试里的安卓模拟器要用 Android 13（API 33）的系统镜像，每次现下载要 1 分多钟。
+# GitHub 规定：PR 只能用 main 上存的缓存和它自己存的缓存。这里在 main 上把镜像存一份，所有 PR 都能直接用。
+# main 有新提交时跑一次；缓存 7 天没人用会被删掉，所以每周一再跑一次。缓存已经有了就什么都不做。
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  sysimg:
+    name: 存模拟器系统镜像
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 读缓存
+        uses: actions/cache@v4
+        id: c
+        with:
+          path: /usr/local/lib/android/sdk/system-images/android-33/google_apis/x86_64
+          key: sysimg-33-google_apis-x86_64-v1
+      - name: 没有缓存就下载
+        if: steps.c.outputs.cache-hit != 'true'
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'system-images;android-33;google_apis;x86_64' > /dev/null
