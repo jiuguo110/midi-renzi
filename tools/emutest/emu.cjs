@@ -27,7 +27,11 @@ async function rotate(o) {
   for (let i = 0; i < 20; i++) { await sleep(400); if (await page.evaluate(() => innerWidth > innerHeight) === (o === 'L')) break; }
   await sleep(1200);
 }
-let shotN = 0;
+/* 分两台模拟器同时跑（CI 里 EMU_PART=1 / 2，本机不设就全跑）：两台都先起名字进基地，再各做一半 */
+const PART = process.env.EMU_PART || '';
+const PART1 = ['每天的航线（认新字、打陨石、读一读、写一写、开宝箱）', '我的星空和古诗儿歌', '小测验、奖章、心愿', '中断和返回：休息时按返回键、读诗读到一半关掉 App', '退出再打开，进度还在'];   // 两台各约 7 分钟
+let stepN = 0;
+let shotN = PART === '2' ? 50 : 0;   // 两台的截图编号错开，合在一起不重名
 async function shot(name, both) {
   const os = both ? ['L', 'P'] : [null];
   for (const o of os) {
@@ -38,7 +42,9 @@ async function shot(name, both) {
   if (both) await rotate('L');
 }
 async function step(name, fn) {
-  T = { name, ok: true, secs: 0, checks: [], problems: [], log: '', shots: [] }; tests.push(T);
+  const idx = ++stepN, common = idx <= 2;   // 前两步（启动、起名字）两台都做
+  if (PART && !common && (PART === '1') !== (PART1.indexOf(name) >= 0)) return;
+  T = { name, idx, ok: true, secs: 0, checks: [], problems: [], log: '', shots: [] }; tests.push(T);
   const t0 = Date.now(), n0 = logs.length;
   console.log('== ' + name);
   // 上一步没走完停在别的画面，就先回首页，免得一步出错连着后面都错（回去了会记在日志里）
