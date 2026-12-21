@@ -36,12 +36,13 @@ async function rotate(o) {
   for (let i = 0; i < 20; i++) { await sleep(400); if (await page.evaluate(() => innerWidth > innerHeight) === (o === 'L')) break; }
   await sleep(1200);
 }
-/* 分三台模拟器同时跑（CI 里 EMU_PART=1/2/3，本机不设就全跑）：每台都先起名字进基地，再各做一份，三台各 2～3.5 分钟。
-   没列出来的步骤（more.cjs 里第二批的检查）都在第 3 台。“退出再打开”要查航线打卡和读过的诗，所以和它们在同一台 */
+/* 分三台模拟器同时跑（CI 里 EMU_PART=1/2/3，本机不设就全跑）：每台都先起名字进基地，再各做一份。
+   第 1 台：每天的航线 + 退出再打开（查名字和打卡）；第 2 台：星空古诗、小测验、家长区那几步，读过的诗关掉再开还在不在，在“中断和返回”里查；
+   没列出来的步骤（more.cjs 里第二批的检查）都在第 3 台 */
 const PART = process.env.EMU_PART || '';
 const PARTOF = {
-  '每天的航线（认新字、打陨石、读一读、写一写、开宝箱）': '1', '我的星空和古诗儿歌': '1', '小测验、奖章、心愿': '1', '退出再打开，进度还在': '1',
-  '家长区和本周周报': '2', '周报存成图片（存到相册）': '2', '错字练字纸（存到相册）': '2',
+  '每天的航线（认新字、打陨石、读一读、写一写、开宝箱）': '1', '退出再打开，进度还在': '1',
+  '我的星空和古诗儿歌': '2', '小测验、奖章、心愿': '2', '家长区和本周周报': '2', '周报存成图片（存到相册）': '2', '错字练字纸（存到相册）': '2',
   '设置和休息提醒': '2', '中断和返回：休息时按返回键、读诗读到一半关掉 App': '2',
 };
 let stepN = 0;
@@ -235,13 +236,14 @@ async function playDaily() {
     await attach(60000);
     await waitSel('.h2', 30000);
     check(await ev("screen==='home'"), '读到一半关掉，再打开回到首页，不卡住');
+    check(await ev("!!(S.poems&&S.poems.p0)"), '关掉再打开，读过的诗还在');
     await shot('中断后重开');
   });
   await step('退出再打开，进度还在', async () => {
     await shell('am force-stop ' + PKG); await shell('am start -W -n ' + PKG + '/.MainActivity');
     await attach(60000);
     await waitSel('.h2', 30000);
-    check(await ev("S.name==='测试'&&S.lastDone===today()&&!!(S.poems&&S.poems.p0)"), '名字、打卡、读过的诗都还在');
+    check(await ev("S.name==='测试'&&S.lastDone===today()"), '名字、今天的打卡都还在');
     await shot('重新打开');
   });
   if (fs.existsSync(path.join(__dirname, 'more.cjs'))) await require('./more.cjs')({ step, check, ev, shot, click, sleep, waitSel, gate, shell, page: () => page, device });
