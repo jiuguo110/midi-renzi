@@ -1,7 +1,7 @@
-# 把两台模拟器（EMU_PART=1、2）的结果合成一份（CI 的“测试报告”用）
+# 把几台模拟器（EMU_PART=1、2、3）的结果合成一份（CI 的“测试报告”用）
 # 用法：python3 tools/ci/merge_emu.py emu-parts emu-out
-#   emu-parts/emu-out-1/android.json、emu-parts/emu-out-2/android.json → emu-out/android.json，截图、安装包大小、日志一起拷过去
-# 两台都做的前两步（启动、起名字）只留一份；哪台没通过就留哪台的。
+#   emu-parts/emu-out-1/android.json、emu-out-2/…、emu-out-3/… → emu-out/android.json，截图、安装包大小、日志一起拷过去
+# 每台都做的前两步（启动、起名字）只留一份；哪台没通过就留哪台的。
 import glob, json, os, shutil, sys
 
 src, out = sys.argv[1], sys.argv[2]

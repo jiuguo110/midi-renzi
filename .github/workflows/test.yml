@@ -18,13 +18,13 @@ concurrency:
 
 jobs:
   web:
-    name: 网页走查 ${{ matrix.shard }}/5
+    name: 网页走查 ${{ matrix.shard }}/7
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]   # 分 5 组同时跑（run_all.py 按每项实测的时间平均分），每组 5 分钟左右
+        shard: [1, 2, 3, 4, 5, 6, 7]   # 分 7 组同时跑（run_all.py 按每项实测的时间平均分），每组 4 分钟左右
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +48,7 @@ jobs:
           git show v2.5.0:dist/米迪认字.html > tools/webtest/old25.html || git show origin/main:dist/米迪认字.html > tools/webtest/old25.html || echo "没有 2.5.0，跳过"
       - name: 跑全部网页走查
         env:
-          SHARD: ${{ matrix.shard }}/5
+          SHARD: ${{ matrix.shard }}/7
         run: python3 tools/webtest/run_all.py web-out
       - uses: actions/upload-artifact@v4
         if: always()
@@ -58,13 +58,13 @@ jobs:
           retention-days: 14
 
   android:
-    name: 平板模拟器 ${{ matrix.part }}/2
+    name: 平板模拟器 ${{ matrix.part }}/3
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2]   # 两台模拟器同时跑，各点一半（emu.cjs 里按 EMU_PART 分），一台点完要 9 分钟
+        part: [1, 2, 3]   # 三台模拟器同时跑，各点一份（emu.cjs 里按 EMU_PART 分），一台从头点到尾要 9 分钟
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -134,14 +134,14 @@ jobs:
         with:
           pattern: web-out-*
           path: web-parts
-      - name: 合并 5 组网页走查
+      - name: 合并 7 组网页走查
         run: python3 tools/ci/merge_web.py web-parts web-out
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
           pattern: emu-out-*
           path: emu-parts
-      - name: 合并两台模拟器
+      - name: 合并三台模拟器
         run: python3 tools/ci/merge_emu.py emu-parts emu-out
       - name: 整理报告
         env:

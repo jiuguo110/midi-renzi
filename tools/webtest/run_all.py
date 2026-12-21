@@ -29,7 +29,7 @@ TESTS = [
     ('three_days.py', '老存档升级 + 连续 3 天', [()]),
 ]
 if os.environ.get('ONLY'): TESTS = [t for t in TESTS if t[0] in os.environ['ONLY'].split(',')]
-# 分组并行（CI 用）：SHARD=1/5 只跑第 1 组。按每项大概要几秒，把 (脚本, 尺寸) 平均分到几组，每组总时间差不多
+# 分组并行（CI 用）：SHARD=1/7 只跑第 1 组。按每项大概要几秒，把 (脚本, 尺寸) 平均分到几组，每组总时间差不多
 EST = {'features.py': 185, 'three_days.py': 150, 'v26b.py': 105, 'edge_cases.py': 92, 'scan_land.py': 88, 'session_walkthrough.py': 60,
        'v26.py': 50, 'v26q.py': 50, 'accounts.py': 48, 'games.py': 40, 'starmap.py': 26, 'wish.py': 25, 'v25.py': 24, 'asr_ui.py': 22,
        'home_sizes.py': 22, 'trace.py': 15, 'morph.py': 12}   # 2026-12-20 在 GitHub 上实测的秒数

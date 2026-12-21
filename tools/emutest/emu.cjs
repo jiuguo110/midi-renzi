@@ -27,11 +27,16 @@ async function rotate(o) {
   for (let i = 0; i < 20; i++) { await sleep(400); if (await page.evaluate(() => innerWidth > innerHeight) === (o === 'L')) break; }
   await sleep(1200);
 }
-/* 分两台模拟器同时跑（CI 里 EMU_PART=1 / 2，本机不设就全跑）：两台都先起名字进基地，再各做一半 */
+/* 分三台模拟器同时跑（CI 里 EMU_PART=1/2/3，本机不设就全跑）：每台都先起名字进基地，再各做一份，三台各 2～3.5 分钟。
+   没列出来的步骤（more.cjs 里第二批的检查）都在第 3 台。“退出再打开”要查航线打卡和读过的诗，所以和它们在同一台 */
 const PART = process.env.EMU_PART || '';
-const PART1 = ['每天的航线（认新字、打陨石、读一读、写一写、开宝箱）', '我的星空和古诗儿歌', '小测验、奖章、心愿', '中断和返回：休息时按返回键、读诗读到一半关掉 App', '退出再打开，进度还在'];   // 两台各约 7 分钟
+const PARTOF = {
+  '每天的航线（认新字、打陨石、读一读、写一写、开宝箱）': '1', '我的星空和古诗儿歌': '1', '退出再打开，进度还在': '1',
+  '小测验、奖章、心愿': '2', '家长区和本周周报': '2', '周报存成图片（存到相册）': '2', '错字练字纸（存到相册）': '2',
+  '设置和休息提醒': '2', '中断和返回：休息时按返回键、读诗读到一半关掉 App': '2',
+};
 let stepN = 0;
-let shotN = PART === '2' ? 50 : 0;   // 两台的截图编号错开，合在一起不重名
+let shotN = { '2': 40, '3': 70 }[PART] || 0;   // 三台的截图编号错开，合在一起不重名
 async function shot(name, both) {
   const os = both ? ['L', 'P'] : [null];
   for (const o of os) {
@@ -43,7 +48,7 @@ async function shot(name, both) {
 }
 async function step(name, fn) {
   const idx = ++stepN, common = idx <= 2;   // 前两步（启动、起名字）两台都做
-  if (PART && !common && (PART === '1') !== (PART1.indexOf(name) >= 0)) return;
+  if (PART && !common && (PARTOF[name] || '3') !== PART) return;
   T = { name, idx, ok: true, secs: 0, checks: [], problems: [], log: '', shots: [] }; tests.push(T);
   const t0 = Date.now(), n0 = logs.length;
   console.log('== ' + name);
