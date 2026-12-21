@@ -17,7 +17,7 @@ async function focus() { return (await shell('dumpsys window | grep -m1 mCurrent
 async function back() {
   await shell('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS');
   const f = await focus();
-  if (f && f.indexOf(PKG) < 0) {   // 系统弹窗（比如模拟器桌面“没有响应”）挡在前面，返回键会被它吃掉：先按掉它
+  if (f && f.indexOf(PKG) < 0 && !/=null/.test(f)) {   // 系统弹窗（比如模拟器桌面“没有响应”）挡在前面，返回键会被它吃掉：先按掉它
     logs.push('note 按返回键前，前台是系统窗口：' + f);
     await shell('input keyevent 4'); await sleep(800);
   }
