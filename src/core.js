@@ -113,6 +113,7 @@ function load() {
 function switchKid(i) {
   if (!W.kids[i]) return;
   save(); W.cur = i; S = W.kids[i]; rebuildCustom(); save();
+  REST.warned = REST.warnSay = false;   // “再玩一分钟”的提醒每个孩子各算各的
 }
 function addKid() {
   const keep = ['audio', 'rate', 'sfx', 'asr', 'pinyin'], k = fresh();
@@ -196,8 +197,16 @@ function learnedList() { return Object.keys(S.cards).filter(function (c) { retur
 function dueList() {
   const t = today();
   return learnedList().filter(function (c) { return S.cards[c].d && S.cards[c].d <= t; })
-    .sort(function (a, b) { const x = S.cards[a], y = S.cards[b]; return x.d < y.d ? -1 : x.d > y.d ? 1 : x.l - y.l; });
+    .sort(function (a, b) {
+      // 昨天刚学的、刚答错的（1～2 级）最容易忘，先复习；其他的谁拖得最久谁先来。
+      // 以前只按日期排：积压几十个时，新学的字排在最后，好几天都轮不到第一次复习
+      const x = S.cards[a], y = S.cards[b], fx = x.l <= 2 ? 0 : 1, fy = y.l <= 2 ? 0 : 1;
+      return fx - fy || (x.d < y.d ? -1 : x.d > y.d ? 1 : x.l - y.l);
+    });
 }
+/* 今天的航线已经做掉多少（中途退出再进来时要扣掉，不然又给一整份）：n 新字、r 复习、w 写字 */
+function dayDone() { const x = S.dayDone; return x && x.d === today() && S.lastDone !== today() ? x : { n: 0, r: 0, w: 0 }; }
+function dayDoneAdd(k) { const t = today(); if (!S.dayDone || S.dayDone.d !== t) S.dayDone = { d: t, n: 0, r: 0, w: 0 }; S.dayDone[k]++; }
 /* 当前课的字都学过了，就自动进入下一节还有未点亮字的课（跳过已学完的课；家长可在“课本进度”里关掉） */
 function autoAdvance() {
   if (S.settings.auto === false) return false;
@@ -242,22 +251,25 @@ function plan() {
   const room = cap - dw * 2 - slip.length;
   n = Math.max(0, Math.min(n, Math.floor((room - keep) / 4)));
   if (!rd && n === 0 && S.settings.newPerDay > 0 && due.length < room) n = 1;
+  const dd = dayDone(), used = Math.min(n, dd.n) * 4 + dd.r;   // 今天这一趟已经做掉的
+  n = Math.max(0, n - dd.n);
+  if (dd.N != null && (dd.n || dd.r) && dd.npd === S.settings.newPerDay) n = Math.min(n, Math.max(0, dd.N - dd.n));
   // 2.6 的新题顶替旧题，总量不变：词语小游戏、读一读的短句各占 2 道复习题的位置（拼字只是换题型，不占）
   const game = !rd && typeof todayGame === 'function' ? todayGame() : '';
   const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof sentFor === 'function' && !!sentFor(newQueue().slice(0, n));   // 有合适的句子才让位置
   const xtra = (game === 'word' ? 2 : 0) + (sentOn ? 2 : 0);
-  due = due.slice(0, Math.max(0, room - n * 4 - xtra));
+  due = due.slice(0, Math.max(0, room - used - n * 4 - xtra));
   // 拼字日：复习字里一个能拼的都没有，就从学过的能拼的字里挑 1～2 个（等级低的先），占复习题的位置，总题量不变
   let pzx = [];
   if (game === 'pin' && typeof pzOK === 'function' && !due.some(pzOK)) {
     const skip = {}; due.concat(slip, newQueue().slice(0, n)).forEach(function (c) { skip[c] = 1; });
     pzx = shuffle(pzPool().filter(function (c) { return !skip[c]; })).sort(function (a, b) { return lv(a) - lv(b); }).slice(0, 2);
-    const over = n * 4 + due.length + xtra + pzx.length - room;
+    const over = used + n * 4 + due.length + xtra + pzx.length - room;
     if (over > 0) due = due.slice(0, Math.max(0, due.length - over));   // 只在超出题量时让位置，家长设的上限不破
   }
   let weak = [];
-  if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - due.length))); }
-  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra + pzx.length, pzx: pzx, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
+  if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - used - due.length))); }
+  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra + pzx.length, pzx: pzx, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length), part: !!(dd.n || dd.r || dd.w) };
 }
 /* 今天的航线大约几分钟：每题约 22 秒，听写一题约 40 秒 */
 function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length + (p.xtra || 0)) * 22 + (dn || 0) * 40) / 60)); }
@@ -401,7 +413,7 @@ function logWrong(c, kind, o) {
   const w = L.wc || (L.wc = {}), e = w[c] || (w[c] = [0, kind, '']);
   e[0]++; e[1] = kind; if (o && o !== c) e[2] = o;
 }
-function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', pz: 'shape', strk: 'shape', nth: 'shape' }[t] || 'see'; }
+function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', pz: 'part', strk: 'shape', nth: 'shape' }[t] || 'see'; }
 
 /* ========== 勋章 ========== */
 function bookDone(bid) {
@@ -654,10 +666,12 @@ function homoChars(c) {
   return Object.keys(CH).filter(function (x) { return x !== c && CH[x].py && plainPy(CH[x].py) === b && (lv(x) > 0 || CH[x].book); });
 }
 let ALLW = null;
+function allWords() { if (!ALLW) { ALLW = {}; Object.keys(CH).forEach(function (x) { CH[x].words.forEach(function (w) { ALLW[w] = 1; }); }); } return ALLW; }
+/* 组词补字的干扰项：填进去也成词的不要（“月亮”缺“月”，不能放“明”），不然有两个对的 */
+function fillDistract(c, w, n) { const all = allWords(); return hardDistract(c, n + 12, 'fill').filter(function (x) { return !all[w.replace(c, x)]; }).slice(0, n); }
 function homoPlan(c) {
   const ws = fillWords(c); if (!ws.length) return null;
-  if (!ALLW) { ALLW = {}; Object.keys(CH).forEach(function (x) { CH[x].words.forEach(function (w) { ALLW[w] = 1; }); }); }
-  const all = ALLW;
+  const all = allWords();
   const w = pick(ws), hs = shuffle(homoChars(c)).filter(function (h) { return !all[w.replace(c, h)]; });
   // 先挑认识的、同声调的
   hs.sort(function (a, b) { return (lv(b) > 0) - (lv(a) > 0) || (CH[b].py === CH[c].py) - (CH[a].py === CH[c].py); });

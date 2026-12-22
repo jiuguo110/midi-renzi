@@ -127,9 +127,10 @@ function showHome() {
   let mood = 'happy', say, act, label, sub = '', state = 0;
   const work = p.due.length + p.slip.length + p.weak.length;
   const graced = !done && S.lastDone && S.streak >= 2 && diffDays(S.lastDone, t) === 2 && graceOK();   // 昨天没来，用掉每周一次的“漏一天”
-  if (!done && (work || p.nw.length)) {
+  if (!done && (work || p.nw.length || (p.part && dsteps.length))) {
     say = (nm ? nm + '，' : '') + (p.review ? '今天是复习日！不学新字，把学过的星星擦亮一遍。' : p.nw.length ? '今天有 ' + p.nw.length + ' 颗新星星等你点亮！' : '今天有 ' + work + ' 颗星星要去救一救！');
-    state = p.nw.length ? 0 : 1;   // 没有新字就从“打陨石”开始
+    if (p.part) say = (nm ? nm + '，' : '') + '刚才做完的都记住啦，我们接着飞！' + (p.nw.length ? '还有 ' + p.nw.length + ' 颗新星星。' : '');
+    state = p.nw.length ? 0 : work ? 1 : 3;   // 没有新字就从“打陨石”开始；只剩写字就从“写一写”开始
     act = 'start'; label = '出发'; sub = '大约 ' + dayMinutes(p, dsteps.length) + ' 分钟 · ' + (p.review ? '复习日' : tot + ' 站');
   } else if (!done) {
     const xp = extraPlan();
@@ -153,7 +154,7 @@ function showHome() {
     '<button class="pbtn' + (syncDue() ? ' dot' : '') + '" data-a="parent" aria-label="家长区">' + ICO.lock + '家长</button></header>' +
     '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + wearHat(mascotSVG(mood)) + '</button>' +
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
-    stationsHTML(state, five, !done && !p.nw.length && work ? (p.review ? 'rv' : 'none') : '') +
+    stationsHTML(state, five, !done && !p.nw.length && work && !dayDone().n ? (p.review ? 'rv' : 'none') : '') +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
     (done && !tiredNow && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
       (levelDue() ? '<button class="btn ghost lvchip" data-a="lvgo">' + ICO.rocket2 + '我认识多少字？</button>' : '') + '</div>' : '') +
@@ -213,7 +214,8 @@ function countdown(cb) {
 }
 function startDaily() {
   const p = plan();
-  if (!p.due.length && !p.nw.length && !p.slip.length && !p.weak.length) { toast('现在没有要点亮的星星'); return showHome(); }
+  if (!p.due.length && !p.nw.length && !p.slip.length && !p.weak.length && !(p.part && dailyDictSteps([]).length)) { toast('现在没有要点亮的星星'); return showHome(); }
+  if (!p.part) S.dayDone = { d: today(), n: 0, r: 0, w: 0, N: p.nw.length, npd: S.settings.newPerDay };   // 今天这一趟定下几个新字，中途退出再进来不会变多
   const steps = [];
   p.nw.forEach(function (c) { steps.push({ k: 'learn', c: c }); });
   p.nw.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: audioOn() ? 'listen' : (info(c).emoji ? 'pic' : 'py'), g: false }); });
@@ -623,6 +625,7 @@ function showStep() {
         if (pl.length > 1) { const it = pick(pl); st.ans = it.py; st.word = it.w; const o = pl.map(function (z) { return z.py; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); shuffle(toneOpts(it.py)).forEach(function (v) { if (o.length < 4 && o.indexOf(v) < 0) o.push(v); }); st.opts = shuffle(o.slice(0, 4)); }
         else st.t = 'py';
       }
+      if (!st.opts && st.t === 'fill') st.opts = shuffle([c].concat(fillDistract(c, st.word, st.six ? 5 : 3)));
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : (level() >= 2 || st.hard) ? hardDistract(c, st.six ? 5 : 3, st.t) : distract(c, st.six ? 5 : 3)));
       if (st.t !== 'pic') withConfused(st, c);
       const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly' || st.t === 'strk' || st.t === 'nth';
@@ -661,6 +664,7 @@ function showStep() {
 function withConfused(st, c) {
   const k = S.cards[c], cf = k && k.cf;
   if (!cf || cf === c || !st.opts || st.opts.indexOf(cf) >= 0) return;
+  if (st.t === 'fill' && allWords()[st.word.replace(c, cf)]) return;   // 填进去也成词，会有两个对的
   const i = st.opts.findIndex(function (o) { return o !== c; });
   if (i >= 0) st.opts[i] = cf;
 }
@@ -688,12 +692,13 @@ function result(st, ok) {
   if (st.g) {
     const prevLv = k.l;
     grade(st.c, ok);
+    if (session.mode === 'daily') dayDoneAdd('r');
     if (ok && session.grew.indexOf(st.c) < 0) session.grew.push(st.c);
     if (ok && k.w >= 2 && k.l > prevLv && k.l >= 3 && session.wrong.indexOf(st.c) < 0 && session.conquered.indexOf(st.c) < 0) session.conquered.push(st.c);
   }
   if (st.slip) { delete k.ws; if (!ok) grade(st.c, false); }
-  if (st.weak && !ok) grade(st.c, false);
-  if (st.fin && learnNew(st.c)) { session.newDone.push(st.c); session.stars++; S.stars++; }
+  if (st.weak) { if (!ok) grade(st.c, false); if (session.mode === 'daily') dayDoneAdd('r'); }
+  if (st.fin && learnNew(st.c)) { if (session.mode === 'daily') dayDoneAdd('n'); session.newDone.push(st.c); session.stars++; S.stars++; }
   if (session.mode === 'test' && !(st.c in session.tres)) session.tres[st.c] = ok;
   if (typeof tiredNote === 'function') tiredNote(ok);
   if (!ok && !st.r) {
@@ -1041,7 +1046,7 @@ function next() { clearTimers(); if (!session) return; session.i++; if (session.
 function endLog() {
   const secs = Math.min(1800, Math.round((Date.now() - session.t0) / 1000));
   if (session.mode === 'level') { logAdd({ s: secs }); return; }   // 识字量测试考的多是没学过的字，不算进每天的答题记录
-  logAdd({ a: session.answers, ok: session.correct, n: session.newDone.length, s: secs, x: 1 });
+  logAdd({ a: session.answers, ok: session.correct, n: session.mode === 'place' ? 0 : session.newDone.length, s: secs, x: 1 });
 }
 function quitSession() {
   if (session) { endLog(); checkBadges(); save(); }
@@ -1232,7 +1237,8 @@ function showMap(bid) {
       n += L.chars.length; return h;
     }).join('') + '</main>' + '<footer class="m2leg">' + stageLegend() + '<p><span class="st l2 fading" style="--z:30px">字</span>一闪一闪变暗 = 快熄灭了，该复习啦</p></footer></div>';
   later(function () { speak(due ? '有 ' + due + ' 颗星星快熄灭了，去救救它们吧！' : '这是你的星空，点一颗星星听一听。'); }, 400);
-  const cur0 = $('.cs.cur'); if (cur0) later(function () { cur0.scrollIntoView({ block: 'center' }); }, 60);
+  // 有快熄灭的星星时停在最上面：米迪说“去救救它们吧”，按钮要看得见
+  const cur0 = $('.cs.cur'); if (cur0 && !due) later(function () { cur0.scrollIntoView({ block: 'center' }); }, 60);
 }
 /* ---------- 勋章与外星装扮 ---------- */
 function showBadges(tab) {

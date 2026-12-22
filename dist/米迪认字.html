@@ -5411,6 +5411,7 @@ function load() {
 function switchKid(i) {
   if (!W.kids[i]) return;
   save(); W.cur = i; S = W.kids[i]; rebuildCustom(); save();
+  REST.warned = REST.warnSay = false;   // “再玩一分钟”的提醒每个孩子各算各的
 }
 function addKid() {
   const keep = ['audio', 'rate', 'sfx', 'asr', 'pinyin'], k = fresh();
@@ -5494,8 +5495,16 @@ function learnedList() { return Object.keys(S.cards).filter(function (c) { retur
 function dueList() {
   const t = today();
   return learnedList().filter(function (c) { return S.cards[c].d && S.cards[c].d <= t; })
-    .sort(function (a, b) { const x = S.cards[a], y = S.cards[b]; return x.d < y.d ? -1 : x.d > y.d ? 1 : x.l - y.l; });
+    .sort(function (a, b) {
+      // 昨天刚学的、刚答错的（1～2 级）最容易忘，先复习；其他的谁拖得最久谁先来。
+      // 以前只按日期排：积压几十个时，新学的字排在最后，好几天都轮不到第一次复习
+      const x = S.cards[a], y = S.cards[b], fx = x.l <= 2 ? 0 : 1, fy = y.l <= 2 ? 0 : 1;
+      return fx - fy || (x.d < y.d ? -1 : x.d > y.d ? 1 : x.l - y.l);
+    });
 }
+/* 今天的航线已经做掉多少（中途退出再进来时要扣掉，不然又给一整份）：n 新字、r 复习、w 写字 */
+function dayDone() { const x = S.dayDone; return x && x.d === today() && S.lastDone !== today() ? x : { n: 0, r: 0, w: 0 }; }
+function dayDoneAdd(k) { const t = today(); if (!S.dayDone || S.dayDone.d !== t) S.dayDone = { d: t, n: 0, r: 0, w: 0 }; S.dayDone[k]++; }
 /* 当前课的字都学过了，就自动进入下一节还有未点亮字的课（跳过已学完的课；家长可在“课本进度”里关掉） */
 function autoAdvance() {
   if (S.settings.auto === false) return false;
@@ -5540,22 +5549,25 @@ function plan() {
   const room = cap - dw * 2 - slip.length;
   n = Math.max(0, Math.min(n, Math.floor((room - keep) / 4)));
   if (!rd && n === 0 && S.settings.newPerDay > 0 && due.length < room) n = 1;
+  const dd = dayDone(), used = Math.min(n, dd.n) * 4 + dd.r;   // 今天这一趟已经做掉的
+  n = Math.max(0, n - dd.n);
+  if (dd.N != null && (dd.n || dd.r) && dd.npd === S.settings.newPerDay) n = Math.min(n, Math.max(0, dd.N - dd.n));
   // 2.6 的新题顶替旧题，总量不变：词语小游戏、读一读的短句各占 2 道复习题的位置（拼字只是换题型，不占）
   const game = !rd && typeof todayGame === 'function' ? todayGame() : '';
   const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof sentFor === 'function' && !!sentFor(newQueue().slice(0, n));   // 有合适的句子才让位置
   const xtra = (game === 'word' ? 2 : 0) + (sentOn ? 2 : 0);
-  due = due.slice(0, Math.max(0, room - n * 4 - xtra));
+  due = due.slice(0, Math.max(0, room - used - n * 4 - xtra));
   // 拼字日：复习字里一个能拼的都没有，就从学过的能拼的字里挑 1～2 个（等级低的先），占复习题的位置，总题量不变
   let pzx = [];
   if (game === 'pin' && typeof pzOK === 'function' && !due.some(pzOK)) {
     const skip = {}; due.concat(slip, newQueue().slice(0, n)).forEach(function (c) { skip[c] = 1; });
     pzx = shuffle(pzPool().filter(function (c) { return !skip[c]; })).sort(function (a, b) { return lv(a) - lv(b); }).slice(0, 2);
-    const over = n * 4 + due.length + xtra + pzx.length - room;
+    const over = used + n * 4 + due.length + xtra + pzx.length - room;
     if (over > 0) due = due.slice(0, Math.max(0, due.length - over));   // 只在超出题量时让位置，家长设的上限不破
   }
   let weak = [];
-  if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - due.length))); }
-  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra + pzx.length, pzx: pzx, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length) };
+  if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - used - due.length))); }
+  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra + pzx.length, pzx: pzx, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length), part: !!(dd.n || dd.r || dd.w) };
 }
 /* 今天的航线大约几分钟：每题约 22 秒，听写一题约 40 秒 */
 function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length + (p.xtra || 0)) * 22 + (dn || 0) * 40) / 60)); }
@@ -5699,7 +5711,7 @@ function logWrong(c, kind, o) {
   const w = L.wc || (L.wc = {}), e = w[c] || (w[c] = [0, kind, '']);
   e[0]++; e[1] = kind; if (o && o !== c) e[2] = o;
 }
-function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', pz: 'shape', strk: 'shape', nth: 'shape' }[t] || 'see'; }
+function wrongKind(t) { return { read: 'read', tone: 'sound', poly: 'sound', fill: 'use', homo: 'use', pz: 'part', strk: 'shape', nth: 'shape' }[t] || 'see'; }
 
 /* ========== 勋章 ========== */
 function bookDone(bid) {
@@ -5952,10 +5964,12 @@ function homoChars(c) {
   return Object.keys(CH).filter(function (x) { return x !== c && CH[x].py && plainPy(CH[x].py) === b && (lv(x) > 0 || CH[x].book); });
 }
 let ALLW = null;
+function allWords() { if (!ALLW) { ALLW = {}; Object.keys(CH).forEach(function (x) { CH[x].words.forEach(function (w) { ALLW[w] = 1; }); }); } return ALLW; }
+/* 组词补字的干扰项：填进去也成词的不要（“月亮”缺“月”，不能放“明”），不然有两个对的 */
+function fillDistract(c, w, n) { const all = allWords(); return hardDistract(c, n + 12, 'fill').filter(function (x) { return !all[w.replace(c, x)]; }).slice(0, n); }
 function homoPlan(c) {
   const ws = fillWords(c); if (!ws.length) return null;
-  if (!ALLW) { ALLW = {}; Object.keys(CH).forEach(function (x) { CH[x].words.forEach(function (w) { ALLW[w] = 1; }); }); }
-  const all = ALLW;
+  const all = allWords();
   const w = pick(ws), hs = shuffle(homoChars(c)).filter(function (h) { return !all[w.replace(c, h)]; });
   // 先挑认识的、同声调的
   hs.sort(function (a, b) { return (lv(b) > 0) - (lv(a) > 0) || (CH[b].py === CH[c].py) - (CH[a].py === CH[c].py); });
@@ -6410,9 +6424,10 @@ function showHome() {
   let mood = 'happy', say, act, label, sub = '', state = 0;
   const work = p.due.length + p.slip.length + p.weak.length;
   const graced = !done && S.lastDone && S.streak >= 2 && diffDays(S.lastDone, t) === 2 && graceOK();   // 昨天没来，用掉每周一次的“漏一天”
-  if (!done && (work || p.nw.length)) {
+  if (!done && (work || p.nw.length || (p.part && dsteps.length))) {
     say = (nm ? nm + '，' : '') + (p.review ? '今天是复习日！不学新字，把学过的星星擦亮一遍。' : p.nw.length ? '今天有 ' + p.nw.length + ' 颗新星星等你点亮！' : '今天有 ' + work + ' 颗星星要去救一救！');
-    state = p.nw.length ? 0 : 1;   // 没有新字就从“打陨石”开始
+    if (p.part) say = (nm ? nm + '，' : '') + '刚才做完的都记住啦，我们接着飞！' + (p.nw.length ? '还有 ' + p.nw.length + ' 颗新星星。' : '');
+    state = p.nw.length ? 0 : work ? 1 : 3;   // 没有新字就从“打陨石”开始；只剩写字就从“写一写”开始
     act = 'start'; label = '出发'; sub = '大约 ' + dayMinutes(p, dsteps.length) + ' 分钟 · ' + (p.review ? '复习日' : tot + ' 站');
   } else if (!done) {
     const xp = extraPlan();
@@ -6436,7 +6451,7 @@ function showHome() {
     '<button class="pbtn' + (syncDue() ? ' dot' : '') + '" data-a="parent" aria-label="家长区">' + ICO.lock + '家长</button></header>' +
     '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + wearHat(mascotSVG(mood)) + '</button>' +
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
-    stationsHTML(state, five, !done && !p.nw.length && work ? (p.review ? 'rv' : 'none') : '') +
+    stationsHTML(state, five, !done && !p.nw.length && work && !dayDone().n ? (p.review ? 'rv' : 'none') : '') +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
     (done && !tiredNow && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
       (levelDue() ? '<button class="btn ghost lvchip" data-a="lvgo">' + ICO.rocket2 + '我认识多少字？</button>' : '') + '</div>' : '') +
@@ -6496,7 +6511,8 @@ function countdown(cb) {
 }
 function startDaily() {
   const p = plan();
-  if (!p.due.length && !p.nw.length && !p.slip.length && !p.weak.length) { toast('现在没有要点亮的星星'); return showHome(); }
+  if (!p.due.length && !p.nw.length && !p.slip.length && !p.weak.length && !(p.part && dailyDictSteps([]).length)) { toast('现在没有要点亮的星星'); return showHome(); }
+  if (!p.part) S.dayDone = { d: today(), n: 0, r: 0, w: 0, N: p.nw.length, npd: S.settings.newPerDay };   // 今天这一趟定下几个新字，中途退出再进来不会变多
   const steps = [];
   p.nw.forEach(function (c) { steps.push({ k: 'learn', c: c }); });
   p.nw.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: audioOn() ? 'listen' : (info(c).emoji ? 'pic' : 'py'), g: false }); });
@@ -6906,6 +6922,7 @@ function showStep() {
         if (pl.length > 1) { const it = pick(pl); st.ans = it.py; st.word = it.w; const o = pl.map(function (z) { return z.py; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); shuffle(toneOpts(it.py)).forEach(function (v) { if (o.length < 4 && o.indexOf(v) < 0) o.push(v); }); st.opts = shuffle(o.slice(0, 4)); }
         else st.t = 'py';
       }
+      if (!st.opts && st.t === 'fill') st.opts = shuffle([c].concat(fillDistract(c, st.word, st.six ? 5 : 3)));
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : (level() >= 2 || st.hard) ? hardDistract(c, st.six ? 5 : 3, st.t) : distract(c, st.six ? 5 : 3)));
       if (st.t !== 'pic') withConfused(st, c);
       const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly' || st.t === 'strk' || st.t === 'nth';
@@ -6944,6 +6961,7 @@ function showStep() {
 function withConfused(st, c) {
   const k = S.cards[c], cf = k && k.cf;
   if (!cf || cf === c || !st.opts || st.opts.indexOf(cf) >= 0) return;
+  if (st.t === 'fill' && allWords()[st.word.replace(c, cf)]) return;   // 填进去也成词，会有两个对的
   const i = st.opts.findIndex(function (o) { return o !== c; });
   if (i >= 0) st.opts[i] = cf;
 }
@@ -6971,12 +6989,13 @@ function result(st, ok) {
   if (st.g) {
     const prevLv = k.l;
     grade(st.c, ok);
+    if (session.mode === 'daily') dayDoneAdd('r');
     if (ok && session.grew.indexOf(st.c) < 0) session.grew.push(st.c);
     if (ok && k.w >= 2 && k.l > prevLv && k.l >= 3 && session.wrong.indexOf(st.c) < 0 && session.conquered.indexOf(st.c) < 0) session.conquered.push(st.c);
   }
   if (st.slip) { delete k.ws; if (!ok) grade(st.c, false); }
-  if (st.weak && !ok) grade(st.c, false);
-  if (st.fin && learnNew(st.c)) { session.newDone.push(st.c); session.stars++; S.stars++; }
+  if (st.weak) { if (!ok) grade(st.c, false); if (session.mode === 'daily') dayDoneAdd('r'); }
+  if (st.fin && learnNew(st.c)) { if (session.mode === 'daily') dayDoneAdd('n'); session.newDone.push(st.c); session.stars++; S.stars++; }
   if (session.mode === 'test' && !(st.c in session.tres)) session.tres[st.c] = ok;
   if (typeof tiredNote === 'function') tiredNote(ok);
   if (!ok && !st.r) {
@@ -7324,7 +7343,7 @@ function next() { clearTimers(); if (!session) return; session.i++; if (session.
 function endLog() {
   const secs = Math.min(1800, Math.round((Date.now() - session.t0) / 1000));
   if (session.mode === 'level') { logAdd({ s: secs }); return; }   // 识字量测试考的多是没学过的字，不算进每天的答题记录
-  logAdd({ a: session.answers, ok: session.correct, n: session.newDone.length, s: secs, x: 1 });
+  logAdd({ a: session.answers, ok: session.correct, n: session.mode === 'place' ? 0 : session.newDone.length, s: secs, x: 1 });
 }
 function quitSession() {
   if (session) { endLog(); checkBadges(); save(); }
@@ -7515,7 +7534,8 @@ function showMap(bid) {
       n += L.chars.length; return h;
     }).join('') + '</main>' + '<footer class="m2leg">' + stageLegend() + '<p><span class="st l2 fading" style="--z:30px">字</span>一闪一闪变暗 = 快熄灭了，该复习啦</p></footer></div>';
   later(function () { speak(due ? '有 ' + due + ' 颗星星快熄灭了，去救救它们吧！' : '这是你的星空，点一颗星星听一听。'); }, 400);
-  const cur0 = $('.cs.cur'); if (cur0) later(function () { cur0.scrollIntoView({ block: 'center' }); }, 60);
+  // 有快熄灭的星星时停在最上面：米迪说“去救救它们吧”，按钮要看得见
+  const cur0 = $('.cs.cur'); if (cur0 && !due) later(function () { cur0.scrollIntoView({ block: 'center' }); }, 60);
 }
 /* ---------- 勋章与外星装扮 ---------- */
 function showBadges(tab) {
@@ -7638,7 +7658,7 @@ function daysAgo(d) { if (!d) return 99; const a = d.split('-').map(Number), b =
    3. 其他已经认识的写字表字（会写程度低的先来）。
    只写已经认识的字（先会认，再会写）；今天刚学的字留到明天。一年级上册还没有能写的字时出“拼一拼”。 */
 function dailyDictSteps(nw) {
-  const want = dailyDictWant();
+  const want = dailyDictWant() - dayDone().w;   // 中途退出再进来：写过的不再写
   if (want <= 0) return [];
   const ex = {}; (nw || []).forEach(function (c) { ex[c] = 1; });
   const t = today(), L = level(), g = curGrade();
@@ -7850,9 +7870,14 @@ function dictPeekAuto(st) {
   later(function () { (DW.hw || []).forEach(function (w) { w.hideOutline(); }); }, 1600);
 }
 /* 记录每个字：ok 写对 · peek 写出来了但不熟（错笔多、看了提示或偷看） · no 不会写 */
+const WRANK = { ok: 0, peek: 1, no: 2 };
 function dictRecord(st, res) {
+  res = res.slice();
   const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
+  if (session.mode === 'daily') dayDoneAdd('w');
   word.forEach(function (ch, i) {
+    if (word.indexOf(ch) !== i) return;   // “妈妈”这样的叠字词只记一次，取写得差的那个
+    word.forEach(function (c2, j) { if (c2 === ch && WRANK[res[j]] > WRANK[res[i]]) res[i] = res[j]; });
     writeGrade(ch, res[i]);
     if (!(ch in session.dres) || res[i] === 'no' || (res[i] === 'peek' && session.dres[ch] === 'ok')) session.dres[ch] = res[i];
   });
@@ -7962,9 +7987,10 @@ function dictMark(st, ok) {
   // 记录：每个字写对/写错；偷看过的写对算“差一点”
   const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
   const bad = st.bad || (ok ? [] : word.map(function (_, i) { return i; }));
+  if (session.mode === 'daily') dayDoneAdd('w');
   word.forEach(function (ch, i) {
-    if (st.t === 'py' || st.t === 'pin') return;
-    const res = bad.indexOf(i) >= 0 ? 'no' : st.peeked ? 'peek' : 'ok';
+    if (st.t === 'py' || st.t === 'pin' || word.indexOf(ch) !== i) return;
+    const res = word.some(function (c2, j) { return c2 === ch && bad.indexOf(j) >= 0; }) ? 'no' : st.peeked ? 'peek' : 'ok';
     writeGrade(ch, res);
     if (!(ch in session.dres) || res === 'no') session.dres[ch] = res;
   });
@@ -8253,7 +8279,7 @@ function storyMatch(line, texts) {
   return { ratio: cs.length ? n / cs.length : 0, gold: gold, heard: String(texts[0] || '') };
 }
 function storyMic() {
-  if (!STY || STY.listening) return;
+  if (!STY || STY.listening || STY.done[STY.i]) return;
   const k = STY.i, line = STY.s.lines[k];
   STY.listening = true; renderStory('米迪在听，读完停一下……');
   asrStart(function (ev) {
@@ -8280,6 +8306,7 @@ function storyMic() {
   });
 }
 function storyFinish() {
+  if (STY.fin) return; STY.fin = true;   // 一次只算读完一遍
   if (STY.poem) return poemFinish();
   const s = STY.s, first = !storyRead(s);
   if (!S.stories) S.stories = {};
@@ -8993,7 +9020,7 @@ function canvasURL(cv) { try { return cv.toDataURL('image/png'); } catch (e) { r
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
 /* ---------- 周报图片：竖版 1080 宽，微信里一屏看完 ---------- */
-function wrongWhyTxt(e) { return ({ see: e[2] ? '和“' + e[2] + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词用错了字', write: '听写写错了', shape: '笔画数错了' }[e[1]] || '认错了') + ' ' + e[0] + ' 次'; }
+function wrongWhyTxt(e) { return ({ see: e[2] ? '和“' + e[2] + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词用错了字', write: '听写写错了', shape: '笔画数错了', part: '偏旁拼错了' }[e[1]] || '认错了') + ' ' + e[0] + ' 次'; }
 function drawWeekImg() {
   const w = weekInfo(), cur = w.cur, W0 = 1080, P = 60, CW = W0 - P * 2;
   const cv = document.createElement('canvas'); cv.width = W0; cv.height = 4000;
@@ -9263,7 +9290,7 @@ function weekData(ws) {
 }
 function wrongWhy(e) {
   const n = e[0], o = e[2];
-  return { see: o ? '和“' + esc(o) + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词时用错了字', write: '听写写错了', shape: '笔画数错了' }[e[1]] + '<br>' + n + ' 次';
+  return { see: o ? '和“' + esc(o) + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词时用错了字', write: '听写写错了', shape: '笔画数错了', part: '偏旁拼错了' }[e[1]] + '<br>' + n + ' 次';
 }
 function trendTxt(a, b, unit) { if (b == null) return ''; const d = a - b; return d > 0 ? '比上周多 ' + d + unit : d < 0 ? '比上周少 ' + (-d) + unit : '和上周一样'; }
 function levelChartHTML() {
@@ -9726,7 +9753,7 @@ const ACT = {
   stline: function (el) { if (!STY) return; const k = +el.getAttribute('data-k'); if (!STY.done[k]) { STY.i = k; STY.tries = 0; renderStory(); } speak(STY.s.lines[k]); },
   stsay: function () { if (STY && !STY.listening) speak(STY.s.lines[STY.i] || STY.s.title); },
   stmic: function () { storyMic(); },
-  stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
+  stok: function () { if (!STY || STY.listening || STY.done[STY.i]) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
   sthome: function () { storyHome(); },
   wgtap: wgTap, wgl: wgLeft, wgr: wgRight, wgc: wgCard, pza: function (el) { pzSet(el, 'a'); }, pzb: function (el) { pzSet(el, 'b'); },
   sntsay: function () { const st = cur(); if (st && st.k === 'sent' && !st.listening) speak(st.line); }, sntmic: function () { sentMic(); },
@@ -9753,11 +9780,16 @@ const ACT = {
   },
   wipe: function () { confirmBox(W.kids.length > 1 ? '清空这台设备上所有孩子（' + W.kids.length + ' 个）的进度、星星和勋章？这一步不能撤回。' : '清空所有进度、星星和勋章？这一步不能撤回。', '清空', function () { S = fresh(); W = { v: 2, cur: 0, kids: [S] }; rebuildCustom(); save(); showWelcome(); }); }
 };
+const NAV1 = ['next', 'lnext', 'stok', 'sntok', 'rok', 'rno', 'jok', 'jno'];
+let navT = 0;
 document.addEventListener('click', function (e) {
   const el = e.target.closest ? e.target.closest('[data-a]') : null;
   if (!el) { if (e.target === maskEl) { pendingOk = null; closeModal(); } if (!e.target.closest || !e.target.closest('.cl')) $$('.tipbox').forEach(function (n) { n.parentNode.removeChild(n); }); return; }
   if (el.disabled) return;
-  const f = ACT[el.getAttribute('data-a')]; if (f) f(el, e);
+  const a = el.getAttribute('data-a');
+  // 孩子常常连点两下：换了画面以后，第二下会落在新画面同一个位置的按钮上（跳过描红、多跳一句诗），这一下不算
+  if (NAV1.indexOf(a) >= 0) { const t = Date.now(); if (t - navT < 300) return; navT = t; }
+  const f = ACT[a]; if (f) f(el, e);
 });
 document.addEventListener('mouseover', function (e) { const el = e.target.closest ? e.target.closest('[data-a=ctip],[data-a=htip]') : null; if (el) showTip(el); });
 document.addEventListener('change', function (e) {

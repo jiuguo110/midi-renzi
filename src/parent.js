@@ -56,7 +56,7 @@ function weekData(ws) {
 }
 function wrongWhy(e) {
   const n = e[0], o = e[2];
-  return { see: o ? '和“' + esc(o) + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词时用错了字', write: '听写写错了', shape: '笔画数错了' }[e[1]] + '<br>' + n + ' 次';
+  return { see: o ? '和“' + esc(o) + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词时用错了字', write: '听写写错了', shape: '笔画数错了', part: '偏旁拼错了' }[e[1]] + '<br>' + n + ' 次';
 }
 function trendTxt(a, b, unit) { if (b == null) return ''; const d = a - b; return d > 0 ? '比上周多 ' + d + unit : d < 0 ? '比上周少 ' + (-d) + unit : '和上周一样'; }
 function levelChartHTML() {
@@ -519,7 +519,7 @@ const ACT = {
   stline: function (el) { if (!STY) return; const k = +el.getAttribute('data-k'); if (!STY.done[k]) { STY.i = k; STY.tries = 0; renderStory(); } speak(STY.s.lines[k]); },
   stsay: function () { if (STY && !STY.listening) speak(STY.s.lines[STY.i] || STY.s.title); },
   stmic: function () { storyMic(); },
-  stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
+  stok: function () { if (!STY || STY.listening || STY.done[STY.i]) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
   sthome: function () { storyHome(); },
   wgtap: wgTap, wgl: wgLeft, wgr: wgRight, wgc: wgCard, pza: function (el) { pzSet(el, 'a'); }, pzb: function (el) { pzSet(el, 'b'); },
   sntsay: function () { const st = cur(); if (st && st.k === 'sent' && !st.listening) speak(st.line); }, sntmic: function () { sentMic(); },
@@ -546,11 +546,16 @@ const ACT = {
   },
   wipe: function () { confirmBox(W.kids.length > 1 ? '清空这台设备上所有孩子（' + W.kids.length + ' 个）的进度、星星和勋章？这一步不能撤回。' : '清空所有进度、星星和勋章？这一步不能撤回。', '清空', function () { S = fresh(); W = { v: 2, cur: 0, kids: [S] }; rebuildCustom(); save(); showWelcome(); }); }
 };
+const NAV1 = ['next', 'lnext', 'stok', 'sntok', 'rok', 'rno', 'jok', 'jno'];
+let navT = 0;
 document.addEventListener('click', function (e) {
   const el = e.target.closest ? e.target.closest('[data-a]') : null;
   if (!el) { if (e.target === maskEl) { pendingOk = null; closeModal(); } if (!e.target.closest || !e.target.closest('.cl')) $$('.tipbox').forEach(function (n) { n.parentNode.removeChild(n); }); return; }
   if (el.disabled) return;
-  const f = ACT[el.getAttribute('data-a')]; if (f) f(el, e);
+  const a = el.getAttribute('data-a');
+  // 孩子常常连点两下：换了画面以后，第二下会落在新画面同一个位置的按钮上（跳过描红、多跳一句诗），这一下不算
+  if (NAV1.indexOf(a) >= 0) { const t = Date.now(); if (t - navT < 300) return; navT = t; }
+  const f = ACT[a]; if (f) f(el, e);
 });
 document.addEventListener('mouseover', function (e) { const el = e.target.closest ? e.target.closest('[data-a=ctip],[data-a=htip]') : null; if (el) showTip(el); });
 document.addEventListener('change', function (e) {

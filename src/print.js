@@ -20,7 +20,7 @@ function canvasURL(cv) { try { return cv.toDataURL('image/png'); } catch (e) { r
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
 /* ---------- 周报图片：竖版 1080 宽，微信里一屏看完 ---------- */
-function wrongWhyTxt(e) { return ({ see: e[2] ? '和“' + e[2] + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词用错了字', write: '听写写错了', shape: '笔画数错了' }[e[1]] || '认错了') + ' ' + e[0] + ' 次'; }
+function wrongWhyTxt(e) { return ({ see: e[2] ? '和“' + e[2] + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词用错了字', write: '听写写错了', shape: '笔画数错了', part: '偏旁拼错了' }[e[1]] || '认错了') + ' ' + e[0] + ' 次'; }
 function drawWeekImg() {
   const w = weekInfo(), cur = w.cur, W0 = 1080, P = 60, CW = W0 - P * 2;
   const cv = document.createElement('canvas'); cv.width = W0; cv.height = 4000;

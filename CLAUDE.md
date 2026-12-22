@@ -89,6 +89,8 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 
 ### 平板实测
 
+- **平板连着时，优先在平板上测**，不用先跑网页走查；网页走查留给 GitHub 自动测试，或者平板不在的时候。
+- 测试版要能读状态：`VERSION_CODE`、`VERSION_NAME` 要和 `build.sh` 一致，不然系统提示“已存在更高版本”装不上。
 - 平板用 USB 连 Mac，`adb devices` 能看到设备序列号。
 - `adb install -r 米迪认字.apk` 时，华为平板会弹出安装确认，**必须有人在平板上点**。macOS 没有 `timeout`，用 `perl -e 'alarm 170; exec @ARGV' adb install -r ...` 限时。
 - WebView 没开远程调试，只能截图加点击。`../_pad/` 里有辅助脚本：`shot.sh`（截图）、`tap.sh`（按截图坐标点击，截图宽 625）、`answer.py`（自动答测验）、`draw.py`（按笔画中线在格子里写字，测听写）。
@@ -114,6 +116,7 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - 难度 `level()`：0 轻松 / 1 标准 / 2 进阶 / 3 挑战 / 4 大师（只能手动选），没设（`S.settings.level` 为空）时按 `curGrade()` 自动选。听写的会写进度在 `S.wr`（和认字的 `S.cards` 分开），记录在 `S.dicts`。
 - 2.5 新增存档字段（老存档没有时都按空处理）：`S.log[日期].wc` 这天答错的字 `{字: [次数, 错在哪, 混淆的字]}`（家长周报用）；`S.cards[字].cf` 和哪个字分不清（下次放进选项）；`S.levels` 识字量测试记录 `[{d, n, q}]`；`S.stories` 读过的故事 `{id: {d, n, last}}`；心愿单 `S.wishes [{id, name, ic, cost}]`、`S.goal`、`S.spent`（换掉的星星）、`S.redeems [{id, wid, name, ic, cost, d, done}]`；`S.graceAt` 上次用“漏一天”的日期；`S.log[日期].ps` 这天练习得的星星（每天上限 `PRACTICE_CAP`，发星星用 `giveStars()`）。**`S.stars` 是累计星星**（外星朋友、奖章按它算），孩子看到的星星数一律用 `starsLeft()`。识字量测试（`session.mode === 'level'`）不改 `S.cards`、不记每天答题数。
 - 2.6 新增存档字段（老存档没有时都按空处理）：`S.poems` 读过的古诗儿歌 `{id: {d, n, last}}`；`S.stat.poems`、`S.stat.wgames`、`S.stat.sents` 次数；`S.useAcc` 这一次用了几秒、`S.useAt` 上次计时的时间、`S.restUntil` 休息到什么时候（毫秒，0 = 没在休息）；`S.nightOK` 大人允许哪一晚再用（日期）；`S.log[日期].tr` 这天“累了就停”的次数。新设置：`useMax`（每次最多用几分钟，默认 20，0 = 不限）、`restMin`（休息几分钟，默认 10）、`nightAt`（晚上几点以后不能用，从午夜算的分钟，0 = 不限）、`wgame`、`pin`、`sent`、`poems`、`pos`、`tired`（新玩法开关，没设 = 开）。
+- 2.6.2 新增 `S.dayDone {d, n, r, w, N, npd}`：今天的航线已经做掉几个新字、复习、写字（`dayDone()`），中途退出再进来时 `plan()` 会扣掉。`dueList()` 先排 1～2 级的字（昨天刚学、刚答错），再按日期。“去救它们”是 `session.mode === 'rescue'`，算正式复习。
 - 复习日（`reviewDay`，默认 0 = 周日，-1 = 不要）只复习、不学新字、不出 2.6 的新玩法；但这天没有可复习的字时（比如第一天）照常学新字（`isReviewDay()`）。走查脚本开头要设 `S.settings.reviewDay=-1`，不然周日跑会失败。
 - 复习等级 0–6，间隔 `[0,1,2,4,7,15,30]` 天。新字优先从当前选定的课 `S.progress`（含预习下一课）+ 摸底标“不认识”的字（`k.l===0 && k.p`）+ 自定义字组出；往后跳课时弹窗三选一（设满级星球 / 先跳过 / 快速摸底），往回调到已全部点亮的课会自动暂停 `autoAdvance`；“多学”和“提前探险”不改课本进度。
 - **高年级一键设满级星球**：选定较高册次时，可把前面册次未点亮的字设为 `{ l: 6, d: '' }`（`d` 为空，不进每日 `dueList()`，`nextLabel()` 显示“已掌握”；小测验答错会自动降 1 级并排进明天复习）。后续修改复习或统计逻辑时必须保留对 `!k.d` 的兼容。

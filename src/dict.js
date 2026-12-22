@@ -50,7 +50,7 @@ function daysAgo(d) { if (!d) return 99; const a = d.split('-').map(Number), b =
    3. 其他已经认识的写字表字（会写程度低的先来）。
    只写已经认识的字（先会认，再会写）；今天刚学的字留到明天。一年级上册还没有能写的字时出“拼一拼”。 */
 function dailyDictSteps(nw) {
-  const want = dailyDictWant();
+  const want = dailyDictWant() - dayDone().w;   // 中途退出再进来：写过的不再写
   if (want <= 0) return [];
   const ex = {}; (nw || []).forEach(function (c) { ex[c] = 1; });
   const t = today(), L = level(), g = curGrade();
@@ -262,9 +262,14 @@ function dictPeekAuto(st) {
   later(function () { (DW.hw || []).forEach(function (w) { w.hideOutline(); }); }, 1600);
 }
 /* 记录每个字：ok 写对 · peek 写出来了但不熟（错笔多、看了提示或偷看） · no 不会写 */
+const WRANK = { ok: 0, peek: 1, no: 2 };
 function dictRecord(st, res) {
+  res = res.slice();
   const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
+  if (session.mode === 'daily') dayDoneAdd('w');
   word.forEach(function (ch, i) {
+    if (word.indexOf(ch) !== i) return;   // “妈妈”这样的叠字词只记一次，取写得差的那个
+    word.forEach(function (c2, j) { if (c2 === ch && WRANK[res[j]] > WRANK[res[i]]) res[i] = res[j]; });
     writeGrade(ch, res[i]);
     if (!(ch in session.dres) || res[i] === 'no' || (res[i] === 'peek' && session.dres[ch] === 'ok')) session.dres[ch] = res[i];
   });
@@ -374,9 +379,10 @@ function dictMark(st, ok) {
   // 记录：每个字写对/写错；偷看过的写对算“差一点”
   const word = st.t === 'wd' ? Array.from(st.word) : [st.c];
   const bad = st.bad || (ok ? [] : word.map(function (_, i) { return i; }));
+  if (session.mode === 'daily') dayDoneAdd('w');
   word.forEach(function (ch, i) {
-    if (st.t === 'py' || st.t === 'pin') return;
-    const res = bad.indexOf(i) >= 0 ? 'no' : st.peeked ? 'peek' : 'ok';
+    if (st.t === 'py' || st.t === 'pin' || word.indexOf(ch) !== i) return;
+    const res = word.some(function (c2, j) { return c2 === ch && bad.indexOf(j) >= 0; }) ? 'no' : st.peeked ? 'peek' : 'ok';
     writeGrade(ch, res);
     if (!(ch in session.dres) || res === 'no') session.dres[ch] = res;
   });
