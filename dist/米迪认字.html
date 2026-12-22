@@ -5576,14 +5576,14 @@ function plan() {
   const game = !rd && typeof todayGame === 'function' ? todayGame() : '';
   const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof sentFor === 'function' && !!sentFor(dailyNew(n));   // 有合适的句子才让位置
   const xtra = (game === 'word' ? 2 : 0) + (sentOn ? 2 : 0);
-  due = due.slice(0, Math.max(0, room - used - n * 4 - xtra));
+  due = due.slice(0, Math.max(rd || cap < 30 ? 0 : Math.max(0, 5 - dd.r), room - used - n * 4 - xtra));   // 题量再紧也至少复习 5 个（家长压到 20 题时除外）
   // 拼字日：复习字里一个能拼的都没有，就从学过的能拼的字里挑 1～2 个（等级低的先），占复习题的位置，总题量不变
   let pzx = [];
   if (game === 'pin' && typeof pzOK === 'function' && !due.some(pzOK)) {
     const skip = {}; due.concat(slip, dailyNew(n)).forEach(function (c) { skip[c] = 1; });
     pzx = shuffle(pzPool().filter(function (c) { return !skip[c]; })).sort(function (a, b) { return lv(a) - lv(b); }).slice(0, 2);
     const over = used + n * 4 + due.length + xtra + pzx.length - room;
-    if (over > 0) due = due.slice(0, Math.max(0, due.length - over));   // 只在超出题量时让位置，家长设的上限不破
+    if (over > 0) due = due.slice(0, Math.max(Math.min(due.length, 5), due.length - over));   // 只在超出题量时让位置，家长设的上限不破
   }
   let weak = [];
   if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - used - due.length))); }
