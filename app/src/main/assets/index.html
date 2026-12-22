@@ -1133,6 +1133,10 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
   .wg-abb .wg-col{gap:6px}.wg-abb .wg-t b{font-size:42px}                                              /* 连一连 */
   .fin .fint{font-size:44px}.fin .got{font-size:30px}.fin .got svg{width:32px;height:32px}.fin.stry .s2main{gap:8px}   /* 读完故事、古诗 */
 }
+/* 平板竖屏（华为 MatePad 11 网页只有 712×1106）：看字选声调、数笔画、第几笔上面的大字框矮一点，不用上下拖 */
+@media (orientation:portrait) and (min-width:700px) and (max-height:1180px){.holo.tq2{--s:20vh}.nthq{width:20vh}.tq2 span{font-size:calc(var(--s)*.74)}}
+/* 平板横屏（1137×679）：同上；“再玩一会”的 6 选 1 排成一行 */
+@media (orientation:landscape) and (min-width:900px) and (max-height:760px){.holo.tq2{--s:31vh}.nthq{width:31vh}.tq2 span{font-size:calc(var(--s)*.74)}.s2main.t-read{gap:8px}.t-read .rcard{padding:12px 48px 14px}.field2.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;width:min(94vw,1080px)}}
 
 </style>
 </head>
