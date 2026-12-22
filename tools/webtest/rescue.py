@@ -63,4 +63,4 @@ with sync_playwright() as p:
       check(nw(10, 48, 4)[2] <= 60 and nw(10, 5, 4)[2] <= 60, '题量最多 60')
       check(nw(5, 48, 2)[0] == 5 and nw(5, 48, 2)[1] >= 20 and nw(10, 48, 2, 40)[0] == 5 and nw(10, 48, 2, 30)[0] == 5, '积压再多，每天也至少 5 个新字（自动、40 题、30 题都是）')
       check(nw(10, 48, 2, 20)[2] <= 22, '家长自己选了每天最多 20 题，仍然照家长的')
-    print('errors', errs, 'BAD', bad)
+    print('errors', errs[:5]); print('BAD', bad)
