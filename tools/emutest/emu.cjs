@@ -13,7 +13,16 @@ function check(ok, name) { T.checks.push({ ok: !!ok, name }); console.log((ok ? 
 async function ev(code) { return page.evaluate((c) => window.__midi.run(c), code); }
 async function shell(cmd) { return String(await device.shell(cmd)); }
 /* 按返回键。模拟器的桌面偶尔弹“Pixel Launcher 没有响应”，会把返回键吃掉，先把这种系统弹窗关掉 */
-async function back() { await shell('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); await shell('input keyevent 4'); }
+async function focus() { return (await shell('dumpsys window | grep -m1 mCurrentFocus')).trim(); }
+async function back() {
+  await shell('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS');
+  const f = await focus();
+  if (f && f.indexOf(PKG) < 0 && !/=null/.test(f)) {   // 系统弹窗（比如模拟器桌面“没有响应”）挡在前面，返回键会被它吃掉：先按掉它
+    logs.push('note 按返回键前，前台是系统窗口：' + f);
+    await shell('input keyevent 4'); await sleep(800);
+  }
+  await shell('input keyevent 4');
+}
 /* 横屏 L / 竖屏 P：关掉自动旋转后设 user_rotation；平板的自然方向可能是横的，所以第一次先试出对应关系 */
 async function rotate(o) {
   await shell('settings put system accelerometer_rotation 0');
@@ -124,7 +133,7 @@ async function playDaily() {
   const devs = await _android.devices(); device = devs[0];
   if (!device) throw new Error('没有找到模拟器');
   await shell('pm grant ' + PKG + ' android.permission.RECORD_AUDIO');
-  await shell('settings put global hide_error_dialogs 1');   // 模拟器自己的“没有响应”弹窗不弹，免得挡住 App
+  await shell('settings put global hide_error_dialogs 1'); await shell('settings put secure anr_show_background 0');   // 模拟器自己的“没有响应”弹窗不弹，免得挡住 App
   await sleep(10000);   // 模拟器刚开机时系统还在忙，等一会儿再开 App，少出偶发的断线
   await shell('am force-stop ' + PKG); await shell('pm clear ' + PKG);
   await shell('pm grant ' + PKG + ' android.permission.RECORD_AUDIO');
