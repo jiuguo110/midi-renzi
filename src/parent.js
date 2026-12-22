@@ -56,7 +56,7 @@ function weekData(ws) {
 }
 function wrongWhy(e) {
   const n = e[0], o = e[2];
-  return { see: o ? '和“' + esc(o) + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词时用错了字', write: '听写写错了', shape: '笔画数错了' }[e[1]] + '<br>' + n + ' 次';
+  return { see: o ? '和“' + esc(o) + '”分不清' : '认错了', read: '读错了', sound: '读音选错了', use: '组词时用错了字', write: '听写写错了', shape: '笔画数错了', part: '偏旁拼错了' }[e[1]] + '<br>' + n + ' 次';
 }
 function trendTxt(a, b, unit) { if (b == null) return ''; const d = a - b; return d > 0 ? '比上周多 ' + d + unit : d < 0 ? '比上周少 ' + (-d) + unit : '和上周一样'; }
 function levelChartHTML() {
@@ -328,8 +328,8 @@ function settingsHTML() {
     '<p class="small muted">现在是“' + LEVELS[level()] + '”' + (levelAuto() ? '（按课本年级自动选：一二年级标准，三四年级进阶，五年级挑战）' : '') + '：' + LEVEL_TIPS[level()] + '每个孩子单独设置。</p>' +
     '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
-    '<div class="setrow"><label>每天最多做几题<small class="muted">（新字一个算 4 题，复习字 1 题，听写 1 题算 2 题）</small></label>' + segBtns('dcap', [0, 20, 30, 40], +st.dailyCap > 0 ? +st.dailyCap : 0, ['按年级', '20', '30', '40']) + '</div>' +
-    '<p class="small muted">按年级：一年级 25 题，二年级 30 题，三年级以上 36 题。复习的字多的时候，会自动少安排新字；超出的复习字顺延到明天。' + todayPlanText() + '</p>' +
+    '<div class="setrow"><label>每天最多做几题<small class="muted">（新字一个算 4 题，复习字 1 题，听写 1 题算 2 题）</small></label>' + segBtns('dcap', [0, 20, 30, 40], +st.dailyCap > 0 ? +st.dailyCap : 0, ['自动', '20', '30', '40']) + '</div>' +
+    '<p class="small muted">建议选“自动”：每天至少 5 个新字（您选 3 个就是 3 个），到期的字按“每天最多复习”来，一天最多 60 题，大约 10～15 分钟。每天 5 个新字，配每天复习 30 个左右比较合适。选了 20、30、40 题时，复习的字会变少，容易越积越多。做不完的复习字顺延到明天，孩子也可以在“我的星空”里点“救星星”多复习。' + todayPlanText() + '</p>' +
     '<div class="setrow"><label>每次最多用<small class="muted">（只算孩子用的时间，家长区不算）</small></label>' + segBtns('usemax', [0, 15, 20, 30], useMax(), ['不限', '15 分钟', '20 分钟', '30 分钟']) + '</div>' +
     '<div class="setrow"><label>到点休息几分钟</label>' + segBtns('restmin', [5, 10, 15], restMin(), ['5 分钟', '10 分钟', '15 分钟']) + '</div>' +
     '<div class="setrow"><label>晚上几点以后不能用<small class="muted">（到早上 6 点）</small></label>' + segBtns('nightat', [0, 1200, 1230, 1260], nightAt(), ['不限', '20:00', '20:30', '21:00']) + '</div>' +
@@ -417,7 +417,7 @@ const ACT = {
   dsay: function () { const st = cur(); if (st) speak(dictSay(st)); }, dpeek: dictPeek, tdemo: function () { if (TR.replay) TR.replay(); }, dclear: dictClear, dredo: dictRedo, dgiveup: dictGiveUp, ddone: dictDone, dok: dictOK, dno: dictNo, dmark: dictMarkDone,
   dpi: function (el) { pinSet(el, 'pi'); }, dpf: function (el) { pinSet(el, 'pf'); }, dpt: function (el) { pinSet(el, 'pt'); }, dpok: pinOK,
   testpick: showTestPick, tstart: function (el) { closeModal(); const k = el.getAttribute('data-k'); if (k === 'level') startLevelTest(); else startTest(k); }, lvgo: function () { startLevelTest(); },
-  start: startDaily, free: startFree, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
+  start: startDaily, free: startFree, rescue: startRescue, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
   map: function () { showMap(); },
   who: showWho, pickkid: pickKid,
   addkid: function () { closeModal(); askGate(newKidFlow); },
@@ -519,7 +519,7 @@ const ACT = {
   stline: function (el) { if (!STY) return; const k = +el.getAttribute('data-k'); if (!STY.done[k]) { STY.i = k; STY.tries = 0; renderStory(); } speak(STY.s.lines[k]); },
   stsay: function () { if (STY && !STY.listening) speak(STY.s.lines[STY.i] || STY.s.title); },
   stmic: function () { storyMic(); },
-  stok: function () { if (!STY || STY.listening) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
+  stok: function () { if (!STY || STY.listening || STY.done[STY.i]) return; const k = STY.i; sfx('ok'); speak(pick(VOICE_PRAISE)); const g = {}; Array.from(STY.s.lines[k]).filter(isHan).forEach(function (c, i) { g[i] = true; }); storyLineDone(k, asrOn() ? STY.gold[k] : g); },
   sthome: function () { storyHome(); },
   wgtap: wgTap, wgl: wgLeft, wgr: wgRight, wgc: wgCard, pza: function (el) { pzSet(el, 'a'); }, pzb: function (el) { pzSet(el, 'b'); },
   sntsay: function () { const st = cur(); if (st && st.k === 'sent' && !st.listening) speak(st.line); }, sntmic: function () { sentMic(); },
@@ -546,11 +546,16 @@ const ACT = {
   },
   wipe: function () { confirmBox(W.kids.length > 1 ? '清空这台设备上所有孩子（' + W.kids.length + ' 个）的进度、星星和勋章？这一步不能撤回。' : '清空所有进度、星星和勋章？这一步不能撤回。', '清空', function () { S = fresh(); W = { v: 2, cur: 0, kids: [S] }; rebuildCustom(); save(); showWelcome(); }); }
 };
+const NAV1 = ['next', 'lnext', 'stok', 'sntok', 'rok', 'rno', 'jok', 'jno'];
+let navT = 0;
 document.addEventListener('click', function (e) {
   const el = e.target.closest ? e.target.closest('[data-a]') : null;
   if (!el) { if (e.target === maskEl) { pendingOk = null; closeModal(); } if (!e.target.closest || !e.target.closest('.cl')) $$('.tipbox').forEach(function (n) { n.parentNode.removeChild(n); }); return; }
   if (el.disabled) return;
-  const f = ACT[el.getAttribute('data-a')]; if (f) f(el, e);
+  const a = el.getAttribute('data-a');
+  // 孩子常常连点两下：换了画面以后，第二下会落在新画面同一个位置的按钮上（跳过描红、多跳一句诗），这一下不算
+  if (NAV1.indexOf(a) >= 0) { const t = Date.now(); if (t - navT < 300) return; navT = t; }
+  const f = ACT[a]; if (f) f(el, e);
 });
 document.addEventListener('mouseover', function (e) { const el = e.target.closest ? e.target.closest('[data-a=ctip],[data-a=htip]') : null; if (el) showTip(el); });
 document.addEventListener('change', function (e) {

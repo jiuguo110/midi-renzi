@@ -98,7 +98,7 @@ function storyMatch(line, texts) {
   return { ratio: cs.length ? n / cs.length : 0, gold: gold, heard: String(texts[0] || '') };
 }
 function storyMic() {
-  if (!STY || STY.listening) return;
+  if (!STY || STY.listening || STY.done[STY.i]) return;
   const k = STY.i, line = STY.s.lines[k];
   STY.listening = true; renderStory('米迪在听，读完停一下……');
   asrStart(function (ev) {
@@ -125,6 +125,7 @@ function storyMic() {
   });
 }
 function storyFinish() {
+  if (STY.fin) return; STY.fin = true;   // 一次只算读完一遍
   if (STY.poem) return poemFinish();
   const s = STY.s, first = !storyRead(s);
   if (!S.stories) S.stories = {};

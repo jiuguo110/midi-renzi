@@ -102,7 +102,7 @@ setInterval(useTick, 5000);
    孩子连着答错、或者题刚出来就乱点答错，多半是累了或者烦了。这时米迪说“我们休息一下吧”，提前结束这一次（做完的都保存了），
    不硬做。只看打陨石、读一读这类认字题；识字量测试、摸底、听写不管。家长可以在设置里关掉。
    判断：最近 5 题里错 4 题，或者连错 3 题，或者最近 5 题里有 3 题是题目出来不到 1.5 秒就点错的。一次航线最多提醒一次。 */
-const TIRED_MODES = ['daily', 'free', 'extra', 'test'];
+const TIRED_MODES = ['daily', 'free', 'rescue', 'extra', 'test'];
 function tiredNote(ok) {
   if (!session || S.settings.tired === false || TIRED_MODES.indexOf(session.mode) < 0) return;
   const R = session.recent || (session.recent = []);

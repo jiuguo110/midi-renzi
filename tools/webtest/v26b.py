@@ -58,7 +58,7 @@ with sync_playwright() as p:
     tot = lambda p: "(()=>{const p=plan();return p.nw.length*4+p.due.length+p.slip.length+p.weak.length+(p.xtra||0)})()"
     ev("S.settings.sent=false;S.settings.wgame=false;S.settings.pin=false;save()"); off = ev(tot(0)); moff = ev('dayMinutes(plan(),0)')
     ev("S.settings.sent=true;S.settings.wgame=true;S.settings.pin=true;save();todayGame=()=>'word'"); on = ev(tot(0)); mon = ev('dayMinutes(plan(),0)')
-    cap = ev('dailyCap()')
+    cap = ev('plan().cap')
     check(on <= cap and off <= cap, '新玩法开不开，都不超过每天题量上限 %d（关 %d，开 %d）' % (cap, off, on))
     check(abs(mon - moff) <= 1, '首页写的大约几分钟差不多（关 %d 分钟，开 %d 分钟）' % (moff, mon))
     print('3) 词语小游戏（打陨石这一站，按天轮换）')

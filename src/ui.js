@@ -127,9 +127,10 @@ function showHome() {
   let mood = 'happy', say, act, label, sub = '', state = 0;
   const work = p.due.length + p.slip.length + p.weak.length;
   const graced = !done && S.lastDone && S.streak >= 2 && diffDays(S.lastDone, t) === 2 && graceOK();   // 昨天没来，用掉每周一次的“漏一天”
-  if (!done && (work || p.nw.length)) {
+  if (!done && (work || p.nw.length || (p.part && dsteps.length))) {
     say = (nm ? nm + '，' : '') + (p.review ? '今天是复习日！不学新字，把学过的星星擦亮一遍。' : p.nw.length ? '今天有 ' + p.nw.length + ' 颗新星星等你点亮！' : '今天有 ' + work + ' 颗星星要去救一救！');
-    state = p.nw.length ? 0 : 1;   // 没有新字就从“打陨石”开始
+    if (p.part) say = (nm ? nm + '，' : '') + '刚才做完的都记住啦，我们接着飞！' + (p.nw.length ? '还有 ' + p.nw.length + ' 颗新星星。' : '');
+    state = p.nw.length ? 0 : work ? 1 : 3;   // 没有新字就从“打陨石”开始；只剩写字就从“写一写”开始
     act = 'start'; label = '出发'; sub = '大约 ' + dayMinutes(p, dsteps.length) + ' 分钟 · ' + (p.review ? '复习日' : tot + ' 站');
   } else if (!done) {
     const xp = extraPlan();
@@ -153,7 +154,7 @@ function showHome() {
     '<button class="pbtn' + (syncDue() ? ' dot' : '') + '" data-a="parent" aria-label="家长区">' + ICO.lock + '家长</button></header>' +
     '<section class="h2hero"><button class="mascot-btn" data-a="hsay" aria-label="点米迪，再听一遍">' + wearHat(mascotSVG(mood)) + '</button>' +
     '<div class="h2bub" id="hsay" data-say="' + say.replace(/<[^>]+>/g, '') + '"><p>' + say + '</p><small>' + SPK + '点米迪，再听一遍</small></div></section>' +
-    stationsHTML(state, five, !done && !p.nw.length && work ? (p.review ? 'rv' : 'none') : '') +
+    stationsHTML(state, five, !done && !p.nw.length && work && !dayDone().n ? (p.review ? 'rv' : 'none') : '') +
     (act ? '<div class="h2go"><button class="gobtn" data-a="' + act + '">' + ICO.play + '<span>' + label + '</span></button>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' : '<div class="h2go"></div>') +
     (done && !tiredNow && (xp0 || levelDue()) ? '<div class="h2more">' + (xp0 ? '<button class="btn mint" data-a="extra">' + (xp0.ahead ? '提前探险：' + esc(xp0.ahead.name) : '还想学？再点亮 ' + xp0.nw.length + ' 颗新星星') + '</button>' : '') +
       (levelDue() ? '<button class="btn ghost lvchip" data-a="lvgo">' + ICO.rocket2 + '我认识多少字？</button>' : '') + '</div>' : '') +
@@ -213,8 +214,10 @@ function countdown(cb) {
 }
 function startDaily() {
   const p = plan();
-  if (!p.due.length && !p.nw.length && !p.slip.length && !p.weak.length) { toast('现在没有要点亮的星星'); return showHome(); }
+  if (!p.due.length && !p.nw.length && !p.slip.length && !p.weak.length && !(p.part && dailyDictSteps([]).length)) { toast('现在没有要点亮的星星'); return showHome(); }
+  if (!p.part) S.dayDone = { d: today(), n: 0, r: 0, w: 0, N: p.nw.length, npd: S.settings.newPerDay };   // 今天这一趟定下几个新字，中途退出再进来不会变多
   const steps = [];
+  p.nw.forEach(function (c) { const L = CH[c] && LESSONS[CH[c].lesson]; if (L && !L.custom && L.idx > maxUnlocked()) noteAhead(L); });   // 从后面的课补来的新字
   p.nw.forEach(function (c) { steps.push({ k: 'learn', c: c }); });
   p.nw.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: audioOn() ? 'listen' : (info(c).emoji ? 'pic' : 'py'), g: false }); });
   let teach = 0;
@@ -358,11 +361,22 @@ function startTest(kind) {
   session.tres = {}; session.kind = kind;
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
 }
+/* 救星星：把快熄灭（到了复习日子）的字拿来复习，最久没复习的先来，一次最多 RESCUE_N 个。
+   和每天航线里的复习一样算数：答对往后排、星星重新亮起来，答错明天再来。能救的星星有限，得的星星不算进练习上限 */
+const RESCUE_N = 15;
+function startRescue() {
+  const q = dueList().slice(0, RESCUE_N);
+  if (!q.length) { toast('星星都亮着呢，不用救'); return showMap(); }
+  session = newSession('rescue', shuffle(q).map(function (c) { return { k: 'quiz', c: c, t: pickType(c), g: true }; }));
+  primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
+}
 function startFree() {
-  const pool = shuffle(learnedList()).slice(0, 10);
+  // 快熄灭的字先来，做了就算复习过；不够 10 个再从学过的字里随便抽
+  const due = {}, dq = dueList().slice(0, 10); dq.forEach(function (c) { due[c] = 1; });
+  const pool = shuffle(dq.concat(shuffle(learnedList().filter(function (c) { return !due[c]; })).slice(0, 10 - dq.length)));
   if (!pool.length) { toast('还没有点亮的星星'); return; }
   if (!practiceLeft()) later(function () { toast('今天练习的星星拿满啦，还可以接着练'); }, 900);
-  session = newSession('free', pool.map(function (c) { return { k: 'quiz', c: c, t: audioOn() ? pick(['listen', 'listen', 'read']) : pickType(c), g: false, six: true }; }));
+  session = newSession('free', pool.map(function (c) { return { k: 'quiz', c: c, t: audioOn() ? pick(['listen', 'listen', 'read']) : pickType(c), g: !!due[c], six: true }; }));
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
 }
 function startPlace() {
@@ -612,6 +626,7 @@ function showStep() {
         if (pl.length > 1) { const it = pick(pl); st.ans = it.py; st.word = it.w; const o = pl.map(function (z) { return z.py; }).filter(function (v, i, a) { return a.indexOf(v) === i; }); shuffle(toneOpts(it.py)).forEach(function (v) { if (o.length < 4 && o.indexOf(v) < 0) o.push(v); }); st.opts = shuffle(o.slice(0, 4)); }
         else st.t = 'py';
       }
+      if (!st.opts && st.t === 'fill') st.opts = shuffle([c].concat(fillDistract(c, st.word, st.six ? 5 : 3)));
       if (!st.opts) st.opts = shuffle([c].concat(st.t === 'pic' ? picDistract(c, 3) : (level() >= 2 || st.hard) ? hardDistract(c, st.six ? 5 : 3, st.t) : distract(c, st.six ? 5 : 3)));
       if (st.t !== 'pic') withConfused(st, c);
       const rock = st.v === 'rock', pyo = st.t === 'tone' || st.t === 'poly' || st.t === 'strk' || st.t === 'nth';
@@ -650,6 +665,7 @@ function showStep() {
 function withConfused(st, c) {
   const k = S.cards[c], cf = k && k.cf;
   if (!cf || cf === c || !st.opts || st.opts.indexOf(cf) >= 0) return;
+  if (st.t === 'fill' && allWords()[st.word.replace(c, cf)]) return;   // 填进去也成词，会有两个对的
   const i = st.opts.findIndex(function (o) { return o !== c; });
   if (i >= 0) st.opts[i] = cf;
 }
@@ -677,12 +693,13 @@ function result(st, ok) {
   if (st.g) {
     const prevLv = k.l;
     grade(st.c, ok);
+    if (session.mode === 'daily') dayDoneAdd('r');
     if (ok && session.grew.indexOf(st.c) < 0) session.grew.push(st.c);
     if (ok && k.w >= 2 && k.l > prevLv && k.l >= 3 && session.wrong.indexOf(st.c) < 0 && session.conquered.indexOf(st.c) < 0) session.conquered.push(st.c);
   }
   if (st.slip) { delete k.ws; if (!ok) grade(st.c, false); }
-  if (st.weak && !ok) grade(st.c, false);
-  if (st.fin && learnNew(st.c)) { session.newDone.push(st.c); session.stars++; S.stars++; }
+  if (st.weak) { if (!ok) grade(st.c, false); if (session.mode === 'daily') dayDoneAdd('r'); }
+  if (st.fin && learnNew(st.c)) { if (session.mode === 'daily') dayDoneAdd('n'); session.newDone.push(st.c); session.stars++; S.stars++; }
   if (session.mode === 'test' && !(st.c in session.tres)) session.tres[st.c] = ok;
   if (typeof tiredNote === 'function') tiredNote(ok);
   if (!ok && !st.r) {
@@ -1030,7 +1047,7 @@ function next() { clearTimers(); if (!session) return; session.i++; if (session.
 function endLog() {
   const secs = Math.min(1800, Math.round((Date.now() - session.t0) / 1000));
   if (session.mode === 'level') { logAdd({ s: secs }); return; }   // 识字量测试考的多是没学过的字，不算进每天的答题记录
-  logAdd({ a: session.answers, ok: session.correct, n: session.newDone.length, s: secs, x: 1 });
+  logAdd({ a: session.answers, ok: session.correct, n: session.mode === 'place' ? 0 : session.newDone.length, s: secs, x: 1 });
 }
 function quitSession() {
   if (session) { endLog(); checkBadges(); save(); }
@@ -1154,16 +1171,17 @@ function finish() {
   const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   engineScene('done'); if (!daily) { fxConfetti(); sfx('win'); }
-  const title = dr ? '听写完成！' : session.mode === 'test' ? '测验完成！' : session.mode === 'place' ? '摸底完成！' : daily ? '今天的航线完成啦！' : session.mode === 'extra' ? (session.ahead ? '探险成功！' : '又点亮了新星星！') : '挑战完成！';
+  const title = dr ? '听写完成！' : session.mode === 'test' ? '测验完成！' : session.mode === 'place' ? '摸底完成！' : daily ? '今天的航线完成啦！' : session.mode === 'extra' ? (session.ahead ? '探险成功！' : '又点亮了新星星！') : session.mode === 'rescue' ? '救回 ' + session.grew.length + ' 颗星星！' : '挑战完成！';
   const xpn = session.mode === 'extra' ? extraPlan() : null;
-  const more = session.mode === 'place' && placeQueue().length ? '<button class="btn mint" data-a="place">再摸底 20 个</button>'
+  const left = session.mode === 'rescue' ? dueList().length : 0;
+  const more = left ? '<button class="btn mint big stfinb" data-a="rescue">再救 ' + Math.min(left, RESCUE_N) + ' 颗</button>' : session.mode === 'place' && placeQueue().length ? '<button class="btn mint" data-a="place">再摸底 20 个</button>'
     : xpn ? '<button class="btn mint" data-a="extra">' + (xpn.ahead ? '继续探险：' + esc(xpn.ahead.name) : '再点亮 ' + xpn.nw.length + ' 颗') + '</button>' : '';
   const fuel = newVis.length
     ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(newVis[newVis.length - 1])) + '<div><b>新朋友「' + esc(newVis[newVis.length - 1].name) + '」来做客啦！</b><span class="tank full"><i style="width:100%"></i></span></div></div>'
     : nv ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(nv)) + '<div><b>再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客</b><span class="tank"><i style="width:' + fpct + '%"></i></span></div></div>' : '';
   const bud = '<div class="buddy"><button class="bmidi" data-a="bsay" aria-label="米迪">' + wearHat(mascotSVG('joy')) + '</button><p class="bbub" id="bbub">' + (daily ? '点一点宝箱！' : (S.name ? esc(S.name) : '你') + '真棒！') + '</p></div>';
   const extraSay = rankUp ? '恭喜你晋升为' + rankUp.name + '！' : newUnits.length ? newUnits[0].unit + '全部点亮通关啦！' : newLessons.length ? '点亮了' + newLessons[0].name + '整座星座！' : conq.length ? '太厉害啦，把难字' + conq[0] + '彻底收服啦！' : '';
-  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : dr ? '听写完成！' + (dr.ok.length ? '你会写好多字了，真棒！' : '多练练就会写啦！') : (extraSay || '真棒！'));
+  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : dr ? '听写完成！' + (dr.ok.length ? '你会写好多字了，真棒！' : '多练练就会写啦！') : session.mode === 'rescue' ? '救回了 ' + session.grew.length + ' 颗星星，真棒！' + (left ? '还有 ' + left + ' 颗，歇一歇再来救。' : '星空全都亮起来啦！') : (extraSay || '真棒！'));
   app.innerHTML = '<div class="s2 fin"><main class="s2main">' +
     '<h2 class="fint">' + title + '</h2><p class="got">' + ICO.star + '+' + session.stars + '</p>' +
     (daily ? '<button class="chestb" data-a="chest" aria-label="打开宝箱">' + CHEST_C + '</button><div id="prize"></div>' : '') +
@@ -1177,6 +1195,7 @@ function finish() {
     (daily && lit.length ? quizParentHTML(pick(lit)) : '') +
     fuel +
     badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新奖章：' + esc(b.name) + '<br><small class="muted">' + esc(b.desc) + '</small></div></div>'; }).join('') +
+    (session.mode === 'rescue' ? '<p class="tsum small">' + (left ? '还有 ' + left + ' 颗快熄灭的星星' : '星空全都亮起来啦！') + '</p>' : '') +
     (more ? '<div class="row center">' + more + '</div>' : '') +
     '</main><footer class="s2foot">' + bud + '<button class="nextb homego" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
   later(function () { speak(session ? session.say : '真棒'); }, 500);
@@ -1206,7 +1225,7 @@ function showMap(bid) {
   const due = dueList().length, lit = learnedList().length;
   let n = 0;
   app.innerHTML = '<div class="m2"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">我的星空</h2><span class="s2stars">' + ICO.star + '<b>点亮 ' + lit + ' 颗</b></span></header>' +
-    (due ? '<div class="rescue"><span class="fadedemo st l2 fading" aria-hidden="true">字</span><p><b>' + due + ' 颗星星快熄灭了！</b><br><small>复习一下，它们就会重新亮起来</small></p>' + (S.lastDone === today() ? '<button class="btn go" data-a="free">去救它们</button>' : '<button class="btn go" data-a="start">去救它们</button>') + '</div>' : '') +
+    (due ? '<div class="rescue"><span class="fadedemo st l2 fading" aria-hidden="true">字</span><p><b>' + due + ' 颗星星快熄灭了！</b><br><small>复习一下，它们就会重新亮起来</small></p>' + '<button class="btn go" data-a="rescue">' + (due > RESCUE_N ? '先救 ' + RESCUE_N + ' 颗' : '去救它们') + '</button>' + '</div>' : '') +
     bookPickerHTML(mapBook, 'mapbook', 'm2tabs') +
     '<main class="m2list">' + (typeof poemShelfHTML === 'function' ? poemShelfHTML(mapBook) : '') + lessonsOf(mapBook).map(function (L) {
       const open = lessonOpen(L), litN = L.chars.filter(function (c) { return lv(c) > 0; }).length;
@@ -1219,7 +1238,8 @@ function showMap(bid) {
       n += L.chars.length; return h;
     }).join('') + '</main>' + '<footer class="m2leg">' + stageLegend() + '<p><span class="st l2 fading" style="--z:30px">字</span>一闪一闪变暗 = 快熄灭了，该复习啦</p></footer></div>';
   later(function () { speak(due ? '有 ' + due + ' 颗星星快熄灭了，去救救它们吧！' : '这是你的星空，点一颗星星听一听。'); }, 400);
-  const cur0 = $('.cs.cur'); if (cur0) later(function () { cur0.scrollIntoView({ block: 'center' }); }, 60);
+  // 有快熄灭的星星时停在最上面：米迪说“去救救它们吧”，按钮要看得见
+  const cur0 = $('.cs.cur'); if (cur0 && !due) later(function () { cur0.scrollIntoView({ block: 'center' }); }, 60);
 }
 /* ---------- 勋章与外星装扮 ---------- */
 function showBadges(tab) {
