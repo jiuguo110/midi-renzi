@@ -527,7 +527,7 @@ details.data summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top
 .m2t{flex:1;margin:0;font-size:clamp(28px,5vw,40px);font-weight:900}
 .rescue{display:flex;align-items:center;gap:16px;background:#2A1F55;border:3px solid #FF8FB1;border-radius:26px;padding:14px 18px}
 .rescue p{flex:1;margin:0;font-size:20px;line-height:1.4}.rescue small{color:#FFC9D9;font-size:16px}
-.rescue .btn{min-height:64px;font-size:22px}
+.rescue .btn{min-height:88px;font-size:24px}
 .m2tabs{margin:0}
 .m2list{display:flex;flex-direction:column;gap:16px}
 .cs{background:#181D56;border:3px solid #2C3488;border-radius:30px;padding:14px 18px 10px}

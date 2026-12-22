@@ -358,11 +358,22 @@ function startTest(kind) {
   session.tres = {}; session.kind = kind;
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
 }
+/* 救星星：把快熄灭（到了复习日子）的字拿来复习，最久没复习的先来，一次最多 RESCUE_N 个。
+   和每天航线里的复习一样算数：答对往后排、星星重新亮起来，答错明天再来。能救的星星有限，得的星星不算进练习上限 */
+const RESCUE_N = 15;
+function startRescue() {
+  const q = dueList().slice(0, RESCUE_N);
+  if (!q.length) { toast('星星都亮着呢，不用救'); return showMap(); }
+  session = newSession('rescue', shuffle(q).map(function (c) { return { k: 'quiz', c: c, t: pickType(c), g: true }; }));
+  primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
+}
 function startFree() {
-  const pool = shuffle(learnedList()).slice(0, 10);
+  // 快熄灭的字先来，做了就算复习过；不够 10 个再从学过的字里随便抽
+  const due = {}, dq = dueList().slice(0, 10); dq.forEach(function (c) { due[c] = 1; });
+  const pool = shuffle(dq.concat(shuffle(learnedList().filter(function (c) { return !due[c]; })).slice(0, 10 - dq.length)));
   if (!pool.length) { toast('还没有点亮的星星'); return; }
   if (!practiceLeft()) later(function () { toast('今天练习的星星拿满啦，还可以接着练'); }, 900);
-  session = newSession('free', pool.map(function (c) { return { k: 'quiz', c: c, t: audioOn() ? pick(['listen', 'listen', 'read']) : pickType(c), g: false, six: true }; }));
+  session = newSession('free', pool.map(function (c) { return { k: 'quiz', c: c, t: audioOn() ? pick(['listen', 'listen', 'read']) : pickType(c), g: !!due[c], six: true }; }));
   primeSpeech(); ac(); screen = 'session'; engineScene('session'); fxWarp(600, .8); sfx('warp'); showStep();
 }
 function startPlace() {
@@ -1154,16 +1165,17 @@ function finish() {
   const nv = nextVisitor(), got = visitorsFor(S.stars), prev = got.length ? got[got.length - 1].thr : 0;
   const fpct = nv ? Math.round((S.stars - prev) / (nv.thr - prev) * 100) : 100;
   engineScene('done'); if (!daily) { fxConfetti(); sfx('win'); }
-  const title = dr ? '听写完成！' : session.mode === 'test' ? '测验完成！' : session.mode === 'place' ? '摸底完成！' : daily ? '今天的航线完成啦！' : session.mode === 'extra' ? (session.ahead ? '探险成功！' : '又点亮了新星星！') : '挑战完成！';
+  const title = dr ? '听写完成！' : session.mode === 'test' ? '测验完成！' : session.mode === 'place' ? '摸底完成！' : daily ? '今天的航线完成啦！' : session.mode === 'extra' ? (session.ahead ? '探险成功！' : '又点亮了新星星！') : session.mode === 'rescue' ? '救回 ' + session.grew.length + ' 颗星星！' : '挑战完成！';
   const xpn = session.mode === 'extra' ? extraPlan() : null;
-  const more = session.mode === 'place' && placeQueue().length ? '<button class="btn mint" data-a="place">再摸底 20 个</button>'
+  const left = session.mode === 'rescue' ? dueList().length : 0;
+  const more = left ? '<button class="btn mint big stfinb" data-a="rescue">再救 ' + Math.min(left, RESCUE_N) + ' 颗</button>' : session.mode === 'place' && placeQueue().length ? '<button class="btn mint" data-a="place">再摸底 20 个</button>'
     : xpn ? '<button class="btn mint" data-a="extra">' + (xpn.ahead ? '继续探险：' + esc(xpn.ahead.name) : '再点亮 ' + xpn.nw.length + ' 颗') + '</button>' : '';
   const fuel = newVis.length
     ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(newVis[newVis.length - 1])) + '<div><b>新朋友「' + esc(newVis[newVis.length - 1].name) + '」来做客啦！</b><span class="tank full"><i style="width:100%"></i></span></div></div>'
     : nv ? '<div class="fuelc">' + alienSVG(ALIENS.indexOf(nv)) + '<div><b>再得 ' + (nv.thr - S.stars) + ' 颗星星，「' + esc(nv.name) + '」就来做客</b><span class="tank"><i style="width:' + fpct + '%"></i></span></div></div>' : '';
   const bud = '<div class="buddy"><button class="bmidi" data-a="bsay" aria-label="米迪">' + wearHat(mascotSVG('joy')) + '</button><p class="bbub" id="bbub">' + (daily ? '点一点宝箱！' : (S.name ? esc(S.name) : '你') + '真棒！') + '</p></div>';
   const extraSay = rankUp ? '恭喜你晋升为' + rankUp.name + '！' : newUnits.length ? newUnits[0].unit + '全部点亮通关啦！' : newLessons.length ? '点亮了' + newLessons[0].name + '整座星座！' : conq.length ? '太厉害啦，把难字' + conq[0] + '彻底收服啦！' : '';
-  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : dr ? '听写完成！' + (dr.ok.length ? '你会写好多字了，真棒！' : '多练练就会写啦！') : (extraSay || '真棒！'));
+  session.say = (daily ? '今天的航线完成啦！' + extraSay + '点一点宝箱！' : tr ? '测验完成！你认出了好多字，真棒！' : dr ? '听写完成！' + (dr.ok.length ? '你会写好多字了，真棒！' : '多练练就会写啦！') : session.mode === 'rescue' ? '救回了 ' + session.grew.length + ' 颗星星，真棒！' + (left ? '还有 ' + left + ' 颗，歇一歇再来救。' : '星空全都亮起来啦！') : (extraSay || '真棒！'));
   app.innerHTML = '<div class="s2 fin"><main class="s2main">' +
     '<h2 class="fint">' + title + '</h2><p class="got">' + ICO.star + '+' + session.stars + '</p>' +
     (daily ? '<button class="chestb" data-a="chest" aria-label="打开宝箱">' + CHEST_C + '</button><div id="prize"></div>' : '') +
@@ -1177,6 +1189,7 @@ function finish() {
     (daily && lit.length ? quizParentHTML(pick(lit)) : '') +
     fuel +
     badges.map(function (b) { return '<div class="newthing">' + medalSVG(b, true) + '<div>获得新奖章：' + esc(b.name) + '<br><small class="muted">' + esc(b.desc) + '</small></div></div>'; }).join('') +
+    (session.mode === 'rescue' ? '<p class="tsum small">' + (left ? '还有 ' + left + ' 颗快熄灭的星星' : '星空全都亮起来啦！') + '</p>' : '') +
     (more ? '<div class="row center">' + more + '</div>' : '') +
     '</main><footer class="s2foot">' + bud + '<button class="nextb homego" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="#fff"/></svg></button></footer></div>';
   later(function () { speak(session ? session.say : '真棒'); }, 500);
@@ -1206,7 +1219,7 @@ function showMap(bid) {
   const due = dueList().length, lit = learnedList().length;
   let n = 0;
   app.innerHTML = '<div class="m2"><header class="s2top"><button class="homeb" data-a="home" aria-label="回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="currentColor"/></svg></button><h2 class="m2t">我的星空</h2><span class="s2stars">' + ICO.star + '<b>点亮 ' + lit + ' 颗</b></span></header>' +
-    (due ? '<div class="rescue"><span class="fadedemo st l2 fading" aria-hidden="true">字</span><p><b>' + due + ' 颗星星快熄灭了！</b><br><small>复习一下，它们就会重新亮起来</small></p>' + (S.lastDone === today() ? '<button class="btn go" data-a="free">去救它们</button>' : '<button class="btn go" data-a="start">去救它们</button>') + '</div>' : '') +
+    (due ? '<div class="rescue"><span class="fadedemo st l2 fading" aria-hidden="true">字</span><p><b>' + due + ' 颗星星快熄灭了！</b><br><small>复习一下，它们就会重新亮起来</small></p>' + '<button class="btn go" data-a="rescue">' + (due > RESCUE_N ? '先救 ' + RESCUE_N + ' 颗' : '去救它们') + '</button>' + '</div>' : '') +
     bookPickerHTML(mapBook, 'mapbook', 'm2tabs') +
     '<main class="m2list">' + (typeof poemShelfHTML === 'function' ? poemShelfHTML(mapBook) : '') + lessonsOf(mapBook).map(function (L) {
       const open = lessonOpen(L), litN = L.chars.filter(function (c) { return lv(c) > 0; }).length;

@@ -207,6 +207,7 @@ function autoAdvance() {
   return moved;
 }
 /* 每天的题量上限：按年级，家长可改。新字一个算 4 题（认、练一练、找字、读），复习字一题，听写一题算 2 题 */
+const CAP_MAX = 40;   // “按年级”时，家长选了 8、10 个新字，题量最多放宽到这么多
 function dailyCap() { const v = +S.settings.dailyCap; if (v > 0) return v; const g = curGrade(); return g <= 1 ? 25 : g <= 2 ? 30 : 36; }
 /* 复习日：每周一天不学新字，只复习、多写几个、把不牢的字擦亮（家长可选周六/周日/关） */
 /* 复习日：这天只复习不学新字。可没有什么可复习的时候（比如周日刚装好、第一天），照常学新字，不然孩子第一天就没事做 */
@@ -225,17 +226,21 @@ function weakList(excl) {
 }
 function plan() {
   autoAdvance();
-  const rd = isReviewDay(), all = dueList(), cap = dailyCap();
+  const rd = isReviewDay(), all = dueList();
+  let cap = dailyCap();
   let due = all.slice(0, S.settings.maxReview);
   let n = rd ? 0 : S.settings.newPerDay;
-  if (due.length >= 15) n = Math.min(n, 2); else if (due.length >= 10) n = Math.min(n, 3);
+  // 要复习的字积压多了就少学点新字，但至少留家长选的一半（以前一律压到 2 个，积压不散就天天只有 2 个新字）
+  if (due.length >= 15) n = Math.ceil(n / 2); else if (due.length >= 10) n = Math.ceil(n * .7);
   if (level() === 0) n = Math.min(n, 3);
   const inDue = {}; due.forEach(function (c) { inDue[c] = 1; });
   const slip = slipList().filter(function (c) { return !inDue[c]; }).slice(0, 3);
   const dw = typeof dailyDictWant === 'function' ? dailyDictWant() : 0;
+  // 先保证至少 8 个复习字（昨天写错要辨一辨的也算，不够 8 个就全留），剩下的给新字；超出上限的复习字顺延到明天
+  const keep = Math.min(due.length, Math.max(0, 8 - slip.length));
+  if (!(+S.settings.dailyCap > 0) && S.settings.newPerDay > 5) cap = Math.max(cap, Math.min(CAP_MAX, n * 4 + Math.min(due.length, 12) + slip.length + dw * 2));
   const room = cap - dw * 2 - slip.length;
-  // 先保证至少 8 个复习字（不够 8 个就全留），剩下的给新字；超出上限的复习字顺延到明天
-  n = Math.max(0, Math.min(n, Math.floor((room - Math.min(due.length, 8)) / 4)));
+  n = Math.max(0, Math.min(n, Math.floor((room - keep) / 4)));
   if (!rd && n === 0 && S.settings.newPerDay > 0 && due.length < room) n = 1;
   // 2.6 的新题顶替旧题，总量不变：词语小游戏、读一读的短句各占 2 道复习题的位置（拼字只是换题型，不占）
   const game = !rd && typeof todayGame === 'function' ? todayGame() : '';
@@ -247,7 +252,8 @@ function plan() {
   if (game === 'pin' && typeof pzOK === 'function' && !due.some(pzOK)) {
     const skip = {}; due.concat(slip, newQueue().slice(0, n)).forEach(function (c) { skip[c] = 1; });
     pzx = shuffle(pzPool().filter(function (c) { return !skip[c]; })).sort(function (a, b) { return lv(a) - lv(b); }).slice(0, 2);
-    if (due.length > 8) due = due.slice(0, due.length - pzx.length);
+    const over = n * 4 + due.length + xtra + pzx.length - room;
+    if (over > 0) due = due.slice(0, Math.max(0, due.length - over));   // 只在超出题量时让位置，家长设的上限不破
   }
   let weak = [];
   if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - due.length))); }

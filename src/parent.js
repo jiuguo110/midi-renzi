@@ -329,7 +329,7 @@ function settingsHTML() {
     '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
     '<div class="setrow"><label>每天最多做几题<small class="muted">（新字一个算 4 题，复习字 1 题，听写 1 题算 2 题）</small></label>' + segBtns('dcap', [0, 20, 30, 40], +st.dailyCap > 0 ? +st.dailyCap : 0, ['按年级', '20', '30', '40']) + '</div>' +
-    '<p class="small muted">按年级：一年级 25 题，二年级 30 题，三年级以上 36 题。复习的字多的时候，会自动少安排新字；超出的复习字顺延到明天。' + todayPlanText() + '</p>' +
+    '<p class="small muted">按年级：一年级 25 题，二年级 30 题，三年级以上 36 题。每天新字选 8 或 10 时，会放宽到最多 40 题。复习的字多的时候，会自动少安排新字（至少留您选的一半，题量不够时会再少些）；超出的复习字顺延到明天，孩子也可以在“我的星空”里点“救星星”多复习。' + todayPlanText() + '</p>' +
     '<div class="setrow"><label>每次最多用<small class="muted">（只算孩子用的时间，家长区不算）</small></label>' + segBtns('usemax', [0, 15, 20, 30], useMax(), ['不限', '15 分钟', '20 分钟', '30 分钟']) + '</div>' +
     '<div class="setrow"><label>到点休息几分钟</label>' + segBtns('restmin', [5, 10, 15], restMin(), ['5 分钟', '10 分钟', '15 分钟']) + '</div>' +
     '<div class="setrow"><label>晚上几点以后不能用<small class="muted">（到早上 6 点）</small></label>' + segBtns('nightat', [0, 1200, 1230, 1260], nightAt(), ['不限', '20:00', '20:30', '21:00']) + '</div>' +
@@ -417,7 +417,7 @@ const ACT = {
   dsay: function () { const st = cur(); if (st) speak(dictSay(st)); }, dpeek: dictPeek, tdemo: function () { if (TR.replay) TR.replay(); }, dclear: dictClear, dredo: dictRedo, dgiveup: dictGiveUp, ddone: dictDone, dok: dictOK, dno: dictNo, dmark: dictMarkDone,
   dpi: function (el) { pinSet(el, 'pi'); }, dpf: function (el) { pinSet(el, 'pf'); }, dpt: function (el) { pinSet(el, 'pt'); }, dpok: pinOK,
   testpick: showTestPick, tstart: function (el) { closeModal(); const k = el.getAttribute('data-k'); if (k === 'level') startLevelTest(); else startTest(k); }, lvgo: function () { startLevelTest(); },
-  start: startDaily, free: startFree, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
+  start: startDaily, free: startFree, rescue: startRescue, extra: function () { closeModal(); startExtra(); }, place: function () { closeModal(); startPlace(); }, home: showHome, next: next,
   map: function () { showMap(); },
   who: showWho, pickkid: pickKid,
   addkid: function () { closeModal(); askGate(newKidFlow); },
