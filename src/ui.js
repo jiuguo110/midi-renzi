@@ -217,6 +217,7 @@ function startDaily() {
   if (!p.due.length && !p.nw.length && !p.slip.length && !p.weak.length && !(p.part && dailyDictSteps([]).length)) { toast('现在没有要点亮的星星'); return showHome(); }
   if (!p.part) S.dayDone = { d: today(), n: 0, r: 0, w: 0, N: p.nw.length, npd: S.settings.newPerDay };   // 今天这一趟定下几个新字，中途退出再进来不会变多
   const steps = [];
+  p.nw.forEach(function (c) { const L = CH[c] && LESSONS[CH[c].lesson]; if (L && !L.custom && L.idx > maxUnlocked()) noteAhead(L); });   // 从后面的课补来的新字
   p.nw.forEach(function (c) { steps.push({ k: 'learn', c: c }); });
   p.nw.forEach(function (c) { steps.push({ k: 'quiz', c: c, t: audioOn() ? 'listen' : (info(c).emoji ? 'pic' : 'py'), g: false }); });
   let teach = 0;

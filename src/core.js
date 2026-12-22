@@ -180,6 +180,16 @@ function unlockedChars() {
 }
 /* 新字队列：优先当前课（含预习下一课），再补前面摸底标过“不认识”的漏字，再接自定义字组；
    跳过的整课不挡路，由家长在“课本进度”里按需补学、摸底或设为满级星球 */
+/* 今天学的新字：这一课（和预习的下一课）剩的不够 n 个，就从后面的课接着补，不让孩子一天只有一两个新字。
+   家长关了“自动进入下一课”就不补 */
+function dailyNew(n) {
+  const q = newQueue(), seen = {};
+  if (q.length < n && S.settings.auto !== false) {
+    q.forEach(function (c) { seen[c] = 1; });
+    for (let i = maxUnlocked() + 1; i < BASE_LESSONS && q.length < n; i++) LESSONS[i].chars.forEach(function (c) { if (!seen[c] && lv(c) === 0) { seen[c] = 1; q.push(c); } });
+  }
+  return q.slice(0, n);
+}
 function newQueue() {
   const seen = {}, out = [], hi = maxUnlocked();
   function push(c) { if (!seen[c] && lv(c) === 0) { seen[c] = 1; out.push(c); } }
@@ -216,7 +226,8 @@ function autoAdvance() {
   return moved;
 }
 /* 每天的题量上限：按年级，家长可改。新字一个算 4 题（认、练一练、找字、读），复习字一题，听写一题算 2 题 */
-const CAP_MAX = 40;   // “按年级”时，家长选了 8、10 个新字，题量最多放宽到这么多
+const CAP_MAX = 60;   // “自动”时一天最多这么多题（孩子实际一题约 14 秒，60 题大约 14 分钟）
+const MIN_NEW = 5;    // 每天至少学几个新字（家长选 3 个就是 3 个）
 function dailyCap() { const v = +S.settings.dailyCap; if (v > 0) return v; const g = curGrade(); return g <= 1 ? 25 : g <= 2 ? 30 : 36; }
 /* 复习日：每周一天不学新字，只复习、多写几个、把不牢的字擦亮（家长可选周六/周日/关） */
 /* 复习日：这天只复习不学新字。可没有什么可复习的时候（比如周日刚装好、第一天），照常学新字，不然孩子第一天就没事做 */
@@ -241,38 +252,48 @@ function plan() {
   let n = rd ? 0 : S.settings.newPerDay;
   // 要复习的字积压多了就少学点新字，但至少留家长选的一半（以前一律压到 2 个，积压不散就天天只有 2 个新字）
   if (due.length >= 15) n = Math.ceil(n / 2); else if (due.length >= 10) n = Math.ceil(n * .7);
+  const least = Math.min(MIN_NEW, S.settings.newPerDay, level() === 0 ? 3 : 99);   // 保证的新字数，积压再多也不少于它
+  if (!rd) n = Math.max(n, least);
   if (level() === 0) n = Math.min(n, 3);
   const inDue = {}; due.forEach(function (c) { inDue[c] = 1; });
   const slip = slipList().filter(function (c) { return !inDue[c]; }).slice(0, 3);
   const dw = typeof dailyDictWant === 'function' ? dailyDictWant() : 0;
   // 先保证至少 8 个复习字（昨天写错要辨一辨的也算，不够 8 个就全留），剩下的给新字；超出上限的复习字顺延到明天
   const keep = Math.min(due.length, Math.max(0, 8 - slip.length));
-  if (!(+S.settings.dailyCap > 0) && S.settings.newPerDay > 5) cap = Math.max(cap, Math.min(CAP_MAX, n * 4 + Math.min(due.length, 12) + slip.length + dw * 2));
+  // “自动”：新字 + 到期的复习字（不超过“每天最多复习”）+ 写字，加起来有多少做多少，最多 CAP_MAX 题
+  const autoCap = !(+S.settings.dailyCap > 0);
+  if (autoCap) cap = Math.max(cap, Math.min(CAP_MAX, n * 4 + due.length + slip.length + dw * 2));
   const room = cap - dw * 2 - slip.length;
   n = Math.max(0, Math.min(n, Math.floor((room - keep) / 4)));
+  if (!rd && (autoCap || cap >= 30)) n = Math.max(n, least);   // 家长把题量压到 20 题时照家长的
   if (!rd && n === 0 && S.settings.newPerDay > 0 && due.length < room) n = 1;
   const dd = dayDone(), used = Math.min(n, dd.n) * 4 + dd.r;   // 今天这一趟已经做掉的
   n = Math.max(0, n - dd.n);
   if (dd.N != null && (dd.n || dd.r) && dd.npd === S.settings.newPerDay) n = Math.min(n, Math.max(0, dd.N - dd.n));
   // 2.6 的新题顶替旧题，总量不变：词语小游戏、读一读的短句各占 2 道复习题的位置（拼字只是换题型，不占）
   const game = !rd && typeof todayGame === 'function' ? todayGame() : '';
-  const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof sentFor === 'function' && !!sentFor(newQueue().slice(0, n));   // 有合适的句子才让位置
+  const sentOn = !rd && n > 0 && S.settings.sent !== false && typeof sentFor === 'function' && !!sentFor(dailyNew(n));   // 有合适的句子才让位置
   const xtra = (game === 'word' ? 2 : 0) + (sentOn ? 2 : 0);
   due = due.slice(0, Math.max(0, room - used - n * 4 - xtra));
   // 拼字日：复习字里一个能拼的都没有，就从学过的能拼的字里挑 1～2 个（等级低的先），占复习题的位置，总题量不变
   let pzx = [];
   if (game === 'pin' && typeof pzOK === 'function' && !due.some(pzOK)) {
-    const skip = {}; due.concat(slip, newQueue().slice(0, n)).forEach(function (c) { skip[c] = 1; });
+    const skip = {}; due.concat(slip, dailyNew(n)).forEach(function (c) { skip[c] = 1; });
     pzx = shuffle(pzPool().filter(function (c) { return !skip[c]; })).sort(function (a, b) { return lv(a) - lv(b); }).slice(0, 2);
     const over = used + n * 4 + due.length + xtra + pzx.length - room;
     if (over > 0) due = due.slice(0, Math.max(0, due.length - over));   // 只在超出题量时让位置，家长设的上限不破
   }
   let weak = [];
   if (rd) { due.forEach(function (c) { inDue[c] = 1; }); slip.forEach(function (c) { inDue[c] = 1; }); weak = weakList(inDue).slice(0, Math.max(0, Math.min(15, room - used - due.length))); }
-  return { due: due, nw: newQueue().slice(0, n), slip: slip, weak: weak, review: rd, game: game, xtra: xtra + pzx.length, pzx: pzx, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length), part: !!(dd.n || dd.r || dd.w) };
+  return { due: due, nw: dailyNew(n), cap: cap, slip: slip, weak: weak, review: rd, game: game, xtra: xtra + pzx.length, pzx: pzx, later: Math.max(0, Math.min(all.length, S.settings.maxReview) - due.length), part: !!(dd.n || dd.r || dd.w) };
 }
-/* 今天的航线大约几分钟：每题约 22 秒，听写一题约 40 秒 */
-function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length + (p.xtra || 0)) * 22 + (dn || 0) * 40) / 60)); }
+/* 今天的航线大约几分钟：按孩子最近 7 天实际一题用几秒算（没有记录按 22 秒），听写一题算两题 */
+function secPerQ() {
+  let a = 0, s = 0; const t = today();
+  for (let i = 0; i < 7; i++) { const L = S.log[addDays(t, -i)]; if (L && L.a) { a += L.a; s += L.s || 0; } }
+  return a >= 50 ? clamp(s / a, 10, 25) : 22;
+}
+function dayMinutes(p, dn) { return Math.max(2, Math.ceil(((p.nw.length * 4 + p.due.length + p.slip.length + p.weak.length + (p.xtra || 0)) + (dn || 0) * 2) * secPerQ() / 60)); }
 /* 孩子自己选择多学：每天最多 EXTRA_MAX 次，每次 EXTRA_N 个字；
    这一课的新字学完了，就从后面最近的一课里取（提前探险），课本进度不变 */
 const EXTRA_MAX = 2, EXTRA_N = 3;

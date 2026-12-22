@@ -328,8 +328,8 @@ function settingsHTML() {
     '<p class="small muted">现在是“' + LEVELS[level()] + '”' + (levelAuto() ? '（按课本年级自动选：一二年级标准，三四年级进阶，五年级挑战）' : '') + '：' + LEVEL_TIPS[level()] + '每个孩子单独设置。</p>' +
     '<div class="setrow"><label>每天新字</label>' + segBtns('npd', [3, 5, 8, 10], st.newPerDay) + '</div>' +
     '<div class="setrow"><label>每天最多复习</label>' + segBtns('mrv', [10, 20, 30], st.maxReview) + '</div>' +
-    '<div class="setrow"><label>每天最多做几题<small class="muted">（新字一个算 4 题，复习字 1 题，听写 1 题算 2 题）</small></label>' + segBtns('dcap', [0, 20, 30, 40], +st.dailyCap > 0 ? +st.dailyCap : 0, ['按年级', '20', '30', '40']) + '</div>' +
-    '<p class="small muted">按年级：一年级 25 题，二年级 30 题，三年级以上 36 题。每天新字选 8 或 10 时，会放宽到最多 40 题。复习的字多的时候，会自动少安排新字（至少留您选的一半，题量不够时会再少些）；超出的复习字顺延到明天，孩子也可以在“我的星空”里点“救星星”多复习。' + todayPlanText() + '</p>' +
+    '<div class="setrow"><label>每天最多做几题<small class="muted">（新字一个算 4 题，复习字 1 题，听写 1 题算 2 题）</small></label>' + segBtns('dcap', [0, 20, 30, 40], +st.dailyCap > 0 ? +st.dailyCap : 0, ['自动', '20', '30', '40']) + '</div>' +
+    '<p class="small muted">建议选“自动”：每天至少 5 个新字（您选 3 个就是 3 个），到期的字按“每天最多复习”来，一天最多 60 题，大约 10～15 分钟。每天 5 个新字，配每天复习 30 个左右比较合适。选了 20、30、40 题时，复习的字会变少，容易越积越多。做不完的复习字顺延到明天，孩子也可以在“我的星空”里点“救星星”多复习。' + todayPlanText() + '</p>' +
     '<div class="setrow"><label>每次最多用<small class="muted">（只算孩子用的时间，家长区不算）</small></label>' + segBtns('usemax', [0, 15, 20, 30], useMax(), ['不限', '15 分钟', '20 分钟', '30 分钟']) + '</div>' +
     '<div class="setrow"><label>到点休息几分钟</label>' + segBtns('restmin', [5, 10, 15], restMin(), ['5 分钟', '10 分钟', '15 分钟']) + '</div>' +
     '<div class="setrow"><label>晚上几点以后不能用<small class="muted">（到早上 6 点）</small></label>' + segBtns('nightat', [0, 1200, 1230, 1260], nightAt(), ['不限', '20:00', '20:30', '21:00']) + '</div>' +
