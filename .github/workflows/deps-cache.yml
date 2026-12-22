@@ -1,0 +1,35 @@
+name: 网页走查的浏览器和字体缓存
+
+# GitHub 规定：PR 只能用 main 上存的缓存和它自己存的缓存。
+# 这里在 main 上存一份网页走查要的浏览器和字体，所有 PR 的自动测试都能直接用，不用每次 apt 现装。
+# main 有新提交时跑；缓存 7 天没人用会被删，所以每周一再跑一次。缓存已经有了就什么都不做。
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  web:
+    name: 存浏览器和字体
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 读缓存
+        id: c
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/webfonts
+          key: webdeps-pw1.49.1-fonts-v1
+      - name: 没有缓存就下载
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          pip install playwright==1.49.1
+          tools/ci/web_deps.sh fetch
