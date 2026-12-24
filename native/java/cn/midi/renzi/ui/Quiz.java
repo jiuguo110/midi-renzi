@@ -45,7 +45,7 @@ final class Quiz {
         }
         int cols = land ? six ? low() ? 6 : 3 : 4 : six ? 3 : 2; float gx = six && low() ? 18 : clamp(22, W * .06, 56), gy = six && low() ? 18 : clamp(18, W * .04, 40), w = land ? six ? low() ? Math.min(W * .94f, 1080) : Math.min(W * .8f, H * .88f) : Math.min(W * .94f, H * 1.36f) : six ? Math.min(W * .94f, 720) : Math.min(W * .92f, 600), s = (w - gx * (cols - 1)) / cols;
         // 屏幕矮就把选项缩小一点，尽量不用上下拖
-        q.measure(0, 0); int rows = (st.opts.size() + cols - 1) / cols; float room = H - (low() ? 60 : 78) - (low() ? 126 : phone ? 132 : 150) - q.getMeasuredHeight() / D - (land ? 14 : phone ? 16 : 40) - (st.t.equals("listen") ? 44 : 0) - gy * (rows - 1), fit = Math.max(Math.min(s, 96), room / rows); if (fit < s) { w -= (s - fit) * cols; s = fit; }
+        q.measure(0, 0); int rows = (st.opts.size() + cols - 1) / cols; float room = H - (low() ? 60 : 78) - (low() ? 126 : phone ? 132 : 150) - q.getMeasuredHeight() / D - (land ? 14 : phone ? 16 : 66) - (st.t.equals("listen") ? tall && !phone ? 92 : 44 : 0) - gy * (rows - 1), fit = Math.max(Math.min(s, 96), room / rows); if (fit < s) { w -= (s - fit) * cols; s = fit; }
         float f = land ? six ? Math.min(W * .09f, H * .11f) : Math.min(W * .12f, H * .15f) : six ? clamp(56, W * .11, 104) : clamp(70, W * .15, 140), uf = land ? Math.min(W * .1f, H * .12f) : clamp(56, W * .11, 100); if (st.t.equals("tone") || st.t.equals("poly")) { f = clamp(34, W * .06, 58); uf = clamp(26, W * .044, 42); }
         if (!rock) uf = Math.min(uf, s * .46f); f = Math.min(f, s * .62f); Box g = box("grid" + cols + " g" + n(gy) + "," + n(gx) + " w" + n(w)); opts = new ArrayList<>(); boolean py = pyShow("quiz") && !st.t.equals("py") && !pyo;
         for (int i = 0; i < st.opts.size(); i++) {

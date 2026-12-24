@@ -33,11 +33,16 @@ def go():
     return n >= 8
 
 
-def opened(n=5):
-    t = []
+def opened(n=5, who='原生版'):
+    """开 n 次，每次量到看见首页。模拟器刚装完偶尔会漏掉一次“打开”，桌面还在就再开一次，记在报告里；闪退不算这种，直接算失败"""
+    t = []; time.sleep(3)
     for i in range(n):
         adb('shell', 'am', 'force-stop', P); time.sleep(1.5); s = time.time(); adb('shell', 'am', 'start', '-n', f'{P}/cn.midi.renzi.MainActivity')
+        again = False
         while not go():
+            if not again and time.time() - s > 25 and not adb('shell', 'pidof', P).strip():
+                assert P not in adb('logcat', '-d', '-b', 'crash'), who + '闪退了'
+                again = True; k = who + '：模拟器漏掉一次打开'; num[k] = num.get(k, 0) + 1; s = time.time(); adb('shell', 'am', 'start', '-n', f'{P}/cn.midi.renzi.MainActivity')
             if time.time() - s > 60: raise AssertionError('60 秒还没看到首页')
         t.append(int((time.time() - s) * 1000)); time.sleep(2)
     return sorted(t)[n // 2], t
@@ -62,14 +67,14 @@ for name, seed in (('最早的单个孩子存档', OLD1), ('两个孩子', KIDS)
     t = time.time()
     try:
         print(adb('install', '-r', '-d', 'midi-web-debug.apk').strip()); adb('shell', 'am', 'force-stop', P); prefs(seed); adb('shell', 'pm', 'grant', P, 'android.permission.RECORD_AUDIO')
-        web = opened(5 if name == '两个孩子' else 1)
+        web = opened(5 if name == '两个孩子' else 1, '网页版')
         if name == '两个孩子': time.sleep(3); num['网页版：点图标到看见首页(毫秒)'], num['网页版：5 次'] = web; num['网页版：占内存MB'] = mem(); a.shot(f'{OUT}/升级前_网页版.png')
         adb('shell', 'am', 'force-stop', P); time.sleep(1); before = prefs(); o = subprocess.run(['adb', 'install', '-r', 'midi-native-official.apk'], capture_output=True, text=True); assert 'Success' in o.stdout, o.stdout + o.stderr
         nat = opened(5 if name == '两个孩子' else 1)
         if name == '两个孩子': time.sleep(3); num['原生版：点图标到看见首页(毫秒)'], num['原生版：5 次'] = nat; num['原生版：占内存MB'] = mem(); a.shot(f'{OUT}/升级后_原生版.png')
         now = a.ask('state'); bad = lost(before if 'kids' in before else {'kids': [before]}, now); assert not bad, f'{len(bad)} 处不一样：' + '；'.join(bad[:8]); adb('shell', 'am', 'force-stop', P); time.sleep(1); bad = lost(before if 'kids' in before else {'kids': [before]} if 'kids' in prefs() else before, prefs()); assert not bad, '存盘后不一样：' + '；'.join(bad[:5])
         # 万一要退回网页版：存档还得能用
-        adb('install', '-r', '-d', 'midi-web-debug.apk'); opened(1); adb('shell', 'am', 'force-stop', P); back = prefs(); bad = lost(before if 'kids' in before or 'kids' not in back else {'kids': [before]}, back); assert not bad, '退回网页版后不一样：' + '；'.join(bad[:5]); ok, note = True, f'{len(json.dumps(before, ensure_ascii=False))} 字的存档，一样不少；退回网页版也能接着用'
-    except Exception as e: ok, note = False, f'{type(e).__name__}: {e}'; a.shot(f'{OUT}/失败_升级_{name}.png')
+        adb('install', '-r', '-d', 'midi-web-debug.apk'); opened(1, '网页版'); adb('shell', 'am', 'force-stop', P); back = prefs(); bad = lost(before if 'kids' in before or 'kids' not in back else {'kids': [before]}, back); assert not bad, '退回网页版后不一样：' + '；'.join(bad[:5]); ok, note = True, f'{len(json.dumps(before, ensure_ascii=False))} 字的存档，一样不少；退回网页版也能接着用'
+    except Exception as e: ok, note = False, f'{type(e).__name__}: {e}'; open(f'{OUT}/logcat_{name}.txt', 'w').write(adb('logcat', '-d', '-t', '3000')); a.shot(f'{OUT}/失败_升级_{name}.png')
     res.append({'name': '原地升级：' + name, 'ok': ok, 'note': note, 'sec': round(time.time() - t, 1)}); print('✓' if ok else '✗', '原地升级：' + name, note, flush=True)
 json.dump({'res': res, 'num': num}, open(f'{OUT}/upgrade.json', 'w'), ensure_ascii=False, indent=1); print(json.dumps(num, ensure_ascii=False)); sys.exit(0 if all(r['ok'] for r in res) else 1)

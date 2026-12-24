@@ -36,6 +36,8 @@ public final class Bridge {
                 Obj o = new Obj().set("screen", App.screen).set("modal", App.modalOpen()).set("rest", App.rest.getVisibility() == View.VISIBLE).set("stars", Core.S.i("stars")).set("gate", Gate.ans); Sess s = Sess.cur;
                 if (s != null) { Step x = s.step(); o.set("i", s.i).set("n", s.steps.size()).set("say", s.say); if (x != null) o.set("k", x.k).set("t", x.t).set("c", x.c).set("phase", x.phase).set("ans", x.ans == null ? x.c : x.ans).set("wrongC", x.wrongC == null ? "" : x.wrongC).set("done", x.done); if (x != null && x.pz != null) o.set("sem", x.pz.sem).set("ph", x.pz.ph);
                 if (x != null && x.w != null) { List<Object> tap = new ArrayList<>(); hint(x.w, tap); o.set("hint", tap); } if (x != null && x.t.equals("pin")) { String[] q = Core.pyParts(x.ans); o.set("pin", new ArrayList<Object>(java.util.Arrays.asList("dpi" + q[1], "dpf" + q[2], "dpt" + Core.toneIdx(x.ans)))); } } List<Object> v = new ArrayList<>(); walk(App.root, v); return Json.write(o.set("v", v)); }
+            case "show": {   // 要点的按钮被切掉了就先滑过去（孩子也得这样滑），回滑了多少
+                View v = null; for (View x : all(App.root, a, new ArrayList<>())) if (x.isShown()) { v = x; break; } if (v == null) return "{}"; android.graphics.Rect r = new android.graphics.Rect(); boolean full = v.getGlobalVisibleRect(r) && r.width() >= v.getWidth() * .9f && r.height() >= v.getHeight() * .9f; if (!full) v.requestRectangleOnScreen(new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight()), true); return Json.write(new Obj().set("moved", !full)); }
             case "state": return Json.write(Core.WD);
             case "load": Core.useWorld((Obj) Json.parse(a)); Core.rebuildCustom(); Core.save(); App.clear(); Home.show(); return "{}";
             case "stroke": {   // 下一笔该怎么划（屏幕坐标）
@@ -49,6 +51,7 @@ public final class Bridge {
         if (w.t.equals("abb")) for (int i = 0; i < w.items.size(); i++) if (!w.got.contains(i)) { o.add("wl" + i); o.add("wr" + w.right.indexOf(w.items.get(i).substring(1))); return; }
         if (w.t.equals("sent") && w.built.size() < w.cards.size()) for (int k : w.pool) if (!w.built.contains(k) && w.cards.get(k).equals(w.cards.get(w.built.size()))) { o.add("wc" + k); return; }
     }
+    private static List<View> all(View v, String tag, List<View> o) { if (tag.equals(v.getTag())) o.add(v); if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) all(((ViewGroup) v).getChildAt(i), tag, o); return o; }
     private static void walk(View v, List<Object> o) {
         if (v.getVisibility() != View.VISIBLE || !v.isShown() || !v.isLaidOut() || v.isLayoutRequested() || v.getWidth() == 0) return; Object t = v.getTag(); if (v.hasOnClickListeners() || t instanceof String) { int[] p = new int[2]; v.getLocationOnScreen(p); o.add(new Obj().set("tag", t instanceof String ? t : "").set("say", v.getContentDescription() == null ? "" : v.getContentDescription().toString()).set("x", p[0] + v.getWidth() / 2).set("y", p[1] + v.getHeight() / 2).set("w", v.getWidth()).set("h", v.getHeight()).set("on", v.isEnabled())); }
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) walk(((ViewGroup) v).getChildAt(i), o);

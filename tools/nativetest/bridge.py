@@ -11,7 +11,7 @@ def adb(*a, out=True, timeout=60):
 
 class App:
     def __init__(self, pkg=PKG):
-        self.pkg = pkg; self.s = None
+        self.pkg = pkg; self.s = None; self.moved = []
 
     def start(self):
         o = adb('shell', 'am', 'start', '-W', '-n', f'{self.pkg}/cn.midi.renzi.MainActivity'); self.s = None
@@ -48,7 +48,9 @@ class App:
         return None
 
     def tap(self, tag=None, say=None, sec=10):
-        o = self.wait(lambda o: self.find(o, tag, say), sec, f'按钮 {tag or say}'); v = self.find(o, tag, say); adb('shell', 'input', 'tap', v['x'], v['y']); return v
+        o = self.wait(lambda o: self.find(o, tag, say), sec, f'按钮 {tag or say}'); v = self.find(o, tag, say)
+        if tag and self.ask('show ' + tag).get('moved'): time.sleep(.3); self.moved.append(f'{o["screen"]} {o.get("t") or ""} {tag}'); v = self.find(self.look(), tag, say) or v
+        adb('shell', 'input', 'tap', v['x'], v['y']); return v
 
     def write(self):
         """照着笔顺写完一个字，返回写了几笔。画面切走就停。"""

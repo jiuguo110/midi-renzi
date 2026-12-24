@@ -13,11 +13,14 @@ class Auto {
     Auto(Rob r, double bad) { this.r = r; this.bad = bad; }
     boolean wrong() { return Math.random() < bad; }
     void see(String k) { Integer n = seen.get(k); seen.put(k, n == null ? 1 : n + 1); if (n == null && shots != null) try { r.shot(shots + "_" + k); } catch (Exception e) { throw new RuntimeException(e); } }
+    /** 每一步要上下拖多少才看得全（单位和设计稿一样），留最大的 */
+    final java.util.TreeMap<String, Integer> over = new java.util.TreeMap<>();
+    void tall(Step s) { View c = App.root.findViewWithTag("bbub"); if (c == null) return; android.view.ViewGroup g = (android.view.ViewGroup) c.getParent(); while (g != null) { for (int i = 0; i < g.getChildCount(); i++) if (g.getChildAt(i) instanceof android.widget.ScrollView) { android.widget.ScrollView v = (android.widget.ScrollView) g.getChildAt(i); int d = (int) ((v.getChildAt(0).getHeight() - v.getHeight()) * 1000L / Ui.px(1000)); if (d > 0) over.merge(s.k + " " + s.t + " " + s.phase + (s.done ? " 做完" : ""), d, Math::max); return; } g = g.getParent() instanceof android.view.ViewGroup ? (android.view.ViewGroup) g.getParent() : null; } }
     /** 一直做到结束画面 */
     void run() {
         int guard = 0; while (App.screen.equals("session") && Sess.cur != null && guard++ < 400) {
-            Step s = Sess.cur.step(); if (s == null) { Rob.wait(500); continue; } int i = Sess.cur.i; String ph = s.phase; Rob.wait(500); if (App.rest.getVisibility() == View.VISIBLE) throw new AssertionError("进了休息画面"); if (Play.cur() != s) continue; View cv = App.root.findViewWithTag("cover"); if (cv != null && cv.isShown()) { see("累了休息"); Rob.wait(5000); continue; } steps++; one(s);
-            for (int k = 0; k < 60 && stay(s, i, ph); k++) Rob.wait(200);
+            Step s = Sess.cur.step(); if (s == null) { Rob.wait(500); continue; } int i = Sess.cur.i; String ph = s.phase; Rob.wait(500); if (App.rest.getVisibility() == View.VISIBLE) throw new AssertionError("进了休息画面"); if (Play.cur() != s) continue; View cv = App.root.findViewWithTag("cover"); if (cv != null && cv.isShown()) { see("累了休息"); Rob.wait(5000); continue; } steps++; tall(s); one(s);
+            for (int k = 0; k < 60 && stay(s, i, ph); k++) { tall(s); Rob.wait(200); }
             if (stay(s, i, ph) && App.screen.equals("session")) throw new AssertionError("卡在 " + s.k + " " + s.t + " " + s.c + " " + ph);
         }
         if (App.screen.equals("session")) throw new AssertionError("做不完");

@@ -7,8 +7,8 @@ cd "$(dirname "$0")/../.."; ROOT=$PWD; export LC_ALL=C.UTF-8; unset JAVA_TOOL_OP
 RT="${RT:-$HOME/.cache/midi-rob}"; OUT="${OUT:-$ROOT/native-out/画面}"; T=$(mktemp -d); trap 'rm -rf "${T:?}"' EXIT; mkdir -p "$OUT" "$T/ui" "$T/t" "$T/cfg/com/android/tools"
 AA=13-robolectric-9030017; ALL="$RT/deps/android-all-$AA.jar"
 if [ ! -d "$RT/lib" ] || [ ! -f "$ALL" ]; then
-  mkdir -p "$RT/deps"; mvn -q -f tools/nativetest/pom.xml dependency:copy-dependencies -DoutputDirectory="$RT/lib"
-  for a in android-all:$AA android-all-instrumented:$AA-i7; do mvn -q dependency:copy -Dartifact="org.robolectric:$a" -DoutputDirectory="$RT/deps"; done
+  mkdir -p "$RT/deps"; mvn -q -f tools/nativetest/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DoutputDirectory="$RT/lib"
+  for a in android-all:$AA android-all-instrumented:$AA-i7; do mvn -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy -Dartifact="org.robolectric:$a" -DoutputDirectory="$RT/deps"; done
 fi
 cat > "$T/AndroidManifest.xml" <<'X'
 <?xml version="1.0" encoding="utf-8"?>

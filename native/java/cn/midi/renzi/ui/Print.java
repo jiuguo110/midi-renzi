@@ -48,7 +48,7 @@ final class Print {
         p.setTextAlign(Paint.Align.CENTER); t("米迪认字 · " + U.today() + " 生成", W0 / 2f, y + 30, 26, 0xFF9AA3E0, false); y += 60; Bitmap out = Bitmap.createBitmap(big, 0, 0, W0, (int) Math.min(3000, y)); if (out != big) big.recycle(); g = null; return out;
     }
     static void showWeek() {
-        final Bitmap b = week(); App.modal(true, text("这周的周报", "f22 fw8"), img(b, "周报图片", "w" + n(Math.min(W - 90, 380)) + " noshr"), text(tip() + "存好后在微信里选这张图发出去。", "f14 c#AAB3E0 tc lh1.5"), btns("保存到相册", () -> { if (Store.saveImage(b, "米迪认字周报-" + kidName(S) + "-" + U.today() + ".png")) { App.toast("保存好了：相册 → 米迪认字"); App.closeModal(); } else App.toast("没保存成功，请截图"); }));
+        final Bitmap b = week(); App.modal(true, text("这周的周报", "f22 fw8"), img(b, "周报图片", "w" + n(Math.min(Math.min(W - 90, 380), H * .58f * b.getWidth() / b.getHeight())) + " noshr"), text(tip() + "存好后在微信里选这张图发出去。", "f14 c#AAB3E0 tc lh1.5"), btns("保存到相册", () -> { if (Store.saveImage(b, "米迪认字周报-" + kidName(S) + "-" + U.today() + ".png")) { App.toast("保存好了：相册 → 米迪认字"); App.closeModal(); } else App.toast("没保存成功，请截图"); }));
     }
 
     /* ---------- 练字纸：A4 竖版田字格，一行一个字 ---------- */

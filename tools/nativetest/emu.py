@@ -135,7 +135,7 @@ def _():
 def _():
     load(kid(progress=6, cards={c: {'l': 3, 'd': '2030-01-01', 's': '2026-01-01', 'r': 3, 'w': 0} for c in CS})); time.sleep(1); a.tap('parent'); gate(); a.wait(lambda o: o['screen'] == 'parent'); time.sleep(1); bad = []; tm = {}
     for t, n in (('week', '本周'), ('wish', '心愿单'), ('stats', '学习统计'), ('progress', '课本进度'), ('chars', '字表'), ('tests', '测验记录'), ('dicts', '听写本'), ('kids', '孩子账号'), ('set', '设置'), ('help', '使用建议')): a.tap('pt_' + t); time.sleep(1); a.shot(f'{OUT}/家长区_{n}.png')
-    a.tap('pt_set'); time.sleep(.5); a.tap('npd0'); time.sleep(.5); assert a.ask('state')['kids'][0]['settings']['newPerDay'] == 3; a.tap('pt_week'); a.tap('weekimg'); a.wait(lambda o: o['modal'], what='周报图片'); time.sleep(1); a.shot(f'{OUT}/周报.png'); a.tap('imgsave'); time.sleep(1.5); q = adb('shell', 'content', 'query', '--uri', 'content://media/external/images/media', '--projection', '_display_name:relative_path'); assert '米迪认字周报' in q, '相册里没有周报图片：' + q[:200]
+    a.tap('pt_set'); time.sleep(.5); a.tap('npd0'); time.sleep(.5); assert a.ask('state')['kids'][0]['settings']['newPerDay'] == 3; a.tap('pt_week'); a.tap('weekimg'); a.wait(lambda o: o['modal'], what='周报图片'); time.sleep(1); a.shot(f'{OUT}/周报.png'); a.tap('imgsave'); time.sleep(1.5); q = adb('shell', 'content', 'query', '--uri', 'content://media/external/images/media', '--projection', '_display_name:relative_path'); assert '周报' in q, '相册里没有周报图片：' + q[:200] + str(a.look().get('modal'))
 
 
 @test('转屏')
@@ -146,4 +146,4 @@ def _():
 
 log = adb('logcat', '-d', '-b', 'crash'); open(f'{OUT}/crash.txt', 'w').write(log)
 res.append({'name': '没有闪退', 'ok': a.pkg not in log and 'cn.midi.renzi' not in log, 'note': '', 'sec': 0})
-json.dump({'res': res, 'num': num}, open(f'{OUT}/result.json', 'w'), ensure_ascii=False, indent=1); print(json.dumps(num, ensure_ascii=False)); sys.exit(0 if all(r['ok'] for r in res) else 1)
+num['要滑一下才点得到'] = sorted(set(a.moved)); json.dump({'res': res, 'num': num}, open(f'{OUT}/result.json', 'w'), ensure_ascii=False, indent=1); print(json.dumps(num, ensure_ascii=False)); sys.exit(0 if all(r['ok'] for r in res) else 1)

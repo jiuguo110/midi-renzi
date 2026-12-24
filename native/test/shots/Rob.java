@@ -25,8 +25,8 @@ import java.util.concurrent.TimeUnit;
 /** 在电脑上跑原生画面（Robolectric + 真的 Skia）：截图、点按钮，不用模拟器。 */
 class Rob {
     static final String OUT = System.getProperty("shots", "/tmp/shots"); ActivityController<MainActivity> c; Activity a;
-    /** 平板横屏、平板竖屏、手机竖屏、小手机 */
-    static final String LAND = "w1137dp-h703dp-land-xhdpi", TALL = "w712dp-h1130dp-port-xhdpi", PHONE = "w390dp-h844dp-port-xhdpi", SMALL = "w360dp-h640dp-port-xhdpi";
+    /** 平板横屏、带任务栏的平板横屏、平板竖屏、手机竖屏、小手机 */
+    static final String LAND = "w1137dp-h703dp-land-xhdpi", DOCK = "w1280dp-h740dp-land-xhdpi", TALL = "w712dp-h1130dp-port-xhdpi", PHONE = "w390dp-h844dp-port-xhdpi", SMALL = "w360dp-h640dp-port-xhdpi";
     static Rob ME;
     Rob open(String size, Obj save) { ME = this;
         RuntimeEnvironment.setQualifiers("+" + size); U.fixed = java.util.Date.UTC(126, 11, 23, 18, 0, 0);
