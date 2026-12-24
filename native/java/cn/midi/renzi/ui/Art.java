@@ -23,11 +23,13 @@ final class Art {
 
     /** 米迪：会浮、会眨眼，戴着现在的帽子 */
     static class Midi extends Pic {
-        private Svg hat; String mood;
+        private Svg hat, cap; String mood;
         Midi(String mood) { super(Ui.ctx, s("midi." + mood)); this.mood = mood; hat(); blinks(); }
         void hat() { String h = Core.S == null ? "" : Core.S.str("hat"); hat = h.isEmpty() || !has("t." + h) ? null : Svg.of(s("t." + h), -1); invalidate(); }
-        void mood(String m) { if (!m.equals(mood)) { mood = m; set(s("midi." + m)); } hat(); }
-        @Override protected void onDraw(Canvas c) { super.onDraw(c); if (hat != null) { float w = getWidth(), h = getHeight(), hw = w * .44f; c.save(); c.translate(w * .28f, -h * .06f); hat.draw(c, hw, hw * hat.vh / hat.vw, null); c.restore(); } }
+        /** 小老师的博士帽，换表情就摘掉 */
+        void cap(String svg) { cap = Svg.of(svg, -1); invalidate(); }
+        void mood(String m) { cap = null; if (!m.equals(mood)) { mood = m; set(s("midi." + m)); } hat(); }
+        @Override protected void onDraw(Canvas c) { super.onDraw(c); if (hat != null) { float w = getWidth(), h = getHeight(), hw = w * .44f; c.save(); c.translate(w * .28f, -h * .06f); hat.draw(c, hw, hw * hat.vh / hat.vw, null); c.restore(); } if (cap != null) { float w = getWidth(), hw = w * .56f; c.save(); c.translate(w * .22f, -getHeight() * .08f); cap.draw(c, hw, hw * cap.vh / cap.vw, null); c.restore(); } }
     }
     static Midi midi(String mood, String style) { Midi m = St.apply(new Midi(mood), style); return Ui.bob(m); }
 }

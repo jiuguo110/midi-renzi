@@ -68,8 +68,8 @@ final class Play {
         midi = Art.midi(mood, "w" + n(mw) + " noshr"); Runnable again = () -> { if (Sess.cur != null) Voice.say(Sess.cur.say); }; on(say(midi, "点米迪，再听一遍"), again);
         bub = text(bubble, "f" + n(bf) + " fw9 c#151A4F lh1.35 bg#fff r20 p12,16 sh6#C9CFF5 mb" + n(mb) + " mxw" + n(Math.min(W * .52, 360)) + " sm" + n(bf * .68) + "#5A63B8"); bub.setTag("bbub");
         foot = row("ie jb g12 p" + (low ? "4" : "8") + ",0 pb" + (low ? 10 : 16), row("ie g10", midi, bub), right);
-        Box body = col("jc ic g" + (phone && H <= 700 ? 12 : land ? 14 : 22) + " p" + (land ? "8" : "18") + ",0", main); View cover = gap("w* h*"); cover.setTag("cover"); cover.setVisibility(View.GONE);
-        App.show("session", box("over", St.apply(col("ix p" + (low ? 10 : 14) + ",18 pb0", hud(), scroll(body, "f1"), foot), "w* h*"), cover), Play::step);
+        Box body = col("jc ic mnh0 g" + (phone && H <= 700 ? 12 : land ? 14 : 22) + " p" + (land ? "8" : "18") + ",0", main); View cover = gap("w* h*"); cover.setTag("cover"); cover.setVisibility(View.GONE);
+        App.show("session", box("over", St.apply(col("ix p" + (low ? 10 : 14) + ",18 pb0", hud(), scroll(body, "f1 m0,-18 p0,18"), foot), "w* h*"), cover), Play::step);
     }
     /** 右下角的大箭头；skip 是灰一点、小一点的“跳过” */
     static View arrow(boolean skip, Runnable r) { boolean low = land && H <= 760; float s = low ? 112 : clamp(110, W * .17, 150); Box b = row("jc noshr w" + n(s) + " h" + n(s) + " r" + n(s) + " b" + (low ? 5 : 6) + "#fff " + (skip ? "bg#5A63B8 sh8#3B44A0" : "bg#FF6B6B sh" + (low ? 7 : 10) + "#B83E4E"), pic(Art.NEXT, "w" + n(s * .48))); if (skip) { b.setScaleX(.8f); b.setScaleY(.8f); b.setPivotX(px(s)); b.setPivotY(px(s)); b.setAlpha(.8f); } return id(on(say(b, skip ? "跳过" : "下一步"), r), "nextb"); }

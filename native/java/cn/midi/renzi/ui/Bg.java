@@ -19,9 +19,11 @@ class Bg extends Drawable {
     Bg radius(float r) { rad = r; return this; } Bg border(float w, int c, boolean d) { bw = w; bc = c; dash = d; invalidateSelf(); return this; } Bg shadow(float h, int c) { shadow = h; sc = c; return this; } Bg glow(float w, int c) { gw = w; gc = c; invalidateSelf(); return this; } Bg ring(float w, int c) { rw = w; rc = c; invalidateSelf(); return this; }
     private void rr(Canvas c, float in, float dy) { Rect b = getBounds(); q.set(b.left + in, b.top + in + dy, b.right - in, b.bottom - in + dy); float r = Math.max(0, Math.min(rad, Math.min(b.width(), b.height()) / 2f) - in); c.drawRoundRect(q, r, r, p); }
     @Override public void draw(Canvas c) {
-        p.setShader(null); p.setStyle(Paint.Style.FILL);
+        p.setShader(null); p.setStyle(Paint.Style.FILL); boolean cut = (gw > 0 || rw > 0) && (c0 >>> 24) < 255 && Build.VERSION.SDK_INT >= 26;   // 半透明的底：光只画在外面，不透进来
+        if (cut) { c.save(); android.graphics.Path k = new android.graphics.Path(); android.graphics.Rect b = getBounds(); float r = Math.min(rad, Math.min(b.width(), b.height()) / 2f); k.addRoundRect(new android.graphics.RectF(b), r, r, android.graphics.Path.Direction.CW); c.clipOutPath(k); }
         if (gw > 0 && Build.VERSION.SDK_INT >= 28) { p.setColor(gc); p.setShadowLayer(gw * .5f, 0, 0, gc | 0xFF000000 & gc); rr(c, Ui.px(1), 0); p.clearShadowLayer(); }
         if (rw > 0) { p.setColor(rc); rr(c, -rw, 0); }
+        if (cut) c.restore();
         if (shadow > 0) { p.setColor(sc); rr(c, 0, down ? shadow * .4f : shadow); }
         if ((c0 | c1) != 0) {
             if (c0 != c1) { int h = getBounds().height(); if (sh == null || shH != h || shA != c0 || shB != c1) { sh = new LinearGradient(0, 0, 0, h, c0, c1, Shader.TileMode.CLAMP); shH = h; shA = c0; shB = c1; } p.setColor(0xFFFFFFFF); p.setShader(sh); } else p.setColor(c0);

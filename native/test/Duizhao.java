@@ -6,6 +6,8 @@ import java.util.*;
 /** 对照第二步：读 tools/duizhao/gen.js 记下的网页版结果，用同样的存档、日期、随机种子在原生版的逻辑上重跑，逐项比。
  *  用法：java Duizhao <记录文件> <native/assets/n 目录> */
 public class Duizhao {
+    /** 没有要做的就回首页（画面那边的事），首页会先看要不要休息，那会动到存档 */
+    static Object orHome(Sess s) { if (s != null) return started(s); Rest.reset(); Rest.view = (Rest.View) java.lang.reflect.Proxy.newProxyInstance(Duizhao.class.getClassLoader(), new Class<?>[]{Rest.View.class}, (o, m, a) -> m.getReturnType() == String.class ? "no" : null); Rest.gate(() -> { }); Rest.reset(); return null; }
     static String raw; static boolean tts, asr; static String saved; static Map<String, int[]> tally = new TreeMap<>(); static int bad;
     static Object x(Object... a) { List<Object> l = new ArrayList<>(); for (Object o : a) l.add(o); return l; }
     static Object norm(Object o) {
@@ -46,7 +48,7 @@ public class Duizhao {
             case "char": { String c = a0; Fam f = Fam.of(c); Core.Homo h = Core.homoPlan(c); return x(Core.distract(c, 3), Core.hardDistract(c, 3, "py"), Core.picDistract(c, 3), Core.hardTypes(c), Core.pickType(c), Core.similarOf(c), f == null ? null : x(f.ph, f.all), h == null ? null : x(h.word, h.opts), find(Sess.findPuzzle(c)), DictL.mustWrite(c), Core.canWrite(c), Core.info(c).py, Core.info(c).words, Core.nextLabel(c)); }
             case "start": {
                 Sess.cur = null; String k = a1(a);
-                switch (a0) { case "daily": return started(Sess.daily()); case "extra": { Core.Extra e = Core.extraPlan(); return e == null ? null : started(Sess.extra(e)); } case "test": return started(Sess.test(k)); case "rescue": return started(Sess.rescue()); case "free": return started(Sess.free()); case "place": return started(Sess.place()); case "level": return started(Sess.level0()); default: return started(Sess.dict(k)); }
+                switch (a0) { case "daily": return orHome(Sess.daily()); case "extra": { Core.Extra e = Core.extraPlan(); return e == null ? orHome(null) : started(Sess.extra(e)); } case "test": return started(Sess.test(k)); case "rescue": return started(Sess.rescue()); case "free": return started(Sess.free()); case "place": return orHome(Sess.place()); case "level": return started(Sess.level0()); default: return started(Sess.dict(k)); }
             }
             case "find": st.phase = "find"; st.fd = Sess.findPuzzle(st.c); return find(st.fd);
             case "bonus": s.bonus(); return Core.WD;
