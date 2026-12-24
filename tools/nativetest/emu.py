@@ -108,7 +108,8 @@ def _():
 
 
 def gate():
-    a.wait(lambda o: o['modal'] and a.find(o, 'gateok'), what='家长门'); a.tap('gate'); time.sleep(.8); adb('shell', 'input', 'text', a.look()['gate']); time.sleep(.3); a.tap('gateok')
+    a.wait(lambda o: o['modal'] and a.find(o, 'gateok'), what='家长门'); time.sleep(1.5);   # 光标自己会进输入框；等键盘弹完、弹窗停稳再输入
+    adb('shell', 'input', 'text', a.look()['gate']); time.sleep(.3); a.tap('gateok')
 
 
 CS = '天地人你我他一二三四五上下口耳目手足站坐日月水火山石田禾对云雨风花鸟虫六七八九十'
