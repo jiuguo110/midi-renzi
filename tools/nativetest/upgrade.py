@@ -49,8 +49,14 @@ def opened(n=5, who='原生版'):
 
 
 def mem():
+    # 模拟器忙的时候这条命令会超时，只给半截；给足时间，没拿全就再量
+    for i in range(4):
+        x = adb('shell', 'dumpsys', '-t', '60', 'meminfo', timeout=90)
+        if 'Total PSS by process' in x and 'Total PSS by OOM' in x: break
+        time.sleep(5)
+    else: raise AssertionError('量不到内存：' + x[:200])
     t = 0
-    for l in adb('shell', 'dumpsys', 'meminfo').split('Total PSS by process')[1].split('Total PSS by OOM')[0].splitlines():
+    for l in x.split('Total PSS by process')[1].split('Total PSS by OOM')[0].splitlines():
         m = re.match(r'\s*([\d,]+)K: (\S+)', l)
         if m and (m.group(2).startswith(P) or 'sandboxed_process' in m.group(2)): t += int(m.group(1).replace(',', ''))
     return t // 1024

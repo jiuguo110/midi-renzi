@@ -43,7 +43,7 @@ def _():
 @test('首页')
 def _():
     load(kid()); time.sleep(1); a.shot(f'{OUT}/首页.png')
-    m = adb('shell', 'dumpsys', 'meminfo', a.pkg); x = re.search(r'TOTAL PSS:\s*(\d+)', m); num['内存MB'] = int(x.group(1)) // 1024 if x else -1
+    m = adb('shell', 'dumpsys', '-t', '60', 'meminfo', a.pkg, timeout=90); x = re.search(r'TOTAL PSS:\s*(\d+)', m); num['内存MB'] = int(x.group(1)) // 1024 if x else -1
     adb('shell', 'dumpsys', 'gfxinfo', a.pkg, 'reset'); time.sleep(5); g = adb('shell', 'dumpsys', 'gfxinfo', a.pkg); num['画一帧毫秒(中位)'] = int((re.search(r'50th percentile: (\d+)ms', g) or [0, -1])[1]); return str(num)
 
 
