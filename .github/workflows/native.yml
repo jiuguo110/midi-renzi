@@ -81,7 +81,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           disable-animations: false
-          script: adb install -r midi-native-debug.apk && mkdir -p native-out && python3 -u tools/nativetest/emu.py 2>&1 | tee native-out/log.txt; test ${PIPESTATUS[0]:-0} -eq 0
+          script: bash tools/nativetest/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
