@@ -35,7 +35,7 @@ class Rob {
     void close() { c.pause().stop().destroy(); }
     static void wait(int ms) { ShadowLooper.idleMainLooper(ms, TimeUnit.MILLISECONDS); }
     void shot(String name) throws Exception {
-        View v = App.root; Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888); v.draw(new Canvas(b)); File d = new File(OUT); d.mkdirs(); int w = b.getWidth() / 2, h = b.getHeight() / 2; Bitmap s = Bitmap.createScaledBitmap(b, w, h, true); try (FileOutputStream o = new FileOutputStream(new File(d, name + ".png"))) { s.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        if (!name.startsWith("特效")) App.fx.clear(); View v = App.root; Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888); v.draw(new Canvas(b)); File d = new File(OUT); d.mkdirs(); int w = b.getWidth() / 2, h = b.getHeight() / 2; Bitmap s = Bitmap.createScaledBitmap(b, w, h, true); try (FileOutputStream o = new FileOutputStream(new File(d, name + ".png"))) { s.compress(Bitmap.CompressFormat.PNG, 100, o); }
     }
     static View f(String tag) { View v = App.root.findViewWithTag(tag); if (v == null) { try { ME.shot("失败_" + tag); } catch (Exception e) { /* 截不了就算了 */ } throw new AssertionError("画面上没有 " + tag); } return v; }
     void tap(String tag) { tap(f(tag)); }

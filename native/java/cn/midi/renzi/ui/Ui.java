@@ -79,16 +79,16 @@ public final class Ui {
         v.animate().alpha(down ? .75f : 1).setDuration(60).start();
     }
     static final String BTN = "row jc ic g8 mnh48 p10,22 r16 b2#313A78 bg#20265A sh4#0A0D2A ";
-    /** 按钮的几种样子：go 橙红 · mint 绿 · ghost 透明 · danger 红字；加 big / sm 改大小 */
+    /** 按钮的几种样子：go 橙红 · mint 绿 · ghost 透明 · danger 红字；加 big / sm 改大小；| 后面再补几个样式 */
     public static Box btn(String kind, String label, Runnable r) { return btn(kind, null, label, r); }
     public static Box btn(String kind, View icon, String label, Runnable r) {
-        String s = BTN, t = "f17 fw8 one "; String k = " " + kind + " ";
+        String s = BTN, t = "f17 fw8 one "; int at = kind.indexOf('|'); String k = " " + (at < 0 ? kind : kind.substring(0, at)) + " ";
         if (k.contains(" go ")) { s += "bg#FFA05A>#FF5F7A b2#FFB37A sh6#A9344C glow34#FF6E6E59 "; t += "c#fff tsh2#78142859 "; }
         else if (k.contains(" mint ")) { s += "bg#6FF5CF>#2CC79C b2#8FF8DA sh5#157A5E "; t += "c#05291F "; }
         else if (k.contains(" ghost ")) { s += "bg#FFFFFF0F b2#AAB3E059 sh0#0 "; }
         else if (k.contains(" danger ")) { s += "bg#0 b2#FF5A6E66 sh0#0 "; t += "c#FF9AA6 "; }
         if (k.contains(" big ")) { s += "mnh68 p12,40 r24 "; t += "f24 "; } if (k.contains(" sm ")) { s += "mnh44 p6,14 r12 sh0#0 "; t += "f15 "; }
-        int at = kind.indexOf('|'); if (at >= 0) { s += kind.substring(at + 1); }
+        if (at >= 0) { s += kind.substring(at + 1); }
         Box b = box(s, icon, text(label, t)); say(b, plain(label)); if (r != null) on(b, r); return b;
     }
     public static String plain(String h) { return h == null ? "" : h.replaceAll("<br>", "").replaceAll("<[^>]+>", ""); }

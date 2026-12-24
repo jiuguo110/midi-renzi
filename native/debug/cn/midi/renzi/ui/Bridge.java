@@ -34,13 +34,20 @@ public final class Bridge {
         switch (c) {
             case "look": {   // 现在的画面、这一步、能点的东西
                 Obj o = new Obj().set("screen", App.screen).set("modal", App.modalOpen()).set("rest", App.rest.getVisibility() == View.VISIBLE).set("stars", Core.S.i("stars")); Sess s = Sess.cur;
-                if (s != null) { Step x = s.step(); o.set("i", s.i).set("n", s.steps.size()).set("say", s.say); if (x != null) o.set("k", x.k).set("t", x.t).set("c", x.c).set("phase", x.phase); } List<Object> v = new ArrayList<>(); walk(App.root, v); return Json.write(o.set("v", v)); }
+                if (s != null) { Step x = s.step(); o.set("i", s.i).set("n", s.steps.size()).set("say", s.say); if (x != null) o.set("k", x.k).set("t", x.t).set("c", x.c).set("phase", x.phase).set("ans", x.ans == null ? x.c : x.ans).set("wrongC", x.wrongC == null ? "" : x.wrongC).set("done", x.done); if (x != null && x.pz != null) o.set("sem", x.pz.sem).set("ph", x.pz.ph);
+                if (x != null && x.w != null) { List<Object> tap = new ArrayList<>(); hint(x.w, tap); o.set("hint", tap); } if (x != null && x.t.equals("pin")) { String[] q = Core.pyParts(x.ans); o.set("pin", new ArrayList<Object>(java.util.Arrays.asList("dpi" + q[1], "dpf" + q[2], "dpt" + Core.toneIdx(x.ans)))); } } List<Object> v = new ArrayList<>(); walk(App.root, v); return Json.write(o.set("v", v)); }
             case "state": return Json.write(Core.WD);
             case "load": Core.useWorld((Obj) Json.parse(a)); Core.rebuildCustom(); Core.save(); App.clear(); Home.show(); return "{}";
             case "stroke": {   // 下一笔该怎么划（屏幕坐标）
                 WriteView w = App.root.findViewWithTag("write"); List<Object> o = new ArrayList<>(); if (w != null && w.ready()) { int[] at = new int[2]; w.getLocationOnScreen(at); for (float[] p : w.demo(w.next())) o.add(new Obj().set("x", (int) p[0] + at[0]).set("y", (int) p[1] + at[1])); } return Json.write(new Obj().set("p", o)); }
             default: return "{\"err\":\"不认识的命令\"}";
         }
+    }
+    /** 词语小游戏下一下该点什么 */
+    private static void hint(cn.midi.renzi.core.Words.Round w, List<Object> o) {
+        if (w.t.equals("anti")) for (int i = 0; i < w.tiles.size(); i++) { if (w.got.contains(i)) continue; for (int j = i + 1; j < w.tiles.size(); j++) if (!w.got.contains(j) && (w.pairs.contains(w.tiles.get(i) + w.tiles.get(j)) || w.pairs.contains(w.tiles.get(j) + w.tiles.get(i)))) { o.add("wg" + i); o.add("wg" + j); return; } }
+        if (w.t.equals("abb")) for (int i = 0; i < w.items.size(); i++) if (!w.got.contains(i)) { o.add("wl" + i); o.add("wr" + w.right.indexOf(w.items.get(i).substring(1))); return; }
+        if (w.t.equals("sent") && w.built.size() < w.cards.size()) for (int k : w.pool) if (!w.built.contains(k) && w.cards.get(k).equals(w.cards.get(w.built.size()))) { o.add("wc" + k); return; }
     }
     private static void walk(View v, List<Object> o) {
         if (v.getVisibility() != View.VISIBLE || !v.isShown()) return; Object t = v.getTag(); if (v.hasOnClickListeners() || t instanceof String) { int[] p = new int[2]; v.getLocationOnScreen(p); o.add(new Obj().set("tag", t instanceof String ? t : "").set("say", v.getContentDescription() == null ? "" : v.getContentDescription().toString()).set("x", p[0] + v.getWidth() / 2).set("y", p[1] + v.getHeight() / 2).set("w", v.getWidth()).set("h", v.getHeight()).set("on", v.isEnabled())); }

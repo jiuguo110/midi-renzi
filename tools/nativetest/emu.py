@@ -57,6 +57,56 @@ def _():
     return f'学了 {len(seen)} 个字，描了 {n} 个'
 
 
+def step(o, wrong):
+    """做完现在这一步，和孩子一样真的点屏幕。wrong：故意先答错"""
+    k, t, c, ph, i = o['k'], o['t'], o['c'], o['phase'], o['i']; tap = lambda x: a.tap(x); key = f'{k}_{t}_{ph}'
+    if key not in SEEN: SEEN.add(key); time.sleep(1); a.shot(f'{OUT}/一天_{len(SEEN):02d}_{key}.png')
+    if k == 'learn':
+        if ph == '': tap('nextb')
+        elif ph == 'trace': a.wait(lambda q: a.ask('stroke')['p'], 40, '演示完笔顺'); a.write()
+        else:
+            for v in [v for v in o['v'] if v['tag'] == 'fch' + c]: adb('shell', 'input', 'tap', v['x'], v['y']); time.sleep(.25)
+    elif k == 'sent': tap('sok') if a.find(o, 'sok') else tap('nextb')
+    elif k == 'word':
+        for x in o['hint']: tap(x); time.sleep(.5)
+        return
+    elif k == 'dict':
+        if t == 'pin': [tap(x) for x in o['pin']]; tap('dpok')
+        elif ph == 'copy': tap('dnext')
+        elif wrong and t != 'copy': tap('giveup')
+        else: a.wait(lambda q: a.ask('stroke')['p'], 40, '可以写'); a.write()
+    elif t == 'read':
+        if a.find(o, 'help'): tap('help')
+        tap('rok')
+    elif t == 'teach': tap('tno'); tap('tpick' + c)
+    elif t == 'pz': tap('pza' + o['sem']); tap('pzb' + o['ph'])
+    else:
+        if wrong:
+            v = next(v for v in o['v'] if v['tag'].startswith('opt') and v['tag'] != 'opt' + o['ans']); adb('shell', 'input', 'tap', v['x'], v['y']); q = a.wait(lambda q: q.get('done'), what='答错记上'); time.sleep(.5)
+        tap('opt' + o['ans'])
+    a.wait(lambda q: q['screen'] != 'session' or q.get('i') != i or q.get('phase') in ('trace', 'find', 'copy') and q.get('phase') != ph, 12, f'做完 {key}')
+
+
+SEEN = set()
+
+
+@test('一天的任务')
+def _():
+    cs = '日月水火山石田禾对云雨风花鸟虫一二三上口目耳手足站坐天地人你我他'; load(kid(progress=12, cards={c: {'l': 3, 'd': '2026-01-01', 's': '2026-01-01', 'r': 3, 'w': 0} for c in cs})); a.tap('gobtn'); a.wait(lambda o: o['screen'] == 'session' and o.get('k'), what='出发'); n = 0; t0 = time.time()
+    while time.time() - t0 < 900:
+        o = a.look()
+        if o['screen'] == 'done': break
+        if o['screen'] == 'home': a.tap('gobtn'); a.wait(lambda o: o['screen'] == 'session', what='接着做'); continue
+        if a.find(o, 'cover'): time.sleep(1); continue
+        n += 1; step(o, n % 6 == 0)
+    a.wait(lambda o: o['screen'] == 'done', what='完成页'); time.sleep(1.5); a.shot(f'{OUT}/完成页.png'); a.tap('chest'); time.sleep(2.5); a.shot(f'{OUT}/开宝箱.png'); st = a.look()['stars']; a.tap('home'); a.wait(lambda o: o['screen'] == 'home', what='回首页'); return f'{n} 步，{len(SEEN)} 种画面，{st} 颗星，用了 {time.time() - t0:.0f} 秒'
+
+
+@test('重新打开进度还在')
+def _():
+    s0 = a.look()['stars']; a.stop(); time.sleep(1); a.start(); o = a.wait(lambda o: o['screen'] == 'home', 30, '首页'); assert o['stars'] == s0 and s0 > 0, (o['stars'], s0); return f'{s0} 颗星'
+
+
 @test('转屏')
 def _():
     load(kid()); adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', 0)
