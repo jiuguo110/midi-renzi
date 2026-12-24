@@ -67,7 +67,7 @@ final class Home {
         St.apply(b, "noshr r99 bg#232A6E b" + (phone ? 2 : 3) + (w != null && Reward.starsLeft() >= w.i("cost") ? "#3DDC97" : "#3B44A0") + (phone ? " p3,8 pl4 mnh40" : " p4,14 pl6 mnh48")); return id(on(b, Wish::show), "wish");
     }
     /** 进度条 */
-    static Box bar(double w, double h, float f, String c, String bg) { f = Math.max(0, Math.min(1, f)); return box("over ss jc js w" + n(w) + " h" + n(h) + " r99 bg" + bg, gap("h* r99 w" + n(Math.max(f > 0 ? h : 0, w * f)) + " bg" + c)); }
+    static Box bar(double w, double h, float f, String c, String bg) { f = Math.max(0, Math.min(1, f)); return box("over js w" + n(w) + " h" + n(h) + " r99 bg" + bg, gap("h* r99 w" + n(Math.max(f > 0 ? h : 0, w * f)) + " bg" + c)); }
 
     private static Box hero(String mood) {
         float mw = land && H <= 760 ? Math.min(W * .3f, 150) : phone ? Math.min(W * .25f, 120) : Math.min(W * .3f, 200), f = land ? 25 : phone ? clamp(17, W * .048, 22) : clamp(22, W * .042, 32), mb = land ? 26 : phone ? 24 : Math.max(40, W * .08f);
