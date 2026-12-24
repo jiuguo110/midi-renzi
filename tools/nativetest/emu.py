@@ -123,6 +123,14 @@ def _():
     a.wait(lambda o: o['screen'] == 'home'); time.sleep(.6); a.tap('testpick'); a.tap('t_learned'); a.wait(lambda o: o['screen'] == 'session', what='小测验'); time.sleep(1); a.shot(f'{OUT}/小测验.png')
 
 
+@test('麦克风：点允许以后接着听')
+def _():
+    w = kid(progress=6, cards={c: {'l': 3, 'd': '2030-01-01', 's': '2026-01-01', 'r': 3, 'w': 0} for c in CS}); w['kids'][0]['settings'] = {'asr': True}; load(w); time.sleep(1); a.tap('map'); a.wait(lambda o: o['screen'] == 'map'); time.sleep(1); v = next(v for v in a.look()['v'] if v['tag'].startswith('poem_')); a.tap(v['tag']); a.wait(lambda o: o['screen'] == 'story'); time.sleep(1); o = a.look()
+    if not a.find(o, 'smic'): return '这个模拟器没有语音识别，跳过'
+    assert not a.find(o, 'sok'); a.tap('smic'); time.sleep(2); adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); x = adb('shell', 'cat', '/sdcard/u.xml'); m = re.search(r'text="While using the app"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x); assert m, '没有弹出麦克风权限'; q = list(map(int, m.groups())); adb('shell', 'input', 'tap', (q[0] + q[2]) // 2, (q[1] + q[3]) // 2)
+    a.wait(lambda o: a.find(o, 'sok') or a.find(o, say='读给米迪听') is None, 60, '听完有回应'); a.shot(f'{OUT}/麦克风.png'); adb('shell', 'input', 'keyevent', 4); return '允许以后接着听，听不到也有提示'
+
+
 @test('家长区')
 def _():
     load(kid(progress=6, cards={c: {'l': 3, 'd': '2030-01-01', 's': '2026-01-01', 'r': 3, 'w': 0} for c in CS})); time.sleep(1); a.tap('parent'); gate(); a.wait(lambda o: o['screen'] == 'parent'); time.sleep(1); bad = []; tm = {}

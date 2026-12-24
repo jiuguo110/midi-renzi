@@ -46,7 +46,7 @@ public final class App {
     static boolean resumed;
     private static final Runnable TICK = new Runnable() { public void run() { if (!resumed) return; if (started) Rest.tick(); H.postDelayed(this, 5000); } };
     public static void resume() { resumed = true; space.go(); H.removeCallbacks(TICK); H.postDelayed(TICK, 5000); }
-    public static void pause() { resumed = false; space.stop(); Voice.stop(); Ears.stop(); H.removeCallbacks(TICK); }
+    public static void pause() { resumed = false; space.stop(); Voice.stop(); Ears.pause(); H.removeCallbacks(TICK); }
     private static void sized(int w, int h) {
         if (w == 0 || h == 0) return; boolean kb = started && w == lw && h < lh * .8 && act.getCurrentFocus() instanceof android.widget.EditText;   // 只是弹出了键盘，不用重画
         if (kb || (w == lw && h == lh)) return; lw = w; lh = h; Ui.size(act, w, h); H.post(() -> { if (!started) { started = true; Home.show(); } else if (redraw != null) redraw.run(); });

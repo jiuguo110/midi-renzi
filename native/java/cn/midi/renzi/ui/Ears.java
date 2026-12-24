@@ -66,6 +66,8 @@ public final class Ears {
         if (off != -1) { final int id = ++rec; new Thread(() -> listen(id)).start(); } else system();
     }
     static void stop() { cb = null; rec++; if (sys != null) sys.cancel(); }
+    /** 切到后台：不再听，画面回到“没在听”。正在问麦克风权限时系统也会让我们暂停一下，这时不能停，不然点了允许也没人接着听 */
+    static void pause() { if (pend) return; Cb c = cb; stop(); if (c != null) c.on("error", null, "aborted"); }
     public static void permission(boolean ok) { boolean p = pend; pend = false; if (!p) return; if (ok) { Cb c = cb; if (c != null) start(c); } else fail("perm"); }
     public static void release() { stop(); if (sys != null) { sys.destroy(); sys = null; } act = null; }
 
