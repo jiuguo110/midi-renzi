@@ -1,4 +1,5 @@
-"""模拟器上装好原生版，真的点一遍。结果写到 native-out/（result.json、截图）。"""
+"""模拟器上装好原生版，真的点一遍。结果写到 native-out/（result.json、截图）。
+PART=一天的任务：只跑从“出发”到“开宝箱”和重新打开；PART=各个画面：跑其余的；不写就全跑。两份加起来正好是全部。"""
 import json, os, re, sys, time, traceback
 sys.path.insert(0, os.path.dirname(__file__))
 from bridge import App, adb, PKG
@@ -6,8 +7,12 @@ from bridge import App, adb, PKG
 OUT = 'native-out'; os.makedirs(OUT, exist_ok=True); a = App(); res = []; num = {}
 
 
-def test(name):
+PART = os.environ.get('PART', ''); DAY = '一天的任务'; assert PART in ('', DAY, '各个画面'), PART
+
+
+def test(name, part='各个画面'):
     def d(f):
+        if PART and part != PART: return
         t = time.time()
         try: note = f() or ''; ok = True
         except Exception as e: note = f'{type(e).__name__}: {e}'; ok = False; traceback.print_exc(); a.shot(f'{OUT}/失败_{name}.png')
@@ -23,6 +28,9 @@ def kid(**k):
 
 
 def load(w): a.ask('load ' + json.dumps(w, ensure_ascii=False)); a.wait(lambda o: o['screen'] == 'home', what='回到首页')
+
+
+if PART == DAY: a.start(); a.wait(lambda o: o['screen'] in ('home', 'welcome'), 60, '第一次打开'); time.sleep(2)
 
 
 @test('启动')
@@ -90,7 +98,7 @@ def step(o, wrong):
 SEEN = set()
 
 
-@test('一天的任务')
+@test('一天的任务', DAY)
 def _():
     cs = '日月水火山石田禾对云雨风花鸟虫一二三上口目耳手足站坐天地人你我他'; load(kid(progress=12, cards={c: {'l': 3, 'd': '2026-01-01', 's': '2026-01-01', 'r': 3, 'w': 0} for c in cs})); a.tap('gobtn'); a.wait(lambda o: o['screen'] == 'session' and o.get('k'), what='出发'); n = 0; t0 = time.time()
     while time.time() - t0 < 900:
@@ -102,7 +110,7 @@ def _():
     a.wait(lambda o: o['screen'] == 'done', what='完成页'); time.sleep(1.5); a.shot(f'{OUT}/完成页.png'); a.tap('chest'); time.sleep(2.5); a.shot(f'{OUT}/开宝箱.png'); st = a.look()['stars']; a.tap('home'); a.wait(lambda o: o['screen'] == 'home', what='回首页'); return f'{n} 步，{len(SEEN)} 种画面，{st} 颗星，用了 {time.time() - t0:.0f} 秒'
 
 
-@test('重新打开进度还在')
+@test('重新打开进度还在', DAY)
 def _():
     s0 = a.look()['stars']; a.stop(); time.sleep(1); a.start(); o = a.wait(lambda o: o['screen'] == 'home', 30, '首页'); assert o['stars'] == s0 and s0 > 0, (o['stars'], s0); return f'{s0} 颗星'
 
