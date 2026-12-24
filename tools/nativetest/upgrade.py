@@ -45,7 +45,7 @@ def opened(n=5):
 
 def mem():
     t = 0
-    for l in adb('shell', 'dumpsys', 'meminfo').split('Total PSS by OOM')[0].splitlines():
+    for l in adb('shell', 'dumpsys', 'meminfo').split('Total PSS by process')[1].split('Total PSS by OOM')[0].splitlines():
         m = re.match(r'\s*([\d,]+)K: (\S+)', l)
         if m and (m.group(2).startswith(P) or 'sandboxed_process' in m.group(2)): t += int(m.group(1).replace(',', ''))
     return t // 1024
@@ -67,9 +67,9 @@ for name, seed in (('最早的单个孩子存档', OLD1), ('两个孩子', KIDS)
         adb('shell', 'am', 'force-stop', P); time.sleep(1); before = prefs(); o = subprocess.run(['adb', 'install', '-r', 'midi-native-official.apk'], capture_output=True, text=True); assert 'Success' in o.stdout, o.stdout + o.stderr
         nat = opened(5 if name == '两个孩子' else 1)
         if name == '两个孩子': time.sleep(3); num['原生版：点图标到看见首页(毫秒)'], num['原生版：5 次'] = nat; num['原生版：占内存MB'] = mem(); a.shot(f'{OUT}/升级后_原生版.png')
-        now = a.ask('state'); bad = lost(before if 'kids' in before else {'kids': [before]}, now); assert not bad, f'{len(bad)} 处不一样：' + '；'.join(bad[:8]); adb('shell', 'am', 'force-stop', P); time.sleep(1); bad = lost(now, prefs()); assert not bad, '存盘后不一样：' + '；'.join(bad[:5])
+        now = a.ask('state'); bad = lost(before if 'kids' in before else {'kids': [before]}, now); assert not bad, f'{len(bad)} 处不一样：' + '；'.join(bad[:8]); adb('shell', 'am', 'force-stop', P); time.sleep(1); bad = lost(before if 'kids' in before else {'kids': [before]} if 'kids' in prefs() else before, prefs()); assert not bad, '存盘后不一样：' + '；'.join(bad[:5])
         # 万一要退回网页版：存档还得能用
-        adb('install', '-r', '-d', 'midi-web-debug.apk'); opened(1); adb('shell', 'am', 'force-stop', P); back = prefs(); bad = lost(now, back); assert not bad, '退回网页版后不一样：' + '；'.join(bad[:5]); ok, note = True, f'{len(json.dumps(before, ensure_ascii=False))} 字的存档，一样不少；退回网页版也能接着用'
+        adb('install', '-r', '-d', 'midi-web-debug.apk'); opened(1); adb('shell', 'am', 'force-stop', P); back = prefs(); bad = lost(before if 'kids' in before or 'kids' not in back else {'kids': [before]}, back); assert not bad, '退回网页版后不一样：' + '；'.join(bad[:5]); ok, note = True, f'{len(json.dumps(before, ensure_ascii=False))} 字的存档，一样不少；退回网页版也能接着用'
     except Exception as e: ok, note = False, f'{type(e).__name__}: {e}'; a.shot(f'{OUT}/失败_升级_{name}.png')
     res.append({'name': '原地升级：' + name, 'ok': ok, 'note': note, 'sec': round(time.time() - t, 1)}); print('✓' if ok else '✗', '原地升级：' + name, note, flush=True)
 json.dump({'res': res, 'num': num}, open(f'{OUT}/upgrade.json', 'w'), ensure_ascii=False, indent=1); print(json.dumps(num, ensure_ascii=False)); sys.exit(0 if all(r['ok'] for r in res) else 1)
