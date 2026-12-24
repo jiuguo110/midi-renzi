@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 一次任务：排步骤、出题、算结果、收尾。对应 src/ui.js 里 session 相关的逻辑，画面在 ui 包里。 */
+/** 一次任务：排步骤、出题、算结果、收尾。画面在 ui 包里。 */
 public class Sess {
     /** 正在做的任务，没有是 null */
     public static Sess cur;

@@ -1,6 +1,6 @@
 # macOS
 .DS_Store
-# 打包产物（用 build.sh 重新生成）
+# 打包产物（用 build-native.sh 重新生成）
 *.apk
 build/
 .gradle/
@@ -11,14 +11,9 @@ __pycache__/
 *.keystore
 keystore.properties
 # 自动测试的临时文件
-tools/webtest/old14.html
-tools/webtest/old25.html
-tools/webtest/*.png
 _test/
 _tmp/
 _perf/
 build-out/
-# 笔画数据的副本（build_html.py 从 app/src/main/assets 复制过来）
-dist/strokes.js
-dist/family.js
+javac.*.args
 native-out/

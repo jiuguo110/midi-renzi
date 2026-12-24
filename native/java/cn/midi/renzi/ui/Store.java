@@ -18,7 +18,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
-/** 存档。放在应用自己的存储里（和网页版同一个位置、同一种格式），同时自动备份一份到“文档/米迪认字”，卸载了也还在。
+/** 存档。放在应用自己的存储里，同时自动备份一份到“文档/米迪认字”，卸载了也还在。
  *  试用包备份到另一个文件夹，不会盖掉孩子正在用的那一份。 */
 public final class Store {
     private Store() { }

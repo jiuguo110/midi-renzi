@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-/** 所有矢量图：从 assets/n/art.txt 读（由 tools/build_native_art.js 从网页版的图导出）。 */
+/** 所有矢量图：从 assets/n/art.txt 读（每行：名字<Tab>svg，直接改）。 */
 final class Art {
     private Art() { }
     private static final Map<String, String> M = new HashMap<>();

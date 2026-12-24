@@ -2,7 +2,7 @@ package cn.midi.renzi.core;
 
 import java.util.List;
 
-/** 一次任务里的一步：认新字、做题、听写、读一句话、词语小游戏、摸底。字段名和网页版的 step 一样。 */
+/** 一次任务里的一步：认新字、做题、听写、读一句话、词语小游戏、摸底。 */
 public class Step {
     /** learn 认新字 · quiz 做题 · dict 听写 · sent 读一句话 · word 词语小游戏 · judge 摸底 */
     public String k;

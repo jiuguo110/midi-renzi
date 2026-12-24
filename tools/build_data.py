@@ -1,9 +1,10 @@
-"""生成 src/data.js：教材字表 + 每个字的拼音、组词、多音字、图片和记忆小故事。
+"""生成字表和课本（写进 native/assets/n/）：教材字表 + 每个字的拼音、组词、多音字、图片和记忆小故事。
 拼音和组词由 pypinyin、jieba 词频自动生成；常用字用手工整理的数据覆盖（curated.txt）。"""
 import json, math, os, re
 from pypinyin import pinyin, lazy_pinyin, Style
 import jieba
 from books_raw import BOOKS
+import ziku
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -198,8 +199,5 @@ for c in order:
 
 books_js = [{'id': bid, 'name': name, 'units': [{'name': u, 'lessons': [[l, s] for l, s in ls]} for u, ls in units]}
             for bid, name, units in BOOKS]
-js = ('/* 自动生成：python3 tools/build_data.py。教材：统编版小学语文 1-5 年级书后识字表 */\n'
-      'const BOOKS = ' + json.dumps(books_js, ensure_ascii=False, separators=(',', ':')) + ';\n'
-      '/* 字|拼音|组词|图片|记一记|多音字|组词拼音 */\nconst CHAR_RAW = `\n' + '\n'.join(rows) + '\n`;\n')
-open(os.path.join(ROOT, 'src', 'data.js'), 'w', encoding='utf-8').write(js)
-print('chars', len(rows), 'curated', sum(1 for c in order if c in CUR), 'polyphone', len(repeat), 'bytes', len(js.encode()))
+ziku.put_rows(rows); size = ziku.put('books', books_js) + len('\n'.join(rows).encode())
+print('chars', len(rows), 'curated', sum(1 for c in order if c in CUR), 'polyphone', len(repeat), 'bytes', size)

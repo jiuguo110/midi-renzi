@@ -6,7 +6,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-/** 小工具：日期、随机、拆字。随机数和时间可以在测试里换掉，好和网页版对结果。 */
+/** 小工具：日期、随机、拆字。随机数和时间可以在测试里换掉，好和存好的答案核对。 */
 public final class U {
     private U() { }
 

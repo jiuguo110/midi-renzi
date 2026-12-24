@@ -9,7 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ScrollView;
 
-/** 画面的小工具：尺寸（全部用 dp，和网页版的 px 一样大）、颜色、字体、按钮、快速搭界面的几个函数。 */
+/** 画面的小工具：尺寸（全部用 dp）、颜色、字体、按钮、快速搭界面的几个函数。 */
 public final class Ui {
     private Ui() { }
     public static Context ctx; public static float D = 1;

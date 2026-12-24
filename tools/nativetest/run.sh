@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 模拟器开好以后跑。PART=一天的任务 / 各个画面：装调试包点一遍，分两台同时跑；PART=升级：从网页版原地升级，并比打开快慢、占内存。结果放在 native-out/
+# 模拟器开好以后跑。PART=一天的任务 / 各个画面：装调试包点一遍，分两台同时跑；PART=升级：从 2.6.2 原地升级，并比打开快慢、占内存。结果放在 native-out/
 set -eo pipefail
 mkdir -p native-out
 # 模拟器的桌面偶尔弹“Pixel Launcher 没有响应”，挡住我们的画面。不让系统弹这种窗；真的闪退看崩溃记录

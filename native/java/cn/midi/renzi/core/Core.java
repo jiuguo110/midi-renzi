@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** 存档（多个孩子）、复习算法、每天的安排、小测验、勋章、干扰项。对应网页版 src/core.js，同名函数做同样的事。 */
+/** 存档（多个孩子）、复习算法、每天的安排、小测验、勋章、干扰项。 */
 public final class Core {
     private Core() { }
 

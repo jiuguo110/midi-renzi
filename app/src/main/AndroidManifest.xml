@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 包名、版本号、最低系统版本写在 app/build.gradle 里；build.sh 打包时会自动补上 -->
+<!-- 包名、版本号、最低系统版本由 build-native.sh 打包时补上 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- 语音识别要用麦克风（第一次用时会问家长） -->

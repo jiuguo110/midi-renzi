@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 短句、小故事、古诗的选材和判断。对应 src/sent.js、src/story.js 的逻辑部分。 */
+/** 短句、小故事、古诗的选材和判断。 */
 public final class Sent {
     private Sent() { }
     /** 挑一句含今天新字的话：没学过的字不超过一半；含新字多的优先，一样多就挑没学过的字少的。没有合适的返回 null */

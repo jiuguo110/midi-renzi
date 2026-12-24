@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** 听写（会写的字）的安排和记录。对应 src/dict.js 的逻辑部分。会写的进度在 S.wr，和认字的 S.cards 分开。 */
+/** 听写（会写的字）的安排和记录。会写的进度在 S.wr，和认字的 S.cards 分开。 */
 public final class DictL {
     private DictL() { }
     static final int[] WGAP = {0, 1, 2, 4, 7, 15};

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 打原生版的安装包（不用 Gradle，和 build.sh 一样只用安卓 SDK 的命令行工具）。网页版还是用 build.sh，两边互不影响。
-#   BT / ANDROID_JAR          和 build.sh 一样
+# 打安装包（不用 Gradle，只用安卓 SDK 的命令行工具）。
+#   BT / ANDROID_JAR          build-tools 目录、platform 里的 android.jar；不写就找 ~/Library/Android/sdk
 #   MIDI_OFFICIAL=1           打“正式版”：包名 cn.midi.renzi，名字“米迪认字”，直接盖在孩子平板上的旧版上，进度都在。发新版本就用它
 #   KEYSTORE / KEYSTORE_PASS / KEY_ALIAS / KEY_PASS  签名钥匙。试用版没写就在本地生成一把 midi-trial.jks（不提交）；
 #                             正式版没写就读 keystore.properties，找不到原来的钥匙会直接停下，不会生成新的（新钥匙装不到旧版上，进度会丢）
@@ -29,7 +29,7 @@ fi
 KS="${KEYSTORE:-$ROOT/midi-trial.jks}"; PASS="${KEYSTORE_PASS:-android}"; ALIAS="${KEY_ALIAS:-midi}"
 [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 36500 -storepass "$PASS" -keypass "$PASS" -dname "CN=Midi Trial" >/dev/null
 
-# 清单、图标、识别模型和网页版共用；网页（index.html）和它的数据不带
+# 清单、图标、识别模型在 app/src/main，字库在 native/assets
 sed -e 's#<manifest #<manifest package="cn.midi.renzi" #' -e "s#@string/app_name#$LABEL#" "$SRC/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
 cp -r "$N/assets/." "$OUT/assets/"; cp -r "$SRC/assets/asr" "$OUT/assets/asr"
 "$BT/aapt2" compile --dir "$SRC/res" -o "$OUT/res.zip"

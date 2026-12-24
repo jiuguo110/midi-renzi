@@ -3,7 +3,7 @@ package cn.midi.renzi.core;
 import static cn.midi.renzi.core.Core.*;
 import static cn.midi.renzi.core.U.*;
 
-/** 使用时长、休息提醒、晚上几点以后不能用。对应 src/rest.js。画面由 View 去画。 */
+/** 使用时长、休息提醒、晚上几点以后不能用。画面由 View 去画。 */
 public final class Rest {
     private Rest() { }
     public static final String WARN = "再玩一分钟，就要休息啦";

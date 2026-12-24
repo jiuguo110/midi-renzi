@@ -22,7 +22,7 @@ import cn.midi.renzi.core.Core;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 画面后面的星空：慢慢飘的星星、偶尔的流星、火箭、来做客的外星朋友。对应网页版的 world 画布，一秒 30 帧。 */
+/** 画面后面的星空：慢慢飘的星星、偶尔的流星、火箭、来做客的外星朋友。一秒 30 帧。 */
 public class Space extends View {
     static final class Star { float x, y, bs, sp, ba, f, ph; int tint; }
     static final class P { float x, y, vx, vy, life = 1, decay, s0; int tint; boolean streak; }

@@ -11,7 +11,7 @@ import java.io.FileOutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/** 音效：全部现场合成（和网页版一样的频率、长短、大小），第一次打开时算好存成小文件，以后直接放。 */
+/** 音效：全部现场合成，第一次打开时算好存成小文件，以后直接放。 */
 public final class Sfx {
     private Sfx() { }
     static final int SR = 22050; private static SoundPool pool; private static final Map<String, Integer> ID = new HashMap<>(); static String lastPlayed = "";
