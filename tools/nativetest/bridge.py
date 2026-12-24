@@ -38,6 +38,7 @@ class App:
             o = self.look()
             if f(o): return o
             time.sleep(.15)
+        if 'Application Not Responding' in adb('shell', 'dumpsys', 'window', 'windows'): adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS'); what += '（有系统弹窗挡着）'
         raise AssertionError(f'等不到：{what}（现在在 {o["screen"]} {o.get("k")} {o.get("t")} {o.get("phase")}）')
 
     @staticmethod
