@@ -55,14 +55,17 @@ public class Par {
     /* ---------- 乱点 ---------- */
     private static void hits(View v, List<View> o) { if (v.getVisibility() != View.VISIBLE) return; if (v.isClickable() && v.isEnabled() && v.hasOnClickListeners() && v.getWidth() > 0) o.add(v); if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) hits(((ViewGroup) v).getChildAt(i), o); }
     private void monkey(String size, long seed) throws Exception {
-        Random q = new Random(seed); r = new Rob().open(size, Rob.world(Rob.kid("迪迪"))); Obj k = Shots.rich(); Shots.logs(k); Core.useWorld(Rob.world(k, Rob.kid("朵朵"))); Core.save(); Home.show(); Rob.wait(300); java.util.Map<String, Integer> seen = new java.util.TreeMap<>(); long t0 = System.currentTimeMillis(); int n = 0, stuck = 0; String last = "";
+        Random q = new Random(seed); r = new Rob().open(size, Rob.world(Rob.kid("迪迪"))); Obj k = Shots.rich(); Shots.logs(k); if (big > 0) { Obj m = Flow.learned(big, 3); m.set("wishes", k.get("wishes")).set("stars", 500).set("log", k.get("log")); k = m; } Core.useWorld(Rob.world(k, Rob.kid("朵朵"))); Core.save(); Home.show(); Rob.wait(300); java.util.Map<String, Integer> seen = new java.util.TreeMap<>(); long t0 = System.currentTimeMillis(); int n = 0, stuck = 0; String last = "";
         while (System.currentTimeMillis() - t0 < 50000) {
             List<View> hs = new ArrayList<>(); View top = App.modalOpen() ? App.mask : App.rest.getVisibility() == View.VISIBLE ? App.rest : App.page; hits(top, hs); if (top == App.mask) hs.remove(App.mask); seen.merge(App.screen + (Sess.cur != null && Sess.cur.step() != null ? "·" + Sess.cur.step().k + "·" + Sess.cur.step().t : ""), 1, Integer::sum);
             if (hs.isEmpty()) { if (++stuck > 40) throw new AssertionError("没有能点的东西：" + App.screen + "，上一下点的是 " + last); Rob.wait(400); continue; } stuck = 0; View v = hs.get(q.nextInt(hs.size())); last = v.getTag() + "（" + v.getContentDescription() + "）"; String tg = String.valueOf(v.getTag()); if (tg.equals("quit") && q.nextInt(6) > 0 || tg.equals("wipe") || tg.equals("gateok")) { if (tg.equals("gateok")) type("gate", "" + Gate.ans); else continue; }
-            if (q.nextInt(25) == 0) { App.back(); } else try { v.performClick(); } catch (RuntimeException e) { throw new RuntimeException("点了 " + last + " 出错，在 " + App.screen, e); } n++; Rob.wait(q.nextInt(4) == 0 ? 1500 : 330); if (q.nextInt(60) == 0) { U.fixed += 864e5; Rest.reset(); }
+            if (App.screen.equals("home") && q.nextInt(2) == 0 && App.find("gobtn") != null && top == App.page) { ((View) App.find("gobtn")).performClick(); } else if (q.nextInt(App.screen.equals("session") ? 200 : 25) == 0) { App.back(); } else try { v.performClick(); } catch (RuntimeException e) { throw new RuntimeException("点了 " + last + " 出错，在 " + App.screen, e); } n++; Rob.wait(q.nextInt(4) == 0 ? 1500 : 330); if (q.nextInt(60) == 0) { U.fixed += 864e5; Rest.reset(); }
             if (n % 40 == 0) { Json.parse(Store.get()); if (Core.S.num("stars") < 0) throw new AssertionError("星星成负数了"); }
         }
         System.out.println("乱点 " + n + " 下，到过 " + seen); r.close();
     }
+    /** 学得多的孩子：各种题都会出。-Donly=种子 */
+    @Test public void monkeyBig() throws Exception { int k = Integer.parseInt(System.getProperty("only", "5").replaceAll("\\D", "") + ""); big = 40 + k * 23 % 120; monkey(new String[]{Rob.LAND, Rob.TALL, Rob.PHONE, Rob.SMALL}[k % 4], k); }
+    private int big;
     @Test public void monkey1() throws Exception { monkey(Rob.LAND, 1); } @Test public void monkey2() throws Exception { monkey(Rob.TALL, 2); } @Test public void monkey3() throws Exception { monkey(Rob.PHONE, 3); } @Test public void monkey4() throws Exception { monkey(Rob.LAND, 4); }
 }
