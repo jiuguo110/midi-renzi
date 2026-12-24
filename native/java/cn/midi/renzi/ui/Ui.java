@@ -29,7 +29,7 @@ public final class Ui {
     public static String n(double v) { return String.valueOf(Math.round(v * 10) / 10.0); }
 
     public static int color(String s) {
-        if (s.equals("0")) return 0; if (s.charAt(0) == '#') s = s.substring(1);
+        if (s.charAt(0) == '#') s = s.substring(1); if (s.equals("0")) return 0;
         if (s.length() == 3) s = "" + s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
         long v = Long.parseLong(s, 16); if (s.length() == 8) return (int) ((v & 255) << 24 | v >> 8); return (int) (0xFF000000L | v);
     }
@@ -56,7 +56,9 @@ public final class Ui {
     public static <T extends View> T say(T v, String label) { v.setContentDescription(label); return v; }
     /** 上下能拖的一块；里面不够高时撑满 */
     public static ScrollView scroll(View in, String style) {
-        ScrollView s = new ScrollView(ctx); s.setFillViewport(true); s.setVerticalScrollBarEnabled(false); s.setClipToPadding(false); s.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        ScrollView s = new ScrollView(ctx) {   // 外面的盒子都不裁切（好让光和厚度画出来），只有真的要拖时上下才切齐，不画到标题上
+            @Override public void draw(android.graphics.Canvas c) { boolean k = getChildCount() > 0 && getChildAt(0).getHeight() > getHeight() + 1; if (k) { c.save(); c.clipRect(-px(2000), getScrollY(), px(4000), getScrollY() + getHeight()); } super.draw(c); if (k) c.restore(); }
+        }; s.setFillViewport(true); s.setVerticalScrollBarEnabled(false); s.setClipToPadding(false); s.setOverScrollMode(View.OVER_SCROLL_NEVER);
         s.addView(in, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)); St.apply(s, style); return s;
     }
 

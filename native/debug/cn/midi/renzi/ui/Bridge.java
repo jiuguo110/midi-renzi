@@ -50,7 +50,7 @@ public final class Bridge {
         if (w.t.equals("sent") && w.built.size() < w.cards.size()) for (int k : w.pool) if (!w.built.contains(k) && w.cards.get(k).equals(w.cards.get(w.built.size()))) { o.add("wc" + k); return; }
     }
     private static void walk(View v, List<Object> o) {
-        if (v.getVisibility() != View.VISIBLE || !v.isShown()) return; Object t = v.getTag(); if (v.hasOnClickListeners() || t instanceof String) { int[] p = new int[2]; v.getLocationOnScreen(p); o.add(new Obj().set("tag", t instanceof String ? t : "").set("say", v.getContentDescription() == null ? "" : v.getContentDescription().toString()).set("x", p[0] + v.getWidth() / 2).set("y", p[1] + v.getHeight() / 2).set("w", v.getWidth()).set("h", v.getHeight()).set("on", v.isEnabled())); }
+        if (v.getVisibility() != View.VISIBLE || !v.isShown() || !v.isLaidOut() || v.isLayoutRequested() || v.getWidth() == 0) return; Object t = v.getTag(); if (v.hasOnClickListeners() || t instanceof String) { int[] p = new int[2]; v.getLocationOnScreen(p); o.add(new Obj().set("tag", t instanceof String ? t : "").set("say", v.getContentDescription() == null ? "" : v.getContentDescription().toString()).set("x", p[0] + v.getWidth() / 2).set("y", p[1] + v.getHeight() / 2).set("w", v.getWidth()).set("h", v.getHeight()).set("on", v.isEnabled())); }
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) walk(((ViewGroup) v).getChildAt(i), o);
     }
 }

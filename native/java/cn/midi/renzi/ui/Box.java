@@ -56,9 +56,12 @@ public class Box extends ViewGroup {
                 if (xw || !again) break;
             }
         } else if (dir == WRAP) {
-            int x = 0, lh = 0; boolean first = true;
-            for (int i = 0; i < n; i++) { View v = getChildAt(i); if (v.getVisibility() == GONE) continue; meas(v, aw, 1 << 28, -1, -1); int cw = mw(v); if (!first && x + gap + cw > aw) { h += lh + (rgap < 0 ? gap : rgap); x = 0; lh = 0; first = true; } x += (first ? 0 : gap) + cw; first = false; lh = Math.max(lh, mh(v)); w = Math.max(w, x); }
-            h += lh;
+            for (int i = 0; i < n; ) {   // 一行一行来：f1 的先按最小宽度占位，一行排完再把剩下的分给它们
+                int j = i, x = 0, lh = 0, k = 0; float grow = 0;
+                for (; j < n; j++) { View v = getChildAt(j); if (v.getVisibility() == GONE) continue; Lp p = (Lp) v.getLayoutParams(); boolean g = p.grow > 0 && aw < 1 << 28; meas(v, aw, 1 << 28, g && p.minW > 0 ? Math.min(p.minW, aw) : -1, -1); int cw = mw(v); if (k > 0 && x + gap + cw > aw) break; x += (k > 0 ? gap : 0) + cw; k++; if (g) grow += p.grow; }
+                if (grow > 0 && aw > x) { int left = aw - x; for (int q = i; q < j; q++) { View v = getChildAt(q); if (v.getVisibility() == GONE) continue; Lp p = (Lp) v.getLayoutParams(); if (p.grow > 0) meas(v, aw, 1 << 28, v.getMeasuredWidth() + (int) (left * p.grow / grow), -1); } x = aw; }
+                for (int q = i; q < j; q++) if (getChildAt(q).getVisibility() != GONE) lh = Math.max(lh, mh(getChildAt(q))); w = Math.max(w, x); h += lh + (j < n ? rgap < 0 ? gap : rgap : 0); i = j;
+            }
         } else if (dir == GRID) {
             int cw = aw < 1 << 28 ? (aw - gap * (cols - 1)) / cols : -1; if (cw < 0) { for (int i = 0; i < n; i++) { meas(getChildAt(i), aw, 1 << 28, -1, -1); cw = Math.max(cw, mw(getChildAt(i))); } }
             for (int i = 0, k = 0, lh = 0; i < n; i++) {
@@ -83,7 +86,7 @@ public class Box extends ViewGroup {
             for (int i = 0; i < n; i++) { View v = getChildAt(i); if (v.getVisibility() == GONE) continue; char a = self((Lp) v.getLayoutParams()); if (row) { put(v, x0 + (int) at, y0 + off(a, h - mh(v))); at += mw(v) + g; } else { put(v, x0 + off(a, w - mw(v)), y0 + (int) at); at += mh(v) + g; } }
         } else if (dir == WRAP) {
             int y = y0, i = 0;
-            while (i < n) { int j = i, x = 0, lh = 0, k = 0; for (; j < n; j++) { View v = getChildAt(j); if (v.getVisibility() == GONE) continue; int cw = mw(v); if (k > 0 && x + gap + cw > w) break; x += (k > 0 ? gap : 0) + cw; k++; lh = Math.max(lh, mh(v)); } int at = x0 + off(jc, w - x); for (; i < j; i++) { View v = getChildAt(i); if (v.getVisibility() == GONE) continue; put(v, at, y + off(self((Lp) v.getLayoutParams()), lh - mh(v))); at += mw(v) + gap; } y += lh + (rgap < 0 ? gap : rgap); }
+            while (i < n) { int j = i, x = 0, lh = 0, k = 0; for (; j < n; j++) { View v = getChildAt(j); if (v.getVisibility() == GONE) continue; int cw = mw(v); if (k > 0 && x + gap + cw > w) break; x += (k > 0 ? gap : 0) + cw; k++; lh = Math.max(lh, mh(v)); } int at = x0 + off(jc, w - x), g = jc == 'b' && k > 1 ? gap + (w - x) / (k - 1) : gap; for (; i < j; i++) { View v = getChildAt(i); if (v.getVisibility() == GONE) continue; put(v, at, y + off(self((Lp) v.getLayoutParams()), lh - mh(v))); at += mw(v) + g; } y += lh + (rgap < 0 ? gap : rgap); }
         } else if (dir == GRID) {
             int cw = (w - gap * (cols - 1)) / cols, y = y0; for (int i = 0; i < n; i += cols) { int lh = 0; for (int j = i; j < Math.min(n, i + cols); j++) lh = Math.max(lh, mh(getChildAt(j))); for (int j = i; j < Math.min(n, i + cols); j++) { View v = getChildAt(j); char a = self((Lp) v.getLayoutParams()); put(v, x0 + (j - i) * (cw + gap) + off(a, cw - mw(v)), y + off(a, lh - mh(v))); } y += lh + (rgap < 0 ? gap : rgap); }
         } else for (int i = 0; i < n; i++) {

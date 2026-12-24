@@ -59,7 +59,9 @@ public class Space extends View {
     }
     void mode(String md) { mode = md; go(); }
     /** 换画面：home 首页 · session 做题 · done 完成 · 其他 */
-    void scene(String n) { mode(n.equals("session") ? "session" : n.equals("done") ? "done" : "hide"); aliens(n.equals("home") || n.equals("done") || n.equals("map") || n.equals("badges")); }
+    private float aa = 1;
+    void scene(String n) { aa = n.equals("map") || n.equals("badges") ? .4f : 1;   // 满屏都是字的页面，外星朋友淡一点，别抢着看
+        mode(n.equals("session") ? "session" : n.equals("done") ? "done" : "hide"); aliens(n.equals("home") || n.equals("done") || n.equals("map") || n.equals("badges")); }
     void warp(int ms, final float k) { warpT = k; postDelayed(new Runnable() { public void run() { warpT = 0; } }, ms); }
     void happy() { jump = 1; }
     float[] nose() { double a = rot; return new float[]{rx + (float) Math.sin(a) * 60 * rs, ry - (float) Math.cos(a) * 60 * rs}; }
@@ -89,7 +91,7 @@ public class Space extends View {
         if (bg != null) { r.set(0, 0, getWidth(), getHeight()); p.setAlpha(255); p.setColorFilter(null); c.drawBitmap(bg, null, r, p); }
         c.save(); c.scale(D, D);
         float wf = warp; for (Star s : stars) sprite(c, add, r, dot, s.x, s.y, 16 * s.bs, 16 * s.bs * (1 + wf * 9), s.tint, s.ba * (float) (.62 + .38 * Math.sin(T * s.f + s.ph)));
-        float sz = Ui.clamp(46, Math.min(W, H) / 9, 82); for (Al a : als) { float x = a.cx * W + (float) Math.sin(T * a.fx + a.ph) * a.ax, y = a.cy * H + (float) Math.sin(T * a.fy + a.ph * 2) * a.ay; c.save(); c.translate(x, y); c.rotate((float) Math.toDegrees(Math.sin(T * 1.5 + a.ph) * .15)); c.translate(-sz / 2, -sz / 2); a.s.draw(c, sz, sz, null); c.restore(); }
+        float sz = Ui.clamp(46, Math.min(W, H) / 9, 82); int dim = aa < 1 && !als.isEmpty() ? c.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (aa * 255)) : -1; for (Al a : als) { float x = a.cx * W + (float) Math.sin(T * a.fx + a.ph) * a.ax, y = a.cy * H + (float) Math.sin(T * a.fy + a.ph * 2) * a.ay; c.save(); c.translate(x, y); c.rotate((float) Math.toDegrees(Math.sin(T * 1.5 + a.ph) * .15)); c.translate(-sz / 2, -sz / 2); a.s.draw(c, sz, sz, null); c.restore(); } if (dim >= 0) c.restoreToCount(dim);
         for (P q : ps) { if (q.streak) { c.save(); c.translate(q.x, q.y); c.rotate((float) Math.toDegrees(.9)); sprite(c, add, r, streak, 0, -67, 2.8f, 67, -1, q.life * .9f); c.restore(); } else { float s = 16 * q.s0 * (.3f + .7f * q.life); sprite(c, add, r, dot, q.x, q.y, s, s, q.tint, q.life); } }
         if (ry < H + 150 && ry > -200) rocket(c);
         c.restore();
