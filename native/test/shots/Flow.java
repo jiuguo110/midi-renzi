@@ -1,0 +1,28 @@
+package cn.midi.renzi.ui;
+
+import cn.midi.renzi.core.*;
+
+import org.junit.Assert;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+/** 一天的任务从头点到尾。 */
+@RunWith(RobolectricTestRunner.class) @Config(sdk = 33) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class Flow {
+    static Obj learned(int upto, int lv) { Obj k = Rob.kid("迪迪").set("progress", upto); for (int i = 0; i <= upto; i++) for (String c : Lib.LESSONS.get(i).chars) k.sub("cards").put(c, new Obj().set("l", lv).set("d", "2026-12-23").set("s", "2026-12-20").set("r", 3).set("w", 0)); return k; }
+    private void days(String size, String name, int prog, int n, double bad) throws Exception {
+        Rob r = new Rob().open(size, Rob.world(Rob.kid("迪迪"))); if (prog > 0) { Core.useWorld(Rob.world(learned(prog, 3))); Core.save(); App.clear(); Home.show(); Rob.wait(200); }
+        for (int d = 0; d < n; d++) {
+            U.fixed += 864e5; Rest.reset(); App.clear(); Home.show(); Rob.wait(400); Auto a = new Auto(r, bad); a.shots = d == 0 ? name : null; for (int g = 0; g < 8 && !App.screen.equals("done"); g++) { r.tap("gobtn"); Rob.wait(3200); a.run(); } Assert.assertEquals("done", App.screen); Rob.wait(700); if (d == 0) r.shot(name + "_完成"); Assert.assertEquals(U.today(), Core.S.str("lastDone")); int st = Core.S.i("streak"); Assert.assertEquals(d + 1, st);
+            r.tap("chest"); Rob.wait(900); if (d == 0) r.shot(name + "_宝箱"); r.tap("home"); Assert.assertEquals("home", App.screen); System.out.println(name + " 第 " + (d + 1) + " 天：" + a.steps + " 步 " + a.seen + " 星星 " + Core.S.i("stars") + " 认识 " + Core.knownCount());
+        }
+        r.close();
+    }
+    @Test public void fresh() throws Exception { days(Rob.LAND, "新孩子横", 0, 3, .1); }
+    @Test public void mid() throws Exception { days(Rob.TALL, "学过竖", 40, 3, .25); }
+    @Test public void midLand() throws Exception { days(Rob.LAND, "学过横", 60, 3, .25); }
+    @Test public void phone() throws Exception { days(Rob.PHONE, "手机", 90, 2, .3); }
+}

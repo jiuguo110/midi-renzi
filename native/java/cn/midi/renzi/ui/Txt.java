@@ -20,11 +20,11 @@ public class Txt extends TextView {
     void spacing(float dp) { ls = dp; setLetterSpacing(dp * Ui.D / getTextSize()); }
     void one() { setSingleLine(true); setEllipsize(null); setHorizontallyScrolling(false); setMaxLines(1); } void center() { setGravity(Gravity.CENTER); } void left() { setGravity(Gravity.START | Gravity.CENTER_VERTICAL); }
     public Txt html(String h) {
-        if (h == null) h = ""; SpannableStringBuilder b = new SpannableStringBuilder(); int i = 0, bAt = -1, eAt = -1, sAt = -1;
+        if (h == null) h = ""; SpannableStringBuilder b = new SpannableStringBuilder(); int i = 0, bAt = -1, eAt = -1, sAt = -1, kAt = 0;
         while (i < h.length()) {
             char c = h.charAt(i); int e = c == '<' ? h.indexOf('>', i) : -1; if (e < 0) { b.append(c); i++; continue; }
             switch (h.substring(i + 1, e)) {
-                case "br": b.append('\n'); break; case "b": bAt = b.length(); break; case "em": eAt = b.length(); break; case "small": sAt = b.length(); break;
+                case "br": b.append('\n'); break; case "b": bAt = b.length(); break; case "em": eAt = b.length(); break; case "small": sAt = b.length(); break; case "s": kAt = b.length(); break; case "/s": b.setSpan(new android.text.style.StrikethroughSpan(), kAt, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); b.setSpan(new ForegroundColorSpan(0xFFC9CCF2), kAt, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); break;
                 case "/b": b.setSpan(new StyleSpan(android.graphics.Typeface.BOLD), bAt, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); break;
                 case "/em": b.setSpan(new ForegroundColorSpan(em), eAt, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); if (big != 1) b.setSpan(new AbsoluteSizeSpan((int) (getTextSize() * big)), eAt, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); break;
                 case "/small": b.setSpan(new AbsoluteSizeSpan((int) (smallPx > 0 ? smallPx : getTextSize() * .68f)), sAt, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); if (smallC != 0) b.setSpan(new ForegroundColorSpan(smallC), sAt, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); break;

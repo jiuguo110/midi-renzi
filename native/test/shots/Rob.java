@@ -27,7 +27,8 @@ class Rob {
     static final String OUT = System.getProperty("shots", "/tmp/shots"); ActivityController<MainActivity> c; Activity a;
     /** 平板横屏、平板竖屏、手机竖屏、小手机 */
     static final String LAND = "w1137dp-h703dp-land-xhdpi", TALL = "w712dp-h1130dp-port-xhdpi", PHONE = "w390dp-h844dp-port-xhdpi", SMALL = "w360dp-h640dp-port-xhdpi";
-    Rob open(String size, Obj save) {
+    static Rob ME;
+    Rob open(String size, Obj save) { ME = this;
         RuntimeEnvironment.setQualifiers("+" + size); U.fixed = java.util.Date.UTC(126, 11, 23, 18, 0, 0);
         RuntimeEnvironment.getApplication().getSharedPreferences("midi", 0).edit().putString("state", save == null ? "" : Json.write(save)).commit(); c = Robolectric.buildActivity(MainActivity.class).setup(); a = c.get(); wait(100); Voice.status = "ok"; return this;
     }
@@ -36,7 +37,7 @@ class Rob {
     void shot(String name) throws Exception {
         View v = App.root; Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888); v.draw(new Canvas(b)); File d = new File(OUT); d.mkdirs(); int w = b.getWidth() / 2, h = b.getHeight() / 2; Bitmap s = Bitmap.createScaledBitmap(b, w, h, true); try (FileOutputStream o = new FileOutputStream(new File(d, name + ".png"))) { s.compress(Bitmap.CompressFormat.PNG, 100, o); }
     }
-    static View f(String tag) { View v = App.root.findViewWithTag(tag); if (v == null) throw new AssertionError("画面上没有 " + tag); return v; }
+    static View f(String tag) { View v = App.root.findViewWithTag(tag); if (v == null) { try { ME.shot("失败_" + tag); } catch (Exception e) { /* 截不了就算了 */ } throw new AssertionError("画面上没有 " + tag); } return v; }
     void tap(String tag) { tap(f(tag)); }
     void tap(View v) { wait(320); if (!v.performClick()) throw new AssertionError("点不动"); wait(50); }
     static Obj kid(String name) { Obj k = Core.fresh(); k.set("name", name).set("onboarded", true).set("wcSince", "2026-01-01").set("syncAt", "2026-12-20"); return k; }
