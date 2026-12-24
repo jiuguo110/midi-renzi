@@ -13,7 +13,9 @@ public final class U {
     /* ---------- 时间 ---------- */
     /** 测试用：把“现在”往前后拨几毫秒 */
     public static long timeShift = 0;
-    public static long now() { return System.currentTimeMillis() + timeShift; }
+    /** 测试用：把“现在”定死在这一刻（0 = 不定） */
+    public static long fixed = 0;
+    public static long now() { return (fixed > 0 ? fixed : System.currentTimeMillis()) + timeShift; }
     public static Calendar cal() { Calendar c = Calendar.getInstance(); c.setTimeInMillis(now()); return c; }
     public static String pad(int n) { return (n < 10 ? "0" : "") + n; }
     public static String today() { Calendar c = cal(); return c.get(Calendar.YEAR) + "-" + pad(c.get(Calendar.MONTH) + 1) + "-" + pad(c.get(Calendar.DAY_OF_MONTH)); }
