@@ -54,7 +54,9 @@ jobs:
           export KEYSTORE=/tmp/upgrade-test.jks KEYSTORE_PASS=android KEY_ALIAS=midi
           MIDI_DEBUG=1 bash build.sh && mv 米迪认字.apk midi-web-debug.apk
           MIDI_OFFICIAL=1 MIDI_DEBUG=1 VERSION_CODE=1000 OUT_NAME=midi-native-official.apk bash build-native.sh
+      # PR 里拿不到存在 feat/native 缓存里的试用钥匙，打出来的装不到旧试用包上面，所以 PR 里不放出来，免得下错
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: midi-native-trial
           path: midi-native-trial.apk

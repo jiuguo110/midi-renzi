@@ -7,8 +7,12 @@ cd "$(dirname "$0")/../.."; ROOT=$PWD; export LC_ALL=C.UTF-8; unset JAVA_TOOL_OP
 RT="${RT:-$HOME/.cache/midi-rob}"; OUT="${OUT:-$ROOT/native-out/画面}"; T=$(mktemp -d); trap 'rm -rf "${T:?}"' EXIT; mkdir -p "$OUT" "$T/ui" "$T/t" "$T/cfg/com/android/tools"
 AA=13-robolectric-9030017; ALL="$RT/deps/android-all-$AA.jar"
 if [ ! -d "$RT/lib" ] || [ ! -f "$ALL" ]; then
-  mkdir -p "$RT/deps"; mvn -q -f tools/nativetest/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DoutputDirectory="$RT/lib"
-  for a in android-all:$AA android-all-instrumented:$AA-i7; do mvn -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy -Dartifact="org.robolectric:$a" -DoutputDirectory="$RT/deps"; done
+  # 几台机器同时下载，Maven 中央库有时会嫌太快（429），等一会再试。先下到临时目录，下全了才放进缓存
+  get() { local i; for i in 1 2 3 4 5; do mvn -q "$@" && return 0; echo "第 $i 次没下载成，等 $((i * 15)) 秒再试" >&2; sleep $((i * 15)); done; return 1; }
+  D=org.apache.maven.plugins:maven-dependency-plugin:3.8.1; mkdir -p "$RT"; rm -rf "${RT:?}/lib" "${RT:?}/deps" "${RT:?}/new"; mkdir -p "$RT/new/deps"
+  get -f tools/nativetest/pom.xml $D:copy-dependencies -DoutputDirectory="$RT/new/lib"
+  for a in android-all:$AA android-all-instrumented:$AA-i7; do get $D:copy -Dartifact="org.robolectric:$a" -DoutputDirectory="$RT/new/deps"; done
+  mv "$RT/new/lib" "$RT/new/deps" "$RT/"; rmdir "$RT/new"
 fi
 cat > "$T/AndroidManifest.xml" <<'X'
 <?xml version="1.0" encoding="utf-8"?>
