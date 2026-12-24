@@ -56,7 +56,7 @@ final class Home {
         int sk = streakNow(); boolean sm = W <= 430; View av = ava(S, sm ? 50 : 60); Box who = box("over", av); if (kids().size() > 1) who.addView(text("⇄", "w26 h26 r13 bg#151A4F b2#fff f15 fw9 c#fff tc one at90,88"));
         Box me = row("g" + (sm ? 6 : phone ? 8 : 12), id(on(say(who, "换一个小朋友"), Who::show), "who"), id(on(say(pill("ico.star", "" + Reward.starsLeft(), "#232A6E", "#3B44A0", "#fff", sm ? 19 : phone ? 22 : 30), "外星朋友与宝箱装扮"), () -> Badges.show("friends")), "friends"));
         if (sk >= 1) me.addView(say(pill("ico.fire", sk + "天", "#2C2254", "#FF7A3D", "#FFD23F", sm ? 15 : phone ? 17 : 22), "连续打卡 " + sk + " 天")); View w = wish(); if (w != null) me.addView(w);
-        Box pb = row("g6 noshr r14 b2#3B44A0 mnh" + (sm ? 40 : 44) + " p" + (sm ? "6,10" : "8,14"), Art.pic("ico.lock", "w" + (sm ? 15 : 18)).tint(0xFF9AA3E0), text("家长", "f" + (sm ? 15 : 16) + " fw7 c#9AA3E0 one"));
+        Box pb = row("g6 noshr r14 b2#3B44A0 mnh" + (sm ? 40 : 44) + " p" + (sm ? "6,10" : "8,14"), Art.pic("ico.lock", "w" + (sm ? 15 : 18)).tint(0xFF9AA3E0), sm && w != null ? null : text("家长", "f" + (sm ? 15 : 16) + " fw7 c#9AA3E0 one"));
         Box px = box("over", pb); if (syncDue()) px.addView(gap("w12 h12 r6 bg#FF5D73 ring2#151A4F at88,20")); return row("jb g8", me, id(on(say(px, "家长区"), Parent::enter), "parent"));
     }
     private static Box pill(String ic, String t, String bg, String line, String col, int f) { return row("g" + (f < 20 ? 3 : 7) + " noshr r99 bg" + bg + " b" + (f < 20 ? 2 : 3) + line + " p" + (f < 20 ? "4,10" : "6,16") + " pl" + (f < 20 ? 6 : 10), Art.pic(ic, "w" + n(f * 1.08)), text(t, "f" + f + " fw9 c" + col + " one lh1.25")); }

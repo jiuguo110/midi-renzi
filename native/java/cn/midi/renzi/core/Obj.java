@@ -24,6 +24,7 @@ public class Obj extends LinkedHashMap<String, Object> {
 
     public static double num(Object v) {
         if (v instanceof Double) return Double.isNaN((Double) v) ? 0 : (Double) v;
+        if (v instanceof Number) return ((Number) v).doubleValue();
         if (v instanceof Boolean) return (Boolean) v ? 1 : 0;
         if (v instanceof String) { try { return Double.parseDouble(((String) v).trim()); } catch (NumberFormatException e) { return 0; } }
         return 0;

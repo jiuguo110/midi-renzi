@@ -77,7 +77,7 @@ public final class App {
 
     /** 返回键：先关弹窗，再退出任务，再回基地。返回 false 表示可以退出应用了 */
     public static boolean back() {
-        if (modalOpen()) { closeModal(); return true; } if (rest.getVisibility() == View.VISIBLE) return false; if (Sess.cur != null && screen.equals("session")) { Play.quit(); return true; }
+        if (modalOpen()) { closeModal(); return true; } if (rest.getVisibility() == View.VISIBLE) return false; if (Sess.cur != null && screen.equals("session")) { Play.quit(); return true; } if (screen.equals("story")) { StoryUi.back(); return true; }
         if (!screen.equals("home") && !screen.equals("welcome")) { Home.show(); return true; } return false;
     }
 }

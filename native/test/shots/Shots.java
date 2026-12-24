@@ -44,5 +44,24 @@ public class Shots {
             Lib.Story lg = Lib.STORIES.get(0); for (Lib.Story x : Lib.STORIES) if (cn.midi.renzi.core.U.join(x.lines, "").length() > cn.midi.renzi.core.U.join(lg.lines, "").length()) lg = x; StoryUi.story(lg.id, "map"); Rob.wait(500); r.shot("故事_" + z[0]); Core.set().set("asr", false); App.redraw.run(); r.tap("sok"); Rob.wait(500); r.shot("故事2_" + z[0]); StoryUi.poem(Lib.POEMS.get(0).id, "home"); Rob.wait(500); r.shot("古诗_" + z[0]); while (!StoryUi.cur.fin) { r.tap("sok"); Rob.wait(500); } Rob.wait(900); r.shot("古诗完_" + z[0]); r.tap("home"); Rob.wait(200); if (!App.screen.equals("home")) throw new AssertionError(App.screen); r.close();
         }
     }
+    /** 整页（滚动区里的全部）画成一张长图 */
+    static void full(String name) throws Exception { android.view.View v = sv(App.page).getChildAt(0); android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(v.getWidth() / 2, v.getHeight() / 2, android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas c = new android.graphics.Canvas(b); c.drawColor(0xFF0D1135); c.scale(.5f, .5f); v.draw(c); try (java.io.FileOutputStream o = new java.io.FileOutputStream(Rob.OUT + "/" + name + ".png")) { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, o); } }
+    /** 家长区 10 页、弹窗、周报图片、练字纸 */
+    @Test public void parent() throws Exception {
+        String only = System.getProperty("only", ""); for (String[] z : SIZES) {
+            if (!only.isEmpty() && !only.equals(z[0])) continue; Rob r = new Rob().open(z[1], Rob.world(Rob.kid("迪迪"))); Obj k = rich(); logs(k); Core.useWorld(Rob.world(k, Rob.kid("朵朵"))); Core.S.set("syncAt", "2026-12-01"); Core.save(); Home.show(); Rob.wait(300); r.tap("parent"); Rob.wait(300); r.shot("家长门_" + z[0]); ((android.widget.EditText) Rob.f("gate")).setText("" + Gate.ans); r.tap("gateok"); Rob.wait(300); r.shot("家长_" + z[0]);
+            for (String t : new String[]{"week", "wish", "stats", "progress", "chars", "tests", "dicts", "kids", "set", "help"}) { r.tap("pt_" + t); Rob.wait(300); full("家长_" + t + "_" + z[0]); }
+            Parent.edit("花"); Rob.wait(200); r.shot("家长_改字_" + z[0]); App.closeModal(); r.tap("pt_wish"); Rob.wait(200); r.tap("wadd"); Rob.wait(200); r.shot("家长_写心愿_" + z[0]); App.closeModal(); r.tap("pt_week"); Rob.wait(200); r.tap("weekimg"); Rob.wait(200); r.shot("家长_周报_" + z[0]); App.closeModal(); Parent.setProgress(30); Rob.wait(200); r.shot("家长_跳课_" + z[0]); App.closeModal();
+            if (z[0].equals("横")) { save(Print.week(), "周报图片"); java.util.List<String> cs = U.chars("花日月水火姓校山石"); save(Print.sheet(cs, 0, 1, "这周答错的字"), "练字纸"); } r.close();
+        }
+    }
+    static void save(android.graphics.Bitmap b, String n) throws Exception { try (java.io.FileOutputStream o = new java.io.FileOutputStream(Rob.OUT + "/" + n + ".png")) { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, o); } }
+    static java.util.List<Object> l(Object... o) { return new java.util.ArrayList<>(java.util.Arrays.asList(o)); }
+    static void logs(Obj k) {
+        Obj lg = new Obj(); for (int i = 0; i < 60; i++) { if (i % 6 == 4) continue; String d = U.addDays("2026-12-23", -i); lg.set(d, new Obj().set("a", 12 + i * 7 % 30).set("ok", 9 + i * 7 % 24).set("n", i % 4).set("s", 500 + i * 13 % 300).set("x", 1)); } lg.obj("2026-12-22").set("wc", new Obj().set("石", l(3, "see", "右")).set("手", l(2, "write", "")).set("人", l(1, "see", "入")).set("鱼", l(1, "sound", ""))); k.set("log", lg).set("wcSince", "2026-11-01");
+        k.set("tests", l(new Obj().set("d", "2026-12-20").set("k", "g1").set("n", 20).set("ok", 14).set("wrong", "花鸟鱼虫飞").set("known", 3), new Obj().set("d", "2026-12-10").set("k", "learned").set("n", 15).set("ok", 15).set("wrong", "").set("known", 0)));
+        k.set("dicts", l(new Obj().set("d", "2026-12-21").set("s", "daily").set("n", 6).set("ok", 4).set("wrong", "手火").set("cs", "手火日月").set("peek", 1).set("py", 1).set("pyok", 1), new Obj().set("d", "2026-12-15").set("s", "lesson").set("n", 8).set("ok", 8).set("wrong", ""))); k.obj("cards").obj("日").set("w", 4); k.obj("cards").obj("火").set("w", 7);
+        k.set("redeems", l(new Obj().set("name", "吃一个冰淇淋").set("ic", "ice").set("cost", 80).set("d", "2026-12-22"), new Obj().set("name", "看 20 分钟动画").set("ic", "tv").set("cost", 50).set("d", "2026-12-10").set("done", "2026-12-11"))).set("spent", 130).set("stars", 310); k.obj("wr").set("手", new Obj().set("l", 0).set("r", 1).set("w", 2).set("d", "2026-12-24"));
+    }
     static android.widget.ScrollView sv(android.view.View v) { if (v instanceof android.widget.ScrollView) return (android.widget.ScrollView) v; if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) { android.widget.ScrollView s = sv(((android.view.ViewGroup) v).getChildAt(i)); if (s != null) return s; } return null; }
 }

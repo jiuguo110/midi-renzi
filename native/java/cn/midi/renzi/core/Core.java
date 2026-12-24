@@ -150,6 +150,13 @@ public final class Core {
         if (e.arr("words") != null) { z.words = new ArrayList<>(); for (Object w : e.arr("words")) z.words.add(String.valueOf(w)); }
         return z;
     }
+    /** 家长改一个字的拼音、组词、小故事、图；和内置的一样就不记 */
+    public static void editChar(String c, String py, String words, String story, String emoji) {
+        Zi b = CH.get(c); if (b == null) b = new Zi(); Obj e = new Obj(); py = cut(py, 20); story = cut(story, 140); emoji = join(head(chars(emoji.trim()), 4), ""); List<String> w = new ArrayList<>(); for (String x : words.split("[,，、;；\\s]+")) if (!x.trim().isEmpty() && w.size() < 4) w.add(x.trim());
+        if (!py.equals(b.py)) e.set("py", py); if (!w.equals(b.words)) e.put("words", new ArrayList<Object>(w)); if (!story.equals(b.story)) e.set("story", story); if (!emoji.equals(b.emoji)) e.set("emoji", emoji);
+        if (e.isEmpty()) S.obj("edits").remove(c); else S.obj("edits").put(c, e); save();
+    }
+    private static String cut(String t, int n) { t = t.trim(); return t.substring(0, Math.min(n, t.length())); }
     /** 组词的拼音：内置词用整理好的（多音字按词读），家长改过的按单字拼起来 */
     public static String wordPy(String c, String w) {
         Zi b = CH.get(c); int i = b == null ? -1 : b.words.indexOf(w);
