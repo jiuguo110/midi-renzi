@@ -79,7 +79,8 @@ jobs:
         run: |
           set -o pipefail; mkdir -p /tmp/nm && (cd /tmp/nm && npm install --silent --no-audit --no-fund jsdom@24 hanzi-writer@3)
           bash tools/duizhao/run.sh /tmp/nm/node_modules 30 4 $GITHUB_RUN_NUMBER | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: 画面测试：家长区、一天的任务、乱点、截图
+      - name: 画面测试：家长区、一天的任务、一眼看全、乱点、截图
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail; export BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)" ANDROID_JAR="$(ls -d "$ANDROID_HOME"/platforms/android-3[3-6]/android.jar | tail -1)"
           bash tools/nativetest/rob.sh 'Par#settings' 'Par#wishes' 'Par#progress' 'Par#kids' 'Flow#fresh' 'Flow#mid' 'Flow#midLand' 'Flow#midDock' 'Fit#land' 'Fit#dock' 'Fit#tall' 'Flow#phone' 'Shots#kids@横' 'Shots#kids@竖' 'Shots#kids@手机' 'Shots#kids@小手机' 'Shots#parent@横' 'Shots#parent@手机' 'Shots#quiz@横' 'Shots#quiz@手机' "Par#monkeyBig@$GITHUB_RUN_NUMBER" "Par#monkeyBig@1$GITHUB_RUN_NUMBER" "Par#monkeyBig@2$GITHUB_RUN_NUMBER" "Par#monkeyBig@3$GITHUB_RUN_NUMBER" | tee -a "$GITHUB_STEP_SUMMARY"

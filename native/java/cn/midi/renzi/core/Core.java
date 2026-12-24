@@ -464,7 +464,7 @@ public final class Core {
     /** 来做客的外星朋友有几个 */
     public static int visitors(int stars) { int n = 0; while (n < ALIEN_THR.length && stars >= ALIEN_THR[n]) n++; return n; }
     /** 离下一个外星朋友走了百分之几 */
-    public static int fuelPct() { int st = S.i("stars"), n = visitors(st); if (n >= ALIEN_THR.length) return 100; int prev = n > 0 ? ALIEN_THR[n - 1] : 0; return (int) Math.round((st - prev) * 100.0 / (ALIEN_THR[n] - prev)); }
+    public static int fuelPct() { int st = S.i("stars"), n = visitors(st); if (n >= ALIEN_THR.length) return 100; int prev = n > 0 ? ALIEN_THR[n - 1] : 0; return (int) Math.round((double) (st - prev) / (ALIEN_THR[n] - prev) * 100); }
 
     public static final int[] RANK_MIN = {0, 100, 400, 1000, 1800, 2500};
     public static final String[] RANK_NAME = {"见习宇航员", "星空探险员", "银河领航员", "星系舰长", "宇宙开拓者", "汉字总舰长"};

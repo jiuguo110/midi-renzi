@@ -38,7 +38,7 @@ public final class Week {
         String first = w.t; for (String d : S.obj("log").keySet()) if (d.compareTo(first) < 0) first = d;   // 第一次用之前的日子不算“没学”
         int tr = 0;
         for (int i = 0; i < 7; i++) { Day x = cur.days.get(i); x.pre = x.d.compareTo(first) < 0; if (!x.on && !x.fut && !x.today && !x.pre) w.missed.add("周" + "一二三四五六日".charAt(i)); Obj l = S.obj("log").obj(x.d); if (l != null) tr += l.i("tr"); }
-        if (cur.a > 0) w.acc = (int) Math.round(cur.ok * 100.0 / cur.a); if (w.prev.a > 0) w.pacc = (int) Math.round(w.prev.ok * 100.0 / w.prev.a);
+        if (cur.a > 0) w.acc = (int) Math.round((double) cur.ok / cur.a * 100); if (w.prev.a > 0) w.pacc = (int) Math.round((double) w.prev.ok / w.prev.a * 100);
         if (cur.studied > 0) w.mins = (int) Math.round((double) cur.s / cur.studied / 60);
         List<String> wl = new ArrayList<>(cur.wc.keySet()); Collections.sort(wl, new Comparator<String>() { public int compare(String a, String b) { return cur.wc.get(b).n - cur.wc.get(a).n; } }); w.wl = wl = head(wl, 6);
         List<String> see = new ArrayList<>(); StringBuilder wr = new StringBuilder(); for (String c : wl) { Wrong e = cur.wc.get(c); if ("see".equals(e.kind) && !e.other.isEmpty()) see.add("“" + c + "”和“" + e.other + "”"); if ("write".equals(e.kind)) wr.append("“" + c + "”"); }

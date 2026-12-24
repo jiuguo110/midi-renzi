@@ -29,7 +29,7 @@ final class Badges {
     }
     static final String PANEL = "r24 bg#171C45D1 b2#6E7CDC59 ";
     private static void medals(Box in) {
-        int kn = knownCount(), r = rankOf(kn), sk = streakNow(), best = stat().i("bestStreak"); boolean top = r == RANK_MIN.length - 1; double pct = top ? 100 : Math.round((kn - RANK_MIN[r]) * 100.0 / (RANK_MIN[r + 1] - RANK_MIN[r]));
+        int kn = knownCount(), r = rankOf(kn), sk = streakNow(), best = stat().i("bestStreak"); boolean top = r == RANK_MIN.length - 1; double pct = top ? 100 : Math.round((double) (kn - RANK_MIN[r]) / (RANK_MIN[r + 1] - RANK_MIN[r]) * 100);
         in.addView(col("g10 mb16 p18 " + PANEL, box("wrap jb g8", col("is g6", text(RANK_NAME[r], "f16 fw8 c#151A4F r99 p4,14 bg" + RANK_C[r]), text("已认识 <em>" + kn + "</em> 字 · 连续打卡 <em>" + sk + "</em> 天" + (best > sk ? "（最高 " + best + " 天）" : ""), "f15 c#AAB3E0 em#fff")), text(top ? "已达最高头衔！" : "再认 " + (RANK_MIN[r + 1] - kn) + " 字升「" + RANK_NAME[r + 1] + "」", "f14 fw7 c#FFD23F")), tank(pct, RANK_C[r])));
         Box g = box("grid" + Math.max(2, (int) ((Math.min(W, 1100) - 30) / (phone ? 164 : 174))) + " g" + (phone ? 10 : 14));
         for (Core.Badge b : BADGES) { boolean on = S.obj("badges").isTrue(b.id); Box m = col("ic g6 p14,10 " + PANEL, Art.pic("medal." + b.id + (on ? ".1" : ".0"), "w86"), text(b.name, "f16 fw7 tc"), text(b.desc + (on ? "<br>" + S.obj("badges").str(b.id) : ""), "f13 c#AAB3E0 tc lh1.4")); if (!on) m.setAlpha(.55f); g.addView(m); } in.addView(g);

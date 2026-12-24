@@ -108,7 +108,7 @@ final class Parent {
     /* ---------- 学习统计 ---------- */
     private static void stats(List<View> o) {
         String t = today(); Obj L0 = log(t); int wd = 0, ws = 0, wa = 0, wo = 0; for (int i = 0; i < 7; i++) { Obj L = log(U.addDays(t, -i)); if (L.isTrue("x")) wd++; ws += L.i("s"); wa += L.i("a"); wo += L.i("ok"); } List<String> un = unlockedChars();
-        o.add(tiles(tile("今天答题", "" + L0.i("a"), L0.i("a") > 0 ? "正确率 " + Math.round(L0.i("ok") * 100f / L0.i("a")) + "%" : "今天还没练", "#fff"), tile("最近 7 天", wd + " 天", "共 " + Math.round(ws / 60f) + " 分钟" + (wa > 0 ? " · 正确率 " + Math.round(wo * 100f / wa) + "%" : ""), "#fff"), tile("认识的字", "" + knownCount(), "已学课文里共 " + un.size() + " 个字", "#fff"), tile("完全记住（星球）", "" + planetCount(), "连续打卡 " + streakNow() + " 天", "#fff")));
+        o.add(tiles(tile("今天答题", "" + L0.i("a"), L0.i("a") > 0 ? "正确率 " + Math.round((double) L0.i("ok") / L0.i("a") * 100) + "%" : "今天还没练", "#fff"), tile("最近 7 天", wd + " 天", "共 " + Math.round(ws / 60.0) + " 分钟" + (wa > 0 ? " · 正确率 " + Math.round((double) wo / wa * 100) + "%" : ""), "#fff"), tile("认识的字", "" + knownCount(), "已学课文里共 " + un.size() + " 个字", "#fff"), tile("完全记住（星球）", "" + planetCount(), "连续打卡 " + streakNow() + " 天", "#fff")));
         int[] ok = new int[14], no = new int[14]; String[] tp = new String[14], dl = new String[14]; final Charts.Table tb = new Charts.Table(5).head("日期", "答对", "答错", "分钟", "新点亮");
         for (int i = 0; i < 14; i++) { String d = U.addDays(t, i - 13); Obj L = log(d); ok[i] = L.i("ok"); no[i] = Math.max(0, L.i("a") - ok[i]); tp[i] = cut(d) + "：答对 " + ok[i] + "，答错 " + no[i] + "，学了 " + Math.round(L.i("s") / 60f) + " 分钟，新点亮 " + L.i("n") + " 字"; dl[i] = i == 13 ? "今天" : "" + Integer.parseInt(d.substring(8)); }
         for (int i = 13; i >= 0; i--) { String d = U.addDays(t, i - 13); tb.add(d, ok[i], no[i], Math.round(log(d).i("s") / 60f), log(d).i("n")); } final View tw = tb.wrap(); tw.setVisibility(View.GONE); final Txt more = text("▸ 查看数据表", "f14 c#AAB3E0 p6,0"); id(on(more, () -> { boolean s = tw.getVisibility() == View.GONE; tw.setVisibility(s ? View.VISIBLE : View.GONE); more.html(s ? "▾ 收起数据表" : "▸ 查看数据表"); }), "dtab");
@@ -172,7 +172,7 @@ final class Parent {
         if (!wr.isEmpty()) o.add(panel(h3("错字本（" + wr.size() + "）"), chips(wr, false), box("wrap", btn("mint", "再听写这些字", () -> Play.dict("wrong"))))); o.add(Print.panel());
         if (T.isEmpty()) { o.add(panel(h3("听写记录"), small("还没有听写记录。"))); return; } Charts.Table t = new Charts.Table(4).head("日期", "范围", "写对", "写错的字"); for (Object x : T) { Obj r = (Obj) x; t.add(r.str("d"), text(DictL.scopeName(r.str("s")) + (r.i("py") > 0 ? "<br><small>含拼音 " + r.i("pyok") + "/" + r.i("py") + "</small>" : ""), "f15 lh1.4 sm13#AAB3E0"), score(r, false), wrongs(r, false)); } o.add(panel(h3("听写记录"), t.wrap()));
     }
-    private static int pct(Obj r) { return Math.round(r.i("ok") * 100f / Math.max(1, r.i("n"))); }
+    private static int pct(Obj r) { return (int) Math.round((double) r.i("ok") / Math.max(1, r.i("n")) * 100); }
     private static View score(Obj r, boolean p) { return row("g8", St.apply(new Wish.Pct(pct(r) / 100f, 0x1AFFFFFF, r.i("ok") > 0 ? 0xFF3DDC97 : 0), "w54 h8"), text(r.i("ok") + " / " + r.i("n") + (p ? "（" + pct(r) + "%）" : ""), "f15 one")); }
     private static View wrongs(Obj r, boolean lv) { return r.str("wrong").isEmpty() ? text("全对", "f15 c#AAB3E0 one") : St.apply(chips(U.chars(r.str("wrong")), lv), "mxw" + (phone ? 220 : 460)); }
     private static void tests(List<View> o) {

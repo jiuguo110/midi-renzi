@@ -7,7 +7,7 @@ import java.util.*;
  *  用法：java Duizhao <记录文件> <native/assets/n 目录> */
 public class Duizhao {
     /** 没有要做的就回首页（画面那边的事），首页会先看要不要休息，那会动到存档 */
-    static Object orHome(Sess s) { if (s != null) return started(s); Rest.reset(); Rest.view = (Rest.View) java.lang.reflect.Proxy.newProxyInstance(Duizhao.class.getClassLoader(), new Class<?>[]{Rest.View.class}, (o, m, a) -> m.getReturnType() == String.class ? "no" : null); Rest.gate(() -> { }); Rest.reset(); return null; }
+    static Object orHome(Sess s) { if (s != null) return started(s); Rest.reset(); Rest.view = (Rest.View) java.lang.reflect.Proxy.newProxyInstance(Duizhao.class.getClassLoader(), new Class<?>[]{Rest.View.class}, (o, m, a) -> m.getReturnType() == String.class ? "no" : null); if (!Rest.gate(() -> { })) Core.plan(); /* 首页要排今天的任务，会顺便往后跳课 */ Rest.reset(); return null; }
     static String raw; static boolean tts, asr; static String saved; static Map<String, int[]> tally = new TreeMap<>(); static int bad;
     static Object x(Object... a) { List<Object> l = new ArrayList<>(); for (Object o : a) l.add(o); return l; }
     static Object norm(Object o) {
