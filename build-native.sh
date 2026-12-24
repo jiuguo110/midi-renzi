@@ -1,17 +1,31 @@
 #!/usr/bin/env bash
 # 打原生版的安装包（不用 Gradle，和 build.sh 一样只用安卓 SDK 的命令行工具）。网页版还是用 build.sh，两边互不影响。
 #   BT / ANDROID_JAR          和 build.sh 一样
-#   KEYSTORE / KEYSTORE_PASS  签名钥匙；没有就在本地生成一把 midi-trial.jks（不提交）。试用版只用试用钥匙，不要用正式钥匙
+#   MIDI_OFFICIAL=1           打“正式版”：包名 cn.midi.renzi，名字“米迪认字”，直接盖在孩子平板上的旧版上，进度都在。发新版本就用它
+#   KEYSTORE / KEYSTORE_PASS / KEY_ALIAS / KEY_PASS  签名钥匙。试用版没写就在本地生成一把 midi-trial.jks（不提交）；
+#                             正式版没写就读 keystore.properties，找不到原来的钥匙会直接停下，不会生成新的（新钥匙装不到旧版上，进度会丢）
 #   MIDI_DEBUG=1              给模拟器测试用：多一个测试接口，不带 arm64 的识别库
-#   MIDI_OFFICIAL=1           用正式的包名（cn.midi.renzi），只用来测“从网页版原地升级”，不发给用户
 # 默认打“试用版”：包名 cn.midi.renzi.yuansheng，名字“米迪原生试用”，和孩子平板上的“米迪认字”装在一起，互不影响。
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"; : "${BT:?要写 build-tools 目录}" "${ANDROID_JAR:?要写 android.jar}"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+BT="${BT:-$HOME/Library/Android/sdk/build-tools/35.0.0}"; ANDROID_JAR="${ANDROID_JAR:-$HOME/Library/Android/sdk/platforms/android-35/android.jar}"
+[ -x "$BT/aapt2" ] && [ -f "$ANDROID_JAR" ] || { echo "没找到安卓 SDK，请写 BT 和 ANDROID_JAR"; exit 1; }
+# 正式版的版本号：每次发新版，OFFICIAL_CODE 加 1
+OFFICIAL_CODE=26; OFFICIAL_NAME=3.0.0
+if [ "${MIDI_OFFICIAL:-}" = 1 ]; then VERSION_CODE="${VERSION_CODE:-$OFFICIAL_CODE}"; VERSION_NAME="${VERSION_NAME:-$OFFICIAL_NAME}"; OUT_NAME="${OUT_NAME:-米迪认字.apk}"; fi
 VERSION_CODE="${VERSION_CODE:-1}"; VERSION_NAME="${VERSION_NAME:-试用$VERSION_CODE}"
 SRC="$ROOT/app/src/main"; N="$ROOT/native"; OUT="$ROOT/build-out/native"; APK="$ROOT/${OUT_NAME:-米迪原生试用.apk}"
 rm -rf "${OUT:?}"; mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/assets"
 if [ "${MIDI_OFFICIAL:-}" = 1 ]; then LABEL="米迪认字"; REN=(); else LABEL="米迪原生试用"; REN=(--rename-manifest-package cn.midi.renzi.yuansheng); fi
 
+if [ "${MIDI_OFFICIAL:-}" = 1 ]; then
+  if [ -z "${KEYSTORE:-}" ] && [ -f "$ROOT/keystore.properties" ]; then
+    prop() { sed -n "s/^[[:space:]]*$1[[:space:]]*=//p" "$ROOT/keystore.properties" | head -1 | tr -d '\r'; }
+    KEYSTORE="$(prop storeFile)"; KEYSTORE_PASS="$(prop storePassword)"; KEY_ALIAS="$(prop keyAlias)"; KEY_PASS="$(prop keyPassword)"
+    case "$KEYSTORE" in /*) ;; *) KEYSTORE="$ROOT/$KEYSTORE" ;; esac
+  fi
+  [ -n "${KEYSTORE:-}" ] && [ -f "$KEYSTORE" ] || { echo "正式版要用原来的签名钥匙，没有找到，先停下（用新钥匙打的包装不到旧版上，孩子的进度会丢）"; exit 1; }
+fi
 KS="${KEYSTORE:-$ROOT/midi-trial.jks}"; PASS="${KEYSTORE_PASS:-android}"; ALIAS="${KEY_ALIAS:-midi}"
 [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 36500 -storepass "$PASS" -keypass "$PASS" -dname "CN=Midi Trial" >/dev/null
 

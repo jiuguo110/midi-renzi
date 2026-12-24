@@ -27,18 +27,12 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, re, sys
-          sh = open('build.sh', encoding='utf-8').read()
-          gr = open('app/build.gradle', encoding='utf-8').read()
-          sh_code = re.search(r'VERSION_CODE="\$\{VERSION_CODE:-(\d+)\}"', sh).group(1)
-          sh_name = re.search(r'VERSION_NAME="\$\{VERSION_NAME:-([^}]+)\}"', sh).group(1)
-          gr_code = re.search(r'versionCode\s+(\d+)', gr).group(1)
-          gr_name = re.search(r'versionName\s+"([^"]+)"', gr).group(1)
-          print(f'build.sh: {sh_name} ({sh_code}) | build.gradle: {gr_name} ({gr_code})')
-          if sh_code != gr_code or sh_name != gr_name:
-              sys.exit(f'版本号不一致：build.sh=({sh_name},{sh_code}) vs build.gradle=({gr_name},{gr_code})')
+          m = re.search(r'OFFICIAL_CODE=(\d+); OFFICIAL_NAME=(\S+)', open('build-native.sh', encoding='utf-8').read())
+          code, name = m.groups()
+          print(f'build-native.sh: {name} ({code})')
           tag = os.environ.get('TAG', '').strip()
-          if tag and tag.lstrip('v') != sh_name:
-              sys.exit(f'标签 {tag} 与 build.sh 默认版本号 {sh_name} 不一致，请先同步更新 versionCode 与 versionName')
+          if tag and tag.lstrip('v') != name:
+              sys.exit(f'标签 {tag} 与 build-native.sh 的版本号 {name} 不一致，请先改 OFFICIAL_CODE 与 OFFICIAL_NAME')
           if tag and not os.path.exists(f'docs/release-notes/{tag}.md'):
               print(f'::warning::没有 docs/release-notes/{tag}.md，发布页的更新说明会用 GitHub 自动生成的')
           print('版本号检查通过')
@@ -71,14 +65,16 @@ jobs:
           TAG="${{ github.event_name == 'push' && github.ref_name || inputs.tag }}"
           export BT="$ANDROID_HOME/build-tools/35.0.0"
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          # 从 3.0.0 起发布的是原生版。没有正式钥匙时会直接报错，不会用别的钥匙打包
+          export MIDI_OFFICIAL=1
           if [ -n "$TAG" ]; then
-            VERSION_NAME="${TAG#v}" bash build.sh
+            VERSION_NAME="${TAG#v}" bash build-native.sh
             "$BT/apksigner" verify --print-certs 米迪认字.apk | head -n 3
             mv 米迪认字.apk "midi-renzi-${TAG}.apk"
             echo "APK_NAME=midi-renzi-${TAG}.apk" >> "$GITHUB_ENV"
             echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
           else
-            bash build.sh
+            bash build-native.sh
             "$BT/apksigner" verify --print-certs 米迪认字.apk | head -n 3
             mv 米迪认字.apk "midi-renzi-dev.apk"
             echo "APK_NAME=midi-renzi-dev.apk" >> "$GITHUB_ENV"

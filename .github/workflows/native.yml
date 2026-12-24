@@ -1,6 +1,6 @@
 name: 原生版
 
-# 平时推到 feat/native：打试用包 + 电脑上的测试（逻辑对照、画面测试），几分钟就有结果。
+# 平时推到 main 或 feat/native：打试用包 + 电脑上的测试（逻辑对照、画面测试），几分钟就有结果。
 # 全套（再加三台平板模拟器）在这几种时候跑：
 #   1. 合并前：PR 一标成“可以看了”（不是草稿）就跑，之后这个 PR 每次推新提交也都跑全套，所以要合并的那一版一定测过全套；草稿 PR 合并不了
 #   2. 提交说明里写 [全套]
@@ -8,7 +8,7 @@ name: 原生版
 # 和网页版的测试（test.yml）分开，互不影响。
 on:
   push:
-    branches: [feat/native]
+    branches: [main, feat/native]
     paths: ['native/**', 'app/src/main/**', 'tools/nativetest/**', 'tools/duizhao/**', 'build-native.sh', '.github/workflows/native.yml']
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
