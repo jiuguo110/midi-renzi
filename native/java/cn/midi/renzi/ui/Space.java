@@ -73,8 +73,11 @@ public class Space extends View {
 
     /* ---------- 外星朋友 ---------- */
     private static final float[][] SPOT = {{.08f, .55f}, {.9f, .35f}, {.12f, .85f}, {.85f, .72f}, {.5f, .12f}, {.3f, .35f}, {.7f, .2f}, {.2f, .15f}, {.62f, .9f}};
+    /** 完成页：中间是标题、星星数和奖品，外星朋友都站到两边去，别挡住字 */
+    private static final float[][] SIDE = {{.08f, .4f}, {.92f, .36f}, {.08f, .74f}, {.92f, .7f}, {.08f, .22f}, {.92f, .53f}, {.92f, .19f}, {.08f, .57f}, {.94f, .06f}};
     void aliens(boolean on) {
-        als.clear(); if (on && Core.S != null) for (int i = 0, n = Core.visitors(Core.S.i("stars")); i < n; i++) { Al a = new Al(); a.s = Svg.of(Art.s("alien." + i), -1); a.cx = SPOT[i][0]; a.cy = SPOT[i][1]; a.ax = (float) (18 + rnd() * 24); a.ay = (float) (12 + rnd() * 18); a.fx = (float) (.3 + rnd() * .4); a.fy = (float) (.4 + rnd() * .5); a.ph = (float) (rnd() * 6.28); als.add(a); }
+        float[][] at = mode.equals("done") ? SIDE : SPOT;
+        als.clear(); if (on && Core.S != null) for (int i = 0, n = Core.visitors(Core.S.i("stars")); i < n; i++) { Al a = new Al(); a.s = Svg.of(Art.s("alien." + i), -1); a.cx = at[i][0]; a.cy = at[i][1]; a.ax = (float) (18 + rnd() * 24); a.ay = (float) (12 + rnd() * 18); a.fx = (float) (.3 + rnd() * .4); a.fy = (float) (.4 + rnd() * .5); a.ph = (float) (rnd() * 6.28); als.add(a); }
     }
 
     /* ---------- 每一帧 ---------- */

@@ -60,6 +60,7 @@ def _():
             if n == 0: a.shot(f'{OUT}/描笔顺.png')
             k = a.write(); n += 1; assert k > 0; a.wait(lambda q: q.get('c') != c or q.get('k') != 'learn' or q['screen'] != 'session', 8, '描完自动下一个')
         else:
+            a.wait(lambda q: not q.get('soon'), what='新画面 0.3 秒里不理点击')
             for v in [v for v in o['v'] if v['tag'] == 'fch' + c]: adb('shell', 'input', 'tap', v['x'], v['y']); time.sleep(.2)
             a.wait(lambda q: q.get('c') != c or q.get('k') != 'learn' or q['screen'] != 'session', 8, '找完自动下一个')
     return f'学了 {len(seen)} 个字，描了 {n} 个'
@@ -73,6 +74,7 @@ def step(o, wrong):
         if ph == '': tap('nextb')
         elif ph == 'trace': a.wait(lambda q: a.ask('stroke')['p'], 40, '演示完笔顺'); a.write()
         else:
+            a.wait(lambda q: not q.get('soon'), what='新画面 0.3 秒里不理点击')
             for v in [v for v in o['v'] if v['tag'] == 'fch' + c]: adb('shell', 'input', 'tap', v['x'], v['y']); time.sleep(.25)
     elif k == 'sent': tap('sok') if a.find(o, 'sok') else tap('nextb')
     elif k == 'word':
@@ -90,6 +92,7 @@ def step(o, wrong):
     elif t == 'pz': tap('pza' + o['sem']); tap('pzb' + o['ph'])
     else:
         if wrong:
+            a.wait(lambda q: not q.get('soon'), what='新画面 0.3 秒里不理点击')
             v = next(v for v in o['v'] if v['tag'].startswith('opt') and v['tag'] != 'opt' + o['ans']); adb('shell', 'input', 'tap', v['x'], v['y']); q = a.wait(lambda q: q.get('done'), what='答错记上'); time.sleep(.5)
         tap('opt' + o['ans'])
     a.wait(lambda q: q['screen'] != 'session' or q.get('i') != i or q.get('phase') in ('trace', 'find', 'copy') and q.get('phase') != ph, 12, f'做完 {key}')
@@ -136,7 +139,7 @@ def _():
 def _():
     w = kid(progress=6, cards={c: {'l': 3, 'd': '2030-01-01', 's': '2026-01-01', 'r': 3, 'w': 0} for c in CS}); w['kids'][0]['settings'] = {'asr': True}; load(w); time.sleep(1); a.tap('map'); a.wait(lambda o: o['screen'] == 'map'); time.sleep(1); v = next(v for v in a.look()['v'] if v['tag'].startswith('poem_')); a.tap(v['tag']); a.wait(lambda o: o['screen'] == 'story'); time.sleep(1); o = a.look()
     if not a.find(o, 'smic'): return '这个模拟器没有语音识别，跳过'
-    assert not a.find(o, 'sok'); a.tap('smic'); time.sleep(2); adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); x = adb('shell', 'cat', '/sdcard/u.xml'); m = re.search(r'text="While using the app"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x); assert m, '没有弹出麦克风权限'; q = list(map(int, m.groups())); adb('shell', 'input', 'tap', (q[0] + q[2]) // 2, (q[1] + q[3]) // 2)
+    assert not a.find(o, 'sok'); a.tap('smic'); time.sleep(2); adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); x = adb('shell', 'cat', '/sdcard/u.xml'); m = re.search(r'text="(?:While using the app|仅使用期间允许|使用时允许|仅在使用中允许|使用期间允许|允许)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x); assert m, '没有弹出麦克风权限'; q = list(map(int, m.groups())); adb('shell', 'input', 'tap', (q[0] + q[2]) // 2, (q[1] + q[3]) // 2)
     a.wait(lambda o: a.find(o, 'sok') or a.find(o, say='读给米迪听') is None, 60, '听完有回应'); a.shot(f'{OUT}/麦克风.png'); adb('shell', 'input', 'keyevent', 4); return '允许以后接着听，听不到也有提示'
 
 

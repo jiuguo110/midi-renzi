@@ -43,8 +43,8 @@ final class End {
         if (e.tr != null) { if (!e.tr.known.isEmpty()) m.addView(line("还有 " + e.tr.known.size() + " 个没学过的字你也认识，直接点亮成星星啦！", true, full)); if (!e.tr.weak.isEmpty()) m.addView(line(e.tr.weak.size() + " 个字还要再练练，米迪会让它们早点再来找你。", true, full)); }
         if (e.parentChar != null) m.addView(askParent(e.parentChar)); if (e.newVis >= 0) m.addView(fuel(e.newVis, "新朋友「" + ALIEN_NAMES[e.newVis] + "」来做客啦！", 100)); else if (e.nextVis >= 0) m.addView(fuel(e.nextVis, "再得 " + (ALIEN_THR[e.nextVis] - S.i("stars")) + " 颗星星，「" + ALIEN_NAMES[e.nextVis] + "」就来做客", e.fuel));
         for (Core.Badge b : e.badges) m.addView(row("g14 r20 bg#FFD54A1F b1#FFD54A73 p10,20", Art.pic("medal." + b.id + ".1", "w54"), col("g2 mxw" + n(Math.min(W - 150, 420)), text("获得新奖章：" + b.name, "f19 fw8"), text(b.desc, "f14 c#9AA3E0")))); if (s.mode.equals("rescue")) m.addView(line(e.left > 0 ? "还有 " + e.left + " 颗快熄灭的星星" : "星空全都亮起来啦！", true, full));
-        Box more = null; if (e.left > 0) more = id(btn("mint big|mnh88", "再救 " + Math.min(e.left, Sess.RESCUE_N) + " 颗", Play::rescue), "again"); else if (e.morePlace) more = id(btn("mint big", "再摸底 20 个", Play::place), "again"); else if (e.more != null) more = id(btn("mint big", e.more.ahead != null ? "继续探险：" + e.more.ahead.name : "再点亮 " + e.more.nw.size() + " 颗", Play::extra), "again"); if (more != null) m.addView(row("jc" + full, more));
-        frame(m, daily && !open ? "点一点宝箱！" : (S.str("name").isEmpty() ? "你" : S.str("name")) + "真棒！"); if (first) App.say(e.say, 500); if (daily && !open) App.later(() -> openChest(s), 6000);
+        Box more = null; if (e.left > 0) more = id(btn("mint big|mnh88", "再救 " + Math.min(e.left, Sess.RESCUE_N) + " 颗", Play::rescue), "again"); else if (e.morePlace) more = id(btn("mint big", "再摸底 20 个", Play::place), "again"); else if (e.more != null) more = id(btn("mint big", e.more.ahead != null ? "继续探险：" + e.more.ahead.name : "再点亮 " + e.more.nw.size() + " 颗", Play::extra), "again"); boolean below = land && W >= 900; if (more != null && !below) m.addView(row("jc" + full, more));   // 横屏高度不够：按钮放到最下面一排，不用往上滑就点得到
+        frame(m, below ? more : null, daily && !open ? "点一点宝箱！" : (S.str("name").isEmpty() ? "你" : S.str("name")) + "真棒！"); if (first) App.say(e.say, 500); if (daily && !open) App.later(() -> openChest(s), 6000);
     }
     private static View line(String t, boolean small, String st) { return text(t, small ? "f16 fw6 c#C9CFF5 tc" + st : "f20 fw8 tc" + st); }
     private static View lit() { int s = phone ? 60 : land ? 64 : 84; Box b = box("wrap jc g12 mxw640"); for (final String c : e.lit) b.addView(on(say(text(c, "w" + s + " h" + s + " r" + s + " noshr bg#FFD23F b4#fff glow24#FFD23F99 f" + (phone ? 38 : land ? 40 : 52) + " c#151A4F tc one lh1"), c), () -> Voice.sayChar(c))); return b; }
@@ -55,10 +55,10 @@ final class End {
         r.addView(id(btn("mint|mnh48 mt6", Art.pic("spk", "w22").tint(0xFF05291F), "揭晓答案", () -> { r.removeViewAt(2); Txt t = text("", "f20 c#151A4F em#E0A800"); t.big = 1.3f; t.html("<em>" + x.py + "</em>" + (x.words.isEmpty() ? "" : " · " + U.join(U.head(x.words, 2), "、"))); t.setTag("qans"); r.addView(t); Voice.say(promptOf(c)); }), "qreveal"));
         return row("g16 r26 bg#FFF8E7 p14,20 w" + n(Math.min(W - 60, 600)), text(c, "noshr w" + q + " h" + q + " r22 bg#fff b4#FFD23F f" + (land ? 54 : 72) + " c#151A4F tc one lh1"), r);
     }
-    private static void frame(View m, String bubble) {
+    private static void frame(View m, View more, String bubble) {
         boolean low = land && H <= 760; float mw = low ? 96 : clamp(84, W * .14, 124), s = low ? 112 : clamp(110, W * .17, 150); Play.midi = Art.midi("joy", "w" + n(mw) + " noshr"); on(say(Play.midi, "米迪"), () -> Voice.say(e.say)); Play.bub = text(bubble, "f" + n(clamp(18, W * .032, 26)) + " fw9 c#151A4F lh1.35 bg#fff r20 p12,16 sh6#C9CFF5 mb" + (low ? 50 : 56) + " mxw" + n(Math.min(W * .52, 360)) + " sm18#5A63B8"); Play.bub.setTag("bbub");
         View home = id(on(say(row("jc noshr w" + n(s) + " h" + n(s) + " r" + n(s) + " b" + (low ? 5 : 6) + "#fff bg#4CC9F0 sh" + (low ? 7 : 10) + "#2A8CB0", pic(Art.HOME, "w" + n(s * .48)).tint(-1)), "回基地"), () -> { Sess.cur = null; Home.show(); }), "home");
-        App.show("done", St.apply(col("ix p" + (low ? 10 : 14) + ",18 pb0", scroll(col("jc ic p10,0", m), "f1"), row("ie jb g12 p4,0 pb" + (low ? 10 : 16), row("ie g10", Play.midi, Play.bub), home)), "w* h*"), End::show);
+        App.show("done", St.apply(col("ix p" + (low ? 10 : 14) + ",18 pb0", scroll(col("jc ic p10,0", m), "f1"), row("ie jb g12 p4,0 pb" + (low ? 10 : 16), row("ie g10", Play.midi, Play.bub), more, home)), "w* h*"), End::show);
     }
 
     /* ---------- 宝箱 ---------- */
@@ -75,10 +75,11 @@ final class End {
 
     /* ---------- 识字量测试 ---------- */
     private static void level(Sess s, boolean first) {
+        if (!land) App.space.aliens(false);   // 竖屏时高度尺在最左边，外星朋友会挡住刻度
         int nn = e.lvN; Box r = col("ix f1 g" + (phone && H <= 700 ? 8 : phone ? 10 : 16) + " mxw420"); Box c = col("is r30 bg#fff sh10#C9CFF5 p" + (phone ? "14,18" : "18,26"), text("你大约认识", "f" + (phone ? 15 : 18) + " fw7 c#5A63B8"), row("ie g8", text("" + nn, "f" + n(land ? Math.min(H * .13f, 96) : phone && H <= 700 ? 56 : clamp(64, W * .13, 104)) + " fw9 c#151A4F one lh1.05"), text("个字", "f" + (phone ? 24 : 34) + " fw9 c#151A4F one mb8"))); if (e.lvPrev >= 0 && nn > e.lvPrev) c.addView(text("比上次多了 " + (nn - e.lvPrev) + " 个", "f" + (phone ? 14 : 17) + " fw9 c#0D5A3C bg#D9F7EA r99 p6,16 mt8 one")); r.addView(c);
         if (e.lvPrev >= 0 && nn - e.lvPrev >= 50) r.addView(btn("go|sc", Art.pic("ico.medal", "w22"), "领奖状", () -> Cert.show("level", null))); r.addView(col("is g6 r24 bg#232A6E b3#3B44A0 p" + (phone ? "10,14" : "16,20"), text(e.title, "f" + (phone ? 19 : 22) + " fw9 c#FFD23F"), text(e.lvNext >= 0 ? "再认识 " + (Sess.LV_MARK_N[e.lvNext] - nn) + " 个字，就能飞到" + Sess.LV_MARK[e.lvNext] + "。" : "你已经飞到银河啦！", "f" + (phone ? 15 : 17) + " c#C9CFF5 lh1.5")));
         r.addView(row("g12", mini("" + s.answers, "这次测的字"), mini(e.lvMins + " 分钟", "用了多久"))); if (!e.badges.isEmpty()) { StringBuilder q = new StringBuilder(); for (Core.Badge b : e.badges) q.append(q.length() > 0 ? "、" : "").append(b.name); r.addView(row("g10 r20 bg#FFD54A1F b1#FFD54A73 p8,12", Art.pic("medal." + e.badges.get(0).id + ".1", "w34"), text("获得新奖章：" + q, "f" + (phone ? 14 : 16) + " fw8 f1"))); }
-        float h = land ? Math.min(H * .72f, 520) : phone ? H <= 700 ? H * .44f : W * .34f * 2.73f : Math.min(W * .3f, 220) * 2.73f; frame(row("jc g" + (phone ? 10 : 24) + " w" + n(Math.min(W - 36, 720)), St.apply(new Rocket(nn), "noshr w" + n(h / 2.73f) + " h" + n(h)), r), "你认识 " + nn + " 个字啦！<br><small>下个月再来测</small>"); if (first) App.say(e.say, 500);
+        float h = land ? Math.min(H * .72f, 520) : phone ? H <= 700 ? H * .44f : W * .34f * 2.73f : Math.min(W * .3f, 220) * 2.73f; frame(row("jc g" + (phone ? 10 : 24) + " w" + n(Math.min(W - 36, 720)), St.apply(new Rocket(nn), "noshr w" + n(h / 2.73f) + " h" + n(h)), r), null, "你认识 " + nn + " 个字啦！<br><small>下个月再来测</small>"); if (first) App.say(e.say, 500);
     }
     private static View mini(String a, String b) { return col("ic f1 r20 bg#232A6E b3#3B44A0 p10,12", text(a, "f" + (phone ? 20 : 26) + " fw9 one tc"), text(b, "f" + (phone ? 12 : 14) + " c#9AA3E0 one tc")); }
     /** 高度尺：底部 0 字，顶部 2900 字，按开平方拉开前面的刻度 */
