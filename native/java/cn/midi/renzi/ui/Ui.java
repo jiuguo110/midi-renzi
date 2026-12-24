@@ -73,6 +73,8 @@ public final class Ui {
         });
         return v;
     }
+    /** 刚换画面，这时点什么都不算（防连点）。测试用它知道还要等一下 */
+    static boolean justShown() { return android.os.SystemClock.uptimeMillis() - shownAt < 300; }
     /** 换了画面：第二下会落在新画面同一个位置的按钮上，不算 */
     public static void resetTap() { lastView = null; if (android.os.SystemClock.uptimeMillis() - lastTap < 300) shownAt = lastTap; }
     static void press(View v, boolean down) {

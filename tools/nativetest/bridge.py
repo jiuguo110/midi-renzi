@@ -48,7 +48,7 @@ class App:
         return None
 
     def tap(self, tag=None, say=None, sec=10):
-        o = self.wait(lambda o: self.find(o, tag, say), sec, f'按钮 {tag or say}'); v = self.find(o, tag, say)
+        o = self.wait(lambda o: self.find(o, tag, say) and not o.get('soon'), sec, f'按钮 {tag or say}'); v = self.find(o, tag, say)
         if tag and self.ask('show ' + tag).get('moved'): time.sleep(.3); self.moved.append(f'{o["screen"]} {o.get("t") or ""} {tag}'); v = self.find(self.look(), tag, say) or v
         adb('shell', 'input', 'tap', v['x'], v['y']); return v
 
