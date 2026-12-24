@@ -50,7 +50,7 @@ final class DictUi {
     private static void write(final Step st) {
         final boolean copyT = st.t.equals("copy"), copy = st.phase.equals("copy"), fin = st.phase.equals("done"); final List<String> word = st.dictWord(); int n = word.size(); if (!copyT && st.cr == null) { st.cr = new Step.Cr[n]; for (int i = 0; i < n; i++) st.cr[i] = new Step.Cr(); }
         View tg = copyT ? tag("ico.pen", "今天新认识的字，照着写一写") : st.recent > 0 ? tag((st.recent == 1 ? "昨天" : st.recent == 2 ? "前天" : "前几天") + "认识的字，今天会写吗？") : null, ans = st.phase.isEmpty() ? null : text(U.join(word, "") + " <small>" + (st.t.equals("wd") ? wordPy(st.c, st.word) : info(st.c).py) + "</small>", "f34 fw9 c#FFE9A8 sm20#C9CFF5 one tc");
-        float used = (land ? 98 + 126 + 74 + 68 + 40 : 78 + (phone ? 120 : 150) + 100 + 72 + 60) + (tg == null ? 0 : 46) + (ans == null ? 0 : 50), s = Math.min(n == 1 ? Math.min(W * .56f, 360) : n == 2 ? Math.min(W * .4f, 290) : Math.min(W * .28f, 230), H - used); s = Math.max(s, Math.min(150, (W - 60) / (float) n)); if (phone && n == 1) s = Math.min(W * .72f, Math.max(s, H - used));
+        float used = (land ? 98 + 126 + 74 + 84 + 40 : 78 + (phone ? 120 : 150) + 100 + 72 + 60) + (tg == null ? 0 : 46) + (ans == null ? 0 : 50), s = Math.min(n == 1 ? Math.min(W * .56f, 360) : n == 2 ? Math.min(W * .4f, 290) : Math.min(W * .28f, 230), H - used); s = Math.max(s, Math.min(150, (W - 60) / (float) n)); if (phone && n == 1) s = Math.min(W * .72f, Math.max(s, H - used));
         grid = row("jc g14"); int lv = Core.level(); final int hintN = lv <= 1 ? 2 : 3;
         for (int i = 0; i < n; i++) {
             WriteView w = St.apply(new WriteView(ctx, word.get(i)), "w* h*"); if (i == 0) w.setTag("write"); ws.add(w); Box c = box("over noshr w" + n(s) + " h" + n(s) + " r10 bg#FFFDF6 b4#E57373", new Learn.Tian(0xCCF2A7A7, false), w); cells.add(c); grid.addView(c);
@@ -63,9 +63,9 @@ final class DictUi {
                 public void complete(int t) { r.done = true; r.mist = t; tagWrite(); check(st); }
             });
         }
-        tagWrite(); acts = row("jc g12 mnh64");
-        if (copyT) acts.addView(id(btn("ghost big", "重写", () -> { if (!st.done) Play.step(); }), "redo")); else if (copy) acts.addView(id(btn("go big|mnw200", "下一个", Play::next), "dnext"));
-        else if (!fin) { acts.addView(id(btn("ghost big", "擦掉重写", () -> { if (st.phase.isEmpty()) { for (Step.Cr r : st.cr) if (!r.done) { r.mist = 0; r.hint = false; r.pts.clear(); } show(st); } }), "redo")); acts.addView(id(btn("ghost big", "不会写", () -> giveUp(st)), "giveup")); }
+        tagWrite(); final String bh = land ? "mnh80" : "mnh96"; acts = row("jc g12 " + bh);
+        if (copyT) acts.addView(id(btn("ghost big|" + bh, "重写", () -> { if (!st.done) Play.step(); }), "redo")); else if (copy) acts.addView(id(btn("go big|mnw200 " + bh, "下一个", Play::next), "dnext"));
+        else if (!fin) { acts.addView(id(btn("ghost big|" + bh, "擦掉重写", () -> { if (st.phase.isEmpty()) { for (Step.Cr r : st.cr) if (!r.done) { r.mist = 0; r.hint = false; r.pts.clear(); } show(st); } }), "redo")); acts.addView(id(btn("ghost big|" + bh, "不会写", () -> giveUp(st)), "giveup")); }
         Box main = col("ic g" + (land ? 10 : 14), tg, head(st, DictL.peekOK() && !copyT && st.phase.isEmpty() && !st.peeked), grid, ans, acts);
         if (copyT) { Play.frame(main, "照着淡淡的字，<br>一笔一笔写！", "今天认识的" + promptOf(st.c) + "，照着写一写。", Play.arrow(true, Play::next)); App.say(Sess.cur.say, 400); }
         else if (copy) { Play.frame(main, "看米迪写一遍，<br>再照着写！", "没关系，看米迪写一遍，再照着写。" + (st.t.equals("wd") ? st.word : promptOf(st.c)), null); App.say(Sess.cur.say, 200); }
