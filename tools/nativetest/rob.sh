@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# 在电脑上跑原生画面的测试（Robolectric + 真的 Skia 画图），不用模拟器。截图在 $OUT（默认 native-out/画面）。
+# 用法：BT=… ANDROID_JAR=… bash tools/nativetest/rob.sh 'Par#settings' 'Flow#fresh' 'Shots#kids@横' …     （@ 后面是筛选：横 / 竖 / 手机 / 小手机，或乱点的种子）
+#   RT  放下载的库的目录，默认 ~/.cache/midi-rob；第一次要联网
+set -euo pipefail
+cd "$(dirname "$0")/../.."; ROOT=$PWD; export LC_ALL=C.UTF-8; unset JAVA_TOOL_OPTIONS || true
+RT="${RT:-$HOME/.cache/midi-rob}"; OUT="${OUT:-$ROOT/native-out/画面}"; T=$(mktemp -d); trap 'rm -rf "${T:?}"' EXIT; mkdir -p "$OUT" "$T/ui" "$T/t" "$T/cfg/com/android/tools"
+AA=13-robolectric-9030017; ALL="$RT/deps/android-all-$AA.jar"
+if [ ! -d "$RT/lib" ] || [ ! -f "$ALL" ]; then
+  mkdir -p "$RT/deps"; mvn -q -f tools/nativetest/pom.xml dependency:copy-dependencies -DoutputDirectory="$RT/lib"
+  for a in android-all:$AA android-all-instrumented:$AA-i7; do mvn -q dependency:copy -Dartifact="org.robolectric:$a" -DoutputDirectory="$RT/deps"; done
+fi
+cat > "$T/AndroidManifest.xml" <<'X'
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.midi.renzi"><application android:theme="@android:style/Theme.Material.NoActionBar"><activity android:name=".MainActivity" android:exported="true"/></application></manifest>
+X
+"$BT/aapt2" link -o "$T/res.apk" -I "$ANDROID_JAR" --manifest "$T/AndroidManifest.xml" -A native/assets --min-sdk-version 21 --target-sdk-version 33
+printf '%s\n' "android_merged_assets=$ROOT/native/assets" "android_merged_manifest=$T/AndroidManifest.xml" "android_custom_package=cn.midi.renzi" "android_resource_apk=$T/res.apk" > "$T/cfg/com/android/tools/test_config.properties"
+J="javac -encoding UTF-8 -nowarn -Xlint:-options -source 8 -target 8"; LIBS=$(printf '%s:' "$RT"/lib/*.jar)
+$J -cp "$ALL" -d "$T/ui" $(find native/java app/src/main/java/com native/test/stub -name '*.java') app/src/main/java/cn/midi/renzi/{AsrCore,Endpointer}.java 2>&1 | grep -v "^Note\|bootstrap\|warning" || true
+$J -cp "$T/ui:$LIBS$ALL" -d "$T/t" native/test/shots/*.java 2>&1 | grep -v "^Note\|bootstrap\|warning" || true
+pids=(); rc=0; k=0
+for x in "$@"; do
+  n=${x%@*}; o=; [ "$n" != "$x" ] && o=${x#*@}; k=$((k + 1))
+  java -Xmx3g -Donly="$o" -Dshots="$OUT" -Drobolectric.offline=true -Drobolectric.dependency.dir="$RT/deps" -Drobolectric.logging.enabled=false -Dfile.encoding=UTF-8 \
+    --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.io=ALL-UNNAMED \
+    -cp "$T/t:$T/ui:$T/cfg:$LIBS$ALL" cn.midi.renzi.ui.One "cn.midi.renzi.ui.$n" > "$T/$k.log" 2>&1 & pids+=($!)
+  if [ $((k % ${JOBS:-4})) = 0 ]; then wait "${pids[@]}" || rc=1; pids=(); fi
+done
+for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || rc=1; done
+cat "$T"/*.log | grep -v "^WARNING\|^\[Robolectric\]\|^\sat org\.\(junit\|robolectric\)\|^\sat java\.base" | cut -c1-600; exit $rc
