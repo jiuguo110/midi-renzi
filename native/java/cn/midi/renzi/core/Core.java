@@ -31,8 +31,8 @@ public final class Core {
     public static Host host;
 
     /* ========== 存档 ========== */
-    /** S 是正在学习的孩子，W 是整个存档 {v:2, cur, kids:[…]} */
-    public static Obj S, W;
+    /** S 是正在学习的孩子，WD 是整个存档 {v:2, cur, kids:[…]} */
+    public static Obj S, WD;
     public static final int KID_COLORS_N = 6;
 
     static String b36(long n) { return Long.toString(n, 36); }
@@ -66,9 +66,9 @@ public final class Core {
         List<String> bad = new ArrayList<>(); Obj cards = b.obj("cards"); for (String c : cards.keySet()) if (cards.obj(c) == null) bad.add(c); for (String c : bad) cards.remove(c);
         return b;
     }
-    public static List<Object> kids() { return W.arr("kids"); }
+    public static List<Object> kids() { return WD.arr("kids"); }
     public static Obj kid(int i) { return (Obj) kids().get(i); }
-    public static int cur() { return W.i("cur"); }
+    public static int cur() { return WD.i("cur"); }
 
     public static void load() {
         String raw = host.loadRaw(); Object o = null;
@@ -77,7 +77,7 @@ public final class Core {
         if (!useWorld(ob)) {
             // 1.x / 2.0 的存档只有一个孩子：原样变成第一个账号
             S = ob != null ? merge(ob) : fresh();
-            W = new Obj().set("v", 2).set("cur", 0).set("kids", new ArrayList<Object>()); kids().add(S);
+            WD = new Obj().set("v", 2).set("cur", 0).set("kids", new ArrayList<Object>()); kids().add(S);
             if (ob != null) save();
         }
         if (!S.isTrue("id")) S.set("id", kidId());
@@ -87,16 +87,16 @@ public final class Core {
     public static boolean useWorld(Obj ob) {
         List<Object> ks = ob == null ? null : ob.arr("kids"); if (ks == null || ks.isEmpty()) return false;
         List<Object> nk = new ArrayList<>(); for (Object k : ks) nk.add(merge(k instanceof Obj ? (Obj) k : new Obj()));
-        W = new Obj().set("v", 2).set("cur", 0).set("kids", nk); W.set("cur", clamp((int) ob.num("cur"), 0, nk.size() - 1)); S = kid(cur());
+        WD = new Obj().set("v", 2).set("cur", 0).set("kids", nk); WD.set("cur", clamp((int) ob.num("cur"), 0, nk.size() - 1)); S = kid(cur());
         return true;
     }
     public static void save() {
-        if (W != null) kids().set(cur(), S);
-        host.saveRaw(Json.write(W));
+        if (WD != null) kids().set(cur(), S);
+        host.saveRaw(Json.write(WD));
     }
     public static boolean switchKid(int i) {
         if (i < 0 || i >= kids().size()) return false;
-        save(); W.set("cur", i); S = kid(i); rebuildCustom(); save(); return true;
+        save(); WD.set("cur", i); S = kid(i); rebuildCustom(); save(); return true;
     }
     public static Obj addKid() {
         Obj k = fresh();
@@ -104,17 +104,17 @@ public final class Core {
         k.set("id", kidId());
         int col = -1; for (int c = 0; c < KID_COLORS_N && col < 0; c++) { boolean used = false; for (Object x : kids()) if (((Obj) x).i("color") == c) used = true; if (!used) col = c; }
         k.set("color", col < 0 ? kids().size() % KID_COLORS_N : col);
-        save(); W.set("prevCur", cur()); kids().add(k); W.set("cur", kids().size() - 1); S = k; rebuildCustom(); save();
+        save(); WD.set("prevCur", cur()); kids().add(k); WD.set("cur", kids().size() - 1); S = k; rebuildCustom(); save();
         return k;
     }
     public static boolean removeKid(int i) {
         if (kids().size() <= 1 || i < 0 || i >= kids().size()) return false;
         String id = S.str("id"); kids().remove(i);
         int j = 0; for (int x = kids().size() - 1; x >= 0; x--) if (kid(x).str("id").equals(id)) j = x;
-        W.set("cur", j); S = kid(j); rebuildCustom(); save(); return true;
+        WD.set("cur", j); S = kid(j); rebuildCustom(); save(); return true;
     }
     /** 清空全部 */
-    public static void wipe() { S = fresh(); W = new Obj().set("v", 2).set("cur", 0).set("kids", new ArrayList<Object>()); kids().add(S); rebuildCustom(); save(); }
+    public static void wipe() { S = fresh(); WD = new Obj().set("v", 2).set("cur", 0).set("kids", new ArrayList<Object>()); kids().add(S); rebuildCustom(); save(); }
     /** 用一个孩子的备份码替换现在的孩子 */
     public static void importKid(Obj o) {
         int same = -1; for (int i = 0; i < kids().size(); i++) if (o.isTrue("id") && same < 0 && kid(i).str("id").equals(o.str("id"))) same = i;

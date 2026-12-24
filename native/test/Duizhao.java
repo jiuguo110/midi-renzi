@@ -32,11 +32,11 @@ public class Duizhao {
         return o;
     }
     static Object find(Step.Find f) { Obj o = new Obj(); o.put("groups", f.groups); o.put("left", f.left); return o; }
-    static Object started(Sess s) { if (s == null) return null; Obj o = new Obj(); List<Object> l = new ArrayList<>(); for (Step t : s.steps) l.add(step(t)); o.put("five", s.five); o.put("steps", l); o.put("W", Core.W); return o; }
+    static Object started(Sess s) { if (s == null) return null; Obj o = new Obj(); List<Object> l = new ArrayList<>(); for (Step t : s.steps) l.add(step(t)); o.put("five", s.five); o.put("steps", l); o.put("W", Core.WD); return o; }
     static Object run(String op, List<Object> a) {
         Sess s = Sess.cur; Step st = s == null ? null : s.step(); String a0 = a.isEmpty() || a.get(0) == null ? "" : a.get(0) instanceof String ? (String) a.get(0) : ""; boolean b0 = !a.isEmpty() && Boolean.TRUE.equals(a.get(0));
         switch (op) {
-            case "load": Core.load(); return Core.W;
+            case "load": Core.load(); return Core.WD;
             case "plan": return plan();
             case "info": {
                 List<String> ce = new ArrayList<>(); for (Reward.Cert c : Reward.certReasons()) ce.add(c.text);
@@ -49,24 +49,24 @@ public class Duizhao {
                 switch (a0) { case "daily": return started(Sess.daily()); case "extra": { Core.Extra e = Core.extraPlan(); return e == null ? null : started(Sess.extra(e)); } case "test": return started(Sess.test(k)); case "rescue": return started(Sess.rescue()); case "free": return started(Sess.free()); case "place": return started(Sess.place()); case "level": return started(Sess.level0()); default: return started(Sess.dict(k)); }
             }
             case "find": st.phase = "find"; st.fd = Sess.findPuzzle(st.c); return find(st.fd);
-            case "bonus": s.bonus(); return Core.W;
-            case "judge": s.judge(st, b0); return Core.W;
-            case "played": s.played(a0); return Core.W;
+            case "bonus": s.bonus(); return Core.WD;
+            case "judge": s.judge(st, b0); return Core.WD;
+            case "played": s.played(a0); return Core.WD;
             case "pin": { DictL.pinOptions(st); Obj o = new Obj(); o.put("ini", st.pinIni); o.put("fin", st.pinFin); return o; }
-            case "dmark": DictL.mark(st, b0); return Core.W;
-            case "drec": DictL.record(st, ((List<?>) a.get(0)).toArray(new String[0])); return Core.W;
+            case "dmark": DictL.mark(st, b0); return Core.WD;
+            case "drec": DictL.record(st, ((List<?>) a.get(0)).toArray(new String[0])); return Core.WD;
             case "show": s.prep(st); return step(st);
-            case "result": { if (a.get(1) != null) st.wo = (String) a.get(1); s.result(st, b0); Obj o = new Obj(); o.put("W", Core.W); o.put("n", s.steps.size()); o.put("combo", s.combo); o.put("msg", s.comboMsg); o.put("stars", s.stars); o.put("tired", s.tired); return o; }
+            case "result": { if (a.get(1) != null) st.wo = (String) a.get(1); s.result(st, b0); Obj o = new Obj(); o.put("W", Core.WD); o.put("n", s.steps.size()); o.put("combo", s.combo); o.put("msg", s.comboMsg); o.put("stars", s.stars); o.put("tired", s.tired); return o; }
             case "next": s.advance(); return s.steps.size();
             case "finish": {
-                Obj o = new Obj(); if (s.mode.equals("level")) { s.finishLevel(); o.put("W", Core.W); o.put("say", s.say); return o; }
-                Sess.End e = s.finish(); o.put("W", Core.W); o.put("say", s.say); o.put("title", e.title); o.put("stars", s.stars); o.put("lit", e.lit); o.put("par", e.parentChar == null ? "" : e.parentChar); o.put("prize", s.prize == null ? "" : s.prize[0]); return o;
+                Obj o = new Obj(); if (s.mode.equals("level")) { s.finishLevel(); o.put("W", Core.WD); o.put("say", s.say); return o; }
+                Sess.End e = s.finish(); o.put("W", Core.WD); o.put("say", s.say); o.put("title", e.title); o.put("stars", s.stars); o.put("lit", e.lit); o.put("par", e.parentChar == null ? "" : e.parentChar); o.put("prize", s.prize == null ? "" : s.prize[0]); return o;
             }
-            case "redeem": Reward.redeem(); return Core.W;
-            case "addkid": Core.addKid(); return Core.W;
-            case "switch": Core.switchKid(0); return Core.W;
-            case "remove": Core.removeKid(0); return Core.W;
-            case "master": Core.masterBefore((int) Obj.num(a.get(0))); return Core.W;
+            case "redeem": Reward.redeem(); return Core.WD;
+            case "addkid": Core.addKid(); return Core.WD;
+            case "switch": Core.switchKid(0); return Core.WD;
+            case "remove": Core.removeKid(0); return Core.WD;
+            case "master": Core.masterBefore((int) Obj.num(a.get(0))); return Core.WD;
             case "saved": Core.save(); return Json.parse(saved);
             default: throw new IllegalArgumentException(op);
         }
