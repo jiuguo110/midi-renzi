@@ -19,7 +19,7 @@ def med(l): return sorted(l)[len(l) // 2]
 
 
 def kid(**k):
-    return {'v': 2, 'cur': 0, 'kids': [dict({'name': '迪迪', 'onboarded': True, 'cards': {}, 'wcSince': '2026-01-01'}, **k)]}
+    return {'v': 2, 'cur': 0, 'kids': [dict({'name': '迪迪', 'onboarded': True, 'cards': {}, 'wcSince': '2026-01-01', 'settings': {'asr': False, 'poems': True}}, **k)]}
 
 
 def load(w): a.ask('load ' + json.dumps(w, ensure_ascii=False)); a.wait(lambda o: o['screen'] == 'home', what='回到首页')
@@ -29,7 +29,7 @@ def load(w): a.ask('load ' + json.dumps(w, ensure_ascii=False)); a.wait(lambda o
 def _():
     a.start(); a.wait(lambda o: o['screen'] in ('home', 'welcome'), 60, '第一次打开'); time.sleep(2); t = []
     for i in range(5): a.stop(); time.sleep(1); t.append(a.start())
-    num['冷启动毫秒'] = med(t); a.wait(lambda o: o['screen'] == 'welcome', what='欢迎页'); a.shot(f'{OUT}/欢迎页.png'); return f'冷启动 {t}'
+    num['冷启动毫秒'] = med(t); a.wait(lambda o: o['screen'] == 'welcome', what='欢迎页'); time.sleep(1.5); a.shot(f'{OUT}/欢迎页.png'); return f'冷启动 {t}'
 
 
 @test('首页')
@@ -105,6 +105,29 @@ def _():
 @test('重新打开进度还在')
 def _():
     s0 = a.look()['stars']; a.stop(); time.sleep(1); a.start(); o = a.wait(lambda o: o['screen'] == 'home', 30, '首页'); assert o['stars'] == s0 and s0 > 0, (o['stars'], s0); return f'{s0} 颗星'
+
+
+def gate():
+    a.wait(lambda o: o['modal'] and a.find(o, 'gateok'), what='家长门'); a.tap('gate'); time.sleep(.8); adb('shell', 'input', 'text', a.look()['gate']); time.sleep(.3); a.tap('gateok')
+
+
+CS = '天地人你我他一二三四五上下口耳目手足站坐日月水火山石田禾对云雨风花鸟虫六七八九十'
+
+
+@test('其他画面：星空、故事、奖章、心愿、小测验')
+def _():
+    load(kid(progress=6, stars=300, treasure=['hat-crown', 'paint-mint'], badges={'first': '2026-12-01'}, wishes=[{'id': 'w1', 'name': '去公园玩', 'cost': 100, 'ic': 'park'}], goal='w1', cards={c: {'l': 1 + i % 6, 'd': '2030-01-01', 's': '2026-01-01', 'r': 3, 'w': 0} for i, c in enumerate(CS)})); time.sleep(1)
+    a.tap('map'); a.wait(lambda o: o['screen'] == 'map'); time.sleep(1.2); a.shot(f'{OUT}/星空.png'); v = next(v for v in a.look()['v'] if v['tag'].startswith('poem_')); a.tap(v['tag']); a.wait(lambda o: o['screen'] == 'story'); time.sleep(1); a.shot(f'{OUT}/古诗.png'); adb('shell', 'input', 'keyevent', 4); a.wait(lambda o: o['screen'] == 'map', what='按返回键回星空')
+    v = a.wait(lambda o: any(v['tag'].startswith('star') for v in o['v'])); v = next(v for v in v['v'] if v['tag'].startswith('star')); a.tap(v['tag']); a.wait(lambda o: o['modal'], what='看一个字'); time.sleep(.8); a.shot(f'{OUT}/看一个字.png'); a.tap('mclose'); a.tap('home') if a.find(a.look(), 'home') else a.tap('quit'); a.wait(lambda o: o['screen'] == 'home')
+    a.tap('badges'); a.wait(lambda o: o['screen'] == 'badges'); time.sleep(1); a.shot(f'{OUT}/奖章.png'); a.tap('tab_friends'); time.sleep(1.2); a.shot(f'{OUT}/朋友与装扮.png'); a.tap('quit'); a.tap('wish'); a.wait(lambda o: o['screen'] == 'wish'); time.sleep(1); a.shot(f'{OUT}/心愿.png'); a.tap('wbuy'); gate(); a.wait(lambda o: o['modal'] and not a.find(o, 'gateok'), what='换到啦'); time.sleep(1); a.shot(f'{OUT}/换心愿.png'); a.tap('mclose'); a.tap('quit')
+    a.wait(lambda o: o['screen'] == 'home'); time.sleep(.6); a.tap('testpick'); a.tap('t_learned'); a.wait(lambda o: o['screen'] == 'session', what='小测验'); time.sleep(1); a.shot(f'{OUT}/小测验.png')
+
+
+@test('家长区')
+def _():
+    load(kid(progress=6, cards={c: {'l': 3, 'd': '2030-01-01', 's': '2026-01-01', 'r': 3, 'w': 0} for c in CS})); time.sleep(1); a.tap('parent'); gate(); a.wait(lambda o: o['screen'] == 'parent'); time.sleep(1); bad = []; tm = {}
+    for t, n in (('week', '本周'), ('wish', '心愿单'), ('stats', '学习统计'), ('progress', '课本进度'), ('chars', '字表'), ('tests', '测验记录'), ('dicts', '听写本'), ('kids', '孩子账号'), ('set', '设置'), ('help', '使用建议')): a.tap('pt_' + t); time.sleep(1); a.shot(f'{OUT}/家长区_{n}.png')
+    a.tap('pt_set'); time.sleep(.5); a.tap('npd0'); time.sleep(.5); assert a.ask('state')['kids'][0]['settings']['newPerDay'] == 3; a.tap('pt_week'); a.tap('weekimg'); a.wait(lambda o: o['modal'], what='周报图片'); time.sleep(1); a.shot(f'{OUT}/周报.png'); a.tap('imgsave'); time.sleep(1.5); q = adb('shell', 'content', 'query', '--uri', 'content://media/external/images/media', '--projection', '_display_name:relative_path'); assert '米迪认字周报' in q, '相册里没有周报图片：' + q[:200]
 
 
 @test('转屏')

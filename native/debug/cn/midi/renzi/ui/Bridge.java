@@ -33,7 +33,7 @@ public final class Bridge {
         String c = l.split(" ")[0], a = l.length() > c.length() ? l.substring(c.length() + 1) : "";
         switch (c) {
             case "look": {   // 现在的画面、这一步、能点的东西
-                Obj o = new Obj().set("screen", App.screen).set("modal", App.modalOpen()).set("rest", App.rest.getVisibility() == View.VISIBLE).set("stars", Core.S.i("stars")); Sess s = Sess.cur;
+                Obj o = new Obj().set("screen", App.screen).set("modal", App.modalOpen()).set("rest", App.rest.getVisibility() == View.VISIBLE).set("stars", Core.S.i("stars")).set("gate", Gate.ans); Sess s = Sess.cur;
                 if (s != null) { Step x = s.step(); o.set("i", s.i).set("n", s.steps.size()).set("say", s.say); if (x != null) o.set("k", x.k).set("t", x.t).set("c", x.c).set("phase", x.phase).set("ans", x.ans == null ? x.c : x.ans).set("wrongC", x.wrongC == null ? "" : x.wrongC).set("done", x.done); if (x != null && x.pz != null) o.set("sem", x.pz.sem).set("ph", x.pz.ph);
                 if (x != null && x.w != null) { List<Object> tap = new ArrayList<>(); hint(x.w, tap); o.set("hint", tap); } if (x != null && x.t.equals("pin")) { String[] q = Core.pyParts(x.ans); o.set("pin", new ArrayList<Object>(java.util.Arrays.asList("dpi" + q[1], "dpf" + q[2], "dpt" + Core.toneIdx(x.ans)))); } } List<Object> v = new ArrayList<>(); walk(App.root, v); return Json.write(o.set("v", v)); }
             case "state": return Json.write(Core.WD);

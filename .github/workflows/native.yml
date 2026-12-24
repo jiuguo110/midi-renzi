@@ -41,6 +41,10 @@ jobs:
           VERSION_CODE=$GITHUB_RUN_NUMBER OUT_NAME=midi-native-trial.apk bash build-native.sh | tee -a "$GITHUB_STEP_SUMMARY"
           "$BT/apksigner" verify --print-certs midi-native-trial.apk | grep SHA-256 | tee -a "$GITHUB_STEP_SUMMARY"
           MIDI_DEBUG=1 VERSION_CODE=$GITHUB_RUN_NUMBER OUT_NAME=midi-native-debug.apk bash build-native.sh
+          # 测“从网页版原地升级”：网页版和原生版用同一个正式包名、同一把临时钥匙。只在模拟器里用，不发给人
+          export KEYSTORE=/tmp/upgrade-test.jks KEYSTORE_PASS=android KEY_ALIAS=midi
+          MIDI_DEBUG=1 bash build.sh && mv 米迪认字.apk midi-web-debug.apk
+          MIDI_OFFICIAL=1 MIDI_DEBUG=1 VERSION_CODE=1000 OUT_NAME=midi-native-official.apk bash build-native.sh
       - uses: actions/upload-artifact@v4
         with:
           name: midi-native-trial
@@ -50,13 +54,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: midi-native-debug
-          path: midi-native-debug.apk
+          path: |
+            midi-native-debug.apk
+            midi-native-official.apk
+            midi-web-debug.apk
           compression-level: 0
           retention-days: 3
 
   emulator:
-    name: 平板模拟器
+    name: 平板模拟器（${{ matrix.part }}）
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [点一遍, 升级]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -71,8 +82,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: 装上原生版，点一遍
+      - name: 在模拟器上测
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PART: ${{ matrix.part }}
         with:
           api-level: 33
           target: google_apis
@@ -85,7 +98,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-out
+          name: native-out-${{ matrix.part }}
           path: native-out
           retention-days: 14
       # 截图放到单独的分支（只留最新一次，不要合并到 main），不用下载附件就能看
@@ -93,6 +106,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          BR: ${{ matrix.part == '升级' && 'native-reports-upgrade' || 'native-reports' }}
         run: |
           pip install pillow >/dev/null
           python3 - <<'P'
@@ -103,4 +117,4 @@ jobs:
           P
           echo "$GITHUB_SHA $GITHUB_RUN_ID" > native-out/run.txt
           cd native-out && git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "原生版模拟器测试 ${GITHUB_RUN_ID}" && git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:native-reports
+          git add -A && git commit -qm "原生版模拟器测试 ${GITHUB_RUN_ID}" && git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$BR"
