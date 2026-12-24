@@ -2,6 +2,8 @@
 
 米迪认字：给小学孩子的太空主题认字 App（安卓 WebView 套壳 + 离线网页），内置统编版小学语文一至五年级十册识字表（2905 字）。界面仍坚持让不识字的一年级孩子也能独立玩，同时支持多孩账号（如一年级 + 三年级共用一台华为 MatePad 11，2560×1600，竖屏为主）。面向用户的说明见 `README.md`，产品设计见 `产品设计.md`。
 
+**从 3.0.0 起，发给孩子用的是安卓原生版**（`native/`，Java，不用 WebView）。改功能、修问题都改 `native/`；`src/` 的网页版停在 2.6.2，只用来和原生版对逻辑。原生版的说明见 `docs/原生版计划和对照清单.md`、`docs/原生版测试报告.md`。下面讲 `src/`、WebView、`tools/webtest` 的内容都是网页版的。
+
 ## 语言和风格
 
 - 界面文字、代码注释、提交信息、文档都用中文。
@@ -43,6 +45,11 @@
 ## 常用命令
 
 ```bash
+# 原生版：试用包（和孩子的“米迪认字”并排装，互不影响）
+VERSION_CODE=3 bash build-native.sh
+# 原生版：正式包（盖在“米迪认字”上，用原来的钥匙；没有钥匙会停下）
+MIDI_OFFICIAL=1 bash build-native.sh
+
 # 改了 src/ 之后：合成 dist/米迪认字.html 和 app/src/main/assets/index.html（两个都要提交）
 python3 tools/build_html.py
 
@@ -96,6 +103,8 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - WebView 没开远程调试，只能截图加点击。`../_pad/` 里有辅助脚本：`shot.sh`（截图）、`tap.sh`（按截图坐标点击，截图宽 625）、`answer.py`（自动答测验）、`draw.py`（按笔画中线在格子里写字，测听写）。
 - 流畅度：`adb shell dumpsys gfxinfo cn.midi.renzi reset`，操作一会儿后再看 `Janky frames`。首页应低于 5%。
 - 实测新功能时，**新建一个测试孩子账号**，测完在家长区删掉，不要动真实孩子的进度。
+- 先装试用包实测，用户说可以了再装正式包。装正式包前，先把平板“文档/米迪认字/midi-renzi-backup.json”拉到电脑上存一份，装完对一遍。
+- 要退回网页版：`git switch --detach v2.6.2`，用原来的钥匙、比平板上更大的 `VERSION_CODE` 打包，直接盖上去，进度还在。
 - 应用是 `singleTask`，只开一个页面。不要用 `am start -n` 打开后又从桌面打开来测“重开”，以前会叠出两个页面、互相覆盖存档。
 
 ## 设计规则（改界面时必须遵守）
@@ -134,7 +143,7 @@ git show v1.4:dist/米迪认字.html > old14.html && python3 three_days.py   # �
 - `米迪认字.apk`、`build-out/`、测试截图都不提交（见 `.gitignore`）。
 - 这台 Mac 已通过 `gh auth login` 登录 `jiuguo110`，可直接 `git push`（需保持代理或 TUN 开启）。推送前先问用户。
 - 发新版：
-  1. 同步改 `build.sh`（`VERSION_CODE`、`VERSION_NAME` 默认值）和 `app/build.gradle`（`versionCode` 加 1、`versionName`），两处不一致或和标签对不上，自动打包会报错。
+  1. 改 `build-native.sh` 里的 `OFFICIAL_CODE`（加 1）和 `OFFICIAL_NAME`，和标签对不上，自动打包会报错。`build.sh`、`app/build.gradle` 是网页版的，不用改。
   2. 写 `docs/release-notes/v<版本号>.md`：中文更新说明，按“改了什么 / 升级说明”写给家长看，最后附 `compare/上个标签...这个标签` 链接。没有这个文件时，发布页只有 GitHub 自动生成的一行“Full Changelog”。
   3. 更新 README 的“当前版本”和标签表。
   4. 合并到 `main`，打标签 `git tag -a v<版本号>`，问过用户后推送 `main` 和标签。GitHub Actions（`.github/workflows/release.yml`）会编译、签名、建 Release 并上传 APK；Release 已存在时会补传 APK 并用说明文件更新说明。
