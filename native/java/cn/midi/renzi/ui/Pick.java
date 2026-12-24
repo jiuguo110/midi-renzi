@@ -6,7 +6,7 @@ import android.view.View;
 
 import java.util.List;
 
-/** 大人用的选项：点一下弹出一张单子，选中的打勾。代替网页的下拉框。 */
+/** 大人用的选项：点一下弹出一张单子，选中的打勾。 */
 final class Pick {
     private Pick() { }
     interface On { void pick(int i); }

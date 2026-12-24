@@ -1,10 +1,11 @@
-# 生成 src/write.js：把每册写字表（会写的字）分到每一课。
+# 生成写字表（写进 native/assets/n/data.json）：把每册写字表（会写的字）分到每一课。
 # 写字表的字是按课文顺序排的；一个字如果在本册某一课的识字表里，就用那一课做“锚点”，
 # 锚点只往后走（最多一次跳 4 课，防止个别字把位置带偏）；前面册次学过的字跟着当前的课走。
 # 用法：python3 tools/build_write.py
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import ziku
 from books_raw import BOOKS
 from write_raw import WRITE, SPLIT_1A, SPLIT_1B
 
@@ -13,7 +14,7 @@ for bid, name, units in BOOKS:
     for un, ls in units:
         for ln, cs in ls: known.update(cs)
 
-out = []                 # 和 core.js 里 LESSONS 的顺序一致：每课一个字符串
+out = []                 # 和课本里课的顺序一致：每课一个字符串
 report = []
 for bid, name, units in BOOKS:
     lessons = [cs for un, ls in units for ln, cs in ls]
@@ -65,7 +66,5 @@ for bid, name, units in BOOKS:
     out.extend(per)
     report.append('%s %s：%d 字分到 %d 课，跳过 %s' % (bid, name, len(seen), sum(1 for x in per if x), ''.join(dropped) or '无'))
 
-js = ('/* 自动生成：python3 tools/build_write.py。每课要会写的字（写字表），顺序和 LESSONS 一致 */\n'
-      'const WRITE_LESSONS = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
-open(os.path.join(HERE, '..', 'src', 'write.js'), 'w', encoding='utf-8').write(js)
+ziku.put('write', out)
 print('\n'.join(report))

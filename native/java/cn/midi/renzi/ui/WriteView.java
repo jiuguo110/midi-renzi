@@ -15,7 +15,7 @@ import cn.midi.renzi.core.Lib;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 田字格里的一个字：按笔顺演示、描红、一笔一笔写并判断。代替网页版的 Hanzi Writer，判断规则在 core/Ink.java。
+/** 田字格里的一个字：按笔顺演示、描红、一笔一笔写并判断。判断规则（移植自 Hanzi Writer）在 core/Ink.java。
  *  画的时候用格子里的像素坐标，判断和记录用 1024 方格坐标（y 轴向上，基线 900）。 */
 public class WriteView extends View {
     public interface On { /** onStroke 这一笔错了几次，total 一共错几次 */ void mistake(int onStroke, int total); void correct(List<float[]> pts); void complete(int total); }

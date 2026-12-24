@@ -7,7 +7,7 @@ import static cn.midi.renzi.core.U.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 星星、心愿单、连续天数、奖状理由。对应 src/reward.js。S.stars 是累计星星，孩子看到的是 starsLeft()。 */
+/** 星星、心愿单、连续天数、奖状理由。S.stars 是累计星星，孩子看到的是 starsLeft()。 */
 public final class Reward {
     private Reward() { }
     public static final String[] WISH_IC = {"gift", "tv", "park", "book", "toy", "ice", "game", "heart"};

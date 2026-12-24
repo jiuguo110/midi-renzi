@@ -5,7 +5,6 @@ name: 原生版
 #   1. 合并前：PR 一标成“可以看了”（不是草稿）就跑，之后这个 PR 每次推新提交也都跑全套，所以要合并的那一版一定测过全套；草稿 PR 合并不了
 #   2. 提交说明里写 [全套]
 #   3. 手动：Actions 页面的 Run workflow（合并进 main 以后页面上才有按钮）
-# 和网页版的测试（test.yml）分开，互不影响。
 on:
   push:
     branches: [main, feat/native]
@@ -50,9 +49,11 @@ jobs:
           VERSION_CODE=$GITHUB_RUN_NUMBER OUT_NAME=midi-native-trial.apk bash build-native.sh | tee -a "$GITHUB_STEP_SUMMARY"
           "$BT/apksigner" verify --print-certs midi-native-trial.apk | grep SHA-256 | tee -a "$GITHUB_STEP_SUMMARY"
           MIDI_DEBUG=1 VERSION_CODE=$GITHUB_RUN_NUMBER OUT_NAME=midi-native-debug.apk bash build-native.sh
-          # 测“从网页版原地升级”：网页版和原生版用同一个正式包名、同一把临时钥匙。只在模拟器里用，不发给人
+          # 测“从 2.6.2 原地升级”：旧版和新版用同一个正式包名、同一把临时钥匙。只在模拟器里用，不发给人
           export KEYSTORE=/tmp/upgrade-test.jks KEYSTORE_PASS=android KEY_ALIAS=midi
-          MIDI_DEBUG=1 bash build.sh && mv 米迪认字.apk midi-web-debug.apk
+          # 旧版（2.6.2，网页版）的代码不在 main 里了，从标签取
+          git fetch -q --depth=1 origin tag v2.6.2 && git worktree add -q /tmp/old v2.6.2
+          (cd /tmp/old && MIDI_DEBUG=1 bash build.sh) && mv /tmp/old/米迪认字.apk midi-web-debug.apk
           MIDI_OFFICIAL=1 MIDI_DEBUG=1 VERSION_CODE=1000 OUT_NAME=midi-native-official.apk bash build-native.sh
       # PR 里拿不到存在 feat/native 缓存里的试用钥匙，打出来的装不到旧试用包上面，所以 PR 里不放出来，免得下错
       - uses: actions/upload-artifact@v4
@@ -83,10 +84,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: 和网页版的逻辑对结果（同一份随机存档，两边逐步比）
+      - name: 逻辑和存好的答案逐步比
         run: |
-          set -o pipefail; mkdir -p /tmp/nm && (cd /tmp/nm && npm install --silent --no-audit --no-fund jsdom@24 hanzi-writer@3)
-          bash tools/duizhao/run.sh /tmp/nm/node_modules 30 4 $GITHUB_RUN_NUMBER | tee -a "$GITHUB_STEP_SUMMARY"
+          set -o pipefail; bash tools/duizhao/run.sh | tee -a "$GITHUB_STEP_SUMMARY"
 
   desk:
     name: 画面测试

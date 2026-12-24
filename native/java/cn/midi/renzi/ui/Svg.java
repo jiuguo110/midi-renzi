@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 画网页版里那些矢量图（米迪、外星朋友、奖章、图标）。只认得这个项目用到的写法。 */
+/** 画矢量图（米迪、外星朋友、奖章、图标）。只认得这个项目用到的写法。 */
 public final class Svg {
     /** 会动的部件（眼睛、嘴巴、宝箱盖）：画到带 class 的部件时先问一下要怎么变 */
     public interface Mover { void move(String cls, Canvas c); }

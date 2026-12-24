@@ -4,7 +4,7 @@ import android.content.Context;
 import android.view.View;
 import android.view.ViewGroup;
 
-/** 排版用的盒子：横排、竖排、自动换行、等宽格子、叠放。规则照着网页的 flex 来，这样尺寸能和网页版对上。 */
+/** 排版用的盒子：横排、竖排、自动换行、等宽格子、叠放。规则和网页的 flex 一样。 */
 public class Box extends ViewGroup {
     static final int ROW = 0, COL = 1, WRAP = 2, GRID = 3, OVER = 4;
     int dir = COL, gap, rgap = -1, cols = 1; char ai = 'x', jc = 's';

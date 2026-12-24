@@ -1,12 +1,11 @@
-# 检查小故事用字（到这个单元为止学过的字占多少、哪些字要标拼音），生成 src/stories.js。
+# 检查小故事用字（到这个单元为止学过的字占多少、哪些字要标拼音），写进 native/assets/n/data.json。
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..')
 sys.path.insert(0, HERE)
 from stories_raw import STORIES
-src = open(os.path.join(ROOT, 'src', 'data.js'), encoding='utf-8').read()
-i = src.index('BOOKS = ') + 8; B = json.loads(src[i:src.index('\n', i)].rstrip(';'))
-raw = src[src.index('CHAR_RAW = `') + 12:]; raw = raw[:raw.index('`')]
-PY = {l.split('|')[0]: l.split('|')[1] for l in raw.strip().split('\n') if l.strip()}
+import ziku
+B = ziku.get('books')
+PY = {l.split('|')[0]: l.split('|')[1] for l in ziku.rows() if l.strip()}
 learned, upto = set(), {}
 for b in B:
     for u in b['units']:
@@ -23,7 +22,5 @@ for book, unit, title, lines, py in STORIES:
     print(f'{book} {unit} 《{title}》 {len(cs)} 字，学过 {cov:.0%}，要标拼音：{"".join(unk) or "无"}' + (f'  缺读音：{"".join(miss)}' if miss else ''))
     if miss: bad += 1
     out.append({'id': book + '-' + str(len(out)), 'book': book, 'unit': unit, 'title': title, 'lines': lines, 'py': py})
-js = ('/* 自动生成：python3 tools/build_stories.py（内容在 tools/stories_raw.py）。小故事阅读：每个单元一篇原创短文 */\n'
-      'const STORIES = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
-open(os.path.join(ROOT, 'src', 'stories.js'), 'w', encoding='utf-8').write(js)
+ziku.put('stories', out)
 print('共', len(out), '篇' + ('，有缺读音的字，请补 py' if bad else ''))

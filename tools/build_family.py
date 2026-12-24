@@ -1,12 +1,11 @@
-# 生成字族数据 app/src/main/assets/family.js（build_html.py 会复制到 dist/）：认新字时显示“青字一家”，大师难度出“找一家人”。
+# 生成字族数据（native/assets/n/data.json 里的 family）：认新字时显示“青字一家”，大师难度出“找一家人”。
 # 数据来自 Make Me A Hanzi 的 dictionary.txt（源自 Unihan 和 CJKlib，LGPL-3.0，见 vendor/LGPL-makemeahanzi-dictionary.txt）。
-# 只取形声字的“形旁（管意思）+ 声旁（管读音）”，只放字表里的字。family.js 是单独的文件，没有并进 index.html，方便按 LGPL 单独替换。
+# 只取形声字的“形旁（管意思）+ 声旁（管读音）”，只放字表里的字。数据和程序分开放，可以按 LGPL 单独替换。
 # 用法：curl -LO https://raw.githubusercontent.com/skishore/makemeahanzi/master/dictionary.txt && python3 tools/build_family.py dictionary.txt
 import json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-src = open(os.path.join(ROOT, 'src', 'data.js'), encoding='utf-8').read()
-raw = src[src.index('CHAR_RAW = `') + 12:]; raw = raw[:raw.index('`')]
-chars = [l.split('|')[0] for l in raw.strip().split('\n') if l.strip()]
+import ziku
+chars = [l.split('|')[0] for l in ziku.rows() if l.strip()]
 inset = set(chars)
 D = {}
 for line in open(sys.argv[1] if len(sys.argv) > 1 else 'dictionary.txt', encoding='utf-8'):
@@ -40,8 +39,6 @@ fam = {}
 for c, (s, ph) in P.items(): fam.setdefault(ph, []).append(c)
 keep = {ph for ph, v in fam.items() if len(v) + (1 if ph in inset else 0) >= 3}
 P = {c: v for c, v in P.items() if v[1] in keep}
-M = {s: MEAN[s] for s in {v[0] for v in P.values()} if s in MEAN}
-js = ('/* 自动生成：python3 tools/build_family.py。字族数据（Make Me A Hanzi dictionary.txt，LGPL-3.0，见 vendor/LGPL-makemeahanzi-dictionary.txt） */\n'
-      'window.MIDI_FAMILY = ' + json.dumps({'p': P, 'm': M}, ensure_ascii=False, separators=(',', ':')) + ';\n')
-open(os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'family.js'), 'w', encoding='utf-8').write(js)
-print('字族', len(keep), '个，涉及', len(P), '字，', round(len(js.encode()) / 1024), 'KB')
+M = {s: MEAN[s] for s in dict.fromkeys(v[0] for v in P.values()) if s in MEAN}
+size = ziku.put('family', {'p': P, 'm': M})
+print('字族', len(keep), '个，涉及', len(P), '字，', round(size / 1024), 'KB')

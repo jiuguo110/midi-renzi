@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Random;
 
 /** 听孩子读：先用自带的离线识别（sherpa-onnx + Paraformer），用不了再用平板自带的；都没有就由大人判断。
- *  录音、断句、识别和网页版用的是同一套代码和同一个模型。 */
+ *   */
 public final class Ears {
     private Ears() { }
     static final String TAG = "MidiASR";

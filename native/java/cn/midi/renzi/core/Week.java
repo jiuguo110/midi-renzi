@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 家长区“本周”和周报图片用的数字和文字。对应 src/parent.js 的 weekInfo。 */
+/** 家长区“本周”和周报图片用的数字和文字。 */
 public final class Week {
     public static class Day { public String d; public boolean on, fut, today, pre; }
     /** 答错的字：几次、错在哪、和哪个字分不清 */

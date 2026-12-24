@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 词语小游戏（找朋友、连一连、排句子）和拼字的出题。对应 src/words.js。单数天拼字，双数天词语游戏。 */
+/** 词语小游戏（找朋友、连一连、排句子）和拼字的出题。单数天拼字，双数天词语游戏。 */
 public final class Words {
     private Words() { }
     static final String[] ANTONYM = "大小 多少 上下 左右 前后 来去 出入 开关 黑白 长短 高矮 快慢 冷热 远近 早晚 哭笑 买卖 正反 东西 南北 古今 老少 真假 对错 新旧 里外 轻重 粗细 深浅 方圆 甜苦 胖瘦 有无 男女 是非 问答 升降 干湿".split(" ");

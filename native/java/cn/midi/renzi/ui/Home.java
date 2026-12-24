@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** 太空基地（首页）：今日航线、出发、底部四个按钮；还有“谁在学习”。对应 src/ui.js 的 showHome。 */
+/** 太空基地（首页）：今日航线、出发、底部四个按钮；还有“谁在学习”。 */
 final class Home {
     private Home() { }
     static final String[] KC = {"#FF8FB1", "#4CC9F0", "#3DDC97", "#FFB347", "#B79CFF", "#FF6B6B"};
