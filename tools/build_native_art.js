@@ -7,7 +7,7 @@ box.window = box; vm.createContext(box);
 const order = rd('tools/build_html.py').match(/\['data\.js'[^\]]*\]/)[0].match(/[\w.]+\.js/g);
 vm.runInContext('(function () {\n' + order.map(f => rd('src/' + f)).join('\n').replace(/load\(\);\s*engineInit\(\);\s*showHome\(\);/, 'load();') + '\nwindow.__E = function (__c) { return eval(__c); };\n})();', box);
 const E = box.__E, out = [], put = (k, v) => out.push(k + '\t' + String(v).replace(/ aria-hidden="true"/g, '').replace(/\s*\n\s*/g, ' '));
-Object.entries(E('ICO')).forEach(([k, v]) => put('ico.' + k, v));
+Object.entries(E('ICO')).forEach(([k, v]) => put('ico.' + k, k === 'sky' ? v.replace('<path ', '<path fill="none" ') : v));   // 星座那根线网页上会填黑一个角，这里不填
 Object.entries(E('WISH_IC')).forEach(([k, v]) => put('wish.' + k, v));
 [['spk', 'SPK'], ['planet', 'PLANET_IC'], ['logo', 'LOGO'], ['book', 'ICO_BOOK'], ['ear', 'EAR_SVG'], ['mic', 'MIC'], ['chest', 'CHEST_C']].forEach(([k, v]) => put(k, E(v)));
 ['happy', 'joy', 'wow', 'sad'].forEach(m => put('midi.' + m, E('mascotSVG')(m)));

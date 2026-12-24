@@ -78,7 +78,7 @@ public final class Ui {
         if (v.getBackground() instanceof Bg) { Bg b = (Bg) v.getBackground(); if (b.shadow > 0) { float d = b.shadow * .6f; if (down != b.down) { b.down = down; v.setTranslationY(v.getTranslationY() + (down ? d : -d)); v.invalidate(); } return; } }
         v.animate().alpha(down ? .75f : 1).setDuration(60).start();
     }
-    static final String BTN = "row jc ic g8 mnh48 p10,22 r16 b2#313A78 bg#20265A sh4#0A0D2A f17 fw8 ";
+    static final String BTN = "row jc ic g8 mnh48 p10,22 r16 b2#313A78 bg#20265A sh4#0A0D2A ";
     /** 按钮的几种样子：go 橙红 · mint 绿 · ghost 透明 · danger 红字；加 big / sm 改大小 */
     public static Box btn(String kind, String label, Runnable r) { return btn(kind, null, label, r); }
     public static Box btn(String kind, View icon, String label, Runnable r) {

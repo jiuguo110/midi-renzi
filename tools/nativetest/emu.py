@@ -1,0 +1,68 @@
+"""模拟器上装好原生版，真的点一遍。结果写到 native-out/（result.json、截图）。"""
+import json, os, re, sys, time, traceback
+sys.path.insert(0, os.path.dirname(__file__))
+from bridge import App, adb, PKG
+
+OUT = 'native-out'; os.makedirs(OUT, exist_ok=True); a = App(); res = []; num = {}
+
+
+def test(name):
+    def d(f):
+        t = time.time()
+        try: note = f() or ''; ok = True
+        except Exception as e: note = f'{type(e).__name__}: {e}'; ok = False; traceback.print_exc(); a.shot(f'{OUT}/失败_{name}.png')
+        res.append({'name': name, 'ok': ok, 'note': note, 'sec': round(time.time() - t, 1)}); print('✓' if ok else '✗', name, note, flush=True)
+    return d
+
+
+def med(l): return sorted(l)[len(l) // 2]
+
+
+def kid(**k):
+    return {'v': 2, 'cur': 0, 'kids': [dict({'name': '迪迪', 'onboarded': True, 'cards': {}, 'wcSince': '2026-01-01'}, **k)]}
+
+
+def load(w): a.ask('load ' + json.dumps(w, ensure_ascii=False)); a.wait(lambda o: o['screen'] == 'home', what='回到首页')
+
+
+@test('启动')
+def _():
+    a.start(); a.wait(lambda o: o['screen'] in ('home', 'welcome'), 60, '第一次打开'); time.sleep(2); t = []
+    for i in range(5): a.stop(); time.sleep(1); t.append(a.start())
+    num['冷启动毫秒'] = med(t); a.wait(lambda o: o['screen'] == 'welcome', what='欢迎页'); a.shot(f'{OUT}/欢迎页.png'); return f'冷启动 {t}'
+
+
+@test('首页')
+def _():
+    load(kid()); time.sleep(1); a.shot(f'{OUT}/首页.png')
+    m = adb('shell', 'dumpsys', 'meminfo', a.pkg); x = re.search(r'TOTAL PSS:\s*(\d+)', m); num['内存MB'] = int(x.group(1)) // 1024 if x else -1
+    adb('shell', 'dumpsys', 'gfxinfo', a.pkg, 'reset'); time.sleep(5); g = adb('shell', 'dumpsys', 'gfxinfo', a.pkg); num['画一帧毫秒(中位)'] = int((re.search(r'50th percentile: (\d+)ms', g) or [0, -1])[1]); return str(num)
+
+
+@test('认新字')
+def _():
+    a.tap('gobtn'); a.wait(lambda o: o['screen'] == 'session' and o.get('k') == 'learn' and a.find(o, 'nextb'), what='认新字'); time.sleep(4.5); a.shot(f'{OUT}/认新字.png'); a.tap('bigchar'); a.tap('word'); n = 0; seen = set()
+    while True:
+        o = a.look()
+        if o['screen'] != 'session' or o.get('k') != 'learn': break
+        c, ph = o['c'], o['phase']; seen.add(c)
+        if ph == '': a.tap('nextb'); a.wait(lambda q: q.get('phase') != '' or q.get('c') != c, what='下一步')
+        elif ph == 'trace':
+            a.wait(lambda q: a.ask('stroke')['p'], 40, '演示完笔顺'); 
+            if n == 0: a.shot(f'{OUT}/描笔顺.png')
+            k = a.write(); n += 1; assert k > 0; a.wait(lambda q: q.get('c') != c or q.get('k') != 'learn' or q['screen'] != 'session', 8, '描完自动下一个')
+        else:
+            for v in [v for v in o['v'] if v['tag'] == 'fch' + c]: adb('shell', 'input', 'tap', v['x'], v['y']); time.sleep(.2)
+            a.wait(lambda q: q.get('c') != c or q.get('k') != 'learn' or q['screen'] != 'session', 8, '找完自动下一个')
+    return f'学了 {len(seen)} 个字，描了 {n} 个'
+
+
+@test('转屏')
+def _():
+    load(kid()); adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', 0)
+    for r, n in ((1, '竖'), (0, '横')): adb('shell', 'settings', 'put', 'system', 'user_rotation', r); time.sleep(2.5); a.wait(lambda o: a.find(o, 'gobtn'), what='转屏后的首页'); a.shot(f'{OUT}/首页_{n}.png')
+
+
+log = adb('logcat', '-d', '-b', 'crash'); open(f'{OUT}/crash.txt', 'w').write(log)
+res.append({'name': '没有闪退', 'ok': a.pkg not in log and 'cn.midi.renzi' not in log, 'note': '', 'sec': 0})
+json.dump({'res': res, 'num': num}, open(f'{OUT}/result.json', 'w'), ensure_ascii=False, indent=1); print(json.dumps(num, ensure_ascii=False)); sys.exit(0 if all(r['ok'] for r in res) else 1)

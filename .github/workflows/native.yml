@@ -1,0 +1,88 @@
+name: 原生版
+
+# 推到 feat/native 就打一个原生试用包，并装到平板模拟器上点一遍。和网页版的测试（test.yml）分开，互不影响。
+on:
+  push:
+    branches: [feat/native]
+    paths: ['native/**', 'app/src/main/**', 'tools/nativetest/**', 'tools/duizhao/**', 'build-native.sh', '.github/workflows/native.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 打试用包
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: 准备 Android SDK 35
+        run: |
+          if [ ! -d "$ANDROID_HOME/build-tools/35.0.0" ] || [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35" >/dev/null
+          fi
+      # 试用包要能覆盖安装上一个试用包，所以每次用同一把试用钥匙。它不是正式钥匙，也不放进仓库，只存在 Actions 的缓存里
+      - uses: actions/cache@v4
+        with:
+          path: midi-trial.jks
+          key: midi-trial-key-1
+      - name: 打包
+        run: |
+          export BT="$ANDROID_HOME/build-tools/35.0.0" ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          VERSION_CODE=$GITHUB_RUN_NUMBER OUT_NAME=midi-native-trial.apk bash build-native.sh | tee -a "$GITHUB_STEP_SUMMARY"
+          "$BT/apksigner" verify --print-certs midi-native-trial.apk | grep SHA-256 | tee -a "$GITHUB_STEP_SUMMARY"
+          MIDI_DEBUG=1 VERSION_CODE=$GITHUB_RUN_NUMBER OUT_NAME=midi-native-debug.apk bash build-native.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: midi-native-trial
+          path: midi-native-trial.apk
+          compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: midi-native-debug
+          path: midi-native-debug.apk
+          compression-level: 0
+          retention-days: 3
+
+  emulator:
+    name: 平板模拟器
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: midi-native-debug
+      - name: 打开 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: 装上原生版，点一遍
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          disable-animations: false
+          script: adb install -r midi-native-debug.apk && python3 tools/nativetest/emu.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-out
+          path: native-out
+          retention-days: 14

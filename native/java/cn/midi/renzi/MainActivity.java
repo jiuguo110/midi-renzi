@@ -18,6 +18,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(null); getWindow().setStatusBarColor(0xFF0D1135); getWindow().setNavigationBarColor(0xFF0D1135); getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         try { App.start(this); } catch (java.io.IOException e) { throw new RuntimeException(e); }
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) try { Class.forName("cn.midi.renzi.ui.Bridge").getMethod("start").invoke(null); } catch (ReflectiveOperationException e) { /* 测试接口只在调试包里有 */ }
     }
     @Override protected void onResume() { super.onResume(); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); App.resume(); }   // 用的时候屏幕不自己灭
     @Override protected void onPause() { super.onPause(); getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); App.pause(); }

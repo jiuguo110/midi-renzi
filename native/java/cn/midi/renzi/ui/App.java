@@ -30,9 +30,10 @@ public final class App {
     static Runnable redraw; private static int lw, lh; private static boolean started;
 
     public static void start(Activity a) throws java.io.IOException {
+        clear(); started = false; lw = lh = 0; redraw = null; screen = "home"; cn.midi.renzi.core.Sess.cur = null;   // 按返回键退出再打开，进程可能还是原来那个
         act = a; ctx = a; D = a.getResources().getDisplayMetrics().density; Lib.Opener op = n -> act.getAssets().open("n/" + n); Lib.load(op); Art.load(op); new Thread(() -> Lib.loadStrokes(op)).start();
         root = new FrameLayout(a) { @Override protected void onSizeChanged(int w, int h, int ow, int oh) { super.onSizeChanged(w, h, ow, oh); sized(w, h); } }; root.setBackgroundColor(0xFF0D1135); root.setClipChildren(false);
-        space = new Space(a); page = new FrameLayout(a); page.setClipChildren(false); fx = new Fx(a, space); rest = new FrameLayout(a); rest.setVisibility(View.GONE); mask = new FrameLayout(a); mask.setVisibility(View.GONE); mask.setBackgroundColor(0xB3030514); mask.setClickable(true);
+        space = new Space(a); page = new FrameLayout(a); page.setClipChildren(false); fx = new Fx(a, space); rest = new FrameLayout(a); rest.setVisibility(View.GONE); mask = new FrameLayout(a); mask.setVisibility(View.GONE); mask.setBackgroundColor(0xB3030514); mask.setOnClickListener(v -> closeModal());
         for (View v : new View[]{space, page, fx, rest, mask}) root.addView(v, new FrameLayout.LayoutParams(-1, -1));
         toast = text("", "f17 fw8 c#14183A bg#F3F5FF r99 p10,20 tc"); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); p.bottomMargin = px(28); p.leftMargin = p.rightMargin = px(16); toast.setAlpha(0); root.addView(toast, p); a.setContentView(root);
         Core.host = new Core.Host() { public String loadRaw() { return Store.get(); } public void saveRaw(String j) { Store.set(j); } public boolean ttsReady() { return Voice.ready(); } public boolean asrSupported() { return Ears.available(); } public void toast(String t) { App.toast(t); } };
@@ -64,7 +65,7 @@ public final class App {
 
     /* ---------- 弹窗、提示 ---------- */
     static Box modal(boolean center, View... kids) {
-        Box b = col("g14 p22 r24 bg#1D2358>#141943 b2#6E7CDC80 " + (center ? "ic" : ""), kids); ScrollView s = new ScrollView(ctx) { @Override protected void onMeasure(int w, int h) { super.onMeasure(w, MeasureSpec.makeMeasureSpec((int) (App.root.getHeight() * .9f), MeasureSpec.AT_MOST)); } }; s.setVerticalScrollBarEnabled(false); s.setClipToPadding(false); s.addView(b);
+        Box b = col("g14 p22 r24 bg#1D2358>#141943 b2#6E7CDC80 " + (center ? "ic" : ""), kids); ScrollView s = new ScrollView(ctx) { @Override protected void onMeasure(int w, int h) { super.onMeasure(w, MeasureSpec.makeMeasureSpec((int) (App.root.getHeight() * .9f), MeasureSpec.AT_MOST)); } }; s.setVerticalScrollBarEnabled(false); s.setClipToPadding(false); b.setClickable(true); s.addView(b);
         mask.removeAllViews(); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(Math.min(540, W - 32)), -2, Gravity.CENTER); mask.addView(s, p); mask.setVisibility(View.VISIBLE); resetTap(); return b;
     }
     static void closeModal() { hideKeys(); mask.setVisibility(View.GONE); mask.removeAllViews(); }

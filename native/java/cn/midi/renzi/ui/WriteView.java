@@ -42,7 +42,7 @@ public class WriteView extends View {
     boolean playing() { return anim >= 0; }
     /** 开始让孩子写 */
     void quiz(double leniency, int hintAfterMisses, On o) { anim = -1; hide(); on = o; leni = leniency; hintAfter = hintAfterMisses; at = 0; miss = 0; total = 0; cur = null; hint = -1; }
-    int left() { return n - at; } Lib.Glyph glyph() { return g; }
+    int left() { return n - at; } boolean ready() { return on != null && at < n; } int next() { return at; } Lib.Glyph glyph() { return g; }
     /** 1024 方格坐标 → 这个控件里的像素 */
     float[] toView(float x, float y) { return new float[]{pad + x * k, pad + (900 - y) * k}; }
 
